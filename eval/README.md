@@ -33,9 +33,9 @@ node bin/run-eval.mjs
 
 | 変数 | 既定 | 効果 |
 |---|---|---|
-| `EVAL_MODELS` | haiku,sonnet,opus | 評価モデル（カンマ区切り） |
+| `EVAL_MODELS` | haiku,sonnet,opus | 評価に使う Claude の役割名またはモデル ID（カンマ区切り） |
 | `EVAL_REPEATS` | 3 | 反復数 |
-| `EVAL_GRADER_MODEL` | claude-opus-4-8 | 採点モデル |
+| `EVAL_GRADER_MODEL` | opus | 採点に使う Claude の役割名またはモデル ID |
 | `EVAL_ONLY` | — | runId 部分一致でフィルタ（部分実行） |
 | `EVAL_RUN_TIMEOUT_MS` | 1200000 | 1 run の上限 |
 | `ANATOMIA_PORT` | 4200 | warm サーバ port |

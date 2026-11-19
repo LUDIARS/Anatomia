@@ -1,6 +1,7 @@
 // 1 run の実行: reset → claude headless → metrics 収集。
 import { resolve } from 'node:path';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { resolveModel } from '@ludiars/one-shot';
 import { config } from '../config.mjs';
 import { run, ensureDir, readJSONL, sum } from './util.mjs';
 import { resetTo, captureDiff } from './workspace.mjs';
@@ -26,6 +27,7 @@ function cacheLineCount() {
 
 /** run を 1 本実行して metrics record を返す (採点は別フェーズ)。 */
 export async function executeRun({ runId, arm, model, base }) {
+  const modelId = resolveModel(model, 'claude');
   const dir = resolve(config.resultsDir, runId);
   ensureDir(dir);
   const hookLog = resolve(dir, 'hooks.jsonl');
@@ -37,7 +39,7 @@ export async function executeRun({ runId, arm, model, base }) {
 
   const args = [
     '-p',
-    '--model', model,
+    '--model', modelId,
     '--settings', settingsPath,
     '--dangerously-skip-permissions',
     '--output-format', 'json',
@@ -60,7 +62,7 @@ export async function executeRun({ runId, arm, model, base }) {
   const cacheSlice = allCache.slice(cacheBefore);
 
   const record = {
-    runId, arm, model,
+    runId, arm, model: modelId,
     ok: res.code === 0 && !res.timedOut && !!result,
     timedOut: res.timedOut,
     wallMs: res.wallMs,

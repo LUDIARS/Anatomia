@@ -2,7 +2,8 @@
   "service": "anatomia",
   "include": [
     "src/adapters/web/source-view-target.ts",
-    "src/adapters/web/source-view-request.ts"
+    "src/adapters/web/source-view-request.ts",
+    "src/providers/anthropic-llm.ts"
   ],
   "exclude": [],
   "runtime": {

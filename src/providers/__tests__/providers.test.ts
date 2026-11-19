@@ -113,12 +113,12 @@ describe("resolveProviders", () => {
   it("selects the real backends when configured (without invoking them)", () => {
     const p = resolveProviders({
       anthropicApiKey: "sk-test",
-      llmModel: "claude-haiku-4-5",
+      llmModel: "claude-test-pinned",
       embedBaseUrl: "http://localhost:11434/v1",
       embedModel: "nomic-embed-text",
     });
     const d = p.describe();
-    expect(d).toContain("anthropic(claude-haiku-4-5)");
+    expect(d).toContain("anthropic(claude-test-pinned)");
     expect(d).toContain("openai-compat(nomic-embed-text @ http://localhost:11434/v1)");
   });
 

@@ -7,6 +7,7 @@ describe("shared one-shot model selection", () => {
     expect(resolveProviders({ llmBackend: "claude-cli" }).llmModelId).toBe(resolveModel("opus", "claude"));
   });
   it("retains an explicit model pin", () => {
-    expect(resolveProviders({ llmBackend: "claude-cli", llmModel: "claude-opus-4-8" }).llmModelId).toBe("claude-opus-4-8");
+    const model = "claude-test-pinned";
+    expect(resolveProviders({ llmBackend: "claude-cli", llmModel: model }).llmModelId).toBe(model);
   });
 });

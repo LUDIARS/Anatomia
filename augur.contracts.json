@@ -21,6 +21,15 @@
       "module": "src/adapters/web/contracts/launch-host.contract.ts",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-3",
+      "criterion": "C-3 resolveAnthropicModel(model): Anthropic SDK には役割マップのモデル ID または明示指定された ID を渡す",
+      "symbol": "resolveAnthropicModel",
+      "file": "src/providers/anthropic-llm.ts",
+      "module": "src/providers/contracts/anthropic-model.contract.ts",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

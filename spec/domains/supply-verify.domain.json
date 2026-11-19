@@ -5,6 +5,9 @@
   "templateRules": [],
   "membership": [
     { "pathPattern": "^scripts/qs-lock/verify\\.ts$" },
+    { "pathPattern": "^eval/[^/]+\\.mjs$" },
+    { "pathPattern": "^eval/lib/[^/]+\\.mjs$" },
+    { "pathPattern": "^eval/lib/__tests__/[^/]+$" },
     {
       "pathPattern": "(^|/)src/supply/__tests__/[^/]+$"
     },

@@ -16,8 +16,8 @@
  * figure is still meaningful; `basis` says which path was taken so callers can
  * label it "~" (estimate) vs measured.
  *
- * Pricing defaults to claude-opus-4-8 ($5/$25 per Mtok), Anatomia's default
- * distillation model. All knobs are env-overridable; nothing here calls an LLM.
+ * Pricing uses the Opus 4.8 rate ($5/$25 per Mtok) as a baseline.
+ * All knobs are env-overridable; nothing here calls an LLM.
  *
  * SRP: pure tally→cost arithmetic + env-resolved parameters. Aggregation lives
  * in stats.ts; event IO in transcript.ts.
@@ -50,7 +50,7 @@ export interface CostEstimate {
   projectedUsd: number;
 }
 
-/** claude-opus-4-8 — Anatomia's default distillation model (ANATOMIA_LLM_MODEL). */
+/** Fixed pricing baseline for the cost estimate. */
 const DEFAULT_PRICING: ModelPricing = {
   model: "claude-opus-4-8",
   inputPerMTok: 5,

@@ -90,6 +90,11 @@
     { "source": "src/code-checks/rules/declaration.ts", "tests": ["src/code-checks/__tests__/declaration.test.ts"] },
     { "source": "src/code-checks/rules/complexity.ts", "tests": ["src/code-checks/__tests__/complexity.test.ts"] },
     { "source": "src/code-checks/rules/comment.ts", "tests": ["src/code-checks/__tests__/comment.test.ts"] },
-    { "source": "src/adapters/code-check-cli.ts", "tests": ["src/adapters/__tests__/code-check-cli.test.ts"] }
+    { "source": "src/adapters/code-check-cli.ts", "tests": ["src/adapters/__tests__/code-check-cli.test.ts"] },
+    { "source": "eval/config.mjs", "tests": ["eval/lib/__tests__/model-selection.test.mjs"] },
+    { "source": "eval/lib/run.mjs", "tests": ["eval/lib/__tests__/model-selection.test.mjs"] },
+    { "source": "eval/lib/grade.mjs", "tests": ["eval/lib/__tests__/model-selection.test.mjs"] },
+    { "source": "src/cache/cost-estimate.ts", "tests": ["src/cache/__tests__/cost-estimate.test.ts"] },
+    { "source": "src/providers/anthropic-llm.ts", "tests": ["src/providers/__tests__/anthropic-llm.test.ts"] }
   ]
 }

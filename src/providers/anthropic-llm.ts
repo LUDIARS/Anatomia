@@ -2,12 +2,10 @@
  * Anthropic-backed LLMClient (A-2) — domain-card distillation.
  *
  * Implements the injected `LLMClient` (domains/card.ts) using the official
- * Anthropic SDK (`@anthropic-ai/sdk`). The model defaults to claude-opus-4-8;
- * an operator can pick a cheaper tier (e.g. claude-haiku-4-5) via config.
+ * Anthropic SDK (`@anthropic-ai/sdk`). The default model role is opus.
  *
  * Card distillation is a short JSON-shaped summarization task, so we omit
- * `thinking` (accepted on Opus 4.8 — the request simply runs without thinking)
- * for speed/cost, and pin the response to JSON via the system prompt. card.ts
+ * `thinking` for speed/cost and pin the response to JSON via the system prompt. card.ts
  * already parses the JSON leniently.
  *
  * SRP: this file only adapts the SDK to the LLMClient interface. The SDK is
@@ -15,12 +13,15 @@
  * never load it.
  */
 
+import { resolveModel } from "@ludiars/one-shot";
 import type { LLMClient } from "../domains/card.js";
 import type { LlmUsage } from "../cache/transcript.js";
+import { contract } from './contracts/runtime.js'; /* augur-inject:import:997b0878 */
+import augurContract_70c8087b from './contracts/anthropic-model.contract.js'; /* augur-inject:contract-predicate:ccdba8a8 */
 
 export interface AnthropicLlmConfig {
   apiKey: string;
-  /** Model id. Default claude-opus-4-8. */
+  /** Claude role or explicit model ID. Default role: opus. */
   model?: string;
   /** Output cap. Default 1024 (a card is small). */
   maxTokens?: number;
@@ -32,7 +33,6 @@ export interface AnthropicLlmConfig {
   onUsage?: (usage: LlmUsage) => void;
 }
 
-const DEFAULT_MODEL = "claude-opus-4-8";
 const DEFAULT_MAX_TOKENS = 1024;
 
 /**
@@ -49,9 +49,20 @@ export const CARD_DISTILLER_SYSTEM_PROMPT =
 
 const SYSTEM_PROMPT = CARD_DISTILLER_SYSTEM_PROMPT;
 
+/** Resolve an SDK model ID; Lapilli can also return aliases for Claude Code. */
+export function resolveAnthropicModel(model = "opus"): string {
+  const modelId = resolveModel(model, "claude");
+  if (!modelId.startsWith("claude-")) {
+    throw new Error(`Anthropic SDK requires a model ID for "${model}". Configure the Concordia role map or set ANATOMIA_LLM_MODEL to an explicit ID.`);
+  }
+  return modelId;
+}
+// @ts-expect-error augur-inject
+resolveAnthropicModel = contract(resolveAnthropicModel, { ...augurContract_70c8087b, contractId: 'C-3', mode: 'observe', sample: 1, where: 'src/providers/anthropic-llm.ts:51', rule: 'contract-wrap', id: '70c8087b' }); /* augur-inject:contract-wrap:70c8087b */
+
 /** Build an LLMClient backed by the Anthropic Messages API. */
 export function createAnthropicLlm(config: AnthropicLlmConfig): LLMClient {
-  const model = config.model ?? DEFAULT_MODEL;
+  const model = resolveAnthropicModel(config.model);
   const maxTokens = config.maxTokens ?? DEFAULT_MAX_TOKENS;
 
   // Lazy, memoised client construction (avoids loading the SDK unless used).

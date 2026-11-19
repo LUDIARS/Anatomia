@@ -27,7 +27,7 @@
  */
 
 import { resolveModel } from "@ludiars/one-shot";
-import { createAnthropicLlm } from "./anthropic-llm.js";
+import { createAnthropicLlm, resolveAnthropicModel } from "./anthropic-llm.js";
 import { createClaudeCliLlm } from "./claude-cli-llm.js";
 import { createOpenAiEmbedder } from "./openai-embedder.js";
 import { createHashEmbedder } from "./hash-embedder.js";
@@ -107,26 +107,31 @@ function chooseBackend(config: ProviderConfig): LlmBackend {
   return config.anthropicApiKey ? "anthropic" : "claude-cli";
 }
 
-/** Build the LLM client for the chosen backend, failing fast on missing prerequisites. */
+/** Build the LLM client and its cache identity for the chosen backend. */
 function buildLlm(
   backend: LlmBackend,
   config: ProviderConfig,
   hooks: ProviderHooks | undefined,
-  model: string,
-): LLMClient {
+): { llm: LLMClient; llmModelId: string } {
   switch (backend) {
-    case "anthropic":
+    case "anthropic": {
       if (!config.anthropicApiKey) {
         throw new Error(
           'LLM backend "anthropic" requires ANTHROPIC_API_KEY. Set the key, or use ' +
             "ANATOMIA_LLM_BACKEND=claude-cli (subscription CLI) / =stub (offline tests).",
         );
       }
-      return createAnthropicLlm({ apiKey: config.anthropicApiKey, model, onUsage: hooks?.onUsage });
-    case "claude-cli":
-      return createClaudeCliLlm({ model, bin: config.claudeBin, onUsage: hooks?.onUsage });
+      const llmModelId = resolveAnthropicModel(config.llmModel);
+      const llm = createAnthropicLlm({ apiKey: config.anthropicApiKey, model: llmModelId, onUsage: hooks?.onUsage });
+      return { llm, llmModelId };
+    }
+    case "claude-cli": {
+      const llmModelId = resolveModel(config.llmModel ?? "opus", "claude");
+      const llm = createClaudeCliLlm({ model: llmModelId, bin: config.claudeBin, onUsage: hooks?.onUsage });
+      return { llm, llmModelId };
+    }
     case "stub":
-      return createStubLlm();
+      return { llm: createStubLlm(), llmModelId: "stub-llm" };
   }
 }
 
@@ -136,9 +141,7 @@ export function resolveProviders(
   hooks?: ProviderHooks,
 ): Providers {
   const backend = chooseBackend(config);
-  const llmModel = resolveModel(config.llmModel ?? "opus", "claude");
-  const llm = buildLlm(backend, config, hooks, llmModel);
-  const llmModelId = backend === "stub" ? "stub-llm" : llmModel;
+  const { llm, llmModelId } = buildLlm(backend, config, hooks);
 
   const embedReal = Boolean(config.embedBaseUrl);
   const embedModel = config.embedModel ?? DEFAULT_EMBED_MODEL;
@@ -156,9 +159,9 @@ export function resolveProviders(
     describe() {
       const llmDesc =
         backend === "anthropic"
-          ? `anthropic(${llmModel})`
+          ? `anthropic(${llmModelId})`
           : backend === "claude-cli"
-            ? `claude-cli(${llmModel})`
+            ? `claude-cli(${llmModelId})`
             : "stub-llm";
       const embedDesc = embedReal
         ? `openai-compat(${embedModel} @ ${config.embedBaseUrl})`

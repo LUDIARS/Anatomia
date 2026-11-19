@@ -25,7 +25,7 @@ describe("instrumentStore", () => {
       ns: "card",
       transcript,
       session: "s1",
-      model: "claude-opus-4-8",
+      model: "test-model",
     });
 
     expect(await store.get("k")).toBeUndefined(); // miss
@@ -35,7 +35,7 @@ describe("instrumentStore", () => {
     expect(counters).toEqual({ gets: 2, hits: 1, misses: 1 });
     const gets = events.filter((e) => e.kind === "get");
     expect(gets).toHaveLength(2);
-    expect(gets[0]).toMatchObject({ ns: "card", session: "s1", hit: false, key: "k", model: "claude-opus-4-8" });
+    expect(gets[0]).toMatchObject({ ns: "card", session: "s1", hit: false, key: "k", model: "test-model" });
     expect(gets[1]).toMatchObject({ ns: "card", hit: true, key: "k" });
   });
 

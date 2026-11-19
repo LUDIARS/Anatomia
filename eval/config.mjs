@@ -28,9 +28,9 @@ export const config = {
 
   // 実験マトリクス
   arms: ['off', 'supply', 'verify', 'both'],
-  models: (process.env.EVAL_MODELS || 'claude-haiku-4-5,claude-sonnet-4-6,claude-opus-4-8').split(','),
+  models: (process.env.EVAL_MODELS || 'haiku,sonnet,opus').split(','),
   repeats: Number(process.env.EVAL_REPEATS || '3'),
-  graderModel: process.env.EVAL_GRADER_MODEL || 'claude-opus-4-8',
+  graderModel: process.env.EVAL_GRADER_MODEL || 'opus',
 
   // 1 run のタイムアウト (ms)
   runTimeoutMs: Number(process.env.EVAL_RUN_TIMEOUT_MS || String(20 * 60 * 1000)),

@@ -2,6 +2,7 @@
 // 読んで既存規約と突き合わせできる (run 直後・次の reset 前に呼ぶこと)。
 import { resolve } from 'node:path';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { resolveModel } from '@ludiars/one-shot';
 import { config } from '../config.mjs';
 import { run, readJSON } from './util.mjs';
 
@@ -51,7 +52,7 @@ export async function gradeRun(record) {
   // grader は anatomia フックを無効化 (ANATOMIA_HOOKS を渡さない)
   delete env.ANATOMIA_HOOKS;
   const res = await run('claude', [
-    '-p', '--model', config.graderModel, '--output-format', 'json', '--dangerously-skip-permissions',
+    '-p', '--model', resolveModel(config.graderModel, 'claude'), '--output-format', 'json', '--dangerously-skip-permissions',
   ], { input: prompt, timeoutMs: 8 * 60 * 1000, cwd: config.workspace, env });
 
   const result = parseResult(res.stdout);
