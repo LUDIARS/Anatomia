@@ -1,4 +1,5 @@
 import { extname, relative } from "node:path";
+import { CPP_SOURCE_EXTS } from "../fs/source-extensions.js";
 import type { AnchorId, SourceRange } from "../types.js";
 import type { CodeSymbolEvidence } from "./domain/types.js";
 import { codeSymbolEntityId } from "./identity.js";
@@ -20,7 +21,7 @@ function sourceLanguage(sourcePath: string): string {
   if (extension === ".cs") return "c_sharp";
   if (extension === ".tsx") return "tsx";
   if (extension === ".ts") return "typescript";
-  if ([".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"].includes(extension)) return "cpp";
+  if (CPP_SOURCE_EXTS.has(extension)) return "cpp";
   return extension.replace(/^\./, "") || "unknown";
 }
 

@@ -3,7 +3,9 @@
   "include": [
     "src/adapters/web/source-view-target.ts",
     "src/adapters/web/source-view-request.ts",
-    "src/providers/anthropic-llm.ts"
+    "src/providers/anthropic-llm.ts",
+    "src/core.ts",
+    "src/project/fingerprint.ts"
   ],
   "exclude": [],
   "runtime": {

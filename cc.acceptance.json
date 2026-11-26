@@ -3,7 +3,12 @@
   "implementations": [
     { "source": "scripts/qs-lock/verify.ts", "tests": ["scripts/qs-lock/tests/verify.ts"] },
     { "source": "src/types.ts", "tests": ["src/graph/__tests__/reference-evidence.test.ts", "src/graph/__tests__/script-receiver-typing.test.ts"] },
-    { "source": "src/core.ts", "tests": ["src/review/__tests__/build.test.ts"] },
+    { "source": "src/core.ts", "tests": ["src/review/__tests__/build.test.ts", "src/__tests__/cpp-source-extensions.test.ts"] },
+    { "source": "src/fs/source-extensions.ts", "tests": ["src/__tests__/cpp-source-extensions.test.ts", "src/project/__tests__/fingerprint-content.test.ts"] },
+    { "source": "src/project/fingerprint.ts", "tests": ["src/project/__tests__/fingerprint-content.test.ts"] },
+    { "source": "src/project/profile.ts", "tests": ["src/project/__tests__/profile.test.ts", "src/__tests__/cpp-source-extensions.test.ts"] },
+    { "source": "src/branch/diff.ts", "tests": ["src/branch/__tests__/diff.test.ts"] },
+    { "source": "src/knowledge/code-symbol.ts", "tests": ["src/__tests__/cpp-source-extensions.test.ts"] },
     { "source": "src/project/file-cache.ts", "tests": ["src/project/__tests__/file-cache.test.ts", "src/review/__tests__/complexity-snapshot.test.ts"] },
     { "source": "src/graph/reference-syntax.ts", "tests": ["src/graph/__tests__/reference-evidence.test.ts"] },
     { "source": "src/graph/reference-evidence.ts", "tests": ["src/graph/__tests__/reference-evidence.test.ts"] },

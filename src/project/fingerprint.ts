@@ -27,19 +27,9 @@ import { createHash } from "node:crypto";
 import { stat, readFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { collectProjectFiles } from "../fs/walk.js";
-
-/**
- * Source extensions whose content defines a project's fingerprint. MUST stay a
- * superset of the set analyze() parses (core.ts ANALYZED_SOURCE_EXTS): an analyzed
- * extension that is not stamped here would let an edit to such a file leave the
- * fingerprint unchanged, so the cached analysis would be served stale.
- */
-const SOURCE_EXTS = new Set([
-  ".cpp", ".h", ".cs",
-  ".js", ".jsx", ".mjs", ".cjs",
-  ".ts", ".tsx", ".mts", ".cts",
-  ".java", ".go", ".md",
-]);
+import { FINGERPRINT_SOURCE_EXTS } from "../fs/source-extensions.js";
+import { contract } from './contracts/runtime.js'; /* augur-inject:import:24112116 */
+import augurContract_fb18997c from './contracts/fingerprint-source-extensions.contract.js'; /* augur-inject:contract-predicate:4ca4cdff */
 const UNITY_PROJECT_VERSION = ["ProjectSettings", "ProjectVersion.txt"] as const;
 
 /**
@@ -96,7 +86,7 @@ export async function computeFingerprint(
   opts: { configDirs?: string[]; excludeDirs?: string[] } = {},
 ): Promise<string> {
   const exclusions = (opts.excludeDirs ?? []).map((path) => resolve(path));
-  const stamps = await collectStamps(rootPath, SOURCE_EXTS, exclusions);
+  const stamps = await collectStamps(rootPath, FINGERPRINT_SOURCE_EXTS, exclusions);
   const unityProjectVersion = await collectFileStamp(join(rootPath, ...UNITY_PROJECT_VERSION));
   if (unityProjectVersion) stamps.push(unityProjectVersion);
   // Config dirs (ontologyDir / specDirs) outside the code root: stamp their
@@ -110,6 +100,8 @@ export async function computeFingerprint(
   unique.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return hashStamps(unique);
 }
+// @ts-expect-error augur-inject
+computeFingerprint = contract(computeFingerprint, { ...augurContract_fb18997c, contractId: 'C-5', mode: 'observe', sample: 1, where: 'src/project/fingerprint.ts:82', rule: 'contract-wrap', id: 'fb18997c' }); /* augur-inject:contract-wrap:fb18997c */
 
 /** Hash a sorted stamp list (path + content hash) into a 32-char fingerprint. */
 function hashStamps(stamps: FileStamp[]): string {
@@ -123,7 +115,7 @@ function hashStamps(stamps: FileStamp[]): string {
   return h.digest("hex").slice(0, 32);
 }
 
-async function collectStamps(root: string, exts: Set<string>, exclusions: string[] = []): Promise<FileStamp[]> {
+async function collectStamps(root: string, exts: ReadonlySet<string>, exclusions: string[] = []): Promise<FileStamp[]> {
   const out: FileStamp[] = [];
   // Directory-pruning walk (fs/walk.ts): node_modules/dist/.git/.anatomia are
   // never descended into, so the fingerprint scan is O(source tree) not O(repo).

@@ -12,7 +12,7 @@ context 供給）の土台になる。
 パイプライン（DESIGN の G1→G5）：
 
 ```
-.cpp/.h/.cs/.js/.jsx/.mjs/.cjs/.ts/.tsx/.mts/.cts を再帰収集
+.c/.cc/.cpp/.cxx/.h/.hh/.hpp/.hxx/.cs/.js/.jsx/.mjs/.cjs/.ts/.tsx/.mts/.cts を再帰収集
   （node_modules / dist / .git、および *.d.ts / *.d.mts / *.d.cts は除外）
   → parse（tree-sitter, WASM はグローバルキャッシュ）
   → extractFunctions（関数抽出 + enclosingType / params）/ extractTypeDecls（class/基底）
@@ -112,8 +112,12 @@ type-aware 解決に載せるため、抽出時に次の事実を記録する
 
 ## 言語判定
 
-拡張子マップ（`langFor`, `src/core.ts`）：`.cs → c_sharp`、`.tsx / .jsx → tsx`、
-`.ts / .js / .mjs / .cjs / .mts / .cts → typescript`、それ以外（`.cpp / .h`）→ `cpp`。
+拡張子の定義は `src/fs/source-extensions.ts` に置く。`langFor` は
+`.c / .cc / .cpp / .cxx / .h / .hh / .hpp / .hxx` を C++ 文法（`cpp`）で読む。
+`.cs` は `c_sharp`、`.tsx / .jsx` は `tsx`、`.ts / .js / .mjs / .cjs / .mts / .cts` は
+`typescript` を使う。拡張子の照合時は大文字と小文字を区別しない。
+
+関連タスク `actio:83079571-c395-4a11-b38e-11e8ecc3e105`
 
 JS 系は TypeScript 文法で読む（TS は JS の上位互換なので同一グラマで足りる）。
 宣言ファイル（`*.d.ts / *.d.mts / *.d.cts`）は実装を持たないので収集対象外。

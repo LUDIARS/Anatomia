@@ -87,11 +87,10 @@ OS の raw error message を含めない。
 `AnalysisCache.hits / misses` は観測用カウンタ。CLI の `project analyze` / MCP
 `anatomia.projects.analyze` はこの増分により `(cache hit)` を報告する。
 
-> fingerprint（`src/project/fingerprint.ts`）が見る拡張子は
-> `.cpp / .h / .cs / .js / .jsx / .mjs / .cjs / .ts / .tsx / .mts / .cts / .java / .go / .md`。
-> これは **`analyze()` の収集拡張子（→ [feature/static-analysis.md](../feature/static-analysis.md)）の
-> superset でなければならない**。解析されるのに stamp されない拡張子があると、その編集で
-> fingerprint が動かず古いキャッシュが返る。
+> fingerprint（`src/project/fingerprint.ts`）は
+> [静的解析の収集拡張子](../feature/static-analysis.md)すべてと `.java / .go / .md` を追跡する。
+> 両者の一覧は `src/fs/source-extensions.ts` で定義する。対象拡張子の追加時は、
+> 該当ファイルのパスと内容が fingerprint に加わり、既存の解析結果が無効になる。
 > 走査は directory-pruning walk（`src/fs/walk.ts`）で `node_modules / dist / .git / .anatomia` を降りない。
 > あわせて **git が無視するパスも対象外**（`src/fs/git-ignore.ts` が `git ls-files --others --ignored
 > --exclude-standard --directory` に委ねる）。untracked でも無視されていないファイルは対象に残る

@@ -67,8 +67,8 @@ detector config を修正する。人の補足は非権威 annotation overlay �
 
 ## 限界 / follow-up
 
-- `.vue` 単一ファイルコンポーネントの `<template>` は未解析（`.ts/.tsx/.cs/.cpp/.h` が対象。
-  Vue Router のルートテーブルが `.ts` にあれば route は拾える）。
+- `.vue` 単一ファイルコンポーネントの `<template>` は未解析。
+  Vue Router のルートテーブルが `.ts` にあれば route を検出できる。
 - 遷移/構成のファイル粒度帰属（複数画面ファイルでは粗い）。
 - 動的に組み立てる遷移（変数のルート名など、文字列リテラルでないもの）は未解決。
 - planned contract と edge schema: [scene-derivation.md](./scene-derivation.md) /

@@ -14,6 +14,7 @@ import { mkdir, mkdtemp, writeFile, rm, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { computeFingerprint, resetFingerprintMemo } from "../fingerprint.js";
+import { ANALYZED_SOURCE_EXTS } from "../../fs/source-extensions.js";
 
 let root: string;
 
@@ -64,19 +65,16 @@ describe("computeFingerprint content-addressing", () => {
     expect(await computeFingerprint(root)).toBe(before);
   });
 
-  it("stamps every extension analyze() parses, including the JS family", async () => {
-    // The fingerprint must stay a superset of core.ts ANALYZED_SOURCE_EXTS: an
-    // extension that is analyzed but not stamped leaves the fingerprint frozen
-    // across an edit to it, so the cached (now stale) context is served.
-    for (const name of ["tool.js", "view.jsx", "tool.mjs", "tool.cjs", "mod.mts", "mod.cts"]) {
-      const file = join(root, name);
-      await writeFile(file, "export const v = 1;\n");
-      resetFingerprintMemo();
-      const before = await computeFingerprint(root);
-      await writeFile(file, "export const v = 2;\n");
-      resetFingerprintMemo();
-      expect(await computeFingerprint(root)).not.toBe(before);
-    }
+  it.each([...ANALYZED_SOURCE_EXTS])("stamps added and edited %s files", async (ext) => {
+    const file = join(root, `source${ext}`);
+    const withoutFile = await computeFingerprint(root);
+    await writeFile(file, "first version\n");
+    const beforeEdit = await computeFingerprint(root);
+    expect(beforeEdit).not.toBe(withoutFile);
+
+    await writeFile(file, "other version\n");
+    resetFingerprintMemo();
+    expect(await computeFingerprint(root)).not.toBe(beforeEdit);
   });
 
   it("includes the canonical Unity project-version text marker", async () => {

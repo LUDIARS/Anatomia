@@ -30,6 +30,24 @@
       "module": "src/providers/contracts/anthropic-model.contract.ts",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-4",
+      "criterion": "C-4 analyze(repoPath, options): 解析した .hpp の関数がコードグラフに登録される",
+      "symbol": "analyze",
+      "file": "src/core.ts",
+      "module": "src/contracts/cpp-header-analysis.contract.ts",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-5",
+      "criterion": "C-5 computeFingerprint(rootPath, opts): 指紋の対象拡張子が解析対象拡張子をすべて含む",
+      "symbol": "computeFingerprint",
+      "file": "src/project/fingerprint.ts",
+      "module": "src/project/contracts/fingerprint-source-extensions.contract.ts",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

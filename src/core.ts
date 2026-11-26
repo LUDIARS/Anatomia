@@ -13,6 +13,7 @@ import { readFile } from "node:fs/promises";
 import { basename, extname, join, relative } from "node:path";
 import type { Tree } from "web-tree-sitter";
 import { collectProjectFiles } from "./fs/walk.js";
+import { ANALYZED_SOURCE_EXTS, PROFILE_SOURCE_EXTS, TS_FAMILY_EXTS } from "./fs/source-extensions.js";
 import { parse } from "./dag/parser.js";
 import { extractFunctions, extractTypeDecls } from "./dag/extract.js";
 import { normalize } from "./dag/normalize.js";
@@ -75,6 +76,8 @@ import type { Lang } from "./types.js";
 import { vgCrash, vgWrite } from "./obs/vestigium.js";
 import { buildProjectProfile } from "./project/profile.js";
 import type { ProjectProfile } from "./project/profile.js";
+import { contract } from './contracts/runtime.js'; /* augur-inject:import:1c65f85f */
+import augurContract_836d3589 from './contracts/cpp-header-analysis.contract.js'; /* augur-inject:contract-predicate:3c61ac25 */
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -271,40 +274,21 @@ export interface FileAnalysisCache {
 // Source file discovery
 // ---------------------------------------------------------------------------
 
-/**
- * JS/TS-family extensions parsed with the TypeScript / TSX grammars. Kept as its
- * own set because these are exactly the paths that must also pass the
- * declaration-file / vendored-path skip (shouldSkipTsPath).
- */
-const TS_FAMILY_EXTS = new Set([
-  ".js", ".jsx", ".mjs", ".cjs",
-  ".ts", ".tsx", ".mts", ".cts",
-]);
-/**
- * Extensions analyze() parses. Exported because branch/diff.ts reports a *view*
- * over this analysis: if the two sets drifted apart the branch diff would claim
- * files the graph behind it never parsed.
- */
-export const ANALYZED_SOURCE_EXTS: ReadonlySet<string> = new Set([
-  ".cpp", ".h", ".cs", ...TS_FAMILY_EXTS,
-]);
-// Java/Go are not parsed by the current grammar set, but their extensions still
-// participate in graph-view default selection for mixed/future-language repos.
-const PROJECT_PROFILE_EXTS = new Set([...ANALYZED_SOURCE_EXTS, ".java", ".go"]);
+export { ANALYZED_SOURCE_EXTS } from "./fs/source-extensions.js";
 const SPEC_EXTS = new Set([".md"]);
 
 // Source-file discovery uses the directory-pruning walk in fs/walk.ts so huge
 // node_modules/dist trees are never enumerated (see that file for the why).
 
 async function collectSourceFiles(dir: string): Promise<string[]> {
-  return collectProjectFiles(dir, PROJECT_PROFILE_EXTS);
+  return collectProjectFiles(dir, PROFILE_SOURCE_EXTS);
 }
 
 async function collectSpecFiles(dir: string): Promise<string[]> {
   return collectProjectFiles(dir, SPEC_EXTS);
 }
 
-/** Detect language from file extension. Defaults to "cpp" for .h and .cpp. */
+/** Detect language from file extension. The default is the C++ grammar. */
 export function langFor(filePath: string): Lang {
   const ext = extname(filePath).toLowerCase();
   if (ext === ".cs") return "c_sharp";
@@ -951,6 +935,8 @@ export async function analyze(
       : {}),
   };
 }
+// @ts-expect-error augur-inject
+analyze = contract(analyze, { ...augurContract_836d3589, contractId: 'C-4', mode: 'observe', sample: 1, where: 'src/core.ts:396', rule: 'contract-wrap', id: '836d3589' }); /* augur-inject:contract-wrap:836d3589 */
 
 // ---------------------------------------------------------------------------
 // buildContextBundle

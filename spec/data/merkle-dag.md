@@ -63,6 +63,6 @@ body 正規化 + signature(型) + repo-relative path のハッシュ。同じフ
 ## 解析対象
 
 `analyze(repoPath)`（`src/core.ts`）が収集する拡張子は
-`.cpp / .h / .cs / .js / .jsx / .mjs / .cjs / .ts / .tsx / .mts / .cts`。
+[静的解析で収集するソース拡張子](../feature/static-analysis.md)。
 `node_modules / dist / .git`、`*.d.ts / *.d.mts / *.d.cts` は除外。spec markdown は `.md`。
 パース/抽出に失敗したファイルは crash せず `AnalysisContext.skipped[]` に理由付きで記録。

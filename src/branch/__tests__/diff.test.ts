@@ -42,7 +42,14 @@ describe("computeBranchDiff", () => {
     expect(diff.reason).toMatch(/not a git repository/);
   });
 
-  it("classifies added / changed functions vs the merge-base", async () => {
+  it.each([
+    { name: "mod.ts", before: BASE, after: AFTER },
+    {
+      name: "mod.hpp",
+      before: "int alpha(int x) { return x + 1; }\nvoid beta() {}\n",
+      after: "int alpha(int x) { return x * 2 + 1; }\nvoid beta() {}\nint gamma() { return 42; }\n",
+    },
+  ])("classifies added / changed functions in $name vs the merge-base", async ({ name, before, after }) => {
     // git init + analyze + branch-diff is slow under suite parallelism on Windows
     git(dir, ["init"]);
     // Name the (unborn) default branch "main" — works on git < 2.28 where
@@ -50,13 +57,13 @@ describe("computeBranchDiff", () => {
     git(dir, ["symbolic-ref", "HEAD", "refs/heads/main"]);
     git(dir, ["config", "user.email", "test@example.com"]);
     git(dir, ["config", "user.name", "test"]);
-    await writeFile(join(dir, "mod.ts"), BASE, "utf8");
+    await writeFile(join(dir, name), before, "utf8");
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "base"]);
 
     // Branch off and edit the working tree (uncommitted).
     git(dir, ["checkout", "-b", "feature"]);
-    await writeFile(join(dir, "mod.ts"), AFTER, "utf8");
+    await writeFile(join(dir, name), after, "utf8");
 
     const ctx = await analyze(dir, { quiet: true });
     const diff = await computeBranchDiff(ctx);
@@ -66,7 +73,7 @@ describe("computeBranchDiff", () => {
     expect(diff.base).toBe("main");
     expect(diff.summary.filesChanged).toBe(1);
 
-    const file = diff.files.find((f) => f.path === "mod.ts")!;
+    const file = diff.files.find((f) => f.path === name)!;
     expect(file).toBeTruthy();
     expect(file.added.map((f) => f.name)).toEqual(["gamma"]);
     expect(file.changed.map((f) => f.name)).toEqual(["alpha"]);

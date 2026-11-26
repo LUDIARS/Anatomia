@@ -8,6 +8,7 @@
 
 import { stat } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
+import { CPP_SOURCE_EXTS } from "../fs/source-extensions.js";
 
 export type ProjectKind = "generic" | "unity";
 export type GraphViewMode = "function" | "class";
@@ -21,7 +22,7 @@ type StatResult = Pick<Awaited<ReturnType<typeof stat>>, "isDirectory" | "isFile
 type StatPath = (path: string) => Promise<StatResult>;
 
 const CLASS_CENTRIC_EXTS = new Set([
-  ".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx",
+  ...CPP_SOURCE_EXTS,
   ".cs", ".java",
 ]);
 const FUNCTION_CENTRIC_EXTS = new Set([".ts", ".tsx", ".go"]);

@@ -88,7 +88,7 @@ export async function scanGitignoreDirs(root: string): Promise<GitignoreDirScan>
  */
 export async function collectFilesByExt(
   dir: string,
-  exts: Set<string>,
+  exts: ReadonlySet<string>,
   excludeDirs: Set<string> = EXCLUDE_DIRS,
   isIgnored: IgnorePredicate = () => false,
 ): Promise<string[]> {
@@ -211,7 +211,7 @@ function warnAboutFallback(root: string, failure: GitIgnoreFailure, skipped: str
  * exclusion policy applied. The single entry point for analysis-facing
  * discovery — callers should not assemble exclusion sets themselves.
  */
-export async function collectProjectFiles(root: string, exts: Set<string>): Promise<string[]> {
+export async function collectProjectFiles(root: string, exts: ReadonlySet<string>): Promise<string[]> {
   const { excludeDirs, isIgnored } = await buildIgnorePolicy(root);
   return collectFilesByExt(root, exts, excludeDirs, isIgnored);
 }

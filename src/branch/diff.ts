@@ -26,8 +26,9 @@ import { extractFunctions } from "../dag/extract.js";
 import { normalize } from "../dag/normalize.js";
 import { assignAnchorId } from "../dag/hash.js";
 import { toRepoRelative } from "../fs/repo-path.js";
+import { ANALYZED_SOURCE_EXTS } from "../fs/source-extensions.js";
 import { diffFiles } from "../dag/diff.js";
-import { langFor, ANALYZED_SOURCE_EXTS } from "../core.js";
+import { langFor } from "../core.js";
 import type { AnalysisContext } from "../core.js";
 import type { FileNode, FunctionNode } from "../types.js";
 import {
@@ -38,13 +39,6 @@ import {
   currentBranch,
   headSha,
 } from "./git.js";
-
-/**
- * Source extensions whose function-level diff is reported — the same set
- * analyze() parses, so the diff view can never name a file the graph behind it
- * skipped.
- */
-const SOURCE_EXTS = ANALYZED_SOURCE_EXTS;
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -107,7 +101,7 @@ const DECLARATION_FILE = /\.d\.(?:ts|mts|cts)$/i;
 
 function isSourcePath(relPath: string): boolean {
   const ext = extname(relPath).toLowerCase();
-  if (!SOURCE_EXTS.has(ext)) return false;
+  if (!ANALYZED_SOURCE_EXTS.has(ext)) return false;
   if (DECLARATION_FILE.test(relPath)) return false;
   return true;
 }
