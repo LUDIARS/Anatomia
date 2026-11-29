@@ -14,8 +14,14 @@ KG 派生ビュー → ドメイン検出 → コード↔仕様リンク → 5 
 
 ## ブランチ + PR 運用
 
-すべての変更は feat ブランチ → PR → **squash merge**。main 直 push 禁止。
-AI 実装は 1 PR に集約する。
+すべての変更は feat ブランチで行い、Revisor の local PR
+(`node <LUDIARS_ROOT>/Revisor/src/cli.mjs pr submit ...` または Concordia の
+`POST /v1/prs/local`) で提出する。審査 (登録テスト・情報漏洩・Anatomia・セキュリティ) に
+通れば自動マージされ、GitHub への公開は Revisor の GitHub App が行う。
+`gh pr create` / `gh pr merge` など GitHub PR の手順は使わない。main 以外のブランチを
+GitHub へ直接 push しない。main 直 push 禁止。AI 実装は 1 PR に集約する。
+指摘があれば修正 → 再提出し、マージまで同じ流れで続ける。人間の判断が要る事項だけを
+ask / human-command / human-wait で上げる。
 
 ## コード規約
 
