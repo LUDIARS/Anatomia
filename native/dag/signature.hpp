@@ -25,6 +25,8 @@ struct DefinitionAst {
 struct NormalizedFunction {
     std::string signature;
     std::string body;
+    std::string name;
+    std::string qualified_name;
 };
 
 // Return neither component unless both are supported for this same definition.

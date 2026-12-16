@@ -22,7 +22,7 @@ tags: [dag, cpp23, compatibility]
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
 | 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
-| 3a〜3e 一部実装 | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 3a〜3f 一部実装 | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
 ## 段階 1 の契約
@@ -192,7 +192,7 @@ AST とパーサーは呼出し単位で破棄し、所有権を持つ結果だ�
   memcpy に転送すると UBSan が検出する。scanner_adapter.c でその組だけ有効な空バッファに
   置換する。ビルド時に scanner.c の関数名だけを変更して接続する。非空状態は無変換。
   依存元のファイルと sanitizer の設定は維持する。
-- 複数関数の列挙・関連付け、全 C++ 構文、型検査、他言語、キャッシュ書込み、Node 経路切替は
+- 3e 時点では複数関数の列挙・関連付け、全 C++ 構文、型検査、他言語、キャッシュ書込み、Node 経路切替は
   対象外。現行 CLI の代替として公開しない。停止時は ANATOMIA_TS_ROOT 未指定の新規ビルドに戻す。
 
 ### 由来と配布境界
@@ -207,3 +207,27 @@ runtime/lib/src/unicode/LICENSE の Unicode 表示と portable/endian.h の Publ
 および代替条件の記載も確認した。これは既存版を用いたローカル比較で、再配布条件の決定は
 行わない。第三者ソースやバイナリは差分に含めない。配布前にライセンス表示と取得方法を
 別途確認する。検証したのは取得元と出力の一致であり、WASM の再現ビルドではない。
+
+## 段階 3f の契約 — 1 翻訳単位の抽出と照合
+
+基準は main 620406f の src/dag/extract.ts、src/graph/symbol-lookup.ts、
+[シンボル検索](../feature/symbol-navigation.md)。f4c3132 の単一関数 API と CLI の
+引数なし動作を維持する。追加 API anchor_unit は同じ翻訳単位を一度だけ解析し、
+本体付き function_definition を先行順に集める。宣言だけなら空列となる。
+出力は抽出名、限定名、0 始まりの開始行、正規化署名・本文、構造ハッシュと ID。
+オーバーロード、同一行、同一 ID の重複を保持する。行番号や抽出順は ID に入れない。
+
+- クラス内の f の抽出名は f。クラス外の N::D::f は Node の extractName と同じく
+  宣言子の原文を使う。署名では qualified_identifier を再帰的に保持する。
+  名前付きの入れ子と、空白やコメントのない namespace A::B に対応する。
+  テンプレート、無名スコープ、先頭 ::、未対応の宣言子は推測しない。
+- --find は旧 find の既定動作を ID 列で比較する。抽出名の完全一致が 0 件の場合だけ
+  大文字小文字を無視した部分一致を行う。上限は 20 件。単一ファイルの行順、同一行で
+  名前順、同名は抽出順を保持する。部分一致は ASCII の識別子、空白、:、$ に限定し、
+  Unicode の照合や環境固有の localeCompare の一般的な再現は対象外。
+- --qualified は字句スコープと宣言子の名前を :: で結合した完全一致専用の追加機能。
+  宣言子の区切り付近の空白は正規化する。候補は全件、抽出順。--select は同じ集合の
+  要素数が 1 の場合だけ ID を返す。型による推論、呼出し先解決、先頭候補の自動採用は行わない。
+- 構文エラー時に Node が回復した木から得る候補も固定値に残す。C++ は 3e の拒否方針を
+  維持し、構文エラーまたは対応外の定義が 1 件でもあれば部分結果を返さない。
+  他言語、複数ファイル、graph の fan-in/out、再配布条件は未検証。実行経路は未切替。

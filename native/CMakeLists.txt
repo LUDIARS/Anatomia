@@ -36,6 +36,7 @@ if(BUILD_TESTING)
   add_test(NAME dag.oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/golden.mjs")
   add_test(NAME dag.normalize_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/normalize.mjs")
   add_test(NAME dag.signature_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/signature.mjs")
+  add_test(NAME dag.unit_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/unit.mjs")
   add_test(NAME dag.parity COMMAND "${NODE_EXECUTABLE}" --test "${tests}/parity.mjs")
   set_tests_properties(dag.parity PROPERTIES ENVIRONMENT "ANCHOR_PROBE=$<TARGET_FILE:anchor_probe>"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")

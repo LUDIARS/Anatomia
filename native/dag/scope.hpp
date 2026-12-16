@@ -13,17 +13,23 @@ inline std::optional<std::string> enclosing_scope(const DefinitionAst& input) {
     std::size_t i = 0;
     while (i < path.size()) {
         const auto& owner = path[i++];
-        if (owner.name.empty() || owner.name.find_first_of(" :\t\n\r\v\f") != std::string::npos) {
+        if (owner.name.empty() || owner.name.find_first_of(" \t\n\r\v\f") != std::string::npos) {
             return std::nullopt;
         }
         if (list == "declaration_list") {
-            if (owner.kind != "namespace_definition" || owner.name_kind != "namespace_identifier") {
+            if (owner.kind != "namespace_definition") return std::nullopt;
+            if (owner.name_kind == "nested_namespace_specifier") {
+                if (owner.name.starts_with(':') || owner.name.ends_with(':') ||
+                    owner.name.find(":::") != std::string::npos ||
+                    owner.name.find("::") == std::string::npos ||
+                    owner.name.find_first_of("/*") != std::string::npos) return std::nullopt;
+            } else if (owner.name_kind != "namespace_identifier" || owner.name.contains(':')) {
                 return std::nullopt;
             }
             in_namespace = true;
         } else if (list == "field_declaration_list" && !in_namespace) {
             if ((owner.kind != "struct_specifier" && owner.kind != "class_specifier") ||
-                owner.name_kind != "type_identifier") return std::nullopt;
+                owner.name_kind != "type_identifier" || owner.name.contains(':')) return std::nullopt;
         } else {
             return std::nullopt;
         }

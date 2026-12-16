@@ -1,6 +1,6 @@
 #include "../source.hpp"
 
-#include <charconv>
+#include "hex.hpp"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -10,19 +10,7 @@
 namespace {
 using namespace anatomia::dag;
 
-std::string decode(std::string_view hex) {
-    if (hex == "-") return {};
-    if (hex.size() % 2 != 0) throw std::runtime_error("odd hex length");
-    std::string bytes;
-    for (std::size_t i = 0; i < hex.size(); i += 2) {
-        unsigned value{};
-        const auto start = hex.data() + i;
-        const auto parsed = std::from_chars(start, start + 2, value, 16);
-        if (parsed.ec != std::errc{} || parsed.ptr != start + 2) throw std::runtime_error("hex");
-        bytes.push_back(static_cast<char>(value));
-    }
-    return bytes;
-}
+using fixture::decode;
 
 bool rejected_as(SourceError error, std::string_view label) {
     return (error == SourceError::syntax && label == "syntax") ||
@@ -68,7 +56,7 @@ void verify(const std::string& dir, const std::string& suite) {
         ++count;
     }
     const bool sig = suite == "signature";
-    if (count != (sig ? 54 : 46) || matched != (sig ? 38 : 34) ||
+    if (count != (sig ? 54 : 46) || matched != (sig ? 40 : 34) ||
         oracle.bad() || inputs.bad() || !(inputs >> std::ws).eof()) {
         throw std::runtime_error("incomplete sources");
     }

@@ -23,6 +23,27 @@ std::string wrap(const std::vector<Layer>& layers, std::string inner) {
     return inner;
 }
 
+// Tree-sitter keeps a qualified declarator separate from its lexical scope.
+struct FunctionName {
+    std::string shape;
+    std::string spelling;
+};
+
+std::optional<FunctionName> function_name(const AstNode& node, bool member, unsigned depth = 0) {
+    if (leaf(node, member ? "field_identifier" : "identifier")) {
+        return FunctionName{"(" + node.type + " " + node.text + ")", node.text};
+    }
+    if (member || depth >= 64 || !named(node, "qualified_identifier")) return std::nullopt;
+    const auto parts = significant(node);
+    if (parts.size() != 3 || !leaf(*parts[0], "namespace_identifier") ||
+        !token(*parts[1], "::")) return std::nullopt;
+    const auto tail = function_name(*parts[2], false, depth + 1);
+    if (!tail) return std::nullopt;
+    const auto& prefix = parts.front()->text;
+    return FunctionName{"(qualified_identifier (namespace_identifier " + prefix +
+                        ") (t ::) " + tail->shape + ")", prefix + "::" + tail->spelling};
+}
+
 std::string parameter_list(const std::vector<Parameter>& params) {
     std::string out = "(parameter_list (t ()";
     for (std::size_t i = 0; i < params.size(); ++i) {
@@ -39,7 +60,8 @@ std::string parameter_list(const std::vector<Parameter>& params) {
 std::expected<std::string, NormalizeError>
 normalize_signature(const std::vector<const AstNode*>& parts,
                     const std::vector<const AstNode*>& declarator,
-                    const std::vector<Layer>& layers, const std::string& scope, bool method) {
+                    const std::vector<Layer>& layers, const std::string& scope,
+                    const FunctionName& name, bool method) {
     std::string out = "(sig (scope " + scope + ") (function_definition";
     bool has_const = false;
     bool has_static = false;
@@ -70,13 +92,9 @@ normalize_signature(const std::vector<const AstNode*>& parts,
     } else {
         return unsupported;
     }
-    if (!leaf(*declarator[0], method ? "field_identifier" : "identifier")) {
-        return unsupported;
-    }
     const auto params = bindings(*declarator[1]);
     if (!params) return unsupported;
-    std::string fn = "(function_declarator (" + declarator[0]->type + " " +
-                     declarator[0]->text + ") " + parameter_list(*params);
+    std::string fn = "(function_declarator " + name.shape + " " + parameter_list(*params);
     std::size_t index = 2;
     if (method && !has_static) {
         if (index < declarator.size() && keyword(*declarator[index], "type_qualifier", "const")) {
@@ -116,11 +134,17 @@ std::expected<NormalizedFunction, NormalizeError> normalize_function(const Defin
     if (!result || !named(*result->terminal, "function_declarator")) return unsupported;
     const auto decl = significant(*result->terminal);
     if (decl.size() < 2 || decl.size() > 5) return unsupported;
-    auto signature = normalize_signature(parts, decl, result->layers, *scope,
-                                         input.parent_kind == "field_declaration_list");
+    const bool member = input.parent_kind == "field_declaration_list";
+    const auto name = function_name(*decl[0], member);
+    if (!name) return unsupported;
+    const bool qualified = named(*decl[0], "qualified_identifier");
+    auto signature = normalize_signature(parts, decl, result->layers, *scope, *name,
+                                         member || qualified);
     if (!signature) return std::unexpected(signature.error());
     auto body = normalize_body({input.language, input.grammar, input.has_error, decl[1], parts.back()});
     if (!body) return std::unexpected(body.error());
-    return NormalizedFunction{std::move(*signature), std::move(*body)};
+    const auto full = scope->empty() ? name->spelling : *scope + "::" + name->spelling;
+    const auto& raw = qualified && !decl[0]->text.empty() ? decl[0]->text : name->spelling;
+    return NormalizedFunction{std::move(*signature), std::move(*body), raw, full};
 }
 }

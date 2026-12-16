@@ -9,7 +9,8 @@
 - [x] 3c. 翻訳単位直下の単純な自由関数の署名と本文をまとめて照合する。
 - [x] 3d. 名前付きスコープと参照・ポインタ宣言子を検証する。
 - [x] 3e. 固定した既存文法とランタイムで C++ ソース 1 関数を Node なしで検証する。
-- [ ] 3f. 複数定義・限定名、他言語の扱いと配布条件を別途検討する。
+- [x] 3f. 1 翻訳単位の複数定義と限定名を比較する。
+- [ ] 3g. 複数ファイル、他言語の扱いと配布条件を別途検討する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -68,7 +69,7 @@ for mode in release address undefined; do
 done
 ```
 
-次工程は段階 3f の複数定義・限定名比較。提出は正式な Revisor の local PR 経由に限定し、
+次工程は複数ファイルの比較。提出は正式な Revisor の local PR 経由に限定し、
 登録テスト、情報漏洩、Anatomia、セキュリティの判定を確認する。旧 Harness の notice は除外する。
 
 ## 段階 3a・3b の再現手順
@@ -106,8 +107,8 @@ node native/dag/__tests__/signature.mjs --emit > .tmp/signature.candidate
 diff -u native/dag/__tests__/signature.golden .tmp/signature.candidate
 ```
 
-dag.signature では 38 件の署名、本文、Anchor ID を照合する。残る 16 件は
-unsupported 14、no_body 1、syntax 1 を区別する。成功入力で親や文法を未知にした場合も
+dag.signature では 40 件の署名、本文、Anchor ID を照合する。残る 14 件は
+unsupported 12、no_body 1、syntax 1 を区別する。成功入力で親や文法を未知にした場合も
 拒否する。Node なしの Release、ASan、UBSan では本試験と既存の dag.contract、
 dag.merkle、dag.normalize を実行する。旧 CLI では both のソースだけを sample.cpp に保存し
 `node bin/anatomia.mjs find f --repo <dir> --json` の単一 hit を照合する。
@@ -173,7 +174,30 @@ printf '%s' 'int f(int a,int b){return a+b;}' | env -i PATH=/nonexistent "$root/
 
 最後の出力は 4fb703a8d35b107b。dag.source_signature と dag.source_normalize は
 既存の .golden を変更せず、.sources の元ソース（UTF-8 hex、空は -）と sample.cpp
-だけを解析関数へ渡す。署名 54 件のうち 38 件、本文 46 件のうち 34 件で、両方の
+だけを解析関数へ渡す。署名 54 件のうち 40 件、本文 46 件のうち 34 件で、両方の
 正規化文字列と ID が完全一致し、残りはエラー種別一致を要求する。2 集合は一部重複する。
-追加で複数定義・不正 UTF-8・NUL を拒否する。既存 Node の oracle は --sources で
+単一関数 API は追加で複数定義・不正 UTF-8・NUL を拒否する。既存 Node の oracle は --sources で
 元ソースを再出力でき、通常時は固定値と入力の両方を検査する。
+
+## 段階 3f の再現手順
+
+3e のビルドを使用する。dag.unit_oracle は実際の Node の extractFunctions、assignAnchorId、
+buildSymbolIndex、findSymbol を使う。graph の fanCounts はテストで 0 固定。
+限定名の期待値は Node の正規化署名に記録された scope と抽出名から独立に作る。
+dag.unit は Node なしで同じ 11 翻訳単位のソースを解析する。正常 9 単位の 44 定義、
+23 クエリを照合し、構文エラーと未対応を含む 2 単位は全体拒否を検証する。
+既存 signature.golden の compact と qualified は拒否から成功に変更した。Node の期待出力は不変。
+
+```sh
+node native/dag/__tests__/unit.mjs --emit > .tmp/unit.candidate
+diff -u native/dag/__tests__/unit.golden .tmp/unit.candidate
+exe="$root/release/anatomia_anchor"
+"$exe" sample.cpp --list < sample.cpp
+"$exe" sample.cpp --find f < sample.cpp
+"$exe" sample.cpp --qualified N::C::f < sample.cpp
+"$exe" sample.cpp --select N::C::f < sample.cpp
+```
+
+overloads の例では順に 6 件、3 件、2 件、曖昧エラー。--list と各検索は ID を
+1 行 1 件出力し、該当なしなら空出力で終了 0。--select の未知・曖昧は終了 1、
+stderr に理由を出力し stdout は空。単一関数モードも複数定義なら引き続き終了 1。
