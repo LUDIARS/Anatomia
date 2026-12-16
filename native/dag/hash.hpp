@@ -5,7 +5,9 @@
 #include <string_view>
 
 namespace anatomia::dag {
-enum class HashError { digest_failed };
+enum class HashError { digest_failed, missing_anchor, missing_file_hash, invalid_hex };
+
+[[nodiscard]] std::expected<std::string, HashError> sha256_hex(std::string_view bytes);
 
 struct Anchors {
     std::string structural_hash;

@@ -18,21 +18,27 @@ std::string normalize_slashes(std::string path) {
 }
 }
 
-std::expected<std::string, HashError> hash_function(std::string_view bytes) {
+std::expected<std::string, HashError> sha256_hex(std::string_view bytes) {
     std::array<unsigned char, SHA256_DIGEST_LENGTH> digest{};
     std::size_t length{};
     if (EVP_Q_digest(nullptr, "SHA256", nullptr, bytes.data(), bytes.size(),
                      digest.data(), &length) != 1 || length != digest.size()) {
         return std::unexpected(HashError::digest_failed);
     }
-    constexpr std::size_t anchor_bytes = 8;
     constexpr char hex[] = "0123456789abcdef";
     std::string result;
-    result.reserve(2 * anchor_bytes);
-    for (std::size_t i = 0; i < anchor_bytes; ++i) {
+    result.reserve(2 * digest.size());
+    for (std::size_t i = 0; i < digest.size(); ++i) {
         result += hex[digest[i] >> 4];
         result += hex[digest[i] & 0xf];
     }
+    return result;
+}
+
+std::expected<std::string, HashError> hash_function(std::string_view bytes) {
+    auto result = sha256_hex(bytes);
+    constexpr std::size_t anchor_hex_chars = 16;
+    if (result) result->resize(anchor_hex_chars);
     return result;
 }
 

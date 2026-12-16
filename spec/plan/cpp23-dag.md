@@ -14,14 +14,14 @@ tags: [dag, cpp23, compatibility]
 [実装タスク](../tasks/cpp23-dag.md) と [現行 DAG](../data/merkle-dag.md) を参照。
 生成前の supply と生成後の verify は、解析・仕様リンク・キャッシュで同じ関数を
 参照できることに依存する。まず ID の完全一致を確かめられる純粋な計算を分離する。
-今回の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
+段階 1・2 の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
 
 ## 対応表と完了条件
 
 | 段階 | 現行の責務 | C++ の境界と完了条件 |
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
-| 2 planned | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
+| 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
 | 3 planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
@@ -55,4 +55,20 @@ C++ ソースの code-check は既存基盤。これらの置換、Redis、LLM�
 全段階の互換差分ゼロ、実測上の利点、対象 OS の依存配布確認、登録テスト・情報漏洩・
 Revisor 審査の通過後に限り、別途承認した範囲で切替を行う。
 ID 不一致、例外、遅延悪化、キャッシュ不整合で選択を解除し、当該解析全体を Node で再実行。
-比較用ストアは隔離し既存スナップショットを保持。段階 1 はビルドを止めるだけで復旧できる。
+比較用ストアは隔離し既存スナップショットを保持。段階 1・2 はビルドを止めるだけで復旧できる。
+
+## 段階 2 の契約
+
+main 620406f と段階 1 の 3073d84 で src/dag/merkle.ts は同一。
+native/dag/merkle.hpp の file_hash は関数 ID、repo_hash は File の全桁 hash を受け取る。
+戻り値は計算した hash のみ。Node が保持する path、functions、types、files は複製しない。
+パスの正規化は段階 1 で済ませ、metadata は集約しない。
+
+- 正規入力は順に 16 桁と 64 桁。既存の短縮テスト値も含め、空でない小文字 hex を受理する。
+  nullopt は missing_anchor / missing_file_hash。Node が実行時に通す空文字、大文字、
+  非 hex は C++ で invalid_hex とする。呼出し側で ID を補正しない。
+- 子の参照をコピーして昇順ソート。重複は保持し、要素間だけに LF を挿入する。
+  元の順序は変更しない。空集合は空 byte 列の SHA-256。成功は小文字 hex 64 桁。
+  既存の hash_function は同じ sha256_hex の先頭 16 桁を使う。EVP 失敗は digest_failed。
+- 比較に不一致があれば次段階へ切り替えず、固定値の出典と子 ID の差を確認する。
+  Node への接続、ストア更新、実行経路切替は行わない。
