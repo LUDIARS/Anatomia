@@ -1,0 +1,58 @@
+---
+title: Anatomia — C++23 への段階移植
+type: plan
+status: planned
+service: anatomia
+domain: tooling
+updated: 2026-12-16
+tags: [dag, cpp23, compatibility]
+---
+
+# 決定的な解析結果を保ったまま DAG から移植する
+
+基準は main 620406f9594abff511be297022c77a56921372cf。
+[実装タスク](../tasks/cpp23-dag.md) と [現行 DAG](../data/merkle-dag.md) を参照。
+生成前の supply と生成後の verify は、解析・仕様リンク・キャッシュで同じ関数を
+参照できることに依存する。まず ID の完全一致を確かめられる純粋な計算を分離する。
+今回の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
+
+## 対応表と完了条件
+
+| 段階 | 現行の責務 | C++ の境界と完了条件 |
+|---|---|---|
+| 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
+| 2 planned | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
+| 3 planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
+
+## 段階 1 の契約
+
+- 前提は Node で UTF-8 に変換済みの byte 列。空列、NUL、改行を保持し Unicode 正規化はしない。
+  bodyAst の生存検査、normalize、normalizeSignatureShape、locationScope が nullish の場合の
+  sourceRange.filePath 選択、FunctionNode の更新は Node に残す。解析時は repo 相対パスを渡す。
+- H(x) は SHA-256 の先頭 8 byte を小文字 hex 16 桁にしたもの。
+  s = body + `|sig|` + signature とし、structural_hash = H(s)、
+  id = H(s + `|file|` + scope)。scope は逆斜線を / にし、単独 / は保持、
+  それ以外は先頭 ./ を一度除去して末尾 / をすべて除去。内部 // や .. は保持する。
+- 事後条件は 2 値とも生成、または EVP 失敗・長さ異常時に std::unexpected(HashError::digest_failed)。
+  部分結果や代替 ID を返さない。メモリ確保例外は呼出し境界で扱う。入力を変更せず I/O なし。
+  64 bit の衝突可能性は現行と同じ。認証や改ざん検出に転用しない。
+- C++23 の std::expected と型、長さ検査、Release でも動く契約テストを使用。
+  augur.contracts.json の observe 契約や src/contracts の .hpp 登録検査はそのまま維持する。
+
+## 依存と対象外
+
+CMake 3.22+、C++23（std::expected 対応）、OpenSSL 3 libcrypto の EVP を使用し、
+暗号実装の自作を避ける。BUILD_TESTING=OFF なら Node は不要。
+比較には Node 22.12+（one-shot の engines）、lockfile、固定 submodule と dist が必要。
+既存の Kuzu ネイティブバインディング、web-tree-sitter / tree-sitter-wasms、
+C++ ソースの code-check は既存基盤。これらの置換、Redis、LLM、Web、MCP、
+動的トレース、外部サービス、永続スキーマの変更は今回対象外。
+
+## planned 切替と復旧
+
+初期は Node のみが結果を返し保存する。比較側は読み取り専用で入力本文をログに残さない。
+全段階の互換差分ゼロ、実測上の利点、対象 OS の依存配布確認、登録テスト・情報漏洩・
+Revisor 審査の通過後に限り、別途承認した範囲で切替を行う。
+ID 不一致、例外、遅延悪化、キャッシュ不整合で選択を解除し、当該解析全体を Node で再実行。
+比較用ストアは隔離し既存スナップショットを保持。段階 1 はビルドを止めるだけで復旧できる。
