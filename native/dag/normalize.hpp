@@ -1,0 +1,33 @@
+#pragma once
+
+#include <expected>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace anatomia::dag {
+// Projection of a parser-owned tree. Preserve child order and UTF-8 leaf text,
+// including the complete string_literal. Positions are deliberately absent.
+struct AstNode {
+    std::string type;
+    bool named{};
+    bool extra{};
+    std::string text;
+    std::vector<AstNode> children;
+};
+
+inline constexpr std::string_view cpp_grammar_sha256 =
+    "f6afdf53bfd6de76557bb7edb624a3a3869e14d9a83b78433f93617ecee42527";
+
+struct FunctionAst {
+    std::string_view language;
+    std::string_view grammar;
+    bool has_error; // translation_unit.hasError, including missing tokens
+    const AstNode* parameters;
+    const AstNode* body;
+};
+
+enum class NormalizeError { grammar, syntax, no_body, unsupported, depth };
+
+[[nodiscard]] std::expected<std::string, NormalizeError> normalize_body(const FunctionAst& fn);
+}

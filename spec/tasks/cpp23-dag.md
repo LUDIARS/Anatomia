@@ -4,7 +4,8 @@
 
 - [x] 1. 正規化済み入力のハッシュと 2 種の ID を実装。Node の公開入口で照合する。
 - [x] 2. File / Repo Merkle 集約と固定値、Node 照合、隔離実行を追加する。
-- [ ] 3. 正規化と抽出を順に照合し、文法版と AST 寿命を固定する。
+- [x] 3a. C++ の空本体と単純な return を固定 AST で照合する。
+- [ ] 3b. 宣言と変数の正規化、署名、他言語、抽出と AST 寿命を検証する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -63,5 +64,22 @@ for mode in release address undefined; do
 done
 ```
 
-次工程は段階 3 の AST 正規化比較。提出は正式な Revisor の local PR 経由に限定し、
+次工程は段階 3b の宣言・変数の正規化比較。提出は正式な Revisor の local PR 経由に限定し、
 登録テスト、情報漏洩、Anatomia、セキュリティの判定を確認する。旧 Harness の notice は除外する。
+
+## 段階 3a の再現手順
+
+段階 2 と同じ CTest 構成を使う。既定の dag.normalize_oracle は既存の WASM と
+dist でソースを解析し、文法 SHA-256、位置、Node の正規化文字列、署名、ID、
+投影を固定値と比較する。手動再確認は作業コピーで次の通り。
+
+```sh
+node native/dag/__tests__/normalize.mjs --emit > .tmp/normalize.candidate
+diff -u native/dag/__tests__/normalize.golden .tmp/normalize.candidate
+```
+
+dag.normalize は Node なしでも同じ固定値を読み、成功 14 件で本文と ID を検査する。
+空ソース 1、構文誤り 2、対応外 4、深さ超過 1 は C++ の明示エラーを検査する。
+回復木と対象外の Node 出力は比較資料として保持し、成功互換に含めない。
+各行の言語・文法を変えた拒否も検査する。固定値はテスト専用の 1 行 1 ケース形式で、
+制御文字のある葉を含めない。更新は文法・契約差分をレビューした場合のみ行う。
