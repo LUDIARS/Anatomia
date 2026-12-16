@@ -36,3 +36,12 @@ if(BUILD_TESTING)
     add_test(NAME dag.source_${suite} COMMAND source_test "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__" "${suite}")
   endforeach()
 endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_executable(anatomia_repo dag/repo_main.cpp)
+  target_link_libraries(anatomia_repo PRIVATE anatomia_source)
+  if(BUILD_TESTING)
+    add_test(NAME dag.repo COMMAND "${CMAKE_COMMAND}" -Dexe=$<TARGET_FILE:anatomia_repo>
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/repo.cmake")
+  endif()
+endif()
