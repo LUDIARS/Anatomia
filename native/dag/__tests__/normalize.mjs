@@ -1,5 +1,6 @@
 // Freeze parser projections and raw Node results, including recovery trees.
 // The fourth column is the native subset policy, never an oracle substitution.
+import { project } from "./projection.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -61,14 +62,6 @@ const cases = [
   ["operator", "int f(){return 3*4;}", "unsupported"],
 ];
 
-// One record per line. Only leaves require text. Literal contents are opaque.
-function project(node) {
-  const children = node.type === "string_literal" ? [] : node.children.filter(Boolean);
-  const text = children.length ? "" : node.text;
-  assert(!/[\x00-\x1f]/.test(text));
-  return [node.type, +node.isNamed, +node.isExtra, JSON.stringify(text),
-    children.length, ...children.flatMap(project)];
-}
 const lines = [checksum];
 const outputs = new Map();
 for (const [name, source, policy = "ok"] of cases) {

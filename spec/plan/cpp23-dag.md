@@ -14,7 +14,7 @@ tags: [dag, cpp23, compatibility]
 [実装タスク](../tasks/cpp23-dag.md) と [現行 DAG](../data/merkle-dag.md) を参照。
 生成前の supply と生成後の verify は、解析・仕様リンク・キャッシュで同じ関数を
 参照できることに依存する。まず ID の完全一致を確かめられる純粋な計算を分離する。
-段階 1・2・3a・3b の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
+段階 1・2・3a・3b・3c の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
 
 ## 対応表と完了条件
 
@@ -22,7 +22,7 @@ tags: [dag, cpp23, compatibility]
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
 | 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
-| 3a・3b 一部実装・3c planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 3a・3b・3c 一部実装・3d planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
 ## 段階 1 の契約
@@ -55,7 +55,7 @@ C++ ソースの code-check は既存基盤。これらの置換、Redis、LLM�
 全段階の互換差分ゼロ、実測上の利点、対象 OS の依存配布確認、登録テスト・情報漏洩・
 Revisor 審査の通過後に限り、別途承認した範囲で切替を行う。
 ID 不一致、例外、遅延悪化、キャッシュ不整合で選択を解除し、当該解析全体を Node で再実行。
-比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a・3b はビルドを止めるだけで復旧できる。
+比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a・3b・3c はビルドを止めるだけで復旧できる。
 
 ## 段階 2 の契約
 
@@ -121,4 +121,27 @@ $v1 になる。これは互換のために保存する挙動であり、C++ の
 結果としては使えない。内側だけ別名に変えると ID が変わり得る。
 意味解析が必要な場合は ID・キャッシュ互換性を別途検討する。
 
-署名生成、ソースからの単独パースと抽出、他言語、永続化と切替は引き続き対象外。
+3b 時点では署名生成、ソースからの単独パースと抽出、他言語、永続化と切替は引き続き対象外。
+
+## 段階 3c の契約 — 翻訳単位直下の自由関数
+
+基準は 620406f の src/dag/normalize.ts にある normalizeSignatureShape。
+native/dag/signature.hpp の normalize_function は、同じ function_definition の投影から
+署名と本文を一緒に返す。Node で作った署名は試験の期待値だけに使う。
+親の種類は投影前の木から取得し、translation_unit 直下だけを扱う。親不明時に空の
+スコープを仮定しない。言語と文法 SHA-256、構文エラーは 3a の条件を引き継ぐ。
+
+- 戻り型は primitive_type、関数名は単純な identifier。static と inline は各 1 回まで。
+  入力順を保存する。後置は引数なしの noexcept だけを認める。
+- 引数は空、または primitive_type と一意の名前を持つ値引数。前置 const を許す。
+  ast.hpp の bindings で本文と署名の番号付けを共有し、宣言順の $p0、$p1 に置き換える。
+  関数名、型、引数の個数・型順、修飾子とその順番、匿名トークンを残す。
+- コメントと書式、引数の改名だけなら署名も ID も同一。本文の変更は署名から除外し、
+  正規化本文が異なれば Anchor ID に反映する。正規化結果は C++ の型同一性の判定には使わない。
+- 名前空間・メソッド、テンプレート、ポインタ・参照、無名・重複・既定引数、
+  条件付き noexcept、後置戻り型などは unsupported。関数がない場合は no_body、
+  回復木は syntax。本文が 3a・3b の範囲外なら署名だけの部分結果も返さない。
+  信頼境界は固定パーサーからの AST。型検査や任意の偽造ノードの妥当性判定は行わない。
+
+3d ではスコープの伝搬と参照・ポインタ宣言子を別契約で検証する。
+C++ 単独での構文解析・関数抽出、他言語、Node 経路の切替とキャッシュ書込みは未実装。

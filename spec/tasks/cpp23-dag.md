@@ -6,7 +6,8 @@
 - [x] 2. File / Repo Merkle 集約と固定値、Node 照合、隔離実行を追加する。
 - [x] 3a. C++ の空本体と単純な return を固定 AST で照合する。
 - [x] 3b. 単純宣言、関数全体の名前表、入れ子ブロックの互換性を検証する。
-- [ ] 3c. 署名と他言語、単独パース・抽出と AST 寿命を個別に検証する。
+- [x] 3c. 翻訳単位直下の単純な自由関数の署名と本文をまとめて照合する。
+- [ ] 3d. スコープと宣言子を拡張し、他言語、単独パース・抽出と AST 寿命を個別に検証する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -65,7 +66,7 @@ for mode in release address undefined; do
 done
 ```
 
-次工程は段階 3c の署名比較。提出は正式な Revisor の local PR 経由に限定し、
+次工程は段階 3d のスコープ・宣言子比較。提出は正式な Revisor の local PR 経由に限定し、
 登録テスト、情報漏洩、Anatomia、セキュリティの判定を確認する。旧 Harness の notice は除外する。
 
 ## 段階 3a・3b の再現手順
@@ -92,3 +93,19 @@ normalize.mjs で名前変更の同値 3 組、構造・名前の衝突・宣言
 C++ の dag.normalize は全行の結果を独立に検査する。CLI での照合には
 一時ディレクトリの sample.cpp に shadowParam のソースだけを保存し、
 `node bin/anatomia.mjs find f --repo <dir> --json` の唯一の hit と照合する。
+
+## 段階 3c の再現手順
+
+段階 2 の CTest 構成を使う。dag.signature_oracle が固定文法と dist の実関数で
+署名と本文、ID、AST 投影を再生成し照合する。固定値は読み取り専用で扱う。
+
+```sh
+node native/dag/__tests__/signature.mjs --emit > .tmp/signature.candidate
+diff -u native/dag/__tests__/signature.golden .tmp/signature.candidate
+```
+
+dag.signature では 16 件の署名、本文、Anchor ID を照合する。残る 12 件は
+unsupported 10、no_body 1、syntax 1 を区別する。成功入力で親や文法を未知にした場合も
+拒否する。Node なしの Release、ASan、UBSan では本試験と既存の dag.contract、
+dag.merkle、dag.normalize を実行する。旧 CLI では both のソースだけを sample.cpp に保存し
+`node bin/anatomia.mjs find f --repo <dir> --json` の単一 hit を照合する。

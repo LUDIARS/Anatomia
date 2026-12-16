@@ -1,57 +1,18 @@
 #include "normalize.hpp"
 
-#include <algorithm>
-#include <optional>
+#include "ast.hpp"
 #include <map>
 
 namespace anatomia::dag {
 namespace {
 using Result = std::expected<std::string, NormalizeError>;
-using Parameters = std::vector<std::string_view>;
 constexpr auto unsupported = std::unexpected(NormalizeError::unsupported);
 constexpr unsigned max_expression_depth = 64;
 constexpr unsigned max_block_depth = 64;
 using Names = std::map<std::string_view, std::string>;
 using Status = std::expected<void, NormalizeError>;
 
-bool named(const AstNode& node, std::string_view type) {
-    return node.named && !node.extra && node.type == type;
-}
-
-bool token(const AstNode& node, std::string_view text) {
-    return !node.named && !node.extra && node.children.empty() &&
-           node.type == text && node.text == text;
-}
-
-std::vector<const AstNode*> significant(const AstNode& node) {
-    std::vector<const AstNode*> result;
-    for (const auto& child : node.children) {
-        if (child.type != "comment") result.push_back(&child);
-    }
-    return result;
-}
-
-std::optional<Parameters> bindings(const AstNode& list) {
-    if (!named(list, "parameter_list")) return std::nullopt;
-    const auto nodes = significant(list);
-    if (nodes.size() < 2 || !token(*nodes.front(), "(") || !token(*nodes.back(), ")")) {
-        return std::nullopt;
-    }
-    Parameters names;
-    if (nodes.size() > 2 && nodes.size() % 2 == 0) return std::nullopt;
-    for (std::size_t i = 1; i < nodes.size() - 1; i += 2) {
-        if (i > 1 && !token(*nodes[i - 1], ",")) return std::nullopt;
-        if (!named(*nodes[i], "parameter_declaration")) return std::nullopt;
-        const auto p = significant(*nodes[i]);
-        if (p.size() != 2 || !named(*p[0], "primitive_type") || !named(*p[1], "identifier") ||
-            p[0]->text.empty() || p[1]->text.empty() || !p[0]->children.empty() ||
-            !p[1]->children.empty() || std::ranges::find(names, p[1]->text) != names.end()) {
-            return std::nullopt;
-        }
-        names.push_back(p[1]->text);
-    }
-    return names;
-}
+using namespace detail;
 
 // Match collectLocalNames: first spelling wins across the whole function.
 // Inspect only direct declarators, never identifiers inside initializers.
@@ -180,7 +141,7 @@ Result normalize_body(const FunctionAst& fn) {
     if (auto ok = collect_block(*fn.body, names, 1); !ok) return std::unexpected(ok.error());
     // Node resolves locals before parameters even outside a shadowing block.
     for (std::size_t i = 0; i < params->size(); ++i) {
-        names.try_emplace((*params)[i], "$p" + std::to_string(i));
+        names.try_emplace((*params)[i].name, "$p" + std::to_string(i));
     }
     return emit_block(*fn.body, names);
 }
