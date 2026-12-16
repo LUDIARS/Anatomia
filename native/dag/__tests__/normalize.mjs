@@ -58,7 +58,7 @@ const cases = [
   ["initCall", "int f(){int x=g();return x;}", "unsupported"],
   ["qualifier", "int f(){const int x=1;return x;}", "unsupported"],
   ["call", "int f(){return g();}", "unsupported"],
-  ["pointer", "int f(int *p){return 0;}", "unsupported"],
+  ["pointer", "int f(int *p){return 0;}"],
   ["operator", "int f(){return 3*4;}", "unsupported"],
 ];
 

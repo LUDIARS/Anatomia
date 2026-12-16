@@ -31,10 +31,43 @@ inline bool leaf(const AstNode& node, std::string_view kind) {
            node.text.find_first_of(" \t\r\n\v\f") == std::string::npos;
 }
 
+enum class Layer { pointer, const_pointer, lvalue, rvalue };
+
+struct Declarator {
+    const AstNode* terminal;
+    std::vector<Layer> layers;
+};
+
+// Tree-sitter wraps the identifier (or function_declarator) from outside in.
+// Accept up to two layers, with a reference only as the final layer.
+inline std::optional<Declarator> unwrap(const AstNode& root) {
+    Declarator result{&root, {}};
+    constexpr std::size_t max_layers = 2;
+    while (named(*result.terminal, "pointer_declarator") ||
+           named(*result.terminal, "reference_declarator")) {
+        if (result.layers.size() == max_layers) return std::nullopt;
+        const auto parts = significant(*result.terminal);
+        if (named(*result.terminal, "reference_declarator")) {
+            if (parts.size() != 2) return std::nullopt;
+            if (token(*parts[0], "&")) result.layers.push_back(Layer::lvalue);
+            else if (token(*parts[0], "&&")) result.layers.push_back(Layer::rvalue);
+            else return std::nullopt;
+            result.terminal = parts.back();
+            break;
+        }
+        if (parts.size() < 2 || parts.size() > 3 || !token(*parts[0], "*")) return std::nullopt;
+        if (parts.size() == 3 && !keyword(*parts[1], "type_qualifier", "const")) return std::nullopt;
+        result.layers.push_back(parts.size() == 3 ? Layer::const_pointer : Layer::pointer);
+        result.terminal = parts.back();
+    }
+    return result;
+}
+
 struct Parameter {
     std::string_view type;
     std::string_view name;
     bool is_const;
+    std::vector<Layer> layers;
 };
 
 // Body and signature must assign identical slots to the same parameter list.
@@ -53,12 +86,14 @@ inline std::optional<std::vector<Parameter>> bindings(const AstNode& list) {
         const bool qualified = p.size() == 3 && keyword(*p.front(), "type_qualifier", "const");
         if (p.size() != 2 && !qualified) return std::nullopt;
         const auto& type = *p[p.size() - 2];
-        const auto& id = *p.back();
+        const auto decl = unwrap(*p.back());
+        if (!decl) return std::nullopt;
+        const auto& id = *decl->terminal;
         if (!leaf(type, "primitive_type") || type.text == "void" || !leaf(id, "identifier") ||
             std::ranges::find(params, id.text, &Parameter::name) != params.end()) {
             return std::nullopt;
         }
-        params.push_back({type.text, id.text, qualified});
+        params.push_back({type.text, id.text, qualified, decl->layers});
     }
     return params;
 }

@@ -25,16 +25,42 @@ const cases = [
   ["noexcept", "int f(int a,bool b) noexcept {return a;}"],
   ["both", "static inline int f(const int a,bool b) noexcept {int x=a;return x;}"],
   ["bothReversed", "inline static int f(const int a,bool b) noexcept {int x=a;return x;}"],
-  ["scope", "namespace N { int f(int a,bool b){return a;} }", "unsupported"],
-  ["method", "struct A { int f() const {return 0;} };", "unsupported"],
-  ["pointer", "int f(int *a){return 0;}", "unsupported"],
-  ["ref", "int f(int& a){return a;}", "unsupported"],
+  ["scope", "namespace N { int f(int a,bool b){return a;} }"],
+  ["method", "struct A { int f() const {return 0;} };"],
+  ["pointer", "int f(int *a){return 0;}"],
+  ["ref", "int f(int& a){return a;}"],
   ["unnamed", "int f(int){return 0;}", "unsupported"],
   ["default", "int f(int a=1){return a;}", "unsupported"],
   ["duplicate", "int f(int a,int a){return a;}", "unsupported"],
   ["template", "template<class T> int f(T a){return 0;}", "unsupported"],
   ["conditional", "int f() noexcept(false){return 1;}", "unsupported"],
   ["trailing", "auto f() -> int {return 1;}", "unsupported"],
+  ["nested", "namespace X {namespace N {class A {public: int f(const int& a,int *const b) const & noexcept {return a;} };}}"],
+  ["renamed", "namespace X {namespace N {class A {public: int f(const int& x,int *const y) const & noexcept {return x;} };}}"],
+  ["reordered", "namespace N {namespace X {class A {public: int f(const int& a,int *const b) const & noexcept {return a;} };}}"],
+  ["className", "namespace X {namespace N {class B {public: int f(const int& a,int *const b) const & noexcept {return a;} };}}"],
+  ["innerClass", "struct X {class N {int f(){return 0;} };};"],
+  ["mutableMethod", "struct A {int f(){return 0;} };"],
+  ["rvalueMethod", "struct A {int f() const && {return 0;} };"],
+  ["rvalue", "int f(int&& a){return 0;}"],
+  ["charPtr", "int f(char *a){return 0;}"],
+  ["constPointer", "int f(int *const a){return 0;}"],
+  ["constTarget", "int f(const int *a){return 0;}"],
+  ["doublePointer", "int f(int **a){return 0;}"],
+  ["pointerRef", "int f(int *&a){return 0;}"],
+  ["mixed", "int f(int *a,int &b){return 0;}"],
+  ["mixedSwap", "int f(int &a,int *b){return 0;}"],
+  ["ptrReturn", "int *f(int *a){return a;}"],
+  ["refReturn", "const int &f(const int &a){return a;}"],
+  ["plainReturn", "int f(const int &a){return a;}"],
+  ["tooDeep", "int f(int ***a){return 0;}", "unsupported"],
+  ["anonymous", "namespace {int f(){return 0;}}", "unsupported"],
+  ["compact", "namespace A::B {int f(){return 0;}}", "unsupported"],
+  ["qualified", "int A::f(){return 0;}", "unsupported"],
+  ["functionPointer", "int f(int (*g)(int)){return 0;}", "unsupported"],
+  ["arrayRef", "int f(int (&a)[3]){return 0;}", "unsupported"],
+  ["volatilePointer", "int f(int *volatile a){return 0;}", "unsupported"],
+  ["unnamedRef", "int f(int&){return 0;}", "unsupported"],
   ["prototype", "int f(int a);", "no_body"],
   ["missing", "int f(int a,){return a;}", "syntax"],
 ];
@@ -55,9 +81,14 @@ for (const [key, source, policy = "ok"] of cases) {
     const signature = body ? normalizeSignatureShape(body) : "";
     const id = body ? assignAnchorId(fn, normalized, "sample.cpp") : "";
     results.set(key, { signature, id });
+    const ancestors = [];
+    for (let node = owner?.parent?.parent; node; node = node.parent) {
+      const field = node.childForFieldName("name");
+      ancestors.push([node.type, field?.type ?? "-", JSON.stringify(field?.text ?? "")]);
+    }
     lines.push([key, policy, +tree.rootNode.hasError, owner?.parent?.type ?? "-",
       JSON.stringify(signature), JSON.stringify(normalized), JSON.stringify(id),
-      ...(owner ? project(owner) : [])].join(" "));
+      ...(owner ? project(owner) : []), ...(ancestors.length ? [ancestors.length, ...ancestors.flat()] : [])].join(" "));
   } finally {
     tree.delete();
   }
@@ -72,6 +103,16 @@ for (const key of ["name", "result", "type", "order", "arity", "constant",
   assert.notEqual(results.get(key).id, base.id, key);
 }
 assert.notEqual(results.get("both").signature, results.get("bothReversed").signature);
+assert.deepEqual(results.get("nested"), results.get("renamed"));
+for (const [a, b] of [
+  ["nested", "reordered"], ["nested", "className"], ["method", "mutableMethod"],
+  ["method", "rvalueMethod"], ["ref", "rvalue"], ["ref", "pointer"],
+  ["pointer", "charPtr"], ["pointer", "constTarget"], ["constTarget", "constPointer"],
+  ["doublePointer", "pointerRef"], ["mixed", "mixedSwap"], ["plainReturn", "refReturn"],
+]) {
+  assert.notEqual(results.get(a).signature, results.get(b).signature, a);
+  assert.notEqual(results.get(a).id, results.get(b).id, a);
+}
 const data = lines.join("\n") + "\n";
 if (process.argv[2] === "--emit") process.stdout.write(data);
 else assert.equal(data, readFileSync(new URL("signature.golden", import.meta.url), "utf8"));

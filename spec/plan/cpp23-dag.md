@@ -14,7 +14,7 @@ tags: [dag, cpp23, compatibility]
 [実装タスク](../tasks/cpp23-dag.md) と [現行 DAG](../data/merkle-dag.md) を参照。
 生成前の supply と生成後の verify は、解析・仕様リンク・キャッシュで同じ関数を
 参照できることに依存する。まず ID の完全一致を確かめられる純粋な計算を分離する。
-段階 1・2・3a・3b・3c の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
+段階 1・2・3a・3b・3c・3d の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
 
 ## 対応表と完了条件
 
@@ -22,7 +22,7 @@ tags: [dag, cpp23, compatibility]
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
 | 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
-| 3a・3b・3c 一部実装・3d planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 3a〜3d 一部実装 | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
 ## 段階 1 の契約
@@ -55,7 +55,7 @@ C++ ソースの code-check は既存基盤。これらの置換、Redis、LLM�
 全段階の互換差分ゼロ、実測上の利点、対象 OS の依存配布確認、登録テスト・情報漏洩・
 Revisor 審査の通過後に限り、別途承認した範囲で切替を行う。
 ID 不一致、例外、遅延悪化、キャッシュ不整合で選択を解除し、当該解析全体を Node で再実行。
-比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a・3b・3c はビルドを止めるだけで復旧できる。
+比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a・3b・3c・3d はビルドを止めるだけで復旧できる。
 
 ## 段階 2 の契約
 
@@ -143,5 +143,29 @@ native/dag/signature.hpp の normalize_function は、同じ function_definition
   回復木は syntax。本文が 3a・3b の範囲外なら署名だけの部分結果も返さない。
   信頼境界は固定パーサーからの AST。型検査や任意の偽造ノードの妥当性判定は行わない。
 
-3d ではスコープの伝搬と参照・ポインタ宣言子を別契約で検証する。
+3d で追加した構文と拒否条件は次節に示す。
 C++ 単独での構文解析・関数抽出、他言語、Node 経路の切替とキャッシュ書込みは未実装。
+
+## 段階 3d の契約 — 名前付きスコープと宣言子
+
+基準は 620406f の enclosingScope、findBoundIdentifierNode、emitSignatureDeclaration。
+3c の翻訳単位直下の入力に加え、名前空間内の自由関数と class / struct 内の
+メソッド定義を扱う。入力は既存 Tree-sitter の AST 投影。DefinitionAst の parent_kind
+は定義の直上、ancestors はその親から translation_unit までを順に借用する。各要素は
+ノード種別、name フィールドの種別と原文を持つ。フィールドがなければ後二者は空文字。
+
+- declaration_list と名前付き namespace_definition、field_declaration_list と
+  class_specifier / struct_specifier の対応を検証し、名前を外側から :: で結合する。
+  入れ子クラスと外側の field_declaration_list の間に限り field_declaration が必須。
+  メソッド名は field_identifier。非 static メソッドは後置 const、& または &&、
+  noexcept をこの順で任意に受理する。
+- 引数と戻り値は primitive_type を基に、前置 const とポインタ・参照の層を保持。
+  最大 2 層で、各 * 直後の const はその層に属する。参照 & / && は末端の 1 層のみ。
+  identifier 末端の名前だけを引数番号に変換し、本文の名前表も同じ宣言子から作る。
+  関数の戻り値側は function_declarator が末端。層の順序と型、修飾位置を保存する。
+- 経路欠落、匿名名前空間、単一ノードの namespace A::B、クラス外の A::f、
+  テンプレート、関数ポインタ、配列参照、3 層以上、volatile、無名参照は unsupported。
+  Node が文字列を返す場合も、C++ では情報を落として代替 ID を作らない。
+  ローカル変数のポインタ宣言はこの拡張に含まない。
+- C++ 単独パース・抽出、他言語、型検査は未実装かつ今回の試験対象外。
+  既存の Node 解析経路と保存先は不変。次は限定名の扱いと文法依存の境界を個別に検証する。

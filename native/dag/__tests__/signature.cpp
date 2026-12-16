@@ -23,13 +23,41 @@ void verify(std::istream& in) {
               >> std::quoted(body) >> std::quoted(anchor))) throw std::runtime_error("record");
         AstNode owner;
         if (parent != "-") owner = fixture::read_node(record);
+        std::vector<Ancestor> ancestors;
+        if (!(record >> std::ws).eof()) {
+            unsigned size{};
+            if (!(record >> size) || size > 128) throw std::runtime_error("path length");
+            ancestors.resize(size);
+            for (auto& node : ancestors) {
+                if (!(record >> node.kind >> node.name_kind >> std::quoted(node.name))) {
+                    throw std::runtime_error("path record");
+                }
+                if (node.name_kind == "-") node.name_kind.clear();
+            }
+        }
         if (!(record >> std::ws).eof()) throw std::runtime_error("extra fields");
-        DefinitionAst input{"cpp", checksum, error, parent, parent == "-" ? nullptr : &owner};
+        DefinitionAst input{"cpp", checksum, error, parent, parent == "-" ? nullptr : &owner, ancestors};
         const auto result = normalize_function(input);
         if (policy == "ok") {
             if (!result || result->signature != signature || result->body != body ||
                 make_anchors(result->body, result->signature, "sample.cpp").value().id != anchor) {
                 throw std::runtime_error(name);
+            }
+            if (!ancestors.empty()) {
+                auto truncated = input;
+                truncated.ancestors = input.ancestors.first(ancestors.size() - 1);
+                if (normalize_function(truncated) != std::unexpected(NormalizeError::unsupported)) {
+                    throw std::runtime_error("incomplete ancestry");
+                }
+            }
+            if (name == "innerClass") {
+                auto missing_field = ancestors;
+                missing_field.erase(missing_field.begin() + 1);
+                auto incomplete = input;
+                incomplete.ancestors = missing_field;
+                if (normalize_function(incomplete) != std::unexpected(NormalizeError::unsupported)) {
+                    throw std::runtime_error("missing field_declaration");
+                }
             }
             input.parent_kind = "";
             if (normalize_function(input) != std::unexpected(NormalizeError::unsupported)) {
@@ -48,7 +76,7 @@ void verify(std::istream& in) {
         std::cout << "PASS " << name << " " << policy << '\n';
         ++count;
     }
-    if (count != 28 || in.bad()) throw std::runtime_error("incomplete fixture");
+    if (count != 54 || in.bad()) throw std::runtime_error("incomplete fixture");
 }
 }
 
