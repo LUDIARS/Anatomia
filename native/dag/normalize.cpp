@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <map>
 
 namespace anatomia::dag {
 namespace {
@@ -9,6 +10,9 @@ using Result = std::expected<std::string, NormalizeError>;
 using Parameters = std::vector<std::string_view>;
 constexpr auto unsupported = std::unexpected(NormalizeError::unsupported);
 constexpr unsigned max_expression_depth = 64;
+constexpr unsigned max_block_depth = 64;
+using Names = std::map<std::string_view, std::string>;
+using Status = std::expected<void, NormalizeError>;
 
 bool named(const AstNode& node, std::string_view type) {
     return node.named && !node.extra && node.type == type;
@@ -49,13 +53,56 @@ std::optional<Parameters> bindings(const AstNode& list) {
     return names;
 }
 
-Result expression(const AstNode& node, const Parameters& names, unsigned depth) {
+// Match collectLocalNames: first spelling wins across the whole function.
+// Inspect only direct declarators, never identifiers inside initializers.
+Status collect_declaration(const AstNode& node, Names& names) {
+    const auto items = significant(node);
+    if (items.size() < 3 || items.size() % 2 == 0 ||
+        !named(*items.front(), "primitive_type") || items.front()->text.empty() ||
+        !items.front()->children.empty() || !token(*items.back(), ";")) return unsupported;
+    for (std::size_t i = 1; i < items.size() - 1; i += 2) {
+        if (i > 1 && !token(*items[i - 1], ",")) return unsupported;
+        const AstNode* id = items[i];
+        if (named(*id, "init_declarator")) {
+            const auto init = significant(*id);
+            if (init.size() != 3 || !token(*init[1], "=")) return unsupported;
+            id = init.front();
+        }
+        if (!named(*id, "identifier") || !id->children.empty() || id->text.empty()) {
+            return unsupported;
+        }
+        names.try_emplace(id->text, "$v" + std::to_string(names.size()));
+    }
+    return {};
+}
+
+Status collect_block(const AstNode& node, Names& names, unsigned depth) {
+    if (depth > max_block_depth) return std::unexpected(NormalizeError::depth);
+    const auto items = significant(node);
+    if (items.size() < 2 || !token(*items.front(), "{") || !token(*items.back(), "}")) {
+        return unsupported;
+    }
+    for (std::size_t i = 1; i < items.size() - 1; ++i) {
+        const auto& child = *items[i];
+        if (named(child, "return_statement")) continue;
+        if (named(child, "declaration")) {
+            if (auto ok = collect_declaration(child, names); !ok) return ok;
+        } else if (named(child, "compound_statement")) {
+            if (auto ok = collect_block(child, names, depth + 1); !ok) return ok;
+        } else {
+            return unsupported;
+        }
+    }
+    return {};
+}
+
+Result expression(const AstNode& node, const Names& names, unsigned depth) {
     if (depth > max_expression_depth) return std::unexpected(NormalizeError::depth);
     if (node.children.empty() && !node.text.empty()) {
         if (named(node, "identifier")) {
-            const auto pos = std::ranges::find(names, node.text);
+            const auto pos = names.find(node.text);
             if (pos == names.end()) return "(id " + node.text + ")";
-            return "(id $p" + std::to_string(pos - names.begin()) + ")";
+            return "(id " + pos->second + ")";
         }
         if (named(node, "number_literal") || named(node, "string_literal")) {
             return "(lit " + node.text + ")";
@@ -72,6 +119,52 @@ Result expression(const AstNode& node, const Parameters& names, unsigned depth) 
     if (!right) return right;
     return "(binary_expression " + *left + " (t " + parts[1]->text + ") " + *right + ")";
 }
+
+// collect_block has validated the block depth, delimiters and binding shapes.
+Result emit_declaration(const AstNode& node, const Names& names) {
+    const auto items = significant(node);
+    std::string result = "(declaration (sym " + items.front()->text + ")";
+    for (std::size_t i = 1; i < items.size() - 1; i += 2) {
+        if (i > 1) result += " (t ,)";
+        if (named(*items[i], "identifier")) {
+            result += " (id " + names.at(items[i]->text) + ")";
+            continue;
+        }
+        const auto init = significant(*items[i]);
+        const auto value = expression(*init[2], names, 1);
+        if (!value) return value;
+        result += " (init_declarator (id " + names.at(init[0]->text) + ") (t =) " + *value + ")";
+    }
+    return result + " (t ;))";
+}
+
+Result emit_return(const AstNode& node, const Names& names) {
+    const auto stmt = significant(node);
+    if (stmt.size() < 2 || stmt.size() > 3 || !token(*stmt.front(), "return") ||
+        !token(*stmt.back(), ";")) return unsupported;
+    std::string result = "(return_statement (t return)";
+    if (stmt.size() == 3) {
+        auto value = expression(*stmt[1], names, 1);
+        if (!value) return value;
+        result += " " + *value;
+    }
+    return result + " (t ;))";
+}
+
+Result emit_block(const AstNode& node, const Names& names) {
+    const auto items = significant(node);
+    std::string result = "(compound_statement (t {)";
+    for (std::size_t i = 1; i < items.size() - 1; ++i) {
+        const auto& child = *items[i];
+        Result part = unsupported;
+        if (named(child, "compound_statement")) part = emit_block(child, names);
+        else if (named(child, "declaration")) part = emit_declaration(child, names);
+        else if (named(child, "return_statement")) part = emit_return(child, names);
+        if (!part) return part;
+        result += " " + *part;
+    }
+    return result + " (t }))";
+}
 }
 
 Result normalize_body(const FunctionAst& fn) {
@@ -81,22 +174,14 @@ Result normalize_body(const FunctionAst& fn) {
     if (fn.has_error) return std::unexpected(NormalizeError::syntax);
     if (!fn.body) return std::unexpected(NormalizeError::no_body);
     if (!fn.parameters || !named(*fn.body, "compound_statement")) return unsupported;
-    const auto names = bindings(*fn.parameters);
-    if (!names) return unsupported;
-    const auto body = significant(*fn.body);
-    if (body.size() < 2 || body.size() > 3 || !token(*body.front(), "{") ||
-        !token(*body.back(), "}")) return unsupported;
-    if (body.size() == 2) return "(compound_statement (t {) (t }))";
-    if (!named(*body[1], "return_statement")) return unsupported;
-    const auto stmt = significant(*body[1]);
-    if (stmt.size() < 2 || stmt.size() > 3 || !token(*stmt.front(), "return") ||
-        !token(*stmt.back(), ";")) return unsupported;
-    std::string result = "(compound_statement (t {) (return_statement (t return)";
-    if (stmt.size() == 3) {
-        auto value = expression(*stmt[1], *names, 1);
-        if (!value) return value;
-        result += " " + *value;
+    const auto params = bindings(*fn.parameters);
+    if (!params) return unsupported;
+    Names names;
+    if (auto ok = collect_block(*fn.body, names, 1); !ok) return std::unexpected(ok.error());
+    // Node resolves locals before parameters even outside a shadowing block.
+    for (std::size_t i = 0; i < params->size(); ++i) {
+        names.try_emplace((*params)[i], "$p" + std::to_string(i));
     }
-    return result + " (t ;)) (t }))";
+    return emit_block(*fn.body, names);
 }
 }

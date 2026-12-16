@@ -71,7 +71,7 @@ void verify(std::istream& in) {
         std::cout << "PASS " << name << " " << policy << '\n';
         ++count;
     }
-    if (count != 22 || in.bad()) throw std::runtime_error("incomplete fixture");
+    if (count != 46 || in.bad()) throw std::runtime_error("incomplete fixture");
 }
 }
 

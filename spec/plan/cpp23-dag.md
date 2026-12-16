@@ -14,7 +14,7 @@ tags: [dag, cpp23, compatibility]
 [実装タスク](../tasks/cpp23-dag.md) と [現行 DAG](../data/merkle-dag.md) を参照。
 生成前の supply と生成後の verify は、解析・仕様リンク・キャッシュで同じ関数を
 参照できることに依存する。まず ID の完全一致を確かめられる純粋な計算を分離する。
-段階 1・2・3a の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
+段階 1・2・3a・3b の実装は比較専用の静的ライブラリ。CLI / MCP は引き続き Node で動作する。
 
 ## 対応表と完了条件
 
@@ -22,7 +22,7 @@ tags: [dag, cpp23, compatibility]
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
 | 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
-| 3a 一部実装・3b planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 3a・3b 一部実装・3c planned | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
 ## 段階 1 の契約
@@ -55,7 +55,7 @@ C++ ソースの code-check は既存基盤。これらの置換、Redis、LLM�
 全段階の互換差分ゼロ、実測上の利点、対象 OS の依存配布確認、登録テスト・情報漏洩・
 Revisor 審査の通過後に限り、別途承認した範囲で切替を行う。
 ID 不一致、例外、遅延悪化、キャッシュ不整合で選択を解除し、当該解析全体を Node で再実行。
-比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a はビルドを止めるだけで復旧できる。
+比較用ストアは隔離し既存スナップショットを保持。段階 1・2・3a・3b はビルドを止めるだけで復旧できる。
 
 ## 段階 2 の契約
 
@@ -95,4 +95,30 @@ normalize.golden の先頭行に固定。バージョン名から同一性を推
   不明な構造は unsupported。結果は std::expected で返し、失敗時に ID を生成しない。
 - これは検証済みパーサー出力に対する計算。任意のバイト列や AST の妥当性検証、
   文法ファイルの配布、エラー回復、Node への接続、キャッシュ書込みは対象外。
-  3b でローカル宣言の収集と $vN の優先順位を固定し、署名・他言語は個別に比較する。
+  3b の追加範囲は以下に示す。
+
+## 段階 3b の契約 — C++ のローカル変数
+
+入力は 3a と同じ固定文法の AST 投影。compound_statement 内の文を順番に走査し、
+return に加えて入れ子の compound_statement、primitive_type に続く単純な declaration
+を受理する。宣言子は identifier または identifier = 式。コンマ区切り、初期化なし、
+コメント混在に対応する。式は 3a の範囲で、型名とリテラルをそのまま残す。
+ブロックの深さは関数本体を 1 として 64 まで。式とは独立に超過時は depth。
+構文誤りは syntax、ポインタ・配列・修飾付き宣言、呼出し初期化は unsupported。
+
+### 互換性の境界
+
+src/dag/normalize.ts の collectLocalNames と renderIdentifier に合わせて 2 回走査する。
+
+1. 関数全体で宣言順に、初出の名前だけに $v0、$v1、… を割り当てる。
+   同一宣言内は左から右。初期化式中の参照は宣言として数えない。
+2. 全識別子についてローカル、引数、自由識別子の順で置換する。ブロックと宣言の
+   構造は保持する。ブロックの境界、異なる変数の利用順、戻り値の違いは出力に現れる。
+
+Node は名前表をブロックごとに分けない。内外や兄弟ブロックで同名なら同じ番号になる。
+例えば `int f(int x){int a=x;{int x=1;}return x;}` の x は内側の宣言前も閉じた後も
+$v1 になる。これは互換のために保存する挙動であり、C++ の字句スコープを解決した
+結果としては使えない。内側だけ別名に変えると ID が変わり得る。
+意味解析が必要な場合は ID・キャッシュ互換性を別途検討する。
+
+署名生成、ソースからの単独パースと抽出、他言語、永続化と切替は引き続き対象外。
