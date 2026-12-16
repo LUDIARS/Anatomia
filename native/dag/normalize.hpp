@@ -19,6 +19,14 @@ struct AstNode {
 inline constexpr std::string_view cpp_grammar_sha256 =
     "f6afdf53bfd6de76557bb7edb624a3a3869e14d9a83b78433f93617ecee42527";
 
+// SHA-256 of the locked native parser.c, scanner.c, tree_sitter/parser.h, in order.
+inline constexpr std::string_view cpp_native_sha256 =
+    "6985afb9c94ff7531bcc7d3b5797f8d674f4bd0875afbd896ab85d6c3b034457";
+
+inline bool known_cpp_grammar(std::string_view hash) {
+    return hash == cpp_grammar_sha256 || hash == cpp_native_sha256;
+}
+
 struct FunctionAst {
     std::string_view language;
     std::string_view grammar;

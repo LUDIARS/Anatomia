@@ -1,6 +1,6 @@
 // Freeze parser projections and raw Node results, including recovery trees.
 // The fourth column is the native subset policy, never an oracle substitution.
-import { project } from "./projection.mjs";
+import { project, sourceInputs } from "./projection.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -95,4 +95,8 @@ for (const [left, right] of [
 }
 const data = lines.join("\n") + "\n";
 if (process.argv[2] === "--emit") process.stdout.write(data);
-else assert.equal(data, readFileSync(new URL("normalize.golden", import.meta.url), "utf8"));
+else if (process.argv[2] === "--sources") process.stdout.write(sourceInputs(cases));
+else {
+  assert.equal(data, readFileSync(new URL("normalize.golden", import.meta.url), "utf8"));
+  assert.equal(sourceInputs(cases), readFileSync(new URL("normalize.sources", import.meta.url), "utf8"));
+}

@@ -6,7 +6,7 @@ import { parse } from "../../../dist/dag/parser.js";
 import { extractFunctions } from "../../../dist/dag/extract.js";
 import { normalize, normalizeSignatureShape } from "../../../dist/dag/normalize.js";
 import { assignAnchorId } from "../../../dist/dag/hash.js";
-import { project } from "./projection.mjs";
+import { project, sourceInputs } from "./projection.mjs";
 
 const cases = [
   ["empty", "void f(){}"],
@@ -115,4 +115,8 @@ for (const [a, b] of [
 }
 const data = lines.join("\n") + "\n";
 if (process.argv[2] === "--emit") process.stdout.write(data);
-else assert.equal(data, readFileSync(new URL("signature.golden", import.meta.url), "utf8"));
+else if (process.argv[2] === "--sources") process.stdout.write(sourceInputs(cases));
+else {
+  assert.equal(data, readFileSync(new URL("signature.golden", import.meta.url), "utf8"));
+  assert.equal(sourceInputs(cases), readFileSync(new URL("signature.sources", import.meta.url), "utf8"));
+}

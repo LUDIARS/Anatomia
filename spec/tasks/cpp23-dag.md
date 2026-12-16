@@ -8,7 +8,8 @@
 - [x] 3b. 単純宣言、関数全体の名前表、入れ子ブロックの互換性を検証する。
 - [x] 3c. 翻訳単位直下の単純な自由関数の署名と本文をまとめて照合する。
 - [x] 3d. 名前付きスコープと参照・ポインタ宣言子を検証する。
-- [ ] 3e. 限定名と文法依存の境界、単独パース・抽出、他言語を個別に検証する。
+- [x] 3e. 固定した既存文法とランタイムで C++ ソース 1 関数を Node なしで検証する。
+- [ ] 3f. 複数定義・限定名、他言語の扱いと配布条件を別途検討する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -67,7 +68,7 @@ for mode in release address undefined; do
 done
 ```
 
-次工程は段階 3e の限定名比較。提出は正式な Revisor の local PR 経由に限定し、
+次工程は段階 3f の複数定義・限定名比較。提出は正式な Revisor の local PR 経由に限定し、
 登録テスト、情報漏洩、Anatomia、セキュリティの判定を確認する。旧 Harness の notice は除外する。
 
 ## 段階 3a・3b の再現手順
@@ -116,3 +117,63 @@ dag.merkle、dag.normalize を実行する。旧 CLI では both のソースだ
 46 件の本文を使う。名前順、クラス名、型、修飾位置、参照種別、引数順を変えた組で
 署名と ID の差を確認する。祖先列の末尾や入れ子クラスの field_declaration を除いた
 投影も拒否する。CLI は nested のソースを sample.cpp に保存し、上記 find で照合する。
+
+## 段階 3e の再現手順（Linux / GCC）
+
+[依存の由来](../plan/cpp23-dag.md) を確認する。以下は作業コピー直下で空の scratch
+ディレクトリを使う例。既存の同版ソースがある場合は取得不要。自動取得やシステムへの
+インストールは行わない。
+
+```sh
+set -eu
+root=$(mktemp -d)
+mkdir "$root/cpp"
+git init -q "$root/runtime"
+git -C "$root/runtime" fetch --depth 1 https://github.com/tree-sitter/tree-sitter.git da6fe9beb4f7f67beb75914ca8e0d48ae48d6406
+git -C "$root/runtime" checkout --detach FETCH_HEAD
+npm pack tree-sitter-cpp@0.20.5 --ignore-scripts --pack-destination "$root"
+archive="$root/tree-sitter-cpp-0.20.5.tgz"
+test "$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = \
+  'x/q7iveXtvQaWUcCeuL6gVtBeC6vo8CoiTNGFWhgiaNlNeI9dun0+qJWhpjfOfEYnRRYnkvvnjDmn6/oBjFsjQ=='
+tar -xf "$archive" -C "$root/cpp" --strip-components=1
+pins="$PWD/native/parser.sha256"
+(cd "$root" && sha256sum -c "$pins")
+```
+
+通常比較は段階 1 の Node ビルド後に同じソースを指定する。
+
+```sh
+cmake -S native -B "$root/parity" -DANATOMIA_TS_ROOT="$root" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$root/parity"
+ctest --test-dir "$root/parity" -V
+```
+
+隔離比較には native/ と検証済み runtime/lib、cpp/src だけが必要。Node のない PATH
+で CMake、C コンパイラと C++23、OpenSSL 3 を使用し、C 側にも同じ sanitizer を指定する。
+
+```sh
+set -eu
+if command -v node; then exit 1; fi
+ctest_bin=$(command -v ctest)
+for mode in release address undefined; do
+  flags=""
+  type=Release
+  if [ "$mode" != release ]; then
+    type=Debug
+    flags="-fsanitize=$mode -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie"
+  fi
+  cmake -S native -B "$root/$mode" -DANATOMIA_TS_ROOT="$root" -DANATOMIA_NODE_PARITY=OFF \
+    -DCMAKE_BUILD_TYPE="$type" -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags"
+  cmake --build "$root/$mode"
+  env -i PATH=/nonexistent ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+    UBSAN_OPTIONS=halt_on_error=1 "$ctest_bin" --test-dir "$root/$mode" -V
+done
+printf '%s' 'int f(int a,int b){return a+b;}' | env -i PATH=/nonexistent "$root/release/anatomia_anchor" sample.cpp
+```
+
+最後の出力は 4fb703a8d35b107b。dag.source_signature と dag.source_normalize は
+既存の .golden を変更せず、.sources の元ソース（UTF-8 hex、空は -）と sample.cpp
+だけを解析関数へ渡す。署名 54 件のうち 38 件、本文 46 件のうち 34 件で、両方の
+正規化文字列と ID が完全一致し、残りはエラー種別一致を要求する。2 集合は一部重複する。
+追加で複数定義・不正 UTF-8・NUL を拒否する。既存 Node の oracle は --sources で
+元ソースを再出力でき、通常時は固定値と入力の両方を検査する。

@@ -129,7 +129,7 @@ Result emit_block(const AstNode& node, const Names& names) {
 }
 
 Result normalize_body(const FunctionAst& fn) {
-    if (fn.language != "cpp" || fn.grammar != cpp_grammar_sha256) {
+    if (fn.language != "cpp" || !known_cpp_grammar(fn.grammar)) {
         return std::unexpected(NormalizeError::grammar);
     }
     if (fn.has_error) return std::unexpected(NormalizeError::syntax);

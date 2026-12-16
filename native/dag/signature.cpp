@@ -60,7 +60,17 @@ normalize_signature(const std::vector<const AstNode*>& parts,
         }
     }
     const auto& type = *parts[parts.size() - 3];
-    if (!leaf(type, "primitive_type") || !leaf(*declarator[0], method ? "field_identifier" : "identifier")) {
+    std::string result_type;
+    if (leaf(type, "primitive_type")) {
+        result_type = "(primitive_type " + type.text + ")";
+    } else if (named(type, "placeholder_type_specifier") && type.children.size() == 1 &&
+               leaf(type.children.front(), "auto") && type.children.front().text == "auto" &&
+               layers.empty() && !has_const) {
+        result_type = "(placeholder_type_specifier (auto auto))";
+    } else {
+        return unsupported;
+    }
+    if (!leaf(*declarator[0], method ? "field_identifier" : "identifier")) {
         return unsupported;
     }
     const auto params = bindings(*declarator[1]);
@@ -86,12 +96,12 @@ normalize_signature(const std::vector<const AstNode*>& parts,
         ++index;
     }
     if (index != declarator.size()) return unsupported;
-    return out + " (primitive_type " + type.text + ") " + wrap(layers, fn + ")") + "))";
+    return out + " " + result_type + " " + wrap(layers, fn + ")") + "))";
 }
 }
 
 std::expected<NormalizedFunction, NormalizeError> normalize_function(const DefinitionAst& input) {
-    if (input.language != "cpp" || input.grammar != cpp_grammar_sha256) {
+    if (input.language != "cpp" || !known_cpp_grammar(input.grammar)) {
         return std::unexpected(NormalizeError::grammar);
     }
     if (input.has_error) return std::unexpected(NormalizeError::syntax);

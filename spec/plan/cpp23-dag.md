@@ -22,7 +22,7 @@ tags: [dag, cpp23, compatibility]
 |---|---|---|
 | 1 実装済 | src/dag/hash.ts の hashFunction、assignAnchorId の計算部、src/fs/repo-path.ts の normalizeSlashes | native/dag/hash.cpp の hash_function と make_anchors。既知値・Node 実測・CLI find の全 ID が一致 |
 | 2 実装済 | src/dag/merkle.ts の file / repo 集約 | 子の小文字 hex を昇順に並べ LF で連結し SHA-256 全桁を返す。空集合・重複・順序変更・未付与 ID のエラーを比較 |
-| 3a〜3d 一部実装 | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
+| 3a〜3e 一部実装 | src/dag/parser.ts、extract.ts、normalize.ts と src/core.ts | まず Node の抽出結果を入力に正規化を比較。WASM と同じ文法版の固定後に parser を評価。C++ / C# の位置、署名、ローカル名変更、型変更、ヘッダーの graph 登録まで一致 |
 | 4 planned | src/graph、src/cache、src/supply と adapters | Node 側から一括呼出しを明示選択。隔離キャッシュで cold / warm、別 checkout の find、context、verify の意味・順序・終了値を比較。速度・最大メモリ・境界コストを記録し採否を決める |
 
 ## 段階 1 の契約
@@ -167,5 +167,43 @@ C++ 単独での構文解析・関数抽出、他言語、Node 経路の切替�
   テンプレート、関数ポインタ、配列参照、3 層以上、volatile、無名参照は unsupported。
   Node が文字列を返す場合も、C++ では情報を落として代替 ID を作らない。
   ローカル変数のポインタ宣言はこの拡張に含まない。
-- C++ 単独パース・抽出、他言語、型検査は未実装かつ今回の試験対象外。
+- 3d 時点では C++ 単独パース・抽出、他言語、型検査は未実装かつ今回の試験対象外。
   既存の Node 解析経路と保存先は不変。次は限定名の扱いと文法依存の境界を個別に検証する。
+
+## 段階 3e の契約 — C++ ソースから Anchor ID まで
+
+c54131e の AST 比較を残し、明示選択した隔離ビルドで native/dag/source.hpp の
+anchor_source(source, location) を追加する。UTF-8 の C++ 翻訳単位 1 個とリポ相対パスを
+受け取り、Tree-sitter C API の ts_parser_parse_string で実際に解析する。
+関数定義が 1 個の場合に、祖先列、子順、名前フィールド、コメント、文字列全体を投影する。
+テキストは元の UTF-8 バイト範囲から取り、Node の文字オフセットには変換しない。
+既存の normalize_function と make_anchors を通して本文、署名、構造ハッシュ、ID を返す。
+AST とパーサーは呼出し単位で破棄し、所有権を持つ結果だけを返す。
+
+- 文法 ABI は 14。C ソース 3 点を parser.c、scanner.c、tree_sitter/parser.h の順に
+  連結した SHA-256 と従来の WASM SHA-256 を区別する。CMake はビルド前に個別ファイルを検証する。
+- Node の文字列リテラル例を含む全件に対応するため、実測した単純な auto 戻り型
+  (placeholder_type_specifier (auto auto)) を追加。後置戻り型は引き続き拒否する。
+- 不正 UTF-8、NUL、各入力 INT_MAX byte 超過、文法初期化失敗、構文エラー、関数定義なし、
+  複数定義、未対応の正規化、深さ超過、ダイジェスト失敗は ID を返さない。
+  投影前の木は根を 1 とし深さ 128 まで。本文と式の上限は従来どおり各 64。
+  単独 CLI は stdin とパス引数だけを使用する。成功は ID と LF、失敗は stderr と非ゼロ終了。
+- ランタイムが外部スキャナーの空状態に渡す (NULL, 0) は、0.20.5 の scanner.c が
+  memcpy に転送すると UBSan が検出する。scanner_adapter.c でその組だけ有効な空バッファに
+  置換する。ビルド時に scanner.c の関数名だけを変更して接続する。非空状態は無変換。
+  依存元のファイルと sanitizer の設定は維持する。
+- 複数関数の列挙・関連付け、全 C++ 構文、型検査、他言語、キャッシュ書込み、Node 経路切替は
+  対象外。現行 CLI の代替として公開しない。停止時は ANATOMIA_TS_ROOT 未指定の新規ビルドに戻す。
+
+### 由来と配布境界
+
+| 既存経路 | 照合結果 |
+|---|---|
+| package-lock.json の web-tree-sitter 0.25.10 | npm gitHead [da6fe9b](https://github.com/tree-sitter/tree-sitter/tree/da6fe9beb4f7f67beb75914ca8e0d48ae48d6406) の lib/src と lib/include を使用。配布物と共通の C/H はバイト一致。MIT |
+| tree-sitter-wasms 0.1.13 | npm gitHead [3e88dc9](https://github.com/Gregoor/tree-sitter-wasms/blob/3e88dc9e36b4e8bf752ce53bea61e4b67282a2bb/pnpm-lock.yaml) のロックは tree-sitter-cpp 0.20.5。build.ts の cpp 経路は生成済み文法を使用。ラッパーは Unlicense |
+| tree-sitter-cpp 0.20.5 | ロックと同じ SHA-512 の npm tarball から取得。MIT。バージョン範囲 ^0.20.4 の再解決はしない |
+
+runtime/lib/src/unicode/LICENSE の Unicode 表示と portable/endian.h の Public Domain
+および代替条件の記載も確認した。これは既存版を用いたローカル比較で、再配布条件の決定は
+行わない。第三者ソースやバイナリは差分に含めない。配布前にライセンス表示と取得方法を
+別途確認する。検証したのは取得元と出力の一致であり、WASM の再現ビルドではない。

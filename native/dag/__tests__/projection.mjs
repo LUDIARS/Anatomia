@@ -8,3 +8,9 @@ export function project(node) {
   return [node.type, +node.isNamed, +node.isExtra, JSON.stringify(text),
     children.length, ...children.flatMap(project)];
 }
+
+// Preserve the exact UTF-8 bytes, including CRLF, without embedding source in C++.
+export function sourceInputs(cases) {
+  return cases.map(([name, source]) => name + " " +
+    (Buffer.from(source, "utf8").toString("hex") || "-") + "\n").join("");
+}
