@@ -669,3 +669,19 @@ File、Repo と旧 find 3 検索を照合する。拒否 26 例は正常ファ�
 --tree、--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
 TSX 無効時の対象は受理 17 例、拒否 25 例。実宣言の集約は既存 84、新規 18、
 合計 102 ファイルを別々に --tree と逆順・重複ありの --files で検査する。
+
+## 3ag の再現
+
+3m と同じ構成で旧 Node を比較する。Node 不在では dag.constructors と固定 golden を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --constructors --print > "$root/constructors.actual"
+diff -u native/dag/__tests__/constructors.golden "$root/constructors.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(constructors|throws|values|literals)(_oracle)?$'
+```
+
+受理 16 例の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、File、Repo、
+旧 find 3 検索を比較する。拒否 21 例は正常ファイルと混在させ、--tree、--files、
+--bases、--resolve-method で終了値 1 と空の標準出力を確認する。TSX 既定 OFF では
+受理 14 例、拒否 20 例を検査する。切り出した実宣言の既存 102、新規 6、合計 108
+ファイルを別々に --tree と逆順・重複ありの --files で旧 Node analyze と比較する。

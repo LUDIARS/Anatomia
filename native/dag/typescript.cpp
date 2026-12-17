@@ -418,6 +418,35 @@ void validate_throw(TSNode node, std::string_view source) {
     if (kind(message) != "string") throw SourceError::unsupported;
 }
 
+// Only syntax is inspected. The existing renderer handles constructor names,
+// references, and arguments in source order without looking up any values.
+void validate_construction(TSNode node) {
+    const auto parent = ts_node_parent(node);
+    if (kind(parent) == "throw_statement") return; // Already checked by validate_throw.
+    const bool initializer = kind(parent) == "variable_declarator" && ts_node_eq(field(parent, "value"), node);
+    const bool receiver = kind(parent) == "member_expression" && ts_node_eq(field(parent, "object"), node);
+    const bool argument = kind(parent) == "arguments" && kind(ts_node_parent(parent)) == "call_expression";
+    if (!(initializer || receiver || argument) || !body_value(node) ||
+        kind(field(node, "constructor")) != "identifier") throw SourceError::unsupported;
+    const auto args = field(node, "arguments");
+    const auto types = field(node, "type_arguments");
+    if (kind(args) != "arguments") throw SourceError::unsupported;
+    if (!ts_node_is_null(types)) {
+        if (!initializer) throw SourceError::unsupported;
+        unsigned count = 0;
+        children(types, [&](TSNode part) {
+            if (kind(part) != "predefined_type") throw SourceError::unsupported;
+            ++count;
+        });
+        if (count != 2) throw SourceError::unsupported;
+        children(args, [](TSNode) { throw SourceError::unsupported; });
+        return;
+    }
+    const auto operand = kind(only_operand(args));
+    if (operand != "identifier" && operand != "call_expression" && operand != "binary_expression")
+        throw SourceError::unsupported;
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -542,7 +571,8 @@ class Function {
         }
     }
 
-    std::string render(TSNode n, bool signature, bool compound = false) const {
+    std::string render(TSNode n, bool signature, bool compound = false,
+                       bool in_constructor = false) const {
         static const std::set<std::string_view> header{
             "function_declaration", "identifier", "formal_parameters", "required_parameter",
             "type_annotation", "predefined_type", "method_definition", "arrow_function", "function_expression",
@@ -611,7 +641,9 @@ class Function {
         } else if (!signature && type == "throw_statement") {
             validate_throw(n, source);
         } else if (!signature && type == "new_expression") {
-            if (kind(ts_node_parent(n)) != "throw_statement") throw SourceError::unsupported;
+            if (in_constructor) throw SourceError::unsupported;
+            validate_construction(n);
+            in_constructor = true;
         } else if (type == "array_pattern") {
             auto parent = ts_node_parent(n);
             if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
@@ -672,7 +704,9 @@ class Function {
                 kind(child) != "get" && kind(child) != "set") throw SourceError::unsupported;
             if (type == "statement_block" && kind(child) == "statement_block")
                 throw SourceError::unsupported;
-            if (ts_node_is_named(child)) parts += " " + render(child, signature, compound);
+            // The pinned grammar emits optional calls with an anonymous token.
+            if (in_constructor && kind(child) == "?.") throw SourceError::unsupported;
+            if (ts_node_is_named(child)) parts += " " + render(child, signature, compound, in_constructor);
             else parts += " (t " + text(child, source) + ")";
         }
         // Node's LITERAL_TYPES does not contain TypeScript's 'number'.

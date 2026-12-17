@@ -1,0 +1,231 @@
+[base]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (id $p0) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	80bf8c46147450b3	9d1cadcbb3822beb
+file "unit.ts" c4f541662b754dbbc5d211cb084b45bcf1fc114ea3817e9593f45b5ac2eef551
+anchor 0 "pick" 9d1cadcbb3822beb
+repo e83cdaef14d45f70fee6532897ce72dda0ce6bca3c17ba9ba7bac64d64e3dbc6
+[comments]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (id $p0) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	80bf8c46147450b3	9d1cadcbb3822beb
+file "unit.ts" c4f541662b754dbbc5d211cb084b45bcf1fc114ea3817e9593f45b5ac2eef551
+anchor 0 "pick" 9d1cadcbb3822beb
+repo e83cdaef14d45f70fee6532897ce72dda0ce6bca3c17ba9ba7bac64d64e3dbc6
+[crlf]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (id new))) (expression_statement (call_expression (id Set) (arguments (t () (id $p0) (t )))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	6268472e10a7c50b	01fe3c164de182e3
+file "unit.ts" fea2d76ac525586c29297d02b2e9c2a207374b3a1af75142b4ff5653d3230193
+anchor 0 "pick" 01fe3c164de182e3
+repo 20b482abcb07312617c45ca90cd25e2eff95ad8ecc979b0d92f5be6e2cf5970f
+[rename]
+unit.ts	0	pick	0	66756e6374696f6e207069636b286974656d29	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (id $p0) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	80bf8c46147450b3	9d1cadcbb3822beb
+file "unit.ts" c4f541662b754dbbc5d211cb084b45bcf1fc114ea3817e9593f45b5ac2eef551
+anchor 0 "pick" 9d1cadcbb3822beb
+repo e83cdaef14d45f70fee6532897ce72dda0ce6bca3c17ba9ba7bac64d64e3dbc6
+[name]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id RegExp) (arguments (t () (id $p0) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	ce1943aea29b9760	abed2e3dc78e26ac
+file "unit.ts" c65c30ab2c13c53206ff9ca35de72040a55b5f2c77ec124fd82ce92e046b4b49
+anchor 0 "pick" abed2e3dc78e26ac
+repo 08e80930affe86b664f95e10f01a776c77633748f98d8570b84f341ec57f933a
+[input]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (id other) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	dc206f2a22fc29e1	80a5aacdfd2df7aa
+file "unit.ts" 7c111241e82863575c998d6a12743be5556da43e0b1df7acc0873a995c8a2480
+anchor 0 "pick" 80a5aacdfd2df7aa
+repo 9d18fd01306f935f989c723a631f800f212eeb5b52e111626b358c7654d7f72d
+[call]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (call_expression (id copy) (arguments (t () (id $p0) (t )))) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	0cbb1ebaf18ebfc8	06182eb459347aed
+file "unit.ts" 427f9e3b389ceb77327bbb4396b3f3ac768a17c68a2adb9031b8c37dd60ea74c
+anchor 0 "pick" 06182eb459347aed
+repo 28f60743c604e30bc0ec5a072face1aad7c8829e74a15a5310a6bb0f526c3eb0
+[typed]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Map) (type_arguments (t <) (predefined_type (t string)) (t ,) (predefined_type (t number)) (t >)) (arguments (t () (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	f62088800cd94cd6	29ea52f35e5dd866
+file "unit.ts" d76ed11d6c255c80d924af74590ca25b96ad071be4166d24a57df8d936fb3891
+anchor 0 "pick" 29ea52f35e5dd866
+repo 9806688fcd3aa7719f4b381c7befe84dc9eeafacccbeb1726107768b5e01a529
+[order]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Map) (type_arguments (t <) (predefined_type (t number)) (t ,) (predefined_type (t string)) (t >)) (arguments (t () (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	809b5da3907eb8b9	378396fb96c109fc
+file "unit.ts" eb526448ff6e5416e56e1e979713eb194668e36e4c81fe84af795e1f308e0083
+anchor 0 "pick" 378396fb96c109fc
+repo 1c83571eb151e2207ada012193baefa380370b9c0bd8b0ddf1051e3c53b64c43
+[prop]
+unit.ts	0	pick	0	66756e6374696f6e207069636b287829	(sig (scope ) (function_declaration (t function) (identifier pick) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (return_statement (t return) (member_expression (new_expression (t new) (id Set) (arguments (t () (id $p0) (t )))) (t .) (property_identifier)) (t ;)) (t }))	ccb4036934fec3eb	b8c1a13fa93ad0b1
+file "unit.ts" 3472124a4393c741fefce917e2b6fee724baed9b7538bf7c390e0cc744a38f57
+anchor 0 "pick" b8c1a13fa93ad0b1
+repo 98b9a80e142d6db7f646b044fd6d25cbe03f14fe7a87c4be7ed22a858366a67a
+[date]
+time.ts	0	time	0	66756e6374696f6e2074696d65287829	(sig (scope ) (function_declaration (t function) (identifier time) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (member_expression (new_expression (t new) (id Date) (arguments (t () (binary_expression (call_expression (member_expression (id Date) (t .) (property_identifier)) (arguments (t () (id $p0) (t )))) (t +) (binary_expression (id $p0) (t *) (number))) (t )))) (t .) (property_identifier)) (arguments (t () (t )))) (t ;)) (t }))	fc024011aab43623	62588112532cbc2b
+file "time.ts" 6af9b4019ff9d7d9c70cc6bb9d79326a4e8e005392e786caa47cb8ffeba81d81
+anchor 0 "time" 62588112532cbc2b
+repo e85d5d3508981a096edaa030d4be197b9a57ac0b8c104bbb82b64b7a11450e4d
+[arg]
+data.ts	0	read	0	66756e6374696f6e2072656164287829	(sig (scope ) (function_declaration (t function) (identifier read) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (id push) (arguments (t () (new_expression (t new) (id FrozenNode) (arguments (t () (call_expression (id make) (arguments (t () (id $p0) (t ,) (member_expression (id $p0) (t .) (property_identifier)) (t )))) (t )))) (t )))) (t ;)) (t }))	761214ebcd06de61	5d039a42529f9733
+file "data.ts" 193738722a044caa375892ff2e55214771371d060b938aa1f155745d062f871f
+anchor 0 "read" 5d039a42529f9733
+repo 6d74a4b640fbc5b4f381052c432cccc6b498b66386b55f03795c0efe2eb29d8c
+[chain]
+data.ts	0	read	0	66756e6374696f6e2072656164287829	(sig (scope ) (function_declaration (t function) (identifier read) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (call_expression (member_expression (call_expression (member_expression (id $p0) (t .) (property_identifier)) (arguments (t () (arrow_function (formal_parameters (t () (required_parameter (id v)) (t ))) (t =>) (call_expression (id copy) (arguments (t () (id v) (t ))))) (t )))) (t .) (property_identifier)) (arguments (t () (id valid) (t )))) (t ))))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	d2076567e42ff70e	c04b41607ed146fb
+file "data.ts" afaca387c93e30a81f567caf7def94e9a997811fd5c6bbe3047c894af92faed6
+anchor 0 "read" c04b41607ed146fb
+repo 2029a04f4cca9f38889d5281f569bb7d5f408513f6d02c91a42d9384a2503134
+[both]
+data.ts	0	read	0	66756e6374696f6e2072656164287829	(sig (scope ) (function_declaration (t function) (identifier read) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (if_statement (t if) (parenthesized_expression (t () (unary_expression (t !) (id $p0)) (t ))) (throw_statement (t throw) (new_expression (t new) (id Error) (arguments (t () (string (t ") (string_fragment) (t ")) (t )))) (t ;))) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Map) (type_arguments (t <) (predefined_type (t string)) (t ,) (predefined_type (t string)) (t >)) (arguments (t () (t ))))) (t ;)) (return_statement (t return) (member_expression (new_expression (t new) (id Set) (arguments (t () (id $p0) (t )))) (t .) (property_identifier)) (t ;)) (t }))	6553810207d0d232	1c62354f98e240f4
+file "data.ts" c09b030360a83810081e4eb0f9e520255da3ae3d7f54d2360aeba9838ee7fda1
+anchor 0 "read" 1c62354f98e240f4
+repo cb862f7b84e43f3baa6dedeb46e6ed06d33a1ce9c4b6c255e8b76bee7ebdc04e
+[view]
+view.tsx	0	View	0	66756e6374696f6e205669657728783a50726f707329	(sig (scope ) (function_declaration (t function) (identifier View) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier Props))) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (new_expression (t new) (id Set) (arguments (t () (id $p0) (t ))))) (t ;)) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id p) (t >)) (jsx_expression (t {) (member_expression (id $v0) (t .) (property_identifier)) (t })) (jsx_closing_element (t </) (id p) (t >))) (t ;)) (t }))	a336a3238de60656	4a15a8d6e27f30d9
+file "view.tsx" 0f6c3ee76bcb259d71c1061f646e568185dac81dce09e19ef95b822838f866bf
+anchor 0 "View" 4a15a8d6e27f30d9
+repo ad1a262d047fea220da6ed6f51913ee9b63fed0521e4402b305c1ff88f26ba1d
+[jsx]
+ui.jsx	0	View	0	66756e6374696f6e2056696577287829	(sig (scope ) (function_declaration (t function) (identifier View) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))	(statement_block (t {) (return_statement (t return) (member_expression (new_expression (t new) (id Set) (arguments (t () (id $p0) (t )))) (t .) (property_identifier)) (t ;)) (t }))	0772a3d40981fc7b	7520f5e7eccfb3e1
+file "ui.jsx" 5462a006714d7f3d1a94e747e640aac15bc75ade7bb8c08496f461def99d1de1
+anchor 0 "View" 7520f5e7eccfb3e1
+repo 633600b650280c852f1bfd09949961db74b99317eaa2f77f779ebfbdb1a67c65
+[legacy]
+[
+  [
+    "bare.ts",
+    false,
+    [
+      "d1e4eccc549929f9"
+    ]
+  ],
+  [
+    "assign.ts",
+    false,
+    [
+      "a1171f9e3651aec1"
+    ]
+  ],
+  [
+    "missing.ts",
+    false,
+    [
+      "3a6bdc6ba5fd9002"
+    ]
+  ],
+  [
+    "empty.ts",
+    false,
+    [
+      "7d613c7d98a35d22"
+    ]
+  ],
+  [
+    "ctor.ts",
+    false,
+    [
+      "95c2c853f198d38c"
+    ]
+  ],
+  [
+    "computed.ts",
+    false,
+    [
+      "e1429c9ca6e0c686"
+    ]
+  ],
+  [
+    "wrap.ts",
+    false,
+    [
+      "8ce389556164243d"
+    ]
+  ],
+  [
+    "args.ts",
+    false,
+    [
+      "b83513f84ca1c7de"
+    ]
+  ],
+  [
+    "number.ts",
+    false,
+    [
+      "8fece083bc147c49"
+    ]
+  ],
+  [
+    "string.ts",
+    false,
+    [
+      "014be64902bfc611"
+    ]
+  ],
+  [
+    "spread.ts",
+    false,
+    [
+      "97a544ddf62faa2b"
+    ]
+  ],
+  [
+    "nested.ts",
+    false,
+    [
+      "87ad4a93c528a5cd"
+    ]
+  ],
+  [
+    "hidden.ts",
+    false,
+    [
+      "2159cbe5f3c7afc4"
+    ]
+  ],
+  [
+    "typed.ts",
+    false,
+    [
+      "a919bb0101bbac38"
+    ]
+  ],
+  [
+    "type.ts",
+    false,
+    [
+      "fe5d880843986bcd"
+    ]
+  ],
+  [
+    "mixed.ts",
+    false,
+    [
+      "067dbd8371f6fd81"
+    ]
+  ],
+  [
+    "throw.ts",
+    false,
+    [
+      "d0fc99eb2a91ea6e"
+    ]
+  ],
+  [
+    "optional.ts",
+    false,
+    [
+      "b1e4fb2ca6e612d0"
+    ]
+  ],
+  [
+    "broken.ts",
+    true,
+    [
+      "e14fe50d32c64b31"
+    ]
+  ],
+  [
+    "late.ts",
+    false,
+    [
+      "00f8f8404b041b8b",
+      "6c1e51df3c3b666c"
+    ]
+  ],
+  [
+    "view.tsx",
+    false,
+    [
+      "311c1452db4227e3"
+    ]
+  ]
+]
