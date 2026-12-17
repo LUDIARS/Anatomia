@@ -17,6 +17,7 @@ struct HunkLine {
 };
 struct LineDelta {
     std::size_t start;
+    bool mixed=false;
     std::string before, after; // contiguous hunk images, not the omitted gaps
 };
 struct CheckedHunks {

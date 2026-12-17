@@ -209,7 +209,10 @@ std::optional<Functions> complete_functions(string_view bytes,const string& path
                 body.remove_prefix(line.size()+1);
                 ++row;
             }
-            if (body!="  return x;" && body!="  return 7;") return {};
+            const bool arithmetic=body.size()==15 && body.starts_with("  return x ") &&
+                (body[11]=='+' || body[11]=='-') && body[12]==' ' &&
+                body[13]>='0' && body[13]<='9' && body[14]==';';
+            if (body!="  return x;" && body!="  return 7;" && !arithmetic) return {};
             row+=2;
             if (row>32) return {};
             auto parsed=dag::anchor_source(whole,path);
@@ -267,6 +270,7 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
         const auto before=complete_functions(delta.before,paths[index]);
         auto after=complete_functions(delta.after,paths[index]);
         if (!before || !after || before->size()!=after->size()) return {};
+        if (delta.mixed && before->size()!=1) return {};
         auto next=after->begin();
         bool modified=false;
         for (const auto& [offset,fn]:*before) {

@@ -75,19 +75,32 @@ resolve_hunks(std::span<const ScopedSource> scope, string_view patch) {
             return unsupported;
         last=start+count-1;
         new_last=next+length-1;
-        if (count!=length) {
+        // Equal-length edits inside a complete multiline definition use
+        // the same image checks as additions/deletions. Retain the compact
+        // single-line replacement contract for all other equal ranges.
+        if (count!=length || base[start-1].ends_with(" {")) {
             if (!result.postimage.empty()) return unsupported;
-            LineDelta delta{start,{},{}};
+            LineDelta delta{start,false,{},{}};
             std::size_t row=start,written=0;
-            // One direction per hunk. Context must enclose the entire edit.
-            const char edit=count<length?'+':'-';
-            bool context=false;
+            bool context=false,removed=false,added=false;
+            bool adding=false;
             while (row<=last || written<length) {
                 if (pos==lines.size()) return unsupported;
                 const auto line=lines[pos++];
                 context=line.front()==' ';
-                if (!context && (line.size()==1 || line.front()!=edit || row==start)) return unsupported;
                 const auto text=line.substr(1);
+                if (context) adding=false;
+                else {
+                    // Within a change group unified diffs list the old
+                    // lines before the new ones. Never edit a delimiter.
+                    if (row==start || !text.starts_with("  ") ||
+                        text.find_first_of("{}")!=text.npos) return unsupported;
+                    if (line.front()=='+') {
+                        added=true;
+                        adding=true;
+                    } else if (line.front()=='-' && !adding) removed=true;
+                    else return unsupported;
+                }
                 if (line.front()!='+') {
                     if (row>last || text!=base[row-1]) return std::unexpected(TargetError::stale);
                     ++row;
@@ -98,7 +111,10 @@ resolve_hunks(std::span<const ScopedSource> scope, string_view patch) {
                     delta.after.append(text).push_back('\n');
                 }
             }
-            if (!context) return unsupported;
+            if (!context || (!removed && !added)) return unsupported;
+            delta.mixed=removed && added;
+            if (delta.mixed && (!base[start-1].ends_with(" {") || base[last-1]!="}"))
+                return unsupported;
             result.deltas.push_back(std::move(delta));
             continue;
         }

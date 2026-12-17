@@ -1,5 +1,7 @@
 import {base, patches, invalid} from './delta.mjs';
-const delta=process.argv[3]==='delta';
+import {mixedPatches, mixedInvalid} from './mixed.mjs';
+const mixed=process.argv[3]==='mixed';
+const delta=mixed || process.argv[3]==='delta';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -19,7 +21,7 @@ const header=['diff --git a/'+path+' b/'+path,'--- a/'+path,'+++ b/'+path];
 const hunk=i=>['@@ -'+i+' +'+i+' @@','-'+lines[i-1],'+'+lines[i-1].replace('return x','return 7')];
 const diff=(...chunks)=>[...header,...chunks.flat(),''].join('\n');
 const context=['@@ -1,2 +1,2 @@',...hunk(1).slice(1),' '+lines[1]];
-const examples=delta?patches(diff):[diff(hunk(1),hunk(4)),diff(context,hunk(4)),diff(hunk(1),hunk(4),hunk(6)),
+const examples=mixed?mixedPatches(diff):delta?patches(diff):[diff(hunk(1),hunk(4)),diff(context,hunk(4)),diff(hunk(1),hunk(4),hunk(6)),
   diff(hunk(2),hunk(6)),diff(hunk(1),hunk(4)).replaceAll('\n','\r\n'),diff(hunk(1),hunk(2),hunk(4),hunk(6))];
 const definition=JSON.stringify({name:'cache',description:'synthetic',presetRules:[],templateRules:[],
   membership:[{pathPattern:'(^|/)src/cache/[^/]+$'}]});
@@ -56,7 +58,10 @@ try {
       results.push(reply);
     }
     const verdicts=results.map(r=>JSON.parse(r.content[0].text));
-    if(delta) {
+    if(mixed) {
+      assert.deepEqual(verdicts.map(v=>v.pass),[false,false,true,true,false,true,true,true]);
+      assert.deepEqual(verdicts.map(v=>v.anchors.length),[1,1,1,1,1,2,2,3]);
+    } else if(delta) {
       assert.deepEqual(verdicts.map(v=>v.pass),[false,true,true,true,false,false,true,true]);
       assert.deepEqual(verdicts.map(v=>v.anchors.length),[1,1,2,2,1,1,2,4]);
     } else {
@@ -65,14 +70,16 @@ try {
       assert.deepEqual(results[0],results[4]);
     }
     const records=files();
-    assert.equal(records.length,delta?9:7);
+    assert.equal(records.length,mixed?8:delta?9:7);
     const snapshot=[definition,...lines,...examples.map(d=>JSON.stringify(d)),...results.map(r=>JSON.stringify(r)),...records].join('\n')+'\n';
     if(process.argv[2]==='--print') process.stdout.write(snapshot);
     else {
-      assert.equal(snapshot,readFileSync(new URL(delta?'delta.golden':'hunks.golden',import.meta.url),'utf8'));
+      assert.equal(snapshot,readFileSync(new URL(mixed?'mixed.golden':delta?'delta.golden':'hunks.golden',import.meta.url),'utf8'));
       const native=client();
-      const rejected=delta?invalid(diff):[diff(hunk(4),hunk(1)),diff(hunk(1),hunk(1)),examples[0]+examples[1],
+      const rejected=mixed?mixedInvalid(diff):delta?invalid(diff):[diff(hunk(4),hunk(1)),diff(hunk(1),hunk(1)),examples[0]+examples[1],
           examples[0].replace('bravo','other'),examples[0].replaceAll(path,'other.cpp')];
+      if(mixed) assert.equal(rejected.map(d=>JSON.stringify(d)).join("\n")+"\n",
+        readFileSync(new URL("mixed.invalid",import.meta.url),"utf8"));
       calls=0;
       try {
         await native.connect(new StdioClientTransport({command:process.argv[2],cwd:root,

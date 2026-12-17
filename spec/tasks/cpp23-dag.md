@@ -1010,3 +1010,16 @@ Node 不在の試験は旧新の位置差、重複、上限超過、前像・文
 - `cache.verify_delta` は Node なしで同じ固定値を読み、20 件の拒否と復元を検査。
   第 2 ハンクだけの前像不一致でも先頭の部分判定を返さない。
   SDK と同じフィクスチャを使うので件数は合算しない。
+
+### 3ay 混在編集の検証
+
+- `node native/cache/__tests__/hunks-fixture.mjs --print mixed` の旧 Node 出力を
+  mixed.golden と比較する。合成 repo の同数置換、増減、初期化式、文脈で分かれた
+  2 群、累積行数、CRLF の 8 件。重複遮断 3、警告付き通過 5。
+- cache.verify_mixed_oracle では MCP 応答全文、混在編集の拒否 14 件、キャッシュ
+  8 件のバイト不変と再読込のスタブ呼出し 0 を確認する。旧 Node の不正入力に
+  対する判定は受理根拠にしない。cache.verify_mixed は Node なしで同じ正常例と
+  14 件を含む拒否 24 件、後半だけ古い前像からの復元を検査する。
+- 旧 CLI の domains list で 10 定義の membership を照合し、verify --diff - の
+  Anchor を SDK の固定値と照合する。CLI verify は共有キャッシュを使わないため、
+  MCP 用スタブの重複判定と CLI の終了コードは別に記録する。
