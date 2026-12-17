@@ -9,6 +9,9 @@ target_link_libraries(anatomia_dag PRIVATE OpenSSL::Crypto)
 add_library(anatomia_scene_read STATIC knowledge/scene_read.cpp knowledge/scene_replay.cpp)
 target_link_libraries(anatomia_scene_read PUBLIC anatomia_dag)
 
+add_library(anatomia_card_read STATIC cache/card.cpp)
+target_link_libraries(anatomia_card_read PUBLIC anatomia_dag)
+
 include(CTest)
 set(ANATOMIA_TS_ROOT "" CACHE PATH "Verified runtime/ and cpp/ source roots (optional)")
 option(ANATOMIA_TYPESCRIPT "Enable verified TypeScript grammar for isolated repository comparison" OFF)
@@ -23,6 +26,12 @@ if(ANATOMIA_TS_ROOT)
   include(parser.cmake)
 endif()
 if(BUILD_TESTING)
+  add_executable(card_read_test cache/__tests__/card.cpp)
+  target_link_libraries(card_read_test PRIVATE anatomia_card_read)
+  add_executable(card_read_probe cache/__tests__/probe.cpp)
+  target_link_libraries(card_read_probe PRIVATE anatomia_card_read)
+  add_test(NAME cache.card_read COMMAND card_read_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card.golden")
   add_executable(scene_read_test knowledge/__tests__/scene_read.cpp)
   target_link_libraries(scene_read_test PRIVATE anatomia_scene_read)
   add_test(NAME knowledge.scene_read COMMAND scene_read_test)
@@ -61,6 +70,10 @@ if(BUILD_TESTING)
     return()
   endif()
   find_program(NODE_EXECUTABLE node REQUIRED)
+  add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)
+  add_test(NAME knowledge.scene_recovery_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/recovery-fixture.mjs" $<TARGET_FILE:scene_mcp_fixture>)
   add_test(NAME knowledge.scene_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/scene-fixture.mjs")
   add_test(NAME knowledge.scene_replay_oracle COMMAND "${NODE_EXECUTABLE}"

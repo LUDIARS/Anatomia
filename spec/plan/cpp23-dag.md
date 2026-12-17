@@ -1279,3 +1279,32 @@ observations と staleReasons は空配列、stale は false。正規の空集�
 - 3an の観測契約が成立しないデータは不許可。注釈・観測のあるプロジェクト、一般イベント、
   本番での最新性確認と取得同期、実プロジェクト登録、キャッシュ・復旧は未検証。
   本番の切替やサービス公開は行わない。配布・依存・永続形式は変更しない。
+
+## 3ap 旧 MCP のキャッシュ再利用と C++ カード読み取り
+
+docs/cache-measurement.md と src/adapters/mcp.ts、core.ts、project/manager.ts を照合した。
+CLI verify は providers がなく、共有カードの受入試験には使えない。今回は合成 TypeScript、
+固定の検出結果、呼出しを数えるローカルスタブを使用。実モデルや Redis には接続しない。
+
+- anatomia.verify は providers を渡すと domain card と embedding を使う。前者は
+  llmModelId と CARD_PROMPT_VERSION、後者はテキスト・embedModelId と独自の版を使う。
+  ANATOMIA_CACHE_DIR を一時ディレクトリにして旧 Node の file store を実際に使用する。
+- anatomia.projects.analyze の cacheHit は ProjectManager の解析コンテキストのヒット。
+  プロセス内で 2 回呼ぶと false → true。再起動後の perfile 再利用は別に測定する。
+  今回の入力ではカード参照、LLM、埋め込みを呼ばない。phase は今回計測しない。
+- anatomia.scenes は正規ログと投影を検査する。カードを使わず、応答キャッシュで
+  3an の世代再確認を省略しない。C++ に verify や analyze の成功応答は追加しない。
+
+C++ へ移した範囲は domains/card.ts のカード取得と cache/store.ts の versionedKey。
+Anchor をソートし重複を保持、LF で連結した UTF-8 の SHA-256 を小文字 hex とする。
+domain、上記 hex、モデル ID、プロンプト版 2 の順に NUL で区切り、再度 SHA-256 hex を得る。
+モデル省略時は default。モデル・版・内容をまたいで別キーを探索しない。
+CardStore はこのキーで取得した既存 JSON のバイト列を供給する読み取り専用境界。
+Node の field 順、domain、keyAnchors、cacheKey と各値の形を検査し、成功時だけ元の
+バイト列を返す。キーは生成条件の識別用であり、カード本文の真正性までは証明しない。
+
+合成範囲はエスケープ不要の印字可能 ASCII、domain・モデル各 1〜256 字、16 桁の小文字
+hex Anchor 1〜4096 個、空でない summary、64 KiB 以下。対応外、破損、未取得を成功にしない。
+ファイル取得用 probe は静止した一時ディレクトリ専用。保存形式、更新処理は変更しない。
+日本語を含む一般の JSON、検出結果の供給、C++ の verify 全ゲート、miss 時の再生成、
+embedding・phase・解析キャッシュ、実運用での並行取得と切替復旧は残件。

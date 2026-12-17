@@ -1,5 +1,7 @@
 #include "../scene_mcp.hpp"
 #include <iostream>
+#include <fstream>
+#include <filesystem>
 
 namespace {
 using namespace anatomia::knowledge;
@@ -56,9 +58,40 @@ struct Fixture final : SceneSource {
         return std::nullopt;
     }
 };
+// Private, quiescent, Node-created fixture only. Pin the known full sync
+// result at launch and read the actual files afresh on every request.
+struct SnapshotFixture final : SceneSource {
+    static std::optional<std::string> read(const std::string& path) {
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path,ec))) return {};
+        std::ifstream in(path,std::ios::binary);
+        if (!in) return {};
+        std::string bytes(65537,'\0');
+        in.read(bytes.data(),bytes.size());
+        if (in.bad() || in.gcount()>65536) return {};
+        bytes.resize(in.gcount());
+        return bytes;
+    }
+    std::optional<SceneAuthority> observe() override {
+        auto log = read("data/domain-map/demo.knowledge.jsonl");
+        if (!log) return {};
+        return SceneAuthority{"demo",std::move(*log),full_ref.generation.head,
+                              full_ref.generation.source_revision,{}};
+    }
+    std::optional<std::string> artifact(std::string_view path) override {
+        return read("data/generated/anatomia/"+std::string(path));
+    }
+};
+
 }
 
 int main(int argc, char** argv) {
+    if (argc == 4 && std::string_view(argv[1]) == "--snapshot" &&
+        argv[2] == full_ref.generation.head && argv[3] == full_ref.generation.source_revision) {
+        SnapshotFixture snapshot;
+        serve_scene_mcp(snapshot,std::cin,std::cout);
+        return 0;
+    }
     Fixture store;
     if (argc != 3 || std::string_view(argv[1]) != "--fixture" || !store.select(argv[2])) return 2;
     serve_scene_mcp(store,std::cin,std::cout);

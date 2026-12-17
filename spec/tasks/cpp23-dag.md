@@ -845,3 +845,26 @@ knowledge.scene_mcp は Bash 組み込みと Node 不在の C++ 子プロセス�
 全体を再取得する。コード付きの版、未知 project、入力違反と初期化順も検査する。
 knowledge.scene_mcp_oracle は既存 SDK の StdioClientTransport から C++ 子プロセスへ
 接続し、操作の列挙、成功時の旧版一致、短縮・未対応・未知 project の拒否を確認する。
+
+## 3ap 旧 MCP キャッシュと合成スナップショットの復帰
+
+3ao の Node 不在ビルドと、比較用の旧 Node ビルドを分ける。
+
+```sh
+ctest --test-dir "$root/scene" -V -R '^cache\.card_read$|^knowledge\.scene_mcp$'
+node native/cache/__tests__/card-fixture.mjs --print > "$root/card.actual"
+cmp native/cache/__tests__/card.golden "$root/card.actual"
+ctest --test-dir "$root/with-node" -V -R '^cache\.card_oracle$|^knowledge\.scene_recovery_oracle$'
+```
+
+card.golden は単一キー、重複を含む複数 Anchor のキー、旧 Node が書いたカードの 3 行。
+cache.card_read は照合・拒否 223 件。cache.card_oracle は隔離した Node プロセスで
+analyze を 2 回、verify を 1 回実行する。初回の共有ストアを C++ が無変更で読み、
+新しい Node プロセスで同じ入力、LLM モデル変更、埋め込みモデル変更、元の設定を順に試す。
+旧プロンプト版だけのディレクトリ、異なる内部キー、切断 JSON は成功にしない。
+
+knowledge.scene_recovery_oracle は旧 Node の同期結果で固定した demo の初期版を使用。
+同じ一時ディレクトリで旧 MCP → C++ stdio → 新規の旧 MCP サーバーの応答を比較する。
+C++ 接続中に試験側で manifest を短縮し、部分出力なしのエラーを確認。試験側で元の
+バイト列に戻して再取得し、終了時に全投影と正規ログの不変を照合する。復帰は
+同一スナップショットの読み直しまで。自動修復、本番切替、一般イベントは検証外。
