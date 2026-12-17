@@ -451,3 +451,29 @@ anatomia_ts_repo の追加入口は隔離した通常の .ts ツリー専用。
 旧 Node では .tsx と .jsx の JSX 要素を返す関数を抽出できた。ネイティブの
 TSX 入力固定・ビルドと互換性は未検証。既存文法の JS 系拡張子、C#、運用と
 再配布も別判定とし、切り戻しは従来どおり TypeScript オプションを無効にする。
+
+## 段階 3m の契約 — TSX コンポーネントと JSX
+
+3l の候補を実装する。ANATOMIA_TSX は既定 OFF。3i の tree-sitter-typescript
+0.20.5 アーカイブに同梱された tsx/src の parser.c、scanner.c、tree_sitter/parser.h
+の SHA-256 を native/tsx.sha256 に固定する。共通 scanner.h と LICENSE は 3i の
+照合を継続する。ABI 14 の実文法を使い、取得、再生成、依存更新は行わない。
+設定の組合せ違い、入力の欠落、ハッシュ不一致は構成時に停止する。
+
+- src/core.ts の langFor と同じく .tsx と .jsx を tsx 文法へ、.ts を既存の
+  typescript 文法へ送る。拡張子は ASCII 大小を区別しない。anatomia_ts_repo で
+  この三種を同じ集合にできる。.d.ts の除外は維持する。C++ や .js の混入は拒否する。
+- 名前付き関数、ブロックを持つアロー、クラスメソッドと入れ子のコールバックに
+  3i〜3l の抽出とスコープ規則を使う。式だけのアロー自体に Anchor は付かない。
+  空ファイル、定義ゼロのファイルも File と Repo の対象。位置は従来の UTF-16 列で照合する。
+- 要素、入れ子、自己終了、フラグメント、メンバー名、真偽属性、式属性、式の埋込み、
+  テキストを対象とする。旧 normalize の汎用葉に従い jsx_text と property_identifier
+  は値を含めない。同じ位置とパスで span の demo を other に変えてもハッシュは等しい。
+  span を strong に変えると識別子が変わり Anchor と File、Repo が変わる。
+  表示の同一性やソース全体の変更検出は保証しない。
+- 旧文法が構文エラーとしない開始・終了タグの食い違いも正規化前に拒否する。
+  属性スプレッド、引用文字列属性、名前空間タグ、タグの型引数、import、分割引数、
+  三項式、トップレベルの直接の JSX 式等は対象外。未対応時は部分集約を出さない。
+  React の実行、型検査、他の拡張子、実運用、再配布は未検証。
+
+切り戻しは ANATOMIA_TSX=OFF で再構成する。従来の TS 専用ビルドに TSX 入力は不要。

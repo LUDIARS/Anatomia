@@ -1,0 +1,247 @@
+[report]
+file "a.tsx" 5771353048fd2a2ca7602fd3c8014ffa271b4281aa7cce2547fb1b4f1826a0ba
+anchor 0 "Badge" 207828aa68a0c04c
+file "b.jsx" 4d3bce812978392875da87b7764ec031b41e3961e24a3f7035cde29f02d3c081
+anchor 0 "Badge" a6b3c25aa0bc18c6
+file "c.tsx" 4bf594abbeb5d8c2f6d99292e5f11d1456a56653d38fb4c5290198d5ed212a2f
+anchor 0 "Card" 29bc16379ec98cef
+file "d.tsx" 2fe43a9337ab92e8ddc6e067d944d0b54cc508b2258980afa4d7d76db87ca1b0
+anchor 0 "Panel" 712ae75857bff585
+file "e.tsx" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "f.tsx" 5648619cd4b007d932cd8ba35244b07828739526a637367ef187cfd4137e1b51
+anchor 0 "Pair" 3c12de767d4f2826
+file "g.tsx" d4a8da5e13bebc454f24bb4c92364de2773745cea44bedb576974ab7fd8c1b9e
+anchor 0 "名" 54d9fde1e5c54f1a
+anchor 1 "Badge" 435cc03b381b1e9c
+file "h.tsx" 2d8c2a0db8c726d9b1c2d3149224d23052639ae03b45af9511a0f33b6a3d01ba
+anchor 0 "render" c5635f86cf8b79a9
+file "i.tsx" 39b98361e3dec402805ea3a240edd8aa618db4c619f6d08190d771a209883481
+anchor 0 "Button" a5c15fe383845eb9
+anchor 0 "<anonymous>" 9ee0d9bb632ead47
+file "j.tsx" a8e1afb158c9b7c5c108c90ee06e9967faf0a99f7b0c59e7a055e4202ae0472c
+anchor 0 "Badge" ce72e34ce6cbd214
+file "k.tsx" d11e173e5b89c19c4ee1e760438b4f3d0afdfcd01c8c590a9cb86ab21cab9f8b
+anchor 0 "Badge" ea55eb4525de0af0
+file "l.tsx" fa5778de8bf79122388f24109e8d01342fa1a343342e77363921b6ff47269d3e
+anchor 0 "Card" 0afefc9f06493403
+file "m.jsx" 40ea87f00da762a19a31140dc8396650e1407f7d94049969a8d3f69623f35a5d
+anchor 0 "Panel" 355a836d733605cc
+file "n.ts" dd790357596c0fa04b1e4a282c262c8519292a19414db2fbadd458eae4d21068
+anchor 0 "helper" 4db8729218ad0999
+file "o.tsx" cbe765a3a35d05116952ef7f9f05b7bbecb25f704673c931cbd5c7039a694836
+anchor 0 "helper" 5bb3d8ad412656c4
+file "p.tsx" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "q.tsx" d0b222d919f2edb5fc024047a6985a228f9dedb634f00632e061fc621adf9afa
+anchor 0 "Badge" e1ff70f271074e98
+file "sub/a.tsx" 59ad65d27cf1c35e72b6c996bae6b7af225c3ced60fa93e52880943cd582afbf
+anchor 0 "Badge" da2534469cae1e17
+repo 83c0d047d54d6bffc40f2bd6c5f5f8890196bf1b4a3e7be5292b00d96d3ecbe7
+[shapes]
+a.tsx	0	Badge	7	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	b636836dcfee0061	207828aa68a0c04c
+b.jsx	0	Badge	7	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	b636836dcfee0061	a6b3c25aa0bc18c6
+c.tsx	0	Card	15	function Card(title:string)	(sig (scope ) (function_declaration (t function) (identifier Card) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t string)))) (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id div) (t >)) (jsx_element (jsx_opening_element (t <) (id b) (t >)) (jsx_expression (t {) (id $p0) (t })) (jsx_closing_element (t </) (id b) (t >))) (jsx_self_closing_element (t <) (id Badge) (t />)) (jsx_closing_element (t </) (id div) (t >))) (t ;)) (t }))	4aa73419135c3adb	29bc16379ec98cef
+d.tsx	0	Panel	19	(x:number)=>	(sig (scope ) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id Box) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (id $p0) (t }))) (jsx_attribute (property_identifier)) (t />)) (t ;)) (t }))	fba58a0e3ef4dfb9	712ae75857bff585
+f.tsx	0	Pair	0	function Pair()	(sig (scope ) (function_declaration (t function) (identifier Pair) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (t >)) (jsx_self_closing_element (t <) (id Badge) (t />)) (jsx_self_closing_element (t <) (id Badge) (t />)) (jsx_closing_element (t </) (t >))) (t ;)) (t }))	4b8365661953b050	3c12de767d4f2826
+g.tsx	0	名	9	function 名(x:string)	(sig (scope ) (function_declaration (t function) (identifier 名) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t string)))) (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id p) (t >)) (jsx_text) (jsx_expression (t {) (id $p0) (t })) (jsx_closing_element (t </) (id p) (t >))) (t ;)) (t }))	7391bcd74f8b8166	54d9fde1e5c54f1a
+g.tsx	1	Badge	0	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	b636836dcfee0061	435cc03b381b1e9c
+h.tsx	0	render	15	render(x:T)	(sig (scope View) (method_definition (property_identifier render) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id Label) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (id $p0) (t }))) (t />)) (t ;)) (t }))	bf48798cd5b8912f	c5635f86cf8b79a9
+i.tsx	0	Button	0	function Button(x:number)	(sig (scope ) (function_declaration (t function) (identifier Button) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id button) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (arrow_function (formal_parameters (t () (t ))) (t =>) (statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))) (t }))) (t >)) (jsx_text) (jsx_closing_element (t </) (id button) (t >))) (t ;)) (t }))	03be510d75c2b52f	a5c15fe383845eb9
+i.tsx	0	<anonymous>	50	()=>	(sig (scope Button) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))	e6d742ccd4ed80b5	9ee0d9bb632ead47
+j.tsx	0	Badge	0	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_expression (t {) (t })) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	9a60d6e7e3838a2e	ce72e34ce6cbd214
+k.tsx	0	Badge	0	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id strong) (t >)) (jsx_text) (jsx_closing_element (t </) (id strong) (t >))) (t ;)) (t }))	bc348d2c20bcb363	ea55eb4525de0af0
+l.tsx	0	Card	0	function Card<T>(x:T)	(sig (scope ) (function_declaration (t function) (identifier Card) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (id $p0)) (t ;)) (return_statement (t return) (parenthesized_expression (t () (jsx_self_closing_element (t <) (member_expression (id UI) (t .) (property_identifier)) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (id $v0) (t }))) (t />)) (t ))) (t ;)) (t }))	cc99c774c2855674	0afefc9f06493403
+m.jsx	0	Panel	19	(x)=>	(sig (scope ) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0)) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id Box) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (id $p0) (t }))) (jsx_attribute (property_identifier)) (t />)) (t ;)) (t }))	8822ccd270881a8f	355a836d733605cc
+n.ts	0	helper	0	function helper()	(sig (scope ) (function_declaration (t function) (identifier helper) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	c01f0676394aaa8a	4db8729218ad0999
+o.tsx	0	helper	0	function helper()	(sig (scope ) (function_declaration (t function) (identifier helper) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	c01f0676394aaa8a	5bb3d8ad412656c4
+q.tsx	0	Badge	0	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	b636836dcfee0061	e1ff70f271074e98
+sub/a.tsx	0	Badge	0	function Badge()	(sig (scope ) (function_declaration (t function) (identifier Badge) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id span) (t >)) (jsx_text) (jsx_closing_element (t </) (id span) (t >))) (t ;)) (t }))	b636836dcfee0061	da2534469cae1e17
+[legacy]
+{
+  "finds": {
+    "Badge": [
+      [
+        "a.tsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "207828aa68a0c04c"
+      ],
+      [
+        "b.jsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "a6b3c25aa0bc18c6"
+      ],
+      [
+        "g.tsx",
+        1,
+        "Badge",
+        "function Badge()",
+        "435cc03b381b1e9c"
+      ],
+      [
+        "j.tsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "ce72e34ce6cbd214"
+      ],
+      [
+        "k.tsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "ea55eb4525de0af0"
+      ],
+      [
+        "q.tsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "e1ff70f271074e98"
+      ],
+      [
+        "sub/a.tsx",
+        0,
+        "Badge",
+        "function Badge()",
+        "da2534469cae1e17"
+      ]
+    ],
+    "Panel": [
+      [
+        "d.tsx",
+        0,
+        "Panel",
+        "(x:number)=>",
+        "712ae75857bff585"
+      ],
+      [
+        "m.jsx",
+        0,
+        "Panel",
+        "(x)=>",
+        "355a836d733605cc"
+      ]
+    ],
+    "Card": [
+      [
+        "c.tsx",
+        0,
+        "Card",
+        "function Card(title:string)",
+        "29bc16379ec98cef"
+      ],
+      [
+        "l.tsx",
+        0,
+        "Card",
+        "function Card<T>(x:T)",
+        "0afefc9f06493403"
+      ]
+    ],
+    "render": [
+      [
+        "h.tsx",
+        0,
+        "render",
+        "render(x:T)",
+        "c5635f86cf8b79a9"
+      ]
+    ],
+    "<anonymous>": [
+      [
+        "i.tsx",
+        0,
+        "<anonymous>",
+        "()=>",
+        "9ee0d9bb632ead47"
+      ]
+    ],
+    "Inline": []
+  },
+  "rejected": [
+    [
+      "mismatch.tsx",
+      false,
+      [
+        "c8640b3ce47d766a"
+      ]
+    ],
+    [
+      "broken.tsx",
+      true,
+      [
+        "65138059019281be"
+      ]
+    ],
+    [
+      "spread.tsx",
+      false,
+      [
+        "610394dc799076bf"
+      ]
+    ],
+    [
+      "attr.tsx",
+      false,
+      [
+        "eb81fa28c85558c0"
+      ]
+    ],
+    [
+      "ns.tsx",
+      false,
+      [
+        "caea002d68499c2a"
+      ]
+    ],
+    [
+      "import.tsx",
+      false,
+      [
+        "7c0fa634d28cce38"
+      ]
+    ],
+    [
+      "destructure.tsx",
+      false,
+      [
+        "742ae4ed4e0b3ade"
+      ]
+    ],
+    [
+      "expr.tsx",
+      false,
+      [
+        "0cd38b13fee2402c",
+        "dbc907737844502f"
+      ]
+    ],
+    [
+      "direct.tsx",
+      false,
+      []
+    ],
+    [
+      "generic.tsx",
+      false,
+      [
+        "757d6786768cc3b4"
+      ]
+    ],
+    [
+      "invalid.jsx",
+      true,
+      []
+    ],
+    [
+      "wrong.ts",
+      true,
+      [
+        "98c0ac4d4d7addd6"
+      ]
+    ]
+  ]
+}

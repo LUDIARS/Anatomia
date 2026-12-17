@@ -5,6 +5,9 @@
 #include <set>
 
 extern "C" const TSLanguage* tree_sitter_typescript();
+#ifdef ANATOMIA_TSX
+extern "C" const TSLanguage* tree_sitter_tsx();
+#endif
 
 namespace anatomia::dag {
 namespace {
@@ -137,6 +140,23 @@ std::vector<std::string> script_bases(TSNode heritage, std::string_view source) 
     return result;
 }
 
+// The TSX grammar also accepts mismatched tag names. Check pairs before
+// normalization drops property names and JSX text, including inside arrows.
+void validate_jsx(TSNode n, std::string_view source) {
+    const auto type = kind(n);
+    if (type == "jsx_element") {
+        auto open = field(n, "open_tag"), close = field(n, "close_tag");
+        if (kind(open) != "jsx_opening_element" || kind(close) != "jsx_closing_element")
+            throw SourceError::unsupported;
+        auto a = field(open, "name"), b = field(close, "name");
+        if (ts_node_is_null(a) != ts_node_is_null(b) ||
+            (!ts_node_is_null(a) && text(a, source) != text(b, source)))
+            throw SourceError::syntax;
+    } else if (type == "jsx_opening_element" || type == "jsx_self_closing_element") {
+        if (!ts_node_is_null(field(n, "type_arguments"))) throw SourceError::unsupported;
+    }
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -194,10 +214,13 @@ class Function {
             "property_identifier", "expression_statement", "assignment_expression",
             "function_declaration", "arrow_function", "function_expression", "formal_parameters",
             "required_parameter", "type_annotation", "predefined_type", "variable_declaration",
-            "call_expression", "arguments", "array", "super"};
+            "call_expression", "arguments", "array", "super",
+            "jsx_element", "jsx_opening_element", "jsx_closing_element", "jsx_self_closing_element",
+            "jsx_text", "jsx_expression", "jsx_attribute"};
         const auto type = kind(n);
         if (!type_node(type) && !(signature ? header : body).contains(type))
             throw SourceError::unsupported;
+        if (type.starts_with("jsx_")) validate_jsx(n, source);
         if (!signature && type == "type_identifier") return "(sym " + text(n, source) + ")";
         if (type == "accessibility_modifier" && kind(ts_node_parent(n)) != "method_definition")
             throw SourceError::unsupported;
@@ -363,7 +386,17 @@ void declaration(Definitions& out, TSNode node, std::string_view source, std::st
 
 std::expected<TypeScriptFile, SourceError>
 typescript_file(std::string_view source, std::string_view location) try {
-    auto tree = detail::parse_tree(source, location, tree_sitter_typescript());
+    const auto dot = location.rfind('.');
+    if (dot == location.npos) return std::unexpected(SourceError::unsupported);
+    std::string ext(location.substr(dot));
+    for (auto& c : ext) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    const TSLanguage* language = nullptr;
+    if (ext == ".ts") language = tree_sitter_typescript();
+#ifdef ANATOMIA_TSX
+    if (ext == ".tsx" || ext == ".jsx") language = tree_sitter_tsx();
+#endif
+    if (!language) return std::unexpected(SourceError::unsupported);
+    auto tree = detail::parse_tree(source, location, language);
     if (!tree) return std::unexpected(tree.error());
     Definitions result;
     children(ts_tree_root_node(tree->get()), [&](TSNode node) {

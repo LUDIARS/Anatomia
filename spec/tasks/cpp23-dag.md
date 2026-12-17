@@ -16,7 +16,8 @@
 - [x] 3j. TypeScript クラス・メソッド・直接束縛アローの出現、署名と集約を確認する。
 - [x] 3k. TypeScript の入れ子とコールバックを実測し親子の正規化、位置、順序と集約を照合する。
 - [x] 3l. TypeScript の継承とジェネリックの限定対応、親メソッドの候補順を照合する。
-- [ ] 3m. 複合型と引数、制御構文、TSX/JSX、その他の言語、運用と配布を個別に判定する。
+- [x] 3m. 固定済み TSX 文法で .tsx と .jsx の限定抽出、正規化と集約を照合する。
+- [ ] 3n. import、文字列、複合型、引数、制御構文、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -321,3 +322,25 @@ ctest --test-dir "$root/ts-build" -V -R '^dag\.(heritage|nested|methods|typescri
   Anchor、File/Repo、直接の親と候補列を照合する。循環、合流、同名、別ディレクトリ、
   日本語、CRLF、逆順と重複指定を含む。以前の拒否 7 例を成功側へ移し旧 ID と照合。
   未対応 14 例は --tree、--bases、--resolve-method の全てで標準出力なしで拒否する。
+
+## 3m の再現
+
+3i で検証・展開済みの同一アーカイブを使う。TSX 文法の追加取得は不要。
+
+```sh
+pins="$PWD/native/tsx.sha256"
+(cd "$root" && sha256sum -c "$pins")
+cmake -S native -B "$root/tsx-build" -DANATOMIA_TS_ROOT="$root" \
+  -DANATOMIA_TYPESCRIPT=ON -DANATOMIA_TSX=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build "$root/tsx-build"
+ctest --test-dir "$root/tsx-build" -V
+```
+
+- 旧 Node のビルドがある環境で node native/dag/__tests__/methods.mjs --tsx --print
+  を実行して tsx.golden と比較する。dag.tsx_oracle は旧 find の Badge、Panel、
+  Card、render、&lt;anonymous&gt;、Inline と analyze、buildRepoNode を照合する。
+- 3e の通常・ASan・UBSan 隔離にも上記二つの ON と ANATOMIA_NODE_PARITY=OFF
+  を指定する。dag.tsx は .tsx 15、.jsx 2、.ts 1 の計 18 ファイル・18 定義を使う。
+  methods_test の署名と本文、anatomia_ts_repo --tree と --files の逆順・重複指定を
+  比較する。拒否 12 件は --tree、--bases、--resolve-method 全てで部分出力なし。
+- TSX を無効にした従来の TS、C++ 構成も別ビルドで回帰する。

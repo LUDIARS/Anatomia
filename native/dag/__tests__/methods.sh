@@ -8,8 +8,8 @@ mkdir "$temp/root"
 cd "$temp/root"
 suite=${3:-methods}
 paths=()
-if [[ $suite == heritage ]]; then
-  cp "$tests/heritage.data" "$temp/data"
+if [[ $suite == heritage || $suite == tsx ]]; then
+  cp "$tests/$suite.data" "$temp/data"
 elif [[ $suite == nested ]]; then
   cat "$tests/nested.data" >"$temp/data"
   sed -n 's/^moved|/ok|/p' "$tests/methods.data" >>"$temp/data"
@@ -35,7 +35,7 @@ while IFS='|' read -r policy path code; do
     status=0
     PATH=/nonexistent "$1" --tree >"$temp/out" 2>"$temp/err" || status=$?
     [[ $status == 1 && ! -s "$temp/out" && $(cat "$temp/err") == 'source rejected' ]]
-    if [[ $suite == heritage ]]; then
+    if [[ $suite == heritage || $suite == tsx ]]; then
       for mode in --bases --resolve-method; do
         args=("$mode")
         if [[ $mode == --resolve-method ]]; then args+=(Leaf same); fi
@@ -54,7 +54,7 @@ diff -u "$temp/expected" "$temp/shapes"
 sed -n '/^\[report\]$/,/^\[shapes\]$/{ /^\[/!p; }' "$tests/$suite.golden" >"$temp/expected"
 PATH=/nonexistent "$1" --tree >"$temp/out"
 diff -u "$temp/expected" "$temp/out"
-PATH=/nonexistent "$1" --files "${paths[@]}" a.ts >"$temp/out"
+PATH=/nonexistent "$1" --files "${paths[@]}" "${paths[0]}" >"$temp/out"
 diff -u "$temp/expected" "$temp/out"
 echo "matched $(wc -l <"$temp/shapes") normalized shapes, tree and reversed selection"
 if [[ $suite == heritage ]]; then

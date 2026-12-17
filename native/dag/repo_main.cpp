@@ -68,6 +68,9 @@ bool source(const std::string& name) {
     auto ext = std::filesystem::path(name).extension().string();
     for (auto& c : ext) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
 #ifdef ANATOMIA_TS_REPO
+#ifdef ANATOMIA_TSX
+    if (ext == ".tsx" || ext == ".jsx") return true;
+#endif
     if (ext == ".ts") {
         auto suffix = name.substr(name.size() > 5 ? name.size() - 5 : 0);
         for (auto& c : suffix) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';

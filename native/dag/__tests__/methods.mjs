@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {TypeRegistry} from '../../../dist/graph/type-resolve.js';
-import {analyze} from '../../../dist/core.js';
+import {analyze, langFor} from '../../../dist/core.js';
 import {buildRepoNode} from '../../../dist/dag/merkle.js';
 import {parse} from '../../../dist/dag/parser.js';
 import {extractFunctions} from '../../../dist/dag/extract.js';
@@ -15,7 +15,8 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const nested = process.argv.includes('--nested');
 const heritage = process.argv.includes('--heritage');
-const suite = heritage ? 'heritage' : nested ? 'nested' : 'methods';
+const tsx = process.argv.includes('--tsx');
+const suite = tsx ? 'tsx' : heritage ? 'heritage' : nested ? 'nested' : 'methods';
 const rows = read(suite + '.data').trimEnd().split('\n');
 const moved = new Map();
 if (nested) {
@@ -34,7 +35,7 @@ try {
   for (const row of rows) {
     const [policy, path, raw] = row.split('|');
     const code = raw.replaceAll('\\r','\r').replaceAll('\\n','\n');
-    const tree = await parse(code, 'typescript');
+    const tree = await parse(code, langFor(path));
     try {
       const functions = extractFunctions(tree, code, path);
       const ids = functions.map(f => {
@@ -59,7 +60,17 @@ try {
   const walk = [...files];
   files.sort((a,b) => Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)));
   let registryOutput = '';
-  if (heritage) {
+  if (tsx) {
+    assert.equal(files.length, 18);
+    const byPath = path => files.find(file => relative(root,file.path) === path).functions;
+    assert.equal(langFor('a.tsx'), 'tsx');
+    assert.equal(langFor('b.jsx'), 'tsx');
+    assert.equal(byPath('e.tsx').length, 0);
+    assert.equal(byPath('a.tsx')[0].structuralHash, byPath('b.jsx')[0].structuralHash);
+    assert.notEqual(byPath('a.tsx')[0].id, byPath('b.jsx')[0].id);
+    assert.notEqual(byPath('a.tsx')[0].structuralHash, byPath('k.tsx')[0].structuralHash);
+    rawSignatures.sort((a,b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
+  } else if (heritage) {
     assert.equal(files.length, 18);
     const registry = TypeRegistry.build(walk);
     rawSignatures.sort((a,b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
@@ -135,7 +146,7 @@ try {
   }
   report += 'repo ' + buildRepoNode(files).hash + '\n';
   const finds = {};
-  const queries = heritage ? ['same','pick','map','echo'] : nested ? ['same','handler','<anonymous>','outer'] :
+  const queries = tsx ? ['Badge','Panel','Card','render','<anonymous>','Inline'] : heritage ? ['same','pick','map','echo'] : nested ? ['same','handler','<anonymous>','outer'] :
     ['same','value','alpha','<anonymous>','ignored'];
   for (const name of queries) {
     const hits = JSON.parse(execFileSync(process.execPath,
