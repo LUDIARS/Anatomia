@@ -51,7 +51,7 @@ def session(exe=binary,opts=None,warm=False):
         assert hello['serverInfo']['name']=='anatomia-isolated-git'
         send(p,'notifications/initialized',{})
         tools=['anatomia.verify','anatomia.projects.analyze']
-        if opts and any(v.startswith('--registry=') for v in opts): tools.append('anatomia.projects.list')
+        if opts and any(v.startswith('--registry=') for v in opts): tools.extend(['anatomia.projects.list','anatomia.find'])
         assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==tools
         yield p
     finally:
@@ -738,3 +738,56 @@ with TemporaryDirectory() as tmp:
         assert analyze(p)==analysis_error
     print('projects.analyze: cold/warm, verify sharing, 4 bad arguments, 4 unsupported trees, drift, mid-analysis rejection and new generation')
     print('2 model misses, 6 live drift scenarios, 1 separate mid-verdict probe, restart OK')
+
+# Strict registered lookup. The same absolute location is substituted in the
+# old replies. IDs, fan counts, rows, signatures and hit order stay verbatim.
+with TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    repo=root/'repo'
+    src=repo/'src/cache'
+    src.mkdir(parents=True)
+    registry=root/'projects.json'
+    (repo/'spec/domains').mkdir(parents=True)
+    (repo/'spec/domains/cache.json').write_text(data[0])
+    cache=root/'cache'
+    cache.mkdir()
+    for r in data[49:]:
+        (cache/r[:69]).write_text(r[70:])
+    project=dict(id='sample',name='Sample',rootPath=str(repo),addedAt='2026-01-02T03:04:05.000Z')
+    registry.write_text(json.dumps(dict(version=1,selected='sample',projects=[project])))
+    fixture=Path(__file__).with_name('find.golden').read_text().replace('<ROOT>',str(repo))
+    inputs,*queries=map(json.loads,fixture.splitlines())
+    for path,lines in inputs['sources'].items():
+        (src/path).write_text('\n'.join(lines)+'\n')
+    git('init','-q','--object-format=sha1')
+    def staged():
+        git('add','-A','--','src','spec')
+        blobs=[row.split()[1]+':'+row.split('\t')[1] for row in
+               git('ls-files','--stage','-z').decode().split('\0')[:-1]]
+        return ['--isolated-git',sha(repo/'.git/index'),'stub','embed',
+                '--registry='+sha(registry),'--project=sample',*blobs]
+    def find(p,args):
+        return send(p,'tools/call',{'name':'anatomia.find','arguments':args},8)
+    failure={'isError':True,'content':[{'type':'text','text':'Symbol lookup unavailable'}]}
+    options=staged()
+    with session(opts=options) as p:
+        for q in queries:
+            reply=find(p,q['args'])
+            assert reply==q['result'],(q,reply)
+        assert json.loads(analyze(p)['content'][0]['text'])==dict(project='sample',files=10,functions=30,cacheHit=True)
+        for bad in [{},{'name':''},{'name':1},{'name':'../a.cpp'},{'name':'a','mode':'regex'},
+                    {'name':'a','limit':0},{'name':'a','limit':'2'},{'name':'a','project':'unknown'},
+                    {'name':'a','project':'Sample'},{'name':'a','path':'src/cache/a.cpp'}]:
+            assert find(p,bad)==failure
+        assert find(p,queries[2]['args'])==queries[2]['result']
+        (src/'a.cpp').rename(root/'held')
+        (root/'held').rename(src/'a.cpp')
+        assert find(p,{'name':'count'})==failure and analyze(p)==analysis_error
+    with session(probe,options) as p:
+        assert find(p,{'name':'count'})==failure and find(p,{'name':'offset'})==failure
+    for bad in ['int other() { return count(); }\n','int bad( {\n',
+                'int a(){return 1;} int b(){return 2;}\n']:
+        (src/'k.cpp').write_text(bad)
+        with session(opts=staged()) as p:
+            assert find(p,{'name':'count'})==failure and find(p,{'name':'absent'})==failure
+    print('find: 10 Node replies, 10 bad arguments, cache reuse, 2 invalidations, 3 unsupported units refused atomically')

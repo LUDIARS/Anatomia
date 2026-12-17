@@ -1262,3 +1262,9 @@ analyze は同一登録 ID の 3 ファイル・4 関数。毎回応答を検査
 P95 は昇順 20 番目。前後の /proc/PID/io の rchar 差は要求本文等も含む論理読取量。
 圧縮 pack 合計の 2 倍以上であることを各要求で確認。物理ディスク帯域や
 コールド起動時間の測定ではない。MEASURE 行に初回を含む全 24 件を残す。
+
+### 3bn 登録済み MCP find
+旧版ビルド済み環境で node native/mcp/__tests__/find.mjs を実行し、
+SDK 10応答と CLI find count --json を照合。Node 不在で isolated.py に
+通常の MCP と poll ラッパーのパスを渡す。通常・ASan・UBSan 各回で
+10応答、引数拒否10、失効2、対象外3と既存回帰を確認。

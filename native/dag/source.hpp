@@ -28,6 +28,14 @@ anchor_unit(std::string_view source, std::string_view location);
 [[nodiscard]] std::expected<TranslationUnit, SourceError>
 anchor_verify_unit(std::string_view source, std::string_view location);
 
+// End rows belong to the same definitions and parse as the returned IDs.
+struct LocatedUnit {
+    TranslationUnit functions;
+    std::vector<std::uint32_t> ends;
+};
+[[nodiscard]] std::expected<LocatedUnit, SourceError>
+located_verify_unit(std::string_view source, std::string_view location);
+
 enum class Lookup { find, qualified };
 [[nodiscard]] std::expected<std::vector<std::size_t>, SourceError>
 lookup(std::span<const SourceAnchor> functions, std::string_view name, Lookup mode);

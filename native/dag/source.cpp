@@ -66,7 +66,8 @@ normalize_definition(TSNode definition, std::string_view source) {
 }
 
 std::expected<TranslationUnit, SourceError>
-parse(std::string_view source, std::string_view location, bool single, bool verify=false) {
+parse(std::string_view source, std::string_view location, bool single, bool verify=false,
+      std::vector<std::uint32_t>* ends=nullptr) {
     auto tree = detail::parse_tree(source, location, tree_sitter_cpp());
     if (!tree) return std::unexpected(tree.error());
     const auto root = ts_tree_root_node(tree->get());
@@ -101,6 +102,7 @@ parse(std::string_view source, std::string_view location, bool single, bool veri
                     return std::unexpected(SourceError::unsupported);
             }
         }
+        if (ends) ends->push_back(ts_node_end_point(definition).row);
         functions.push_back({std::move(*result),std::move(*ids),ts_node_start_point(definition).row,
                              std::string(sig)});
     }
@@ -113,14 +115,28 @@ anchor_unit(std::string_view source, std::string_view location) {
     return parse(source, location, false);
 }
 
-std::expected<TranslationUnit, SourceError>
-anchor_verify_unit(std::string_view source,std::string_view location) {
+static std::expected<TranslationUnit, SourceError>
+verified(std::string_view source,std::string_view location,std::vector<std::uint32_t>* ends) {
     // No annotations, macros, string contents or non-ASCII indexing here.
     for (unsigned char c:source)
         if ((c<32 && c!='\n' && c!='\t') || c>126 ||
             std::string_view("#/\\\"'$").contains(c))
             return std::unexpected(SourceError::unsupported);
-    return parse(source,location,false,true);
+    return parse(source,location,false,true,ends);
+}
+
+std::expected<TranslationUnit, SourceError>
+anchor_verify_unit(std::string_view source,std::string_view location) {
+    return verified(source,location,nullptr);
+}
+
+std::expected<LocatedUnit, SourceError>
+located_verify_unit(std::string_view source,std::string_view location) {
+    LocatedUnit out;
+    auto unit=verified(source,location,&out.ends);
+    if (!unit) return std::unexpected(unit.error());
+    out.functions=std::move(*unit);
+    return out;
 }
 
 std::expected<SourceAnchor, SourceError>

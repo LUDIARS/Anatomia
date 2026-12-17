@@ -1,5 +1,6 @@
 #include "isolated.hpp"
 #include "registry.hpp"
+#include "find.hpp"
 #include <algorithm>
 #include <sys/resource.h>
 #include <cerrno>
@@ -556,9 +557,10 @@ struct Session {
         } catch (Invalid) {return {};}
           catch (const std::filesystem::filesystem_error&) {return {};}
     }
-    // Both operations run against one fenced generation. Publish a new
+    // All operations run against one fenced generation. Publish a new
     // analysis only after successful completion and the final identity check.
-    std::optional<string> request(string_view id,std::optional<string_view> patch) {
+    std::optional<string> request(string_view id,std::optional<string_view> patch,
+                                  std::optional<knowledge::FindQuery> query={}) {
         auto it=projects.find(id);
         if (it==projects.end() || (worktree && patch)) return {};
         auto& project=it->second;
@@ -572,7 +574,9 @@ struct Session {
             if (!analysis) pending=cache::ProjectAnalysis::build(project.scope,project.definitions,project.root,model);
             const auto* context=analysis ? analysis : (pending ? &*pending : nullptr);
             std::optional<string> response;
-            if (context && patch) {
+            if (context && query) {
+                response=find_symbols(project.scope,project.root,*query);
+            } else if (context && patch) {
                 response=context->verify(*patch,embedding,[&](string_view key)->cache::CardBytes {
                     auto it=records.find(string(key));
                     if (it==records.end()) return std::unexpected(cache::CardError::miss);
@@ -599,6 +603,9 @@ knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs) {
         knowledge::ProjectBinding projects;
         if (session->registry) {
             projects.selected=session->registry->selected;
+            if (!session->worktree) projects.find=[session](string_view id,knowledge::FindQuery query) {
+                return session->request(id,std::nullopt,query);
+            };
             projects.list=[session]{return session->list();};
         }
         projects.request=[session](string_view id,std::optional<string_view> patch){

@@ -2005,3 +2005,33 @@ rchar 中央値は約 16 MiB。再利用時にも再読が続く。応答時間�
 あり、この測定だけでは操作固有の時間差や本番の許容閾値を確定できない。
 128 MiB は隔離実装の資源上限。正式切替には実際の規模・頻度・遅延目標での
 評価が必要。全量再読を省略する場合は同じ失効保証の根拠も別に必要となる。
+
+### 3bn 非リース版の機能台帳と登録済みプロジェクトの検索
+
+main 620406f と非リース ce9013d を照合。176b9e0 は別候補に留める。
+src/adapters/mcp.ts の17操作のうち、外部モデルも永続化も不要で CLI と
+検索規則を共有する find を先行する。
+
+|入口|隔離 C++ の読み取り範囲|正式切替に残る範囲|
+|---|---|---|
+|projects.list / projects.analyze / projects.add|v1 登録簿の限定設定と登録済みルート、指紋別プロセス内分析|追加・更新、一般設定、snapshot.json v7 永続化・同期|
+|verify|固定 Git index、実 blob、設定・登録 ID と既存カードを再照合|一般差分、モデル呼出し・キャッシュ生成|
+|find / callers / callees / impact|今回 find のみ|一般の呼出しグラフと依存探索|
+|map.domains / map.functions / map.function|未接続|web-cache/domain-locator-store.ts の版・所在・完全性|
+|context / where / domains.suggest|未接続|文脈とプロバイダーの接続|
+|scenes / knowledge.status / knowledge.migration.plan|scenes は合成ログ限定|一般イベント、正本世代の取得・同期、状態と移行計画|
+
+src/adapters/cli.ts の verify, context, where, find, callers, callees,
+review, spec-review, domain-review, pr-review, project, export-graph, web,
+cache-stats, integral, domains, trace, screens, scenes, entrypoints,
+knowledge, links, plan, map の24入口は Node のまま。native のハッシュ・
+Anchor・集約・Git 検査は独立部品。CLI find --json も比較対象に含めた。
+Node の固定 context または ProjectManager の選択・明示 ID 解決に対し、
+隔離版は登録済み厳格セッション内の許可 ID だけ。登録簿やハッシュだけで
+利用者認証を代替できない。外部の認可・世代発行・復旧は未接続。
+
+src/graph/symbol-lookup.ts に従い完全一致を優先し、0件のみ大小を無視した
+部分一致に移る。前方・部分指定、既定20件、パス・開始行順、0起点の終端行、
+署名原文と Anchor を返す。前後に全量の再検証を行い、同じ固定バイトを解析。
+独立した非呼出し関数だけでグラフの両次数が0と確定する範囲に限定。
+照合順序の確定しないパス・同一行、複数行署名、対象外構文は全体を拒否。

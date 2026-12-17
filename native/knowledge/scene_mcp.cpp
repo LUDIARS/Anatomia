@@ -1,5 +1,6 @@
 #include "scene_mcp.hpp"
 #include <istream>
+#include <charconv>
 #include <map>
 #include <ostream>
 
@@ -169,6 +170,7 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             string tools=R"({"tools":[{"name":"anatomia.verify","description":"Verify a supported synthetic C++ snippet using cached evidence only.","inputSchema":{"type":"object","properties":{"diff":{"type":"string"},"project":{"type":"string"}},"required":["diff"],"additionalProperties":false}})";
             if (projects.request) tools+=R"schema(,{"name":"anatomia.projects.analyze","description":"Analyze a project (cache-aware) and report file/function counts.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}})schema";
             if (projects.list) tools+=R"(,{"name":"anatomia.projects.list","description":"List registered projects and the currently selected project id.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}})";
+            if (projects.find) tools+=R"(,{"name":"anatomia.find","description":"Find independent C++ function definitions in a pinned project.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"project":{"type":"string"},"mode":{"enum":["exact","prefix","substring"]},"limit":{"type":"integer","minimum":1}},"required":["name"],"additionalProperties":false}})";
             return success(tools+"]}");
         }
         if (method != "tools/call") return error(key,-32601,"Method not found");
@@ -186,6 +188,22 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
         const auto* supplied=args ? args->get("project") : nullptr;
         const string_view id_arg=supplied ? supplied->token : string_view(projects.selected);
         const bool valid_id=(!supplied || supplied->kind==Value::text) && !id_arg.empty();
+        if (projects.find && params->token_of("name")=="anatomia.find") {
+            const auto fail=success(R"({"isError":true,"content":[{"type":"text","text":"Symbol lookup unavailable"}]})");
+            if (!valid_id || !args || !args->only({"project","name","mode","limit"})) return fail;
+            auto name=args->get("name"),mode=args->get("mode"),limit=args->get("limit");
+            if (!name || name->kind!=Value::text || (mode && mode->kind!=Value::text)) return fail;
+            FindQuery query{name->token,mode ? mode->token : "exact",20};
+            if (limit) {
+                if (limit->kind!=Value::integer) return fail;
+                const auto end=limit->token.data()+limit->token.size();
+                auto [pos,ec]=std::from_chars(limit->token.data(),end,query.limit);
+                if (ec!=std::errc{} || pos!=end || !query.limit) return fail;
+            }
+            const auto result=projects.find(id_arg,query);
+            if (!result) return fail;
+            return success(R"({"content":[{"type":"text","text":)"+quote(*result)+"}]}");
+        }
         if (projects.request && params->token_of("name")=="anatomia.projects.analyze") {
             if ((!args || args->only({"project"})) && valid_id) {
                 const auto result=projects.request(id_arg,std::nullopt);
