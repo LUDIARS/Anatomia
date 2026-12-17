@@ -1,5 +1,7 @@
 #include "isolated.hpp"
 #include "registry.hpp"
+#include <algorithm>
+#include <sys/resource.h>
 #include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
@@ -47,10 +49,10 @@ struct Stamp {
     long nanos;
     bool operator==(const Stamp&) const=default;
 };
-Stamp stamp(const Fd& file) {
+Stamp stamp(const Fd& file,off_t limit=65536) {
     struct stat st{};
     require(fstat(file.fd,&st)==0 && S_ISREG(st.st_mode) && st.st_nlink==1 &&
-            st.st_size>0 && st.st_size<=65536 && st.st_uid==geteuid() &&
+            st.st_size>0 && st.st_size<=limit && st.st_uid==geteuid() &&
             !(st.st_mode&(S_IXUSR|S_IXGRP|S_IXOTH)));
     return {st.st_dev,st.st_ino,st.st_size,st.st_ctim.tv_sec,st.st_ctim.tv_nsec};
 }
@@ -96,13 +98,13 @@ struct Session {
             require(names.size()<128 && names.insert(name).second);
         }
     }
-    string read(const Fd& parent,const string& name,const string& path) {
+    string read(const Fd& parent,const string& name,const string& path,off_t limit=65536) {
         const auto object=child(parent.fd,name);
-        const auto prior=stamp(object);
+        const auto prior=stamp(object,limit);
 
         Fd data(open(object.proc().c_str(),O_RDONLY|O_CLOEXEC|O_NONBLOCK));
         string bytes(static_cast<std::size_t>(prior.size),'\0');
-        require(::read(data.fd,bytes.data(),bytes.size())==prior.size && stamp(data)==prior);
+        require(::read(data.fd,bytes.data(),bytes.size())==prior.size && stamp(data,limit)==prior);
         auto digest=dag::sha256_hex(bytes);
         require(digest && pinned.emplace(path,std::pair{prior,*digest}).second);
         return bytes;
@@ -121,6 +123,8 @@ struct Session {
             if (!pid) {
                 if (fchdir(dir.fd) || dup2(writer.fd,1)<0 || dup2(writer.fd,2)<0) _exit(126);
                 close(0);
+                constexpr rlimit memory{512*1024*1024,512*1024*1024},cpu{5,5};
+                if (setrlimit(RLIMIT_AS,&memory) || setrlimit(RLIMIT_CPU,&cpu)) _exit(126);
                 const char* env[]={"GIT_CONFIG_NOSYSTEM=1","GIT_CONFIG_GLOBAL=/dev/null",
                     "GIT_OPTIONAL_LOCKS=0","GIT_NO_REPLACE_OBJECTS=1","GIT_ALLOW_PROTOCOL=",
                     "GIT_NO_LAZY_FETCH=1","LC_ALL=C",nullptr};
@@ -160,30 +164,50 @@ struct Session {
                 n==20 && std::memcmp(checksum,bytes.data()+end,n)==0);
         return bytes.substr(end);
     }
-    bool check_pack(const Fd& dir,const Fd& objects,const string& admin) {
-        const auto info=child(objects.fd,"info");
-        const auto pack=child(objects.fd,"pack");
-        const auto metadata=entries(info),files=entries(pack);
-        if (files.empty()) {
-            require(metadata.empty());
-            return false;
+    // Hash compressed storage in fixed chunks. Never allocate the pack or
+    // request decompression of unrelated historical objects from Git.
+    static string pack_digest(const Fd& data,const Stamp& prior,string* header=nullptr,
+                              string* trailer=nullptr) {
+        using Context=std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)>;
+        Context full(EVP_MD_CTX_new(),EVP_MD_CTX_free);
+        Context git(EVP_MD_CTX_new(),EVP_MD_CTX_free);
+        require(prior.size>=32 && full && git &&
+                EVP_DigestInit_ex(full.get(),EVP_sha256(),nullptr)==1 &&
+                EVP_DigestInit_ex(git.get(),EVP_sha1(),nullptr)==1);
+        char buffer[65536];
+        off_t left=prior.size-20;
+        while (left) {
+            const auto size=std::min<off_t>(left,sizeof buffer);
+            require(::read(data.fd,buffer,size)==size &&
+                    EVP_DigestUpdate(full.get(),buffer,size)==1);
+            if (header && header->empty()) header->assign(buffer,12);
+            if (trailer) require(EVP_DigestUpdate(git.get(),buffer,size)==1);
+            left-=size;
         }
-        // A single ordinary repack. No alternates, promisor packs, MIDX,
-        // symlinks, user-supplied arguments or paths taken from info/packs.
-        const auto base=files.begin()->substr(0,45);
-        require(base.size()==45 && base.starts_with("pack-") &&
-                base.find_first_not_of("0123456789abcdef",5)==string::npos);
-        std::set<string> allowed{base+".idx",base+".pack"};
-        if (files.contains(base+".rev")) allowed.insert(base+".rev");
-        require(files==allowed);
-        if (!metadata.empty()) {
-            require(metadata==std::set<string>{"packs"});
-            require(read(info,"packs",admin+"objects/info/packs")=="P "+base+".pack\n\n");
+        require(::read(data.fd,buffer,20)==20 && EVP_DigestUpdate(full.get(),buffer,20)==1 &&
+                stamp(data,prior.size)==prior);
+        unsigned char digest[EVP_MAX_MD_SIZE];
+        unsigned n=0;
+        if (trailer) {
+            require(EVP_DigestFinal_ex(git.get(),digest,&n)==1 && n==20 &&
+                    std::memcmp(digest,buffer,20)==0);
+            trailer->assign(buffer,20);
         }
+        require(EVP_DigestFinal_ex(full.get(),digest,&n)==1 && n==32);
+        return string(reinterpret_cast<char*>(digest),n);
+    }
+    off_t pack_budget=128*1024*1024;
+    static constexpr off_t side_limit=4*1024*1024;
+    void check_one_pack(const Fd& pack,const string& admin,const string& base,bool reverse) {
         const auto prefix=admin+"objects/pack/"+base;
-        const auto bytes=read(pack,base+".pack",prefix+".pack");
-        require(bytes.size()>=32 && bytes.starts_with("PACK"));
-        const auto checksum=checked_trailer(bytes);
+        const auto object=child(pack.fd,base+".pack");
+        const auto prior=stamp(object,pack_budget);
+        pack_budget-=prior.size;
+        Fd data(open(object.proc().c_str(),O_RDONLY|O_CLOEXEC|O_NONBLOCK));
+        string header,checksum;
+        auto digest=pack_digest(data,prior,&header,&checksum);
+        require(header.compare(0,8,"PACK\0\0\0\2",8)==0 &&
+                pinned.emplace(prefix+".pack",std::pair{prior,std::move(digest)}).second);
         string hex;
         constexpr char digits[]="0123456789abcdef";
         for (unsigned char b:checksum) {
@@ -191,7 +215,7 @@ struct Session {
             hex+=digits[b&15];
         }
         require(base=="pack-"+hex);
-        const auto index=read(pack,base+".idx",prefix+".idx");
+        const auto index=read(pack,base+".idx",prefix+".idx",side_limit);
         checked_trailer(index);
         require(index.size()>=1072 && index.compare(0,8,"\xfftOc\0\0\0\2",8)==0 &&
                 string_view(index).substr(index.size()-40,20)==checksum);
@@ -205,23 +229,71 @@ struct Session {
         };
         const auto count=word(index,1028);
         require(count>0 && count<=(index.size()-1072)/28 &&
-                index.size()==1072+28*count && word(bytes,8)==count);
-        if (files.contains(base+".rev")) {
-            const auto rev=read(pack,base+".rev",prefix+".rev");
+                index.size()==1072+28*count && word(header,8)==count);
+        // Validate the v2 lookup tables before Git consults them. Unused
+        // historical objects need not be expanded to check these bounds.
+        std::size_t seen=0;
+        std::vector<std::size_t> offsets;
+        offsets.reserve(count);
+        for (unsigned bucket=0;bucket<256;++bucket) {
+            const auto end=word(index,8+4*bucket);
+            require(end>=seen && end<=count);
+            for (;seen<end;++seen) {
+                const auto pos=1032+20*seen;
+                require(static_cast<unsigned char>(index[pos])==bucket &&
+                        (!seen || std::memcmp(index.data()+pos-20,index.data()+pos,20)<0));
+                offsets.push_back(word(index,1032+24*count+4*seen));
+            }
+        }
+        std::sort(offsets.begin(),offsets.end());
+        require(offsets.front()==12 && offsets.back()<static_cast<std::size_t>(prior.size-20) &&
+                std::adjacent_find(offsets.begin(),offsets.end())==offsets.end());
+        if (reverse) {
+            const auto rev=read(pack,base+".rev",prefix+".rev",side_limit);
             checked_trailer(rev);
             require(rev.size()==52+4*count && rev.compare(0,12,"RIDX\0\0\0\1\0\0\0\1",12)==0 &&
                     string_view(rev).substr(rev.size()-40,20)==checksum);
-            std::size_t previous=0;
             for (std::size_t i=0;i<count;++i) {
                 const auto slot=word(rev,12+4*i);
                 require(slot<count);
-                const auto offset=word(index,1032+24*count+4*slot);
-                require((i ? offset>previous : offset==12) && offset<bytes.size()-20);
-                previous=offset;
+                require(word(index,1032+24*count+4*slot)==offsets[i]);
             }
         }
-        const auto path=".git/objects/pack/"+base+".idx";
-        check_git(dir,"verify-pack","--",path.c_str(),{});
+    }
+    bool check_pack(const Fd& objects,const string& admin) {
+        const auto info=child(objects.fd,"info");
+        const auto pack=child(objects.fd,"pack");
+        const auto metadata=entries(info),files=entries(pack);
+        if (files.empty()) {
+            require(metadata.empty());
+            return false;
+        }
+        std::set<string> bases,allowed;
+        for (const auto& name:files) {
+            if (!name.ends_with(".pack")) continue;
+            const auto base=name.substr(0,name.size()-5);
+            require(base.size()==45 && base.starts_with("pack-") &&
+                    base.find_first_not_of("0123456789abcdef",5)==string::npos &&
+                    bases.size()<16 && bases.insert(base).second);
+            allowed.insert(name);
+            allowed.insert(base+".idx");
+            if (files.contains(base+".rev")) allowed.insert(base+".rev");
+        }
+        require(files==allowed && !bases.empty());
+        if (!metadata.empty()) {
+            require(metadata==std::set<string>{"packs"});
+            const auto listing=read(info,"packs",admin+"objects/info/packs");
+            string_view rest=listing;
+            auto names=bases;
+            while (!names.empty()) {
+                require(rest.size()>=53 && rest.starts_with("P ") &&
+                        rest.substr(47,6)==".pack\n" && names.erase(string(rest.substr(2,45)))==1);
+                rest.remove_prefix(53);
+            }
+            require(rest=="\n");
+        }
+        for (const auto& base:bases)
+            check_one_pack(pack,admin,base,files.contains(base+".rev"));
         return true;
     }
     static bool missing(const Fd& dir,const string& name) {
@@ -244,7 +316,7 @@ struct Session {
         }
         const auto objects=child(git.fd,"objects");
         watch(objects);
-        const bool packed=check_pack(dir,objects,admin);
+        const bool packed=check_pack(objects,admin);
         string stage;
         for (const auto& [path,oid]:pins.blobs) {
             stage+="H 100644 "+oid+" 0\t"+path;
@@ -299,6 +371,7 @@ struct Session {
                 const auto& oid=pins.blobs.at(path);
                 require(dag::staged_blob(bytes,oid));
                 const auto root=child(AT_FDCWD,leaf);
+                check_git(root,"cat-file","-s",oid.c_str(),std::to_string(bytes.size())+"\n");
                 check_git(root,"cat-file","blob",oid.c_str(),bytes);
             }
             if (path.ends_with(".cpp")) project.scope.push_back({path,std::move(bytes)});
@@ -419,11 +492,15 @@ struct Session {
             how.flags=O_PATH|O_CLOEXEC;
             how.resolve=RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS|RESOLVE_NO_XDEV;
             Fd object(static_cast<int>(syscall(SYS_openat2,AT_FDCWD,path.c_str(),&how,sizeof how)));
-            if (stamp(object)!=prior) return false;
+            if (stamp(object,prior.size)!=prior) return false;
             Fd data(open(object.proc().c_str(),O_RDONLY|O_CLOEXEC|O_NONBLOCK));
+            if (path.ends_with(".pack")) {
+                if (pack_digest(data,prior)!=digest) return false;
+                continue;
+            }
             string bytes(static_cast<std::size_t>(prior.size),'\0');
             if (::read(data.fd,bytes.data(),bytes.size())!=prior.size ||
-                stamp(data)!=prior || dag::sha256_hex(bytes)!=digest) return false;
+                stamp(data,prior.size)!=prior || dag::sha256_hex(bytes)!=digest) return false;
         }
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;

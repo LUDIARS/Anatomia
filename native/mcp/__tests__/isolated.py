@@ -307,6 +307,101 @@ with TemporaryDirectory() as tmp:
     with session(opts=[*fresh_index()[:-len(pins)],*now]) as p:
         assert verify(p,0)==results[0]
     denied=start
+    # A large incompressible blob belongs only to history. The stage remains
+    # exactly four authorized entries, split across two actual Git packs.
+    def commit():
+        git('-c','user.name=Fixture','-c','user.email=test@example.invalid',
+            '-c','core.hooksPath=/dev/null','-c','gc.auto=0','commit','-qm','packed history')
+    history=repo/'history.bin'
+    history.write_bytes(hashlib.shake_256(b'fixed local history').digest(196608))
+    git('add','--','history.bin')
+    commit()
+    history.unlink()
+    git('add','-u','--','history.bin')
+    commit()
+    git('-c','pack.writeReverseIndex=true','repack','-d')
+    second,=set(packs.glob('*.pack'))-{pack}
+    assert second.stat().st_size>65536
+    def packed_args():
+        return [*fresh_index()[:-len(pins)],*now]
+    def check_objects():
+        locations=set()
+        for pin in now:
+            key,path=pin.split(':',1)
+            assert not (gitdir/'objects'/key[:2]/key[2:]).exists()
+            assert git('cat-file','blob',key)==(repo/path).read_bytes()
+            found,=[item for item in packs.glob('*.idx') if bytes.fromhex(key) in item.read_bytes()]
+            locations.add(found)
+        return len(locations)
+    assert check_objects()==2
+    multi=packed_args()
+    before={f:sha(f) for f in [*packs.iterdir(),info,registry,index,domain,*src.iterdir(),*cache.iterdir()]}
+    with session(opts=multi) as p:
+        for i,expected in enumerate(results):
+            assert verify(p,i)==expected
+        assert verify(p,0)==results[0]
+        for i in range(9,len(patches)):
+            assert verify(p,i)==error
+    for item in (pack,second,second.with_suffix('.idx')):
+        with session(opts=multi) as p:
+            assert verify(p,0)==results[0]
+            item.rename(root/'temporarily-away')
+            (root/'temporarily-away').rename(item)
+            assert verify(p,0)==error and analyze(p)==analysis_error
+    with session(probe,multi,warm=True) as p:
+        assert verify(p,0)==results[0] and verify(p,0)==error
+    start=denied
+    for item in (pack,second,second.with_suffix('.idx'),second.with_suffix('.rev')):
+        saved=root/'previous'
+        item.rename(saved)
+        if item.suffix!='.rev':
+            refuse(multi)
+        item.symlink_to(saved)
+        refuse(multi)
+        item.unlink()
+        raw_pack=saved.read_bytes()
+        offset=70000 if item==second else len(raw_pack)//2
+        item.write_bytes(raw_pack[:offset]+bytes([raw_pack[offset]^1])+raw_pack[offset+1:])
+        refuse(multi)
+        item.unlink()
+        saved.rename(item)
+    second.rename(root/'previous')
+    with second.open('wb') as sparse:
+        sparse.truncate(128*1024*1024+1)
+    refuse(multi)
+    second.unlink()
+    (root/'previous').rename(second)
+    info.rename(root/'previous')
+    info.write_text('P '+pack.name+'\nP '+pack.name+'\n\n')
+    refuse(multi)
+    info.unlink()
+    (root/'previous').rename(info)
+    refuse([*multi[:-1],now[-1][:41]+'../outside.cpp'])
+    # Recomputing the trailer must not conceal invalid index tables.
+    side=second.with_suffix('.idx')
+    side.rename(root/'previous')
+    raw_index=(root/'previous').read_bytes()
+    n=int.from_bytes(raw_index[1028:1032],'big')
+    for pos in (8,1032+24*n):
+        changed=raw_index[:pos]+bytes([255])*4+raw_index[pos+4:-20]
+        side.write_bytes(changed+hashlib.sha1(changed).digest())
+        refuse(multi)
+    side.unlink()
+    (root/'previous').rename(side)
+    assert denied-start==16
+    denied=start
+    assert all(sha(f)==value for f,value in before.items())
+    with session(opts=multi) as p:
+        assert verify(p,8)==results[8]
+    print('two packs:',pack.stat().st_size,second.stat().st_size,
+          'bytes, 4 blobs, 9 exact verdicts, 21 rejected, 16 startup refusals, 3 changes, warm invalidation and restart')
+    git('-c','pack.writeReverseIndex=true','repack','-ad')
+    single,=packs.glob('*.pack')
+    assert single.stat().st_size>65536 and check_objects()==1
+    with session(opts=packed_args()) as p:
+        for i,expected in enumerate(results):
+            assert verify(p,i)==expected
+    print('large single pack:',single.stat().st_size,'bytes, 9 exact verdicts')
     repo.rename(root/'packed')
     loose.rename(repo)
     print('packed: 4 blobs, 9 exact verdicts, 21 rejected, reread, 17 startup refusals, optional metadata absent OK, 4 restored changes, warm invalidation, restart, mixed stale refused and fresh matched')
