@@ -30,3 +30,6 @@ reject|default.ts|function bad(x=/abc/){return x;}
 reject|jsx.tsx|function Bad(x){return <p>{/a/.test(x)}</p>;}
 reject|nested.ts|function bad(x){return `${/a/.test(x)}`;}
 reject|late.ts|function ok(x){return /a/.test(x);} function bad(){return use(/x/gg);}
+reject|carriage.ts|function bad(){return use(/a\rb/);}
+reject|separator.ts|function bad(){return use(/a\u2028b/);}
+reject|paragraph.ts|function bad(){return use(/a\u2029b/);}

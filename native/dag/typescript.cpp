@@ -250,6 +250,12 @@ void validate_regex(TSNode node, std::string_view source) {
         kind(ts_node_child(node, 0)) != "/" || kind(ts_node_child(node, 1)) != "regex_pattern" ||
         kind(ts_node_child(node, 2)) != "/")
         throw SourceError::unsupported;
+    // The grammar can absorb a bare CR or Unicode line separator into
+    // regex_pattern. No ECMAScript line terminator belongs in the token.
+    const auto pattern = text(ts_node_child(node, 1), source);
+    if (pattern.find_first_of("\r\n") != pattern.npos ||
+        pattern.contains("\u2028") || pattern.contains("\u2029"))
+        throw SourceError::syntax;
     if (count == 4) {
         const auto flags = ts_node_child(node, 3);
         const auto value = text(flags, source);

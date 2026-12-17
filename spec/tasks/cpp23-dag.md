@@ -618,6 +618,6 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(regexes|members|templates|strin
 ```
 
 受理 17 例・18 定義の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、
-File、Repo と旧 find 5 検索を比較する。拒否 15 例は正常なファイルと混在させ、
+File、Repo と旧 find 5 検索を比較する。拒否 18 例は正常なファイルと混在させ、
 --tree、--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
-TSX 無効時は受理 15 例、拒否 14 例を検査する。
+TSX 無効時は受理 15 例、拒否 17 例を検査する。
