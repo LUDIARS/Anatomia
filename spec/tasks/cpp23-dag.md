@@ -12,7 +12,8 @@
 - [x] 3f. 1 翻訳単位の複数定義と限定名を比較する。
 - [x] 3g. 隔離した C++ 複数ファイルを抽出して File・Repo を照合する。
 - [x] 3h. 合成 Git リポジトリの除外規則と linked worktree 境界を比較する。
-- [ ] 3i. 実環境への適用可否、他言語と再配布条件を別途判断する。
+- [x] 3i. 旧版の文法と入口を照合し TypeScript のトップレベル関数を比較する。
+- [ ] 3j. 未対応構文、他文法、実環境適用、再配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -236,3 +237,30 @@ dag.git_oracle は旧 find same --json の行・名前・相対パス・ID を a
 native/git-tree.sh を経由し、全件・明示指定、空リポジトリ、入れ子の clone と
 worktree、submodule 型マーカー、ツリー外リンク、Git 拒否・ストリーム不正を検証する。
 非 root 時は info/exclude の権限喪失も拒否する。壊れた参照のテストは Git に渡さない。
+
+## 3i の再現
+
+3e の検証済み root に同じ WASM 配布元の lock で固定された文法を加える。
+以下は新しい一時領域を使う例。範囲指定で再解決せず、取得時のスクリプトも動かさない。
+
+```sh
+set -eu
+mkdir "$root/ts"
+npm pack tree-sitter-typescript@0.20.5 --ignore-scripts --pack-destination "$root"
+archive="$root/tree-sitter-typescript-0.20.5.tgz"
+test "$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = \
+  'RzK/Pc6k4GiXvInIBlo8ZggekP6rODfW2P6KHFCTSUHENsw6ynh+iacFhfkJRa4MT8EIN2WHygFJ7076/+eHKg=='
+tar -xf "$archive" -C "$root/ts" --strip-components=1
+pins="$PWD/native/typescript.sha256"
+(cd "$root" && sha256sum -c "$pins")
+cmake -S native -B "$root/ts-build" -DANATOMIA_TS_ROOT="$root" \
+  -DANATOMIA_TYPESCRIPT=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build "$root/ts-build"
+ctest --test-dir "$root/ts-build" -V
+```
+
+3e の隔離手順にも -DANATOMIA_TYPESCRIPT=ON を追加し、ANATOMIA_NODE_PARITY=OFF
+で通常・ASan・UBSan を再実行する。dag.typescript_oracle は旧 find same --json、
+analyze と buildRepoNode、拒否構文の旧抽出結果を typescript.golden と照合する。
+dag.typescript は合成一時ツリーで実 CLI を実行し、7 集合、明示指定、Git 除外、
+拒否 20 ケースを確認する。暗黙の文法取得、旧版実行への切替は行わない。

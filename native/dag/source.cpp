@@ -1,31 +1,9 @@
-#include "source.hpp"
-
-#include <limits>
-#include <memory>
-#include <openssl/asn1.h>
-#include <tree_sitter/api.h>
-#include <utility>
+#include "parse_tree.hpp"
 
 extern "C" const TSLanguage* tree_sitter_cpp();
 
 namespace anatomia::dag {
 namespace {
-using Parser = std::unique_ptr<TSParser, decltype(&ts_parser_delete)>;
-using Tree = std::unique_ptr<TSTree, decltype(&ts_tree_delete)>;
-
-bool valid_utf8(std::string_view bytes) {
-    while (!bytes.empty()) {
-        unsigned long code{};
-        const auto data = reinterpret_cast<const unsigned char*>(bytes.data());
-        const int n = UTF8_getc(data, static_cast<int>(bytes.size()), &code);
-        if (n <= 0 || code == 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) {
-            return false;
-        }
-        bytes.remove_prefix(n);
-    }
-    return true;
-}
-
 std::string text(TSNode node, std::string_view source) {
     const auto start = ts_node_start_byte(node);
     return std::string{source.substr(start, ts_node_end_byte(node) - start)};
@@ -88,18 +66,9 @@ normalize_definition(TSNode definition, std::string_view source) {
 
 std::expected<TranslationUnit, SourceError>
 parse(std::string_view source, std::string_view location, bool single) {
-    constexpr auto max_bytes = static_cast<std::size_t>(std::numeric_limits<int>::max());
-    if (source.size() > max_bytes || location.size() > max_bytes) return std::unexpected(SourceError::size);
-    if (!valid_utf8(source) || !valid_utf8(location)) return std::unexpected(SourceError::encoding);
-    Parser parser{ts_parser_new(), ts_parser_delete};
-    const auto* language = tree_sitter_cpp();
-    if (!parser || !language || ts_language_abi_version(language) != 14 ||
-        !ts_parser_set_language(parser.get(), language)) return std::unexpected(SourceError::parser);
-    Tree tree{ts_parser_parse_string(parser.get(), nullptr, source.empty() ? "" : source.data(),
-                                     static_cast<uint32_t>(source.size())), ts_tree_delete};
-    if (!tree) return std::unexpected(SourceError::parser);
-    const auto root = ts_tree_root_node(tree.get());
-    if (ts_node_has_error(root)) return std::unexpected(SourceError::syntax);
+    auto tree = detail::parse_tree(source, location, tree_sitter_cpp());
+    if (!tree) return std::unexpected(tree.error());
+    const auto root = ts_tree_root_node(tree->get());
     std::vector<TSNode> definitions;
     auto ok = collect(root, 1, definitions);
     if (!ok) return std::unexpected(ok.error());

@@ -1,5 +1,8 @@
 // Linux adapter for a stationary, explicitly staged C++ source tree.
 #include "source.hpp"
+#ifdef ANATOMIA_TS_REPO
+#include "typescript.hpp"
+#endif
 #include "merkle.hpp"
 #include <algorithm>
 #include <cerrno>
@@ -58,15 +61,24 @@ std::string relative_source(std::string path) {
     return p.lexically_normal().generic_string();
 }
 
-// Identical extension partition to fs/source-extensions.ts. A mixed analyzed
-// set cannot be represented by a C++-only digest.
+// Keep the two experimental adapters separate. Never silently hash a mixed set.
 bool source(const std::string& name) {
     static const Paths cpp{".c",".cc",".cpp",".cxx",".h",".hh",".hpp",".hxx"};
     static const Paths other{".cs",".js",".jsx",".mjs",".cjs",".ts",".tsx",".mts",".cts"};
     auto ext = std::filesystem::path(name).extension().string();
     for (auto& c : ext) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+#ifdef ANATOMIA_TS_REPO
+    if (ext == ".ts") {
+        auto suffix = name.substr(name.size() > 5 ? name.size() - 5 : 0);
+        for (auto& c : suffix) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        return suffix != ".d.ts";
+    }
+    if (cpp.contains(ext)) throw std::runtime_error("unsupported language");
+#else
+    if (cpp.contains(ext)) return true;
+#endif
     if (other.contains(ext)) throw std::runtime_error("unsupported language");
-    return cpp.contains(ext);
+    return false;
 }
 
 std::string load(int root, const std::string& path);
@@ -209,7 +221,11 @@ std::string report(int root, const Paths& paths) {
     Hashes hashes;
     std::ostringstream out;
     for (const auto& path : paths) {
+#ifdef ANATOMIA_TS_REPO
+        auto unit = anatomia::dag::typescript_unit(load(root, path), path);
+#else
         auto unit = anatomia::dag::anchor_unit(load(root, path), path);
+#endif
         if (!unit) throw std::runtime_error("source rejected");
         Hashes ids;
         for (const auto& fn : *unit) ids.emplace_back(fn.anchors.id);

@@ -287,3 +287,55 @@ src/fs/walk.ts と同じく Git 自身に除外規則の評価を委ねる。3g 
 - 旧版は Git 拒否時に警告し root の簡易規則へ切り替える。移植側は除外の
   欠落を防ぐため失敗・警告時に部分出力なしで停止する。旧 CLI は切り替えない。
   実 checkout、任意 Git 設定、実 submodule の取得、他言語、再配布は未検証。
+
+## 段階 3i の契約 — TypeScript の最小経路
+
+### 旧版の入口と文法
+
+基準は main 620406f の src/fs/source-extensions.ts、src/core.ts の analyze、
+langFor、langForDiff、src/dag/parser.ts の GRAMMAR_WASM、src/dag/extract.ts。
+bin/anatomia.mjs の find は CLI アダプターから解析結果を検索する。verify は
+対象パス、diff ヘッダー、既定 cpp の優先順で判定する。bin/anatomia-mcp.mjs
+にも find、projects.analyze、verify がある。今回実行比較したのは CLI find と
+analyze、抽出・正規化・集約であり、MCP、verify、サーバーは接続変更なし。
+
+|旧版の解析対象（拡張子の大小不問）|WASM 用キー|定義の例|新しい経路|
+|---|---|---|---|
+|.c .cc .cpp .cxx .h .hh .hpp .hxx|cpp|function_definition|3h までの C++ 専用入口|
+|.cs|c_sharp|method_declaration、constructor_declaration、local_function_statement|未移植|
+|.ts .js .mjs .cjs .mts .cts|typescript|function_declaration、method_definition、arrow_function、function_expression|.ts の名前付き関数のみ|
+|.tsx .jsx|tsx|同じ抽出候補、別文法|未移植|
+
+Node では .d.ts、.d.mts、.d.cts を除く。Java、Go はプロファイル用、Markdown は
+フィンガープリント用であり関数解析には入らない。typescript.mjs は旧版の対象集合と
+17 拡張子の判定を実行照合する。実稼働の利用頻度は調査していない。
+
+### 依存の固定と境界
+
+段階 3e の tree-sitter-wasms 0.1.13 の gitHead 3e88dc9 の pnpm-lock.yaml は
+tree-sitter-typescript 0.20.5 を固定し、build.ts は typescript と tsx を別に扱う。
+今回は typescript/src の生成済み C、共通 scanner とヘッダー、既存 MIT 表示を
+検証対象にした。npm tarball の SHA-512 と native/typescript.sha256 の 5 件を照合。
+ランタイム 0.25.10、ABI 14、既存 C++ の scanner_adapter と固定値は維持。
+WASM とネイティブ生成物のバイナリ同一性や再配布条件は未判定。配布物や
+第三者コードは追加せず、バージョン更新やライセンス方針の決定は行わない。
+
+### 実行と拒否
+
+- ANATOMIA_TYPESCRIPT は既定 OFF。ON の Linux で anatomia_ts_repo を別に作る。
+  3g と同じ --tree と --files、3h の信頼済み合成 Git 入力を使う。専用ツリー内の
+  .ts を処理し .d.ts は除く。他の解析対象拡張子は混在時に拒否する。
+  C++ 専用 anatomia_repo の混在拒否を維持する。
+- UTF-8、NUL、ABI、構文エラーの検査を C++ と共有する。トップレベルの名前付き
+  function_declaration と export 包装、単純な必須引数と基本型、単純な const と let、
+  return、識別子、数値、真偽、null、単項・二項・括弧式に限定する。型検査は行わない。
+  署名は空スコープ、引数は宣言順の $pN、ローカルは $vN。コメントを落とし、
+  既存の make_anchors、file_hash、repo_hash を共有する。
+- src/dag/normalize.ts の LITERAL_TYPES に TypeScript の number はない。数値は
+  (number) になり、2 から 99 への変更だけでは ID が変わらない。旧版に合わせる。
+  このハッシュだけではソース変更の有無を判定できない。演算子、戻り型、
+  被演算子の順序、関数名の変更は別の ID になる。
+- クラス、入れ子、シャドーイング、分割代入、既定引数・省略可能引数、ジェネリック、
+  呼び出し、文字列、アロー式など未対応の入力、深さ 128 超過では部分結果を返さない。
+  旧版が受理する場合もあるため拒否例の旧出力を固定した。運用経路は旧版のままとし、
+  不一致時は候補を使わずオプションを OFF に戻す。
