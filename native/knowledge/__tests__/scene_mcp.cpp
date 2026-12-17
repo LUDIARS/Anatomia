@@ -172,7 +172,7 @@ struct SnapshotFixture final : AnnotatedSource {
     }
 };
 
-// Only the three independently captured Node revisions in revision.inc.
+// Independently captured Node revisions in revision.inc and direct.inc.
 // Never infer evidence from the projection or evaluate the TypeScript input.
 struct CodeFixture final : SceneSource {
     int watcher=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
@@ -192,6 +192,25 @@ struct CodeFixture final : SceneSource {
             pin.source_revision=revision;
             source=*bytes;
             break;
+        }
+        if (source.empty()) {
+            struct DirectPin {
+                std::string head,revision,source;
+                std::vector<CodeEvidence::Input> inputs;
+            };
+            static const DirectPin cases[]={
+#include "direct.inc"
+            };
+            for (const auto& item:cases) {
+                if (item.head!=head || item.revision!=revision || item.inputs.empty()) continue;
+                const auto& first=item.inputs.front();
+                pin.committed_head=head;
+                pin.source_revision=revision;
+                pin.evidence={{item.revision,first.name,first.anchor,
+                               {item.inputs.begin()+1,item.inputs.end()}}};
+                source=item.source;
+                break;
+            }
         }
         if (source.empty()) return false;
         constexpr auto mask=IN_ATTRIB|IN_CREATE|IN_DELETE|IN_DELETE_SELF|IN_MODIFY|

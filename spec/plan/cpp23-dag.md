@@ -2462,3 +2462,23 @@ src/adapters/cli.ts の runScenes と正規ライターの出力を基準にす�
 - この合成経路では注釈や追加ソースも拒否する。一般の登録簿・権限取得、
   未知ソースからの証拠生成、複数エントリや間接到達、実環境の同期は未済。
   読み取り専用で、analyze／verify の認可と前像は不変。3cd の台帳件数を維持。
+
+### 3cf 同一ページの複数の直接エントリ
+
+- spec/data/domain-knowledge-log.md の scene-has-entry と旧
+  src/knowledge/scene/derive.ts、src/adapters/cli.ts の runScenes を照合。
+  旧版の導出段階では既知 Anchor に対応する CodeSymbol ID の集合を整列し、
+  各 ID に直接到達と入口の2辺を付ける。シーンの表示順と件数にはこの
+  集合を使う。定義の指紋は元の定義配列から作られる。
+- 同じ ui/page.ts の1行目にある独立した z、a、m を合成入力とした。
+  z,a と a,z と z,a,z はいずれも a,z の順で2件、z,m,a は a,m,z の順で
+  3件。4通りは同一 sourceRevision でも definitionFingerprint と
+  knowledgeHead がすべて違う。件数や現在のソースだけで代用しない。
+- 3ce の読み取りで、固定した証拠から直接 ID の順、両辺の集合、ページ、
+  Markdown と manifest を再構成し、正規ログと投影の一致を確認する。
+  同じ名前と Anchor の反復だけをまとめる。別名で同一 Anchor や同名で
+  異なる Anchor は拒否。ログ中の重複や順序違いを補正しない。
+- 複数入力は合成 demo の単一ページ、同一行、英小文字1字の関数名、
+  最大3入力に限定。旧導出処理が除外する未知 Anchor を推測で取り込まない。
+  実ファイル群の収集、一般の名前照合、間接到達は未対応。登録簿、
+  認証・認可、analyze／verify、書込み、運用入口と3cdの台帳件数は不変。

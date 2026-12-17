@@ -1602,3 +1602,19 @@ bash で1回ずつ実行する。容量のため関連コードだけ直接コ�
   ../buildtools/cmake/data/bin から取得し、既定の全ターゲットを逐次ビルドする。
   続いて bash run.sh normal、bash run.sh address、bash run.sh undefined の順で
   関連箇所を検査する。外部文法を有効にする構成は別枠。
+
+### 3cf 複数の直接エントリの比較
+
+direct-cli.mjs は旧版で4通りを独立に同期し、グラフから採取した入力を
+direct.inc、登録済み scenes の通常表示と JSON を direct-cli.golden と照合。
+knowledge.direct_cli_oracle で実行する。Node 不在の direct-cli.py では
+8件、他の履歴との全12組、manifest の順序変更・短縮・重複6件、辺の破損4件、
+ソース・ログ・Markdown 各1件を検査する。破損13件は両表示で拒否する。
+復元後の再実行と原本不変も確認する。
+
+da46005 に同梱差分を適用し、3cd と同じ環境で TMPDIR を作業領域内の
+専用絶対パスにする。リポジトリ直下で bash build.sh を実行し、外部文法を
+無効にした既定構成を逐次ビルドして CTest を実行する。続いて bash run.sh
+に normal、address、undefined を順に渡す。各開始時に32 MiB 以上の空きが
+必要。後者は関連コードを直接ビルドして既存 MCP と単一エントリの回帰、
+複数入力の旧版比較と Node なしの試験を行う。
