@@ -9,6 +9,16 @@ mkdir "$temp/root"
 cd "$temp/root"
 while IFS='|' read -r key path code; do
   if [[ $3 != ON && $path != *.ts ]]; then continue; fi
+  if [[ $key == aliases ]]; then
+    # Promoted cases are checked by dag.aliases against the original IDs.
+    case $path in
+      alias.ts) variant=previous ;;
+      callback.jsx) variant=callback ;;
+      *) exit 1 ;;
+    esac
+    grep -Fxq "$variant|$path|$code" "$tests/aliases.data"
+    continue
+  fi
   printf '%b' "$code" >"$path"
   if [[ $key == reject ]]; then
     printf 'function prior(){}' >a.ts
@@ -26,7 +36,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"

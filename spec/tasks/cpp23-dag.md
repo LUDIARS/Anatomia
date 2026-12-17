@@ -20,7 +20,8 @@
 - [x] 3n. 静的 import 宣言の受理範囲と定義・Anchor・File・Repo への影響を照合する。
 - [x] 3o. TSX の直接の文字列属性を同一パスで比較し、定義・正規化・Anchor・集約を照合する。
 - [x] 3p. 複数行の引数と必須引数の平坦なオブジェクト分割を比較する。
-- [ ] 3q. 分割の別名・入れ子、他の引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
+- [x] 3q. 平坦な分割引数の識別子キーと別名を比較し、署名原文と集約への影響を確認する。
+- [ ] 3r. 分割の入れ子・配列、既定値、残余引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -403,3 +404,22 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(parameters|methods|nested|tsx)(
   methods_test --hex-signature で UTF-8 バイト列を十六進表示する。
   16 拒否は正常ファイルと混在させ、--tree、--files、--bases、--resolve-method
   で終了値 1 と空の標準出力を検査する。TSX 無効時は受理 20 例と拒否 14 例。
+
+## 3q の再現
+
+3m と同じ構成で実行し、3i の TSX 無効構成でも .ts の事例を再確認する。
+
+```sh
+node native/dag/__tests__/imports.mjs --aliases --print > "$root/aliases.actual"
+diff -u native/dag/__tests__/aliases.golden "$root/aliases.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(aliases|parameters)(_oracle)?$'
+```
+
+- dag.aliases_oracle は旧 Node から 23 例・24 定義の位置、署名原文の UTF-8
+  バイト列、正規化した署名と本文、構造ハッシュ、Anchor、File、Repo を比較する。
+  旧 find の 5 検索と、3p の alias.ts と callback.jsx に保存した ID 列も確認する。
+  旧 parameters.golden は保持し、上記 2 例は受理側へ移す。
+- dag.aliases は Node 不在で --tree と同一パスを重複指定した --files を
+  照合する。拒否 18 例は正常ファイルと混在させ、両入口と --bases、
+  --resolve-method で終了値 1 と空の標準出力を確認する。
+  TSX 無効時は受理 21 例と拒否 16 例を検査する。

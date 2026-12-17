@@ -193,11 +193,20 @@ class Function {
                 auto pattern = field(param, "pattern");
                 if (kind(pattern) == "object_pattern") {
                     // Node's findBoundIdentifierNode only binds direct identifiers.
-                    // Shorthand names keep their spelling and consume no $p index.
+                    // Shorthands and aliases keep their spelling and consume no
+                    // $p index. Only the local name participates in collision checks.
                     unsigned count = 0;
                     children(pattern, [&](TSNode item) {
-                        if (kind(item) != "shorthand_property_identifier_pattern" ||
-                            !bound.insert(text(item, source)).second)
+                        auto binding = item;
+                        if (kind(item) == "pair_pattern") {
+                            binding = field(item, "value");
+                            if (kind(field(item, "key")) != "property_identifier" ||
+                                kind(binding) != "identifier")
+                                throw SourceError::unsupported;
+                        } else if (kind(item) != "shorthand_property_identifier_pattern") {
+                            throw SourceError::unsupported;
+                        }
+                        if (!bound.insert(text(binding, source)).second)
                             throw SourceError::unsupported;
                         ++count;
                     });
@@ -248,7 +257,7 @@ class Function {
             auto parent = ts_node_parent(n);
             if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
                 throw SourceError::unsupported;
-        } else if (type == "shorthand_property_identifier_pattern") {
+        } else if (type == "shorthand_property_identifier_pattern" || type == "pair_pattern") {
             if (kind(ts_node_parent(n)) != "object_pattern") throw SourceError::unsupported;
         } else if (!type_node(type) && !(signature ? header : body).contains(type))
             throw SourceError::unsupported;

@@ -13,13 +13,15 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const parameters = process.argv.includes('--parameters');
+const aliases = process.argv.includes('--aliases');
+const parameters = aliases || process.argv.includes('--parameters');
 const attributes = process.argv.includes('--attributes');
-const suite = parameters ? 'parameters' : attributes ? 'attributes' : 'imports';
-const queries = parameters ? {lines:['pick'],crlf:['pick'],nested:['outer','<anonymous>'],tsx:['bad']} :
+const suite = aliases ? 'aliases' : parameters ? 'parameters' : attributes ? 'attributes' : 'imports';
+const queries = aliases ? {crlf:['pick'],comments:['pick'],callback:['bad','<anonymous>'],view:['View']} :
+  parameters ? {lines:['pick'],crlf:['pick'],nested:['outer','<anonymous>'],tsx:['bad']} :
   attributes ? {attr:['bad','title'],callback:['View','<anonymous>']} :
   {alias:['run','use','original'],tsx:['bad','X']};
-const promoted = {arrow:'methods',nested:'nested',tsx:'tsx'};
+const promoted = aliases ? {previous:'parameters',callback:'parameters'} : {arrow:'methods',nested:'nested',tsx:'tsx'};
 const rawSignatures = new Map();
 const previous = JSON.parse(read('tsx.golden').split('[legacy]\n')[1]).rejected;
 const results = new Map(), rejected = [];
@@ -38,7 +40,7 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
         f.signatureShape,body,f.structuralHash,id].join('\t'));
       return id;
     });
-    if (key === 'reject') {
+    if (key === 'reject' || key === 'aliases') {
       rejected.push([path,tree.rootNode.hasError,ids]);
       continue;
     }
@@ -47,7 +49,7 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
       rawSignatures.set(key,shapes.map(line => line.split('\t')[4]));
       if (promoted[key]) {
         const old = JSON.parse(read(promoted[key]+'.golden').split('[legacy]\n')[1]);
-        assert.deepEqual(ids,old.rejected.find(r => r[0] === path)[2]);
+        assert.deepEqual(ids,(Array.isArray(old) ? old : old.rejected).find(r => r[0] === path)[2]);
       }
     } else if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
   } finally { tree.delete(); }
@@ -81,7 +83,17 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (parameters) {
+if (aliases) {
+  for (const key of ['lines','crlf','comments','plain']) {
+    assert.notDeepEqual(rawSignatures.get(key),rawSignatures.get('base'),key);
+    assert.deepEqual(results.get(key),results.get('base'),key);
+  }
+  for (const [a,b] of [['base','order'],['base','key'],['base','rename'],['base','binding'],
+      ['base','body'],['base','trailing'],['two','reverse'],['two','samekey'],['shorthand','explicit']])
+    for (const i of [0,1,2]) assert.notDeepEqual(results.get(a)[i],results.get(b)[i],b);
+  assert.deepEqual(rawSignatures.get('body'),rawSignatures.get('base'));
+  assert.equal(results.get('callback')[0].length,2);
+} else if (parameters) {
   for (const [a,b] of [['base','lines'],['lines','crlf'],['base','comments'],
       ['base','rename'],['plain','plainlines']]) {
     assert.notDeepEqual(rawSignatures.get(a),rawSignatures.get(b),b);
