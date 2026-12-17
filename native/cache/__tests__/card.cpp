@@ -1,4 +1,4 @@
-#include "../card.hpp"
+#include "../duplication.hpp"
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -54,5 +54,31 @@ int main(int argc, char** argv) {
         bytes = card.substr(0,n);
         check(!read_card(q,store));
     }
+    // Keys captured from verify.golden, not re-derived by the code under test.
+    std::string vector=R"({"vector":[-2]})";
+    auto hit=[&](std::string_view k)->CardBytes {
+        if (k==key) return card;
+        if (k=="9a0ad61c79dc34fa558a1265e6a3eed2e8d3615fbff4a4b2fe592239f4cc545a" ||
+            k=="9a8512900d05fe713076c2c1dafd535164bd7769b6cd8fca61be420f23526558")
+            return vector;
+        return std::unexpected(CardError::miss);
+    };
+    auto score=[&](std::vector<CardQuery> queries, std::string_view model="embed") {
+        return duplication("echo int echo(int x)",queries,model,hit);
+    };
+    auto one=score({q});
+    check(one && one->blocked() && one->domain==q.domain);
+    check(!score({q},"other"));
+    check(!score({q},""));
+    check(!score({{q.domain,{a},"other"}}));
+    check(!score({q,q}));
+    check(!score({}));
+    vector=R"({"vector":[1)";
+    for (int i=1;i<4096;++i) vector+=",0";
+    vector+="]}";
+    auto max=score({q});
+    check(max && max->blocked());
+    vector.insert(vector.size()-2,",0");
+    check(!score({q}));
     std::cout << checks << " checks including " << card.size() << " truncated prefixes\n";
 }

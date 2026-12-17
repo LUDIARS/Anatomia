@@ -1,3 +1,5 @@
+#include "record.hpp"
+#include <set>
 #include "card.hpp"
 #include "../dag/hash.hpp"
 #include <algorithm>
@@ -13,45 +15,41 @@ bool plain(string_view value) {
     return true;
 }
 
-struct Record {
-    string_view rest;
-    bool take(string_view token) {
-        if (!rest.starts_with(token)) return false;
-        rest.remove_prefix(token.size());
-        return true;
-    }
-    bool text(bool required = false, string* output = nullptr) {
-        if (!take("\"")) return false;
-        const auto n = rest.find('"');
-        if (n == string_view::npos || (required && !n) || !plain(rest.substr(0,n))) return false;
-        if (output) {
-            if (!output->empty()) *output += '\n';
-            output->append(rest.substr(0,n));
-        }
-        rest.remove_prefix(n+1);
-        return true;
-    }
-    bool list(string* output = nullptr) {
-        if (!take("[")) return false;
-        if (take("]")) return true;
-        do { if (!text(false,output)) return false; } while (take(","));
-        return take("]");
-    }
-};
-
 bool matches(string_view bytes, const CardQuery& query, const string& key, string& output) {
-    Record r{bytes};
-    if (!r.take(R"({"domain":")") || !r.take(query.domain) ||
-        !r.take(R"(","summary":)") || !r.text(true,&output) ||
-        !r.take(R"(,"rules":)") || !r.list(&output) || !r.take(R"(,"keyAnchors":[)")) return false;
-    auto anchors = query.anchors;
-    std::sort(anchors.begin(),anchors.end());
-    for (std::size_t i=0; i<anchors.size(); ++i) {
-        if ((i && !r.take(",")) || !r.take("\"") || !r.take(anchors[i]) || !r.take("\"")) return false;
-    }
-    return r.take(R"(],"specRefs":)") && r.list() && r.take(R"(,"complexity":")") &&
-           (r.take("low") || r.take("medium") || r.take("high")) &&
-           r.take(R"(","cacheKey":")") && r.take(key) && r.take("\"}") && r.rest.empty();
+    detail::Record r{bytes};
+    std::set<string> seen;
+    std::vector<string> rules, anchors;
+    if (!r.take('{')) return false;
+    do {
+        string field;
+        if (!r.text(field) || !seen.insert(field).second || !r.take(':')) return false;
+        if (field=="rules" || field=="keyAnchors" || field=="specRefs") {
+            if (!r.take('[')) return false;
+            if (!r.take(']')) {
+                do {
+                    string item;
+                    if (!r.text(item)) return false;
+                    if (field=="rules") rules.push_back(std::move(item));
+                    if (field=="keyAnchors") anchors.push_back(std::move(item));
+                } while (r.take(','));
+                if (!r.take(']')) return false;
+            }
+        } else {
+            string value;
+            if (!r.text(value)) return false;
+            if (field=="summary") output=std::move(value);
+            else if (field=="domain") { if (value!=query.domain) return false; }
+            else if (field=="cacheKey") { if (value!=key) return false; }
+            else if (field=="complexity") {
+                if (value!="low" && value!="medium" && value!="high") return false;
+            } else return false;
+        }
+    } while (r.take(','));
+    auto expected=query.anchors;
+    std::sort(expected.begin(),expected.end());
+    if (!r.take('}') || !r.end() || seen.size()!=7 || output.empty() || anchors!=expected) return false;
+    for (const auto& rule:rules) { output+='\n'; output+=rule; }
+    return true;
 }
 }
 

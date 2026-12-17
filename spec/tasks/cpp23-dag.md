@@ -889,3 +889,21 @@ ctest --test-dir "$root/with-node" -V -R '^cache\.verify_oracle$'
 試験側がファイルを復元して再取得し、内容の不変を照合する。
 Node 不在試験は 3 判定、繰り返しと復帰、空ストア、4 ファイルの欠落・不正、
 カード本文差し替え、未知の署名、一般式、構文誤り、別 project の拒否を確認する。
+
+### 3ar　複数カードと数値ベクトル
+
+3aq と同じ固定依存と隔離ビルドを使用。旧 Node MCP に合成カードと埋め込みの
+ローカルスタブを渡し、13 レコードと 9 応答を固定する。--print の出力で原本を上書きしない。
+
+```sh
+node native/cache/__tests__/cosine-fixture.mjs --print > "$root/cosine.actual"
+cmp native/cache/__tests__/cosine.golden "$root/cosine.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.(card_read|verify_mcp|verify_cosine)$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_.*oracle$'
+```
+
+旧 Node はドメイン順を反転して再読込し、スタブ呼び出し 0 とファイル不変を検査。
+C++ の stdio 応答を SDK と Node 不在のシェルから照合する。0.85 の直前、一致、直後、
+85.5% の表示、同点、別ドメインの最大値、ゼロ、負値、指数表記の 9 例。
+フィールド順の変更を受理し、31 種の不正・未対応入力では結果がエラーだけになることを確認。
+旧 3aq の本文変更例は変更後のテキストに対応する埋め込みが存在しないため拒否される。

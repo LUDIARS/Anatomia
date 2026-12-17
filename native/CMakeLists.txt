@@ -9,7 +9,11 @@ target_link_libraries(anatomia_dag PRIVATE OpenSSL::Crypto)
 add_library(anatomia_scene_read STATIC knowledge/scene_read.cpp knowledge/scene_replay.cpp)
 target_link_libraries(anatomia_scene_read PUBLIC anatomia_dag)
 
-add_library(anatomia_card_read STATIC cache/card.cpp)
+add_library(anatomia_card_read STATIC cache/card.cpp cache/duplication.cpp)
+target_link_libraries(anatomia_card_read PRIVATE OpenSSL::Crypto)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(anatomia_card_read PRIVATE -ffp-contract=off)
+endif()
 target_link_libraries(anatomia_card_read PUBLIC anatomia_dag)
 
 include(CTest)
@@ -32,6 +36,8 @@ if(BUILD_TESTING)
       anatomia_typescript anatomia_source)
     add_test(NAME cache.verify_mcp COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_cosine COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/cosine.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_executable(card_read_test cache/__tests__/card.cpp)
   target_link_libraries(card_read_test PRIVATE anatomia_card_read)
@@ -80,6 +86,8 @@ if(BUILD_TESTING)
   if(TARGET verify_mcp_fixture)
     add_test(NAME cache.verify_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_cosine_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/cosine-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)
