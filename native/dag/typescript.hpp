@@ -2,8 +2,18 @@
 #include "source.hpp"
 
 namespace anatomia::dag {
-// One TypeScript source. Only named top-level function declarations and
-// their optional export wrappers. Never return a partial translation unit.
+// Raw spelling and UTF-16 column are occurrence metadata, never hash inputs.
+struct TypeScriptDefinition {
+    SourceAnchor anchor;
+    std::uint32_t start_column;
+    std::string raw_signature;
+};
+
+[[nodiscard]] std::expected<std::vector<TypeScriptDefinition>, SourceError>
+typescript_definitions(std::string_view source, std::string_view location);
+
+// One TypeScript source. Named functions, class methods and simple arrows.
+// Never return a partial translation unit.
 [[nodiscard]] std::expected<TranslationUnit, SourceError>
 typescript_unit(std::string_view source, std::string_view location);
 }

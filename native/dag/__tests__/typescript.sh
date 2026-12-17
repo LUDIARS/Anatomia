@@ -36,7 +36,20 @@ while IFS='|' read -r key path code; do
   prior=$key
   mkdir -p "$(dirname "$path")"
   printf '%b' "$code" >"$path"
-  if [[ $key == reject ]]; then reject "$path"; fi
+  if [[ $key == reject ]]; then
+    case "$path" in
+      arrow.ts|class.ts|mixed.ts)
+        # The old reject section retains Node IDs even for formerly unsupported syntax.
+        PATH=/nonexistent "$exe" --files "$path" >"$temp/now"
+        ids=$(awk '/^anchor /{printf "%s%c%s%c", sep, 34, $4, 34; sep=","}' "$temp/now")
+        printf -v legacy '["%s",false,[%s]]' "$path" "$ids"
+        grep -Fxq "$legacy" "$tests/typescript.golden"
+        echo "matched promoted $path"
+        rm "$path"
+        ;;
+      *) reject "$path" ;;
+    esac
+  fi
 done <"$tests/typescript.data"
 for path in mixed.cpp mixed.js mixed.tsx mixed.cs mixed.mts; do
   printf '@' >"$path"

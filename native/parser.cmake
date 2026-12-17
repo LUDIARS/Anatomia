@@ -64,6 +64,11 @@ if(ANATOMIA_TYPESCRIPT)
     target_compile_definitions(anatomia_ts_repo PRIVATE ANATOMIA_TS_REPO)
     target_link_libraries(anatomia_ts_repo PRIVATE anatomia_typescript)
     if(BUILD_TESTING)
+      add_executable(methods_test dag/__tests__/methods.cpp)
+      target_link_libraries(methods_test PRIVATE anatomia_typescript)
+      add_test(NAME dag.methods COMMAND /bin/bash
+        "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/methods.sh"
+        $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test>)
       add_test(NAME dag.typescript COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/typescript.sh" $<TARGET_FILE:anatomia_ts_repo>)
     endif()

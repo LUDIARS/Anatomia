@@ -13,7 +13,8 @@
 - [x] 3g. 隔離した C++ 複数ファイルを抽出して File・Repo を照合する。
 - [x] 3h. 合成 Git リポジトリの除外規則と linked worktree 境界を比較する。
 - [x] 3i. 旧版の文法と入口を照合し TypeScript のトップレベル関数を比較する。
-- [ ] 3j. 未対応構文、他文法、実環境適用、再配布を個別に判定する。
+- [x] 3j. TypeScript クラス・メソッド・直接束縛アローの出現、署名と集約を確認する。
+- [ ] 3k. 入れ子やコールバック、継承、他文法、運用適用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -264,3 +265,22 @@ ctest --test-dir "$root/ts-build" -V
 analyze と buildRepoNode、拒否構文の旧抽出結果を typescript.golden と照合する。
 dag.typescript は合成一時ツリーで実 CLI を実行し、7 集合、明示指定、Git 除外、
 拒否 20 ケースを確認する。暗黙の文法取得、旧版実行への切替は行わない。
+
+## 3j の再現
+
+3i と同じ構成でビルドし、通常の全件実行に加えて次の対象を個別に確認できる。
+
+```sh
+ctest --test-dir "$root/ts-build" -V -R '^dag\.(methods|typescript)(_oracle)?$'
+```
+
+- dag.methods_oracle は methods.data の合成ソースに旧版の parse、extractFunctions、
+  normalize、assignAnchorId と analyze、buildRepoNode を適用する。旧 CLI で
+  same、value、alpha、&lt;anonymous&gt;、ignored の 5 クエリを実行し、生署名を含めて
+  抽出結果と照合する。固定値 methods.golden の report は集約、shapes は定義ごとの
+  出現・署名・本文とハッシュ、legacy は旧 CLI と拒否ケースの旧出力。
+- dag.methods は 8 ファイル 23 定義を固定値と照合する。同一行・同名・重複 ID、
+  CRLF、日本語名、サロゲートペアを含む前置コメント、全角空白、空クラス、
+  逆順と重複指定、未対応 18 例での部分出力なしを検証する。
+- 3i の typescript.golden を変更せず、arrow.ts、class.ts、mixed.ts は旧 ID 列で
+  成功を検証する。3i の残り 17 拒否は維持する。Node 不在側は oracle を除く。
