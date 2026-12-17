@@ -1,0 +1,192 @@
+#include "scene_mcp.hpp"
+#include <istream>
+#include <map>
+#include <ostream>
+
+namespace anatomia::knowledge {
+namespace {
+using std::string;
+using std::string_view;
+
+// The fixture wire subset accepts objects, printable ASCII strings and
+// integer IDs. Reject duplicate keys and unsupported encodings at the boundary.
+struct Invalid {};
+void expect(bool ok) { if (!ok) throw Invalid{}; }
+
+struct Value {
+    enum Kind { object, text, integer } kind = object;
+    string_view token;
+    std::map<string_view,Value> fields;
+
+    const Value* get(string_view key) const {
+        auto it = fields.find(key);
+        return it == fields.end() ? nullptr : &it->second;
+    }
+    string_view token_of(string_view key) const {
+        const auto* child = get(key);
+        return child ? child->token : string_view{};
+    }
+    bool only(std::initializer_list<string_view> keys) const {
+        if (kind != object) return false;
+        for (const auto& [key,value] : fields) {
+            bool known = false;
+            for (auto k : keys) if (key == k) known = true;
+            if (!known) return false;
+        }
+        return true;
+    }
+};
+
+struct Parser {
+    string_view rest;
+    bool take(char c) {
+        const auto pos = rest.find_first_not_of(" \t\r");
+        expect(pos != string_view::npos);
+        rest.remove_prefix(pos);
+        if (rest.front() != c) return false;
+        rest.remove_prefix(1);
+        return true;
+    }
+    string_view quoted() {
+        expect(take('"'));
+        const auto n = rest.find('"');
+        expect(n != string_view::npos);
+        const auto text = rest.substr(0,n);
+        for (unsigned char c : text) expect(c >= 32 && c < 127 && c != '\\');
+        rest.remove_prefix(n+1);
+        return text;
+    }
+    Value parse(unsigned depth = 0) {
+        expect(depth < 8);
+        Value v;
+        if (take('{')) {
+            if (take('}')) return v;
+            do {
+                auto key = quoted();
+                expect(take(':'));
+                expect(v.fields.emplace(key,parse(depth+1)).second);
+            } while (take(','));
+            expect(take('}'));
+        } else if (rest.front() == '"') {
+            v.kind = Value::text;
+            v.token = quoted();
+        } else {
+            v.kind = Value::integer;
+            const auto n = rest.find_first_not_of("0123456789");
+            expect(n > 0 && n <= 15 && (n == 1 || rest.front() != '0'));
+            v.token = rest.substr(0,n);
+            rest.remove_prefix(n);
+        }
+        return v;
+    }
+};
+
+string quote(string_view s) {
+    string out = "\"";
+    for (unsigned char c : s) {
+        expect(c >= 32 && c < 127);
+        if (c == '"' || c == '\\') out += '\\';
+        out += char(c);
+    }
+    return out + '"';
+}
+
+const string failure = R"({"isError":true,"content":[{"type":"text","text":"Scene inspection unavailable"}]})";
+
+string inspect(SceneSource& source) {
+    auto current = read_current_scene(source);
+    if (!current) return failure;
+    // Only the checked, owned manifest and independently replayed scenes.
+    string manifest;
+    for (const auto& file : current->snapshot.files)
+        if (file.path == "scene-manifest.json") manifest = file.bytes;
+    if (!manifest.ends_with("}\n")) return failure;
+    manifest.pop_back();
+    string scenes;
+    for (auto& page : current->canonical_scenes) {
+        if (!page.ends_with('}')) return failure;
+        if (!scenes.empty()) scenes += ',';
+        page.pop_back();
+        scenes += page + R"(,"annotation":null})";
+    }
+    const auto result = R"({"manifest":)" + manifest + R"(,"scenes":[)" + scenes +
+                        R"(],"observations":[],"stale":false,"staleReasons":[]})";
+    return R"({"content":[{"type":"text","text":)" + quote(result) + "}]}";
+}
+
+string error(const string& id, int code, string_view message) {
+    return R"({"jsonrpc":"2.0","id":)" + id + R"(,"error":{"code":)" +
+           std::to_string(code) + R"(,"message":)" + quote(message) + "}}";
+}
+
+enum class State { initial, negotiated, ready };
+string dispatch(string_view line, State& state, SceneSource& source) {
+    Parser parser{line};
+    const auto request = parser.parse();
+    expect(parser.rest.find_first_not_of(" \r\t") == string_view::npos);
+    const auto* id = request.get("id");
+    if (!request.only({"jsonrpc","method","params","id"}) ||
+        request.token_of("jsonrpc") != "2.0" || request.token_of("method").empty() ||
+        (id && id->kind == Value::object))
+        return error("null",-32600,"Invalid request");
+    const auto method = request.token_of("method");
+    const Value empty;
+    const auto* params = request.get("params");
+    if (!params) params = &empty;
+    if (!id) {
+        if (state == State::negotiated && method == "notifications/initialized" && params->only({}))
+            state = State::ready;
+        return {};
+    }
+    const string key = id->kind == Value::text ? quote(id->token) : string(id->token);
+    const auto success = [&](const string& data) {
+        return R"({"jsonrpc":"2.0","id":)" + key + R"(,"result":)" + data + "}";
+    };
+    if (method == "initialize" && state == State::initial) {
+        const auto* info = params->get("clientInfo");
+        const auto* caps = params->get("capabilities");
+        if (!params->only({"clientInfo","capabilities","protocolVersion"}) ||
+            params->token_of("protocolVersion") != "2025-11-25" || !caps || !caps->only({}) ||
+            !info || !info->only({"name","version"}) || info->token_of("name").empty() ||
+            info->token_of("version").empty() || info->get("name")->kind != Value::text ||
+            info->get("version")->kind != Value::text) return error(key,-32602,"Unsupported initialization");
+        state = State::negotiated;
+        return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-scene-fixture","version":"0.1.0"}})");
+    }
+    if (state != State::ready) return error(key,-32002,"Not initialized");
+    if (method == "ping") return success("{}");
+    if (method == "tools/list" && params->only({}))
+        return success(R"schema({"tools":[{"name":"anatomia.scenes","description":"Read the revision-validated canonical scene manifest without mutating the repository.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}}]})schema");
+    if (method != "tools/call") return error(key,-32601,"Method not found");
+    if (!params->only({"name","arguments"}) || params->token_of("name") != "anatomia.scenes")
+        return error(key,-32602,"Unsupported tool or parameters");
+    const auto* args = params->get("arguments");
+    if (args && (!args->only({"project"}) || (args->get("project") && args->token_of("project") != "demo")))
+        return success(failure);
+    return success(inspect(source));
+}
+}
+
+void serve_scene_mcp(SceneSource& source, std::istream& in, std::ostream& out) {
+    State state = State::initial;
+    string line;
+    char c;
+    while (in.get(c)) {
+        if (c != '\n') {
+            if (line.size() >= 8192) {
+                out << error("null",-32700,"Message too large") << std::endl;
+                return;
+            }
+            line += c;
+            continue;
+        }
+        try {
+            auto response = dispatch(line,state,source);
+            if (!response.empty()) out << response << std::endl;
+        } catch (Invalid) {
+            out << error("null",-32700,"Invalid or unsupported JSON") << std::endl;
+        }
+        line.clear();
+    }
+}
+}

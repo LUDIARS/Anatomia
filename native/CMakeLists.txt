@@ -26,6 +26,10 @@ if(BUILD_TESTING)
   add_executable(scene_read_test knowledge/__tests__/scene_read.cpp)
   target_link_libraries(scene_read_test PRIVATE anatomia_scene_read)
   add_test(NAME knowledge.scene_read COMMAND scene_read_test)
+  add_executable(scene_mcp_fixture knowledge/scene_mcp.cpp knowledge/__tests__/scene_mcp.cpp)
+  target_link_libraries(scene_mcp_fixture PRIVATE anatomia_scene_read)
+  add_test(NAME knowledge.scene_mcp COMMAND /bin/bash
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/mcp.sh" $<TARGET_FILE:scene_mcp_fixture>)
   add_executable(scene_current_test knowledge/__tests__/scene_current.cpp)
   target_link_libraries(scene_current_test PRIVATE anatomia_scene_read)
   add_test(NAME knowledge.scene_current COMMAND scene_current_test)
@@ -65,6 +69,8 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/chain-fixture.mjs")
   add_test(NAME knowledge.scene_revision_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/revision-fixture.mjs")
+  add_test(NAME knowledge.scene_mcp_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/mcp-fixture.mjs" $<TARGET_FILE:scene_mcp_fixture>)
   add_test(NAME knowledge.scene_current_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/current-fixture.mjs" $<TARGET_FILE:scene_current_test>)
   add_test(NAME dag.oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/golden.mjs")

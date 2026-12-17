@@ -272,7 +272,9 @@ std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) t
     const auto after = source.observe();
     if (!after) return std::unexpected(ReadError::unverified);
     if (*after != *before) return std::unexpected(ReadError::stale);
-    return CurrentScene{std::move(generation),std::move(snapshot)};
+    CurrentScene result{std::move(generation),std::move(snapshot),{}};
+    for (const auto& page : tip.pages) result.canonical_scenes.push_back(page.scene);
+    return result;
 } catch (ReplayError error) {
     return std::unexpected(error == ReplayError::digest_failed ?
                            ReadError::digest_failed : ReadError::unverified);

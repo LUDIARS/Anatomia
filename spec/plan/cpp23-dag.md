@@ -1254,3 +1254,28 @@ read_current_scene は 3am の合成範囲で以下を一度だけ行う。
 本番での観測アダプター、再起動後に新鮮な同期結果を取得する方法、一般イベント、
 MCP 接続、共有キャッシュの無効化・再利用と旧版復旧は未検証。次の結合点はこの観測契約を
 満たす同期側と、返却された同一バイト列だけを消費する読み取り側。永続形式・配備は変更しない。
+
+## 3ao 合成プロジェクトの MCP 読み取り
+
+対象は src/adapters/mcp.ts の anatomia.scenes。ProjectManager の選択中または指定された
+project で KnowledgeApplicationService.scenes.query() を呼び、SceneInspection を
+JSON.stringify した文字列を content の text 1 件として返す。旧版の比較には実際の
+ProjectRegistry、ProjectManager、AnatomiaServer と既存 MCP SDK の Client を使用する。
+モデルと埋め込みは不要。検証用プロジェクト demo だけを選択済みとする。
+
+C++ の serve_scene_mcp は stdio の tools/call ごとに 3an の read_current_scene を呼ぶ。
+投影に由来するデータは検査済みの manifest だけを使い、scenes は再生した同一世代の
+正規データに annotation:null を付ける。合成データには注釈と観測が存在しない。
+observations と staleReasons は空配列、stale は false。正規の空集合も全検査が必要。
+判定失敗は isError:true の固定エラー 1 件で、欠落したデータや古い scenes を返さない。
+旧版が stale として情報を返す場合も、この候補では読み取りを拒否する。
+
+- BUILD_TESTING 内の scene_mcp_fixture は起動時に合成ログ・確定 head・現行ソース証拠・
+  投影をメモリに用意する。応答 golden は実行時に参照しない。利用者のパス入力は受けない。
+- MCP 2025-11-25、空の client capabilities、initialize、notifications/initialized、
+  ping、tools/list、tools/call だけを扱う。JSON-RPC は 1 行 8192 バイトまで。
+  入力はオブジェクト、エスケープ不要の印字可能 ASCII 文字列、最大 15 桁の非負整数に限定。
+  深さ 8 以上、重複キー、未対応の型・引数を拒否。一般の JSON/MCP 実装とは互換範囲が異なる。
+- 3an の観測契約が成立しないデータは不許可。注釈・観測のあるプロジェクト、一般イベント、
+  本番での最新性確認と取得同期、実プロジェクト登録、キャッシュ・復旧は未検証。
+  本番の切替やサービス公開は行わない。配布・依存・永続形式は変更しない。

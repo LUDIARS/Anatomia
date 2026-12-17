@@ -40,6 +40,7 @@ struct SceneSource {
 struct CurrentScene {
     Generation generation;
     Snapshot snapshot;
+    std::vector<std::string> canonical_scenes;
 };
 
 // Single attempt. A successful result owns the checked bytes as of the

@@ -825,3 +825,23 @@ ctest --test-dir "$root/with-node" -V -R '^knowledge\.scene_current_oracle$'
   渡す。取得済みの全ファイルが正しい状態で終了観測を待ち、旧 Node が 3 回の同期で
   空集合、別の経路、元の経路へ更新する。旧版が stale になり、新規の読み直しが
   restore_ref と一致することを確認する。標準入出力による待ち合わせは試験専用。
+
+## 3ao 合成プロジェクトの MCP 読み取り
+
+3an のテストビルドで以下を実行する。文法指定なしでも固定証拠による再生を検査できる。
+
+```sh
+cmake --build "$root/scene" --target scene_mcp_fixture
+ctest --test-dir "$root/scene" -V -R '^knowledge\.scene_mcp$'
+node native/knowledge/__tests__/mcp-fixture.mjs --print > "$root/mcp.actual"
+cmp native/knowledge/__tests__/mcp.golden "$root/mcp.actual"
+ctest --test-dir "$root/with-node" -V -R '^knowledge\.scene_mcp_oracle$'
+```
+
+旧 Node の実 MCP 呼び出しを初期、空集合、遷移先変更、復帰の順に固定する。
+knowledge.scene_mcp は Bash 組み込みと Node 不在の C++ 子プロセスだけで、明示指定と
+選択済みの計 8 回の応答を完全一致で照合する。短縮再ハッシュ、欠落、旧版、切断、
+未対応イベント、確定 head なし、ソース違いと、読み取り中の更新を拒否。次の呼び出しで
+全体を再取得する。コード付きの版、未知 project、入力違反と初期化順も検査する。
+knowledge.scene_mcp_oracle は既存 SDK の StdioClientTransport から C++ 子プロセスへ
+接続し、操作の列挙、成功時の旧版一致、短縮・未対応・未知 project の拒否を確認する。
