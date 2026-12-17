@@ -172,7 +172,7 @@ struct SnapshotFixture final : AnnotatedSource {
     }
 };
 
-// Independently captured Node revisions in revision.inc, direct.inc and named.inc.
+// Independently captured Node revisions in revision.inc, direct.inc, named.inc and unicode.inc.
 // Never infer evidence from the projection or evaluate the TypeScript input.
 struct CodeFixture final : SceneSource {
     int watcher=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
@@ -201,6 +201,7 @@ struct CodeFixture final : SceneSource {
             static const DirectPin cases[]={
 #include "direct.inc"
 #include "named.inc"
+#include "unicode.inc"
             };
             for (const auto& item:cases) {
                 if (item.head!=head || item.revision!=revision || item.inputs.empty()) continue;

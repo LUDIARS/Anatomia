@@ -2502,3 +2502,27 @@ src/adapters/cli.ts の runScenes と正規ライターの出力を基準にす�
   knowledgeHead は別々に検証する。
 - 外部文法、別ファイル、Unicode、修飾名、オーバーロード、間接到達は対象外。
   登録簿・認証・権限、analyze／verify、旧実装、永続形式に変更なし。
+
+### 3ch 日本語名と修飾名の直接エントリ
+
+- spec/data/domain-knowledge-log.md の CodeSymbol 識別子は言語、修飾された
+  シンボルとソース識別子を使う。旧 src/knowledge/code-symbol.ts はグラフの
+  name を qualifiedName として渡し、signatureShape とソース相対パスから
+  ID を作る。今回の合成入力では名前、署名、署名形が一致する。
+- 旧 TypeScript 解析器から得た名前は 表示、読込、show、保存、load、
+  全角英字の ｌｏａｄ、café、結合文字による café、別の 表示。
+  Panel.show、Panel.保存、App.load の修飾は自動付加されない。
+  別の2組で同じ Anchor に対して合成グラフの名前と署名に明示的に
+  ドットまたは二重コロンを入れ、旧 derive と sync、登録済み scenes
+  の通常表示と JSON が受理することを確認する。修飾名の自動生成は行わない。
+- src/knowledge/identity.ts の durableNativeKey に合わせ、正規化を ID の
+  可読部だけに適用し、ハッシュは名前の原文、改行、ui/page.ts の UTF-8
+  バイトから作る。漢字だけなら可読部は ui-page.ts。合成済み é と
+  e + U+0301 は可読部が同じでも別 ID。通常のメソッド名とドット修飾の
+  2組は入口 Anchor と定義指紋が同じでも head と表示 ID は異なる。
+  所属の順と同名の扱いは3cgを維持。
+- 3cg の英数字と下線に加え U+4E00〜U+9FFF、全角英字、é と É および
+  e/E と結合アキュート、修飾区切り1個を対象にする。識別子部分は
+  合計32文字以内、入力は96バイト以内。一般の Unicode 正規化は未対応。
+  未検証の文字や不正な UTF-8 は拒否する。合成の単一ファイル・同一行の
+  最大3入口だけを使用する。間接到達、権限、登録簿、旧版は変更しない。

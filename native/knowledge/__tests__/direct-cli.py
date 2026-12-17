@@ -4,15 +4,21 @@ from pathlib import Path
 
 assert not shutil.which('node')
 named=sys.argv[-1]=='--names'
-stem='named' if named else 'direct'
+international=sys.argv[-1]=='--unicode'
+stem='unicode' if international else 'named' if named else 'direct'
 exe,original=map(Path,sys.argv[1:3])
 root=Path(tempfile.mkdtemp())/'trees'
 shutil.copytree(original,root)
 rows=[json.loads(line) for line in Path(__file__).with_name(stem+'-cli.golden').read_text().splitlines()]
-assert len(rows)==(14 if named else 8)
+assert len(rows)==(18 if international else 14 if named else 8)
 views=[json.loads(row['expected']['stdout']) for row in rows[1::2]]
 assert views[0]['scenes']==views[1]['scenes']==views[2]['scenes']
-assert len({v['manifest']['definitionFingerprint'] for v in views})==len(views)
+assert len({v['manifest']['definitionFingerprint'] for v in views})==len(views)-int(international)
+if international:
+    assert views[3]['manifest']['definitionFingerprint']==views[6]['manifest']['definitionFingerprint']
+    assert views[3]['scenes']!=views[6]['scenes']
+    assert len(views[4]['scenes'][0]['entryCodeSymbolIds'])==1
+    assert len(views[5]['scenes'][0]['entryCodeSymbolIds'])==3
 assert len({v['manifest']['knowledgeHead'] for v in views})==len(views)
 assert len({v['manifest']['sourceRevision'] for v in views})==1
 
@@ -80,6 +86,18 @@ if named:
             for row in rows:
                 if row['name']==case: reject(case,row)
         finally: path.write_bytes(raw)
+if international:
+    for case,old,new in [('dotted','Panel.show','Panel::show'),('scoped','Panel::保存','保存'),
+                         ('pair','表示','読込'),('accents','café','cafe\u0301'),
+                         ('accents','ｌｏａｄ','load'),('pair','読込',b'\xff')]:
+        path=root/case/'spec/data/domain-map/demo.knowledge.jsonl'
+        raw=path.read_bytes()
+        assert old.encode() in raw
+        path.write_bytes(raw.replace(old.encode(),new if isinstance(new,bytes) else new.encode()))
+        try:
+            for row in rows:
+                if row['name']==case: reject(case,row)
+        finally: path.write_bytes(raw)
 check()
 print(stem,'scenes:',len(rows),'matched,',len(views)*(len(views)-1),'cross-head and',
-      32 if named else 26,'corruption refusals; restoration and originals matched')
+      38 if international else 32 if named else 26,'corruption refusals; restoration and originals matched')

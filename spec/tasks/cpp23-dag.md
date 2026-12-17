@@ -1631,3 +1631,18 @@ b6ac786 に同梱差分を適用し、3cf と同じ環境で bash build.sh、
 bash run.sh normal、bash run.sh address、bash run.sh undefined を順に実行。
 前者は外部文法なしの既定構成、後者は対象コードと既存の単一・複数直接入力、
 MCP 回帰、Node なしの比較。既存ビルドと証跡は消さない。
+
+### 3ch 日本語名と修飾名の試験
+
+direct-cli.mjs --unicode で旧グラフ、正規ログ、CLI を通し、unicode.inc と
+unicode-cli.golden を照合。CTest 名は knowledge.unicode_cli_oracle。
+ソース版1、定義指紋8、head 9 を区別する。direct-cli.py は Node のない
+PATH で通常・JSON 計18件、異なる履歴の全72組、破損38件を検査する。
+破損には修飾区切り、修飾の欠落、別の漢字、表記変換、全角から半角、
+不正な UTF-8 の6種を両表示で追加。復元後の再照合と原本一致も確認する。
+
+a44782b に同梱差分を適用し、3cg と同じ環境で bash build.sh を実行。
+外部文法を指定せず全体を逐次ビルドする。対象コードは bash run.sh に
+normal、address、undefined を順に渡して検証する。前回の関連バイナリの
+ビルド時の空き減少は各2 MiB 未満。今回は一時ディレクトリを構成ごとに
+分け、各開始時の空き確認を24 MiBに設定した。既存証跡は保持する。

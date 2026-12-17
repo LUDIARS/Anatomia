@@ -161,6 +161,8 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/domains-fixture.mjs")
   add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)
+  add_test(NAME knowledge.unicode_cli_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/direct-cli.mjs" $<TARGET_FILE:scene_mcp_fixture> --unicode)
   add_test(NAME knowledge.named_cli_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/direct-cli.mjs" $<TARGET_FILE:scene_mcp_fixture> --names)
   add_test(NAME knowledge.direct_cli_oracle COMMAND "${NODE_EXECUTABLE}"

@@ -43,16 +43,69 @@ struct Page {
     std::vector<string> entries;
 };
 
-// Mirror the graph node used by deriveCanonicalSceneGraph. For this
-// subset its signature and shape are the unqualified function name.
+// Decode only the BMP forms used below. Overlong and surrogate encodings
+// cannot enter the supported identifier repertoire.
+unsigned next_unit(string_view& text) {
+    const unsigned char lead=text.front();
+    text.remove_prefix(1);
+    if (lead<128) return lead;
+    require(lead>=0xc2 && lead<=0xef);
+    const int count=lead<0xe0 ? 1 : 2;
+    unsigned value=lead & (count==1 ? 31 : 15);
+    for (int i=0;i<count;++i) {
+        require(!text.empty() && (text.front()&0xc0)==0x80);
+        value=value*64+(text.front()&63);
+        text.remove_prefix(1);
+    }
+    require(count==1 || value>=0x800);
+    return value;
+}
+
+// Restricted durableNativeKey. NFKC affects the readable part alone.
+// Preserve the raw graph spelling for the digest and the canonical node.
 string symbol_id(const string& name) {
-    constexpr string_view letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    require(!name.empty() && name.size()<=32 && letters.contains(name.front()) &&
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")==string::npos);
-    string readable=name;
-    for (char& ch:readable) if (ch>='A' && ch<='Z') ch=char(ch-'A'+'a');
+    require(!name.empty() && name.size()<=96);
+    string_view text=name;
+    string readable;
+    bool start=true, separator=false, qualified=false;
+    unsigned length=0;
+    while (!text.empty()) {
+        unsigned c=next_unit(text);
+        if (c=='.' || c==':') {
+            require(!qualified && !start);
+            qualified=start=true;
+            if (c==':') {
+                require(text.starts_with(':'));
+                text.remove_prefix(1);
+                separator=true;
+            } else if (!readable.empty()) {
+                if (separator) readable+='-';
+                readable+='.';
+                separator=false;
+            }
+            continue;
+        }
+        require(++length<=32);
+        if ((c>=0xff21 && c<=0xff3a) || (c>=0xff41 && c<=0xff5a)) c-=0xfee0;
+        if (c>='A' && c<='Z') c+='a'-'A';
+        if (c=='e' && text.starts_with("\xcc\x81")) {
+            text.remove_prefix(2);
+            c=0xe9;
+        }
+        if ((c>=0x4e00 && c<=0x9fff) || c==0xe9 || c==0xc9) {
+            separator=true;
+        } else {
+            require((c>='a' && c<='z') || (!start && (c=='_' || (c>='0' && c<='9'))));
+            if (separator && !readable.empty()) readable+='-';
+            if (!readable.empty() || c!='_') readable+=static_cast<char>(c);
+            separator=false;
+        }
+        start=false;
+    }
+    require(!start);
+    if (!readable.empty()) readable+='-';
     return "code:demo/typescript-" + hex("typescript").substr(0,12) + "/" +
-           readable + "-ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
+           readable + "ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
 }
 
 // Only the variable ASCII suffix of an ID differs here. Node uses localeCompare
