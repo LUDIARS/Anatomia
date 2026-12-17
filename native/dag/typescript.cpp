@@ -339,6 +339,62 @@ void class_member(Definitions& out, TSNode member, std::string_view source,
     }
 }
 
+// In the pinned grammar the type-only and Flow modifiers are anonymous
+// tokens. A binding literally named "type" is a named identifier instead.
+bool type_modifier(TSNode node) {
+    bool result = false;
+    for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
+        auto token = ts_node_child(node, i);
+        if (ts_node_is_named(token)) continue;
+        if (kind(token) == "typeof") throw SourceError::unsupported;
+        if (kind(token) == "type") result = true;
+    }
+    return result;
+}
+
+// Imports do not contribute definitions. Only omit validated, static module
+// declarations. Never follow a module specifier or skip an arbitrary subtree.
+void validate_import(TSNode statement, bool jsx) {
+    const bool type_only = type_modifier(statement);
+    auto source = field(statement, "source");
+    if (kind(source) != "string" || (jsx && type_only)) throw SourceError::unsupported;
+    unsigned fragments = 0;
+    children(source, [&](TSNode part) {
+        if (kind(part) != "string_fragment") throw SourceError::unsupported;
+        ++fragments;
+    });
+    if (!fragments) throw SourceError::unsupported;
+
+    unsigned bindings = 0;
+    children(statement, [&](TSNode clause) {
+        if (ts_node_eq(clause, source)) return;
+        if (kind(clause) != "import_clause") throw SourceError::unsupported;
+        children(clause, [&](TSNode binding) {
+            ++bindings;
+            if (kind(binding) == "identifier") return;
+            if (kind(binding) == "namespace_import") {
+                children(binding, [](TSNode id) {
+                    if (kind(id) != "identifier") throw SourceError::unsupported;
+                });
+                return;
+            }
+            if (kind(binding) != "named_imports") throw SourceError::unsupported;
+            children(binding, [&](TSNode spec) {
+                if (kind(spec) != "import_specifier" ||
+                    (type_modifier(spec) && (type_only || jsx)) ||
+                    kind(field(spec, "name")) != "identifier")
+                    throw SourceError::unsupported;
+                auto alias = field(spec, "alias");
+                if (!ts_node_is_null(alias) && kind(alias) != "identifier")
+                    throw SourceError::unsupported;
+            });
+        });
+    });
+    // A type-only declaration cannot be side-effect-only or combine a
+    // default binding with another clause.
+    if (type_only && bindings != 1) throw SourceError::unsupported;
+}
+
 void declaration(Definitions& out, TSNode node, std::string_view source, std::string_view path) {
     if (kind(node) == "function_declaration") {
         auto name = field(node, "name");
@@ -400,6 +456,10 @@ typescript_file(std::string_view source, std::string_view location) try {
     if (!tree) return std::unexpected(tree.error());
     Definitions result;
     children(ts_tree_root_node(tree->get()), [&](TSNode node) {
+        if (kind(node) == "import_statement") {
+            validate_import(node, ext == ".jsx");
+            return;
+        }
         if (kind(node) == "export_statement") {
             auto decl = field(node, "declaration");
             children(node, [&](TSNode child) {

@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {analyze, langFor} from '../../../dist/core.js';
+import {buildRepoNode} from '../../../dist/dag/merkle.js';
+import {parse} from '../../../dist/dag/parser.js';
+import {extractFunctions} from '../../../dist/dag/extract.js';
+import {normalize} from '../../../dist/dag/normalize.js';
+import {assignAnchorId} from '../../../dist/dag/hash.js';
+
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
+const previous = JSON.parse(read('tsx.golden').split('[legacy]\n')[1]).rejected;
+const results = new Map(), rejected = [];
+let golden = '';
+for (const row of read('imports.data').trimEnd().split('\n')) {
+  const [key,path,raw] = row.split('|');
+  const code = JSON.parse('"' + raw.replaceAll('"','\\"') + '"');
+  const tree = await parse(code, langFor(path));
+  const shapes = [];
+  try {
+    const ids = extractFunctions(tree,code,path).map(f => {
+      const body = normalize(f.bodyAst);
+      const id = assignAnchorId(f,body,path);
+      shapes.push([path,f.sourceRange.start.line,f.name,f.sourceRange.start.column,f.signature,
+        f.signatureShape,body,f.structuralHash,id].join('\t'));
+      return id;
+    });
+    if (key === 'reject') {
+      rejected.push([path,tree.rootNode.hasError,ids]);
+      continue;
+    }
+    assert.equal(tree.rootNode.hasError,false,key);
+    if (key === 'tsx') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
+  } finally { tree.delete(); }
+
+  // A fresh root per variant keeps paths identical without reusing cached analysis.
+  const root = mkdtempSync(join(tmpdir(),'anatomia-import-'));
+  try {
+    writeFileSync(join(root,path),code);
+    const {files} = await analyze(root,{quiet:true,scope:{domains:false}});
+    assert.equal(files.length,1);
+    const [file] = files;
+    const hash = buildRepoNode(files).hash;
+    const ids = file.functions.map(f => f.id);
+    assert.deepEqual(ids,shapes.map(line => line.split('\t').at(-1)));
+    assert(!results.has(key));
+    results.set(key,[ids,file.hash,hash]);
+    golden += '[' + key + ']\n';
+    for (const shape of shapes) golden += shape + '\n';
+    golden += 'file ' + JSON.stringify(path) + ' ' + file.hash + '\n';
+    for (const f of file.functions)
+      golden += 'anchor ' + f.sourceRange.start.line + ' ' + JSON.stringify(f.name) + ' ' + f.id + '\n';
+    golden += 'repo ' + hash + '\n';
+    if (key === 'alias' || key === 'tsx') {
+      for (const name of key === 'alias' ? ['run','use','original'] : ['bad','X']) {
+        const {hits} = JSON.parse(execFileSync(process.execPath,
+          [cli,'find',name,'--repo',root,'--json'],{cwd:root,encoding:'utf8'}));
+        assert.deepEqual(hits.map(h=>[h.name,h.startLine,h.signature,h.anchor]),
+          file.functions.filter(f=>f.name===name).map(f=>[f.name,f.sourceRange.start.line,f.signature,f.id]));
+        console.error('find',name,hits.length);
+      }
+    }
+  } finally { rmSync(root,{recursive:true,force:true}); }
+}
+for (const key of ['side','default','named','alias','namespace','combined','combined_ns',
+  'type','type_default','type_ns','comments','multiple','move'])
+  assert.deepEqual(results.get(key),results.get('base'),key);
+for (const i of [0,1,2]) assert.notDeepEqual(results.get('change')[i],results.get('base')[i]);
+assert.deepEqual(results.get('only'),results.get('empty'));
+assert.deepEqual(results.get('only')[0],[]);
+assert.deepEqual(results.get('tsx'),results.get('tsx_base'));
+assert.equal(results.get('two')[0].length,2);
+golden += '[legacy]\n' + JSON.stringify(rejected,null,2) + '\n';
+console.error(results.size,'variants',rejected.length,'rejections');
+if (process.argv.includes('--print')) process.stdout.write(golden);
+else assert.equal(golden,read('imports.golden'));

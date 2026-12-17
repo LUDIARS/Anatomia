@@ -18,6 +18,11 @@ else
 fi
 while IFS='|' read -r policy path code; do
   if [[ $path == */* ]]; then mkdir -p "$(dirname "$path")"; fi
+  if [[ $policy == imports ]]; then
+    # dag.imports now checks this exact input against its original Anchor.
+    grep -Fxq "tsx|$path|$code" "$tests/imports.data"
+    continue
+  fi
   if [[ $policy == heritage ]]; then
     printf '%b' "$code" >"$path"
     PATH=/nonexistent "$1" --files "$path" >"$temp/current"

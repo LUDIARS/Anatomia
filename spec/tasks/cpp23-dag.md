@@ -17,7 +17,8 @@
 - [x] 3k. TypeScript の入れ子とコールバックを実測し親子の正規化、位置、順序と集約を照合する。
 - [x] 3l. TypeScript の継承とジェネリックの限定対応、親メソッドの候補順を照合する。
 - [x] 3m. 固定済み TSX 文法で .tsx と .jsx の限定抽出、正規化と集約を照合する。
-- [ ] 3n. import、文字列、複合型、引数、制御構文、他言語、運用と配布を個別に判定する。
+- [x] 3n. 静的 import 宣言の受理範囲と定義・Anchor・File・Repo への影響を照合する。
+- [ ] 3o. 文字列、複合型、引数、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -344,3 +345,22 @@ ctest --test-dir "$root/tsx-build" -V
   methods_test の署名と本文、anatomia_ts_repo --tree と --files の逆順・重複指定を
   比較する。拒否 12 件は --tree、--bases、--resolve-method 全てで部分出力なし。
 - TSX を無効にした従来の TS、C++ 構成も別ビルドで回帰する。
+
+## 3n の再現
+
+3m と同じビルドを使う。旧 Node ビルドのある環境で比較値を再生成できる。
+
+```sh
+node native/dag/__tests__/imports.mjs --print > "$root/imports.actual"
+diff -u native/dag/__tests__/imports.golden "$root/imports.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(imports|tsx)(_oracle)?$'
+```
+
+- dag.imports_oracle は一例ごとに新しい一時ルートを作り、同じ相対パスで
+  抽出、正規化、位置、Anchor、analyze と buildRepoNode の結果を固定する。
+  旧 find の run、use、original、bad、X を照合する。legacy は拒否例に対する
+  旧構文エラーの有無と抽出 ID。3m の import.tsx は元の tsx.golden の ID とも照合する。
+- dag.imports は Node 不在で 21 例を --tree と --files の重複指定で比較する。
+  拒否 18 例には正常な別ファイルを加え、両入口と --bases、--resolve-method の
+  全てで終了値 1、標準出力なしを検査する。3m の残り 11 拒否も継続する。
+  TSX 無効時は .ts の受理 18 例と拒否 16 例だけを実行する。
