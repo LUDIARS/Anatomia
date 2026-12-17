@@ -217,6 +217,25 @@ void validate_if(TSNode node) {
     if (count != 1) throw SourceError::unsupported;
 }
 
+// Only value expressions inside function bodies. In particular, rendering
+// a top-level callback registration also walks its surrounding arguments.
+bool body_string(TSNode node) {
+    static const std::set<std::string_view> positions{
+        "return_statement", "binary_expression", "arguments", "array",
+        "variable_declarator", "assignment_expression", "parenthesized_expression",
+        "unary_expression", "member_expression", "arrow_function"};
+    if (!positions.contains(kind(ts_node_parent(node)))) return false;
+    for (auto parent = ts_node_parent(node); !ts_node_is_null(parent);
+         node = parent, parent = ts_node_parent(node)) {
+        const auto type = kind(parent);
+        if (type == "jsx_expression" || type == "formal_parameters") return false;
+        if (type == "function_declaration" || type == "method_definition" ||
+            type == "function_expression" || type == "arrow_function")
+            return ts_node_eq(field(parent, "body"), node);
+    }
+    return false;
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -366,8 +385,12 @@ class Function {
                        ts_node_eq(field(parent, "return_type"), n);
         }
         // Node keeps the quote tokens and the fragment node, but drops its
-        // spelling. Only direct JSX attributes can introduce these strings.
-        if (!signature && type == "string" && kind(ts_node_parent(n)) == "jsx_attribute") {
+        // spelling. An empty literal has no fragment. Preserve the separate
+        // rules for JSX attributes, including multiline attribute text.
+        if (!signature && type == "string") {
+            if (kind(ts_node_parent(n)) != "jsx_attribute" &&
+                (!body_string(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
+                throw SourceError::unsupported;
             const auto count = ts_node_child_count(n);
             if (count != 2 && count != 3) throw SourceError::unsupported;
             const auto quote = kind(ts_node_child(n, 0));

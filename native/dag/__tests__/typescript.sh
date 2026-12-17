@@ -38,7 +38,7 @@ while IFS='|' read -r key path code; do
   printf '%b' "$code" >"$path"
   if [[ $key == reject ]]; then
     case "$path" in
-      arrow.ts|class.ts|mixed.ts|nested.ts|call.ts|generic.ts)
+      arrow.ts|class.ts|mixed.ts|nested.ts|call.ts|generic.ts|string.ts)
         # The old reject section retains Node IDs even for formerly unsupported syntax.
         PATH=/nonexistent "$exe" --files "$path" >"$temp/now"
         ids=$(awk '/^anchor /{printf "%s%c%s%c", sep, 34, $4, 34; sep=","}' "$temp/now")

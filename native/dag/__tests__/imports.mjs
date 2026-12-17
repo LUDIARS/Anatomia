@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests','compounds','constraints','branches'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds','constraints','branches','strings'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -54,7 +54,7 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
       rawSignatures.set(key,shapes.map(line => line.split('\t')[4]));
       const prior = patterns ? key.split('_')[0] : promoted[key];
       if (patterns ? key.includes('_') : prior) {
-        const old = JSON.parse(read(prior+'.golden').split('[legacy]\n')[1].split('\n[bases]')[0]);
+        const old = JSON.parse(read(prior+'.golden').split('[legacy]\n').at(-1).split('\n[bases]')[0]);
         assert.deepEqual(ids,(Array.isArray(old) ? old : old.rejected).find(r => r[0] === path)[2]);
       }
     } else if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
@@ -89,7 +89,19 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns === 'branches') {
+if (patterns === 'strings') {
+  for (const key of ['other','unicode','space','punct','crlf'])
+    assert.deepEqual(results.get(key),results.get('base'),key);
+  for (const [a,b] of [['single','singleOther'],['compare','compareOther'],['local','localRename']])
+    assert.deepEqual(results.get(a),results.get(b));
+  const variants = ['base','single','empty','emptySingle','compare','operator','reverse',
+                    'concat','first','call','swap','array','local'];
+  for (const i of [0,1,2])
+    assert.equal(new Set(variants.map(key => JSON.stringify(results.get(key)[i]))).size,variants.length);
+  assert.equal(results.get('callback')[0].length,2);
+  const old = read('typescript.golden').split('[reject]\n')[1].trim().split('\n').map(s => JSON.parse(s));
+  assert.deepEqual(results.get('old')[0],old.find(([path]) => path === 'string.ts')[2]);
+} else if (patterns === 'branches') {
   for (const key of ['crlf','comments','rename','number'])
     assert.deepEqual(results.get(key),results.get('base'),key);
   assert.deepEqual(results.get('locals'),results.get('localRename'));

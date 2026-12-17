@@ -1,0 +1,51 @@
+base|unit.ts|function pick(){return "one";}
+other|unit.ts|function pick(){return "two";}
+unicode|unit.ts|function pick(){return "はじめ🧩";}
+space|unit.ts|function pick(){return " ";}
+punct|unit.ts|function pick(){return "a|b && /* comment */ ' c";}
+crlf|unit.ts|function pick(){\r\n\treturn /* note */ "one";\r\n}
+single|unit.ts|function pick(){return 'one';}
+singleOther|unit.ts|function pick(){return 'two';}
+empty|unit.ts|function pick(){return "";}
+emptySingle|unit.ts|function pick(){return '';}
+compare|unit.ts|function pick(x){if(x==="ready")return "ok";return "";}
+compareOther|unit.ts|function pick(x){if(x==="cold")return "fail";return "";}
+operator|unit.ts|function pick(x){if(x!=="ready")return "ok";return "";}
+reverse|unit.ts|function pick(x){if("ready"===x)return "ok";return "";}
+concat|unit.ts|function pick(x){return x+"tail";}
+first|unit.ts|function pick(x){return "head"+x;}
+call|unit.ts|function pick(x){return use(x,"ok",'ok');}
+swap|unit.ts|function pick(x){return use(x,'ok',"ok");}
+array|unit.ts|function pick(){return ["a",'b',""];}
+local|unit.ts|function pick(x){let a="";if(x)a="ok";return a;}
+localRename|unit.ts|function pick(x){let b="";if(x)b="ok";return b;}
+method|unit.ts|class C {pick(x:string):string{if(x==="x")return "yes";return x;}}
+arrow|unit.ts|const pick=(x:string)=>{return "ok"+x;};
+callback|cb.ts|function bad(x){return use(x,y=>{if(y==="a")return "ok";return "";});}
+short|unit.ts|function pick(x){return x.map(y=>"tag");}
+nested|unit.ts|function pick(){function read(){return "value";}return read();}
+view|view.tsx|function View(x:Props){if(x.ready)return "yes";return <p title="no"/>;}
+jsx|view.jsx|function View(x){return 'yes';}
+attributes_body|body.ts|function bad(){return "demo";}
+attributes_tsx|body.tsx|function bad(){return "demo";}
+branches_string|string.ts|function bad(x){if(x)return "yes";}
+old|string.ts|function same(){return "a";}
+reject|newline.ts|function bad(){return "a\\nb";}
+reject|slash.ts|function bad(){return 'a\\\\b';}
+reject|hex.ts|function bad(){return "\\x41";}
+reject|unicode.ts|function bad(){return "\\u0041";}
+reject|template.ts|function bad(x){return `hello ${x}`;}
+reject|plainTemplate.ts|function bad(){return `hello`;}
+reject|broken.ts|function bad(){return "abc;}
+reject|line.ts|function bad(){return 'a\nb';}
+reject|default.ts|function bad(x="a"){return x;}
+reject|type.ts|function bad(x:"a"){return x;}
+reject|key.ts|function bad(){return {"x":"ok"};}
+reject|computed.ts|function bad(x){return x["key"];}
+reject|mixed.ts|function bad(x){if(x)return "yes";else return `x`;}
+reject|nested.ts|function bad(){return use("ok",()=>{throw "bad";});}
+reject|dynamic.ts|function bad(){return import("pkg");}
+reject|top.ts|use("value");
+reject|jsx.tsx|function View(){return <p>{"abc"}</p>;}
+reject|jsxCall.tsx|function View(){return <p title={format("abc")}/>;}
+reject|jsxChild.jsx|function View(){return <p>{x+"abc"}</p>;}

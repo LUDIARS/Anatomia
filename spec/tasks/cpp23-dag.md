@@ -541,3 +541,19 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(branches|nested)(_oracle)?$'
 nested.data の statements.ts の原文・旧 ID も確認する。拒否 21 例と 128、512 重の
 if 文を正常なファイルと混在させ、--tree、--files、--bases、--resolve-method で
 終了値 1 と空の標準出力を確認する。TSX 無効時は受理 29 例、拒否 20 例と深さ 2 例。
+
+## 3y の再現
+
+3m と同じ構成で旧 Node と比較する。Node 不在では dag.strings を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --strings --print > "$root/strings.actual"
+diff -u native/dag/__tests__/strings.golden "$root/strings.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(strings|branches|attributes|typescript)(_oracle)?$'
+```
+
+受理 32 例・34 定義の UTF-16 位置、UTF-8 署名原文、正規化署名・本文、
+構造ハッシュ、Anchor、File、Repo と旧 find 4 検索を照合する。以前の拒否例は
+typescript、attributes、branches の旧 ID と比較する。拒否 19 例は正常ファイルと
+混在させ、--tree、--files、--bases、--resolve-method の各入口で終了値 1 と
+空の標準出力を確認する。TSX 無効時は受理 29 例、拒否 16 例を検査する。

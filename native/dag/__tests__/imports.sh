@@ -53,6 +53,16 @@ while IFS='|' read -r key path code; do
       grep -Fxq "${suite}_${path%.ts}|$path|$code" "$tests/rests.data"
       continue ;;
   esac
+  case "$suite/$path" in
+    attributes/body.ts) promoted=attributes_body ;;
+    attributes/body.tsx) promoted=attributes_tsx ;;
+    branches/string.ts) promoted=branches_string ;;
+    *) promoted= ;;
+  esac
+  if [[ -n $promoted ]]; then
+    grep -Fxq "$promoted|$path|$code" "$tests/strings.data"
+    continue
+  fi
   if [[ $suite == compounds && ( $path == constraint.ts || $path == class.ts ) ]]; then
     grep -Fxq "compounds_${path%.ts}|$path|$code" "$tests/constraints.data"
     continue
@@ -99,7 +109,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
