@@ -2526,3 +2526,21 @@ src/adapters/cli.ts の runScenes と正規ライターの出力を基準にす�
   合計32文字以内、入力は96バイト以内。一般の Unicode 正規化は未対応。
   未検証の文字や不正な UTF-8 は拒否する。合成の単一ファイル・同一行の
   最大3入口だけを使用する。間接到達、権限、登録簿、旧版は変更しない。
+
+### 3ci 同じ合成プロジェクトの別ファイルにある直接入口
+
+- src/knowledge/code-symbol.ts と identity.ts は署名形と相対パスから
+  CodeSymbol を作る。scene/derive.ts の入口と到達先は ID の集合、
+  各直接到達辺の sourceAnchor は入口ファイルと0起点の行番号。
+  src/adapters/cli.ts の登録済み scenes は定義の sourceAnchor を表示する。
+- 合成 demo の ui/page.ts と ui/panel.ts に異なる本文の load を置き、
+  ui/actions.ts に save を置いた。旧版で入口の順序反転と反復を行っても
+  load はパス別の2件で表示順は page、panel。save を追加した場合は
+  その後に actions が続く。panel と actions だけを入口に指定しても
+  シーンの表示元は ui/page.ts:1。5組の head と定義指紋は全て異なる。
+- C++ は既存の読み取りで上記ファイルの原文すべてを前後照合する。
+  ID、ログのソース、所属辺のパスを独立証拠から再構成し、既存の監視、
+  所有台帳と全投影の検査に通す。同じ Anchor が異なる ID に対応すれば拒否。
+  合成ルートの固定3ファイルに限り、引数や投影内のパスを開かない。
+  任意のファイル集合、複数行、間接到達、実運用上の登録・認可は対象外。
+  analyze と verify への入力や権限は変更しない。

@@ -9,17 +9,19 @@
 namespace anatomia::knowledge {
 enum class ReplayError { unsupported, invalid_digest, inconsistent_graph, digest_failed };
 
-// Independent analysis of direct entries on the first line of ui/page.ts.
+// Independent analysis of direct entries on the first line of each pinned TS source.
 // Supply one per transaction for code-bearing chains. No inferred anchors.
 struct CodeEvidence {
     std::string source_revision, name, anchor;
     struct Input {
         std::string name,anchor;
+        std::string path="ui/page.ts";
         bool operator==(const Input&) const = default;
     };
     std::vector<Input> additional{};
     // Only an independently pinned complete set can resolve same-ID ties.
     bool complete_direct_set{};
+    std::string path="ui/page.ts";
     bool operator==(const CodeEvidence&) const = default;
 };
 

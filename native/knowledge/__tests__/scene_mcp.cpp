@@ -4,6 +4,7 @@
 #include <sys/inotify.h>
 #include <poll.h>
 #include <set>
+#include <map>
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -172,13 +173,14 @@ struct SnapshotFixture final : AnnotatedSource {
     }
 };
 
-// Independently captured Node revisions in revision.inc, direct.inc, named.inc and unicode.inc.
+// Independently captured Node revisions in revision.inc, direct.inc, named.inc, unicode.inc and files.inc.
 // Never infer evidence from the projection or evaluate the TypeScript input.
 struct CodeFixture final : SceneSource {
     int watcher=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
     ~CodeFixture() override { if (watcher>=0) close(watcher); }
     SceneAuthority pin;
     std::string source;
+    std::map<std::string,std::string> extra_sources;
     static constexpr auto generated="spec/data/generated/anatomia/";
     bool start(std::string_view head,std::string_view revision) try {
         pin.project="demo";
@@ -197,11 +199,13 @@ struct CodeFixture final : SceneSource {
             struct DirectPin {
                 std::string head,revision,source;
                 std::vector<CodeEvidence::Input> inputs;
+                std::map<std::string,std::string> extra{};
             };
             static const DirectPin cases[]={
 #include "direct.inc"
 #include "named.inc"
 #include "unicode.inc"
+#include "files.inc"
             };
             for (const auto& item:cases) {
                 if (item.head!=head || item.revision!=revision || item.inputs.empty()) continue;
@@ -209,7 +213,10 @@ struct CodeFixture final : SceneSource {
                 pin.committed_head=head;
                 pin.source_revision=revision;
                 pin.evidence={{item.revision,first.name,first.anchor,
-                               {item.inputs.begin()+1,item.inputs.end()},true}};
+                               {item.inputs.begin()+1,item.inputs.end()},true,first.path}};
+                extra_sources=item.extra;
+                for (const auto& input:item.inputs)
+                    if (input.path!="ui/page.ts" && !extra_sources.contains(input.path)) return false;
                 source=item.source;
                 break;
             }
@@ -223,6 +230,11 @@ struct CodeFixture final : SceneSource {
         std::set<std::string> allowed{"ui","ui/page.ts","spec","spec/data","spec/data/domain-map",
             "spec/data/domain-map/demo.knowledge.jsonl","spec/data/generated","spec/data/generated/anatomia",
             "spec/data/generated/anatomia/scenes",std::string(generated)+"manifest.json"};
+        for (const auto& source_file:extra_sources) {
+            const auto& path=source_file.first;
+            if (path!="ui/panel.ts" && path!="ui/actions.ts") return false;
+            allowed.insert(path);
+        }
         for (const auto& file:base_snapshot.files) allowed.insert(generated+file.path);
         for (const auto& file:std::filesystem::recursive_directory_iterator(".")) {
             if (!allowed.erase(file.path().lexically_relative(".").string())) return false;
@@ -234,6 +246,8 @@ struct CodeFixture final : SceneSource {
     } catch (const std::filesystem::filesystem_error&) { return false; }
     std::optional<SceneAuthority> observe() override {
         if (SnapshotFixture::read("ui/page.ts")!=source) return {};
+        for (const auto& [path,bytes]:extra_sources)
+            if (SnapshotFixture::read(path)!=bytes) return {};
         auto log=SnapshotFixture::read("spec/data/domain-map/demo.knowledge.jsonl");
         pollfd state{watcher,POLLIN,0};
         if (!log || poll(&state,1,0)!=0) return {};

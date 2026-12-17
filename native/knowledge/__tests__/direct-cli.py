@@ -5,12 +5,13 @@ from pathlib import Path
 assert not shutil.which('node')
 named=sys.argv[-1]=='--names'
 international=sys.argv[-1]=='--unicode'
-stem='unicode' if international else 'named' if named else 'direct'
+files=sys.argv[-1]=='--files'
+stem='files' if files else 'unicode' if international else 'named' if named else 'direct'
 exe,original=map(Path,sys.argv[1:3])
 root=Path(tempfile.mkdtemp())/'trees'
 shutil.copytree(original,root)
 rows=[json.loads(line) for line in Path(__file__).with_name(stem+'-cli.golden').read_text().splitlines()]
-assert len(rows)==(18 if international else 14 if named else 8)
+assert len(rows)==(10 if files else 18 if international else 14 if named else 8)
 views=[json.loads(row['expected']['stdout']) for row in rows[1::2]]
 assert views[0]['scenes']==views[1]['scenes']==views[2]['scenes']
 assert len({v['manifest']['definitionFingerprint'] for v in views})==len(views)-int(international)
@@ -21,6 +22,13 @@ if international:
     assert len(views[5]['scenes'][0]['entryCodeSymbolIds'])==3
 assert len({v['manifest']['knowledgeHead'] for v in views})==len(views)
 assert len({v['manifest']['sourceRevision'] for v in views})==1
+
+if files:
+    page,panel,actions=views[-1]['scenes'][0]['entryCodeSymbolIds']
+    assert '/load-ui-page.ts-' in page and '/load-ui-panel.ts-' in panel
+    assert '/save-ui-actions.ts-' in actions
+    assert views[3]['scenes'][0]['entryCodeSymbolIds']==[panel,actions]
+    assert all(v['scenes'][0]['sourceAnchor']['path']=='ui/page.ts' for v in views)
 
 def capture(base):
     return {f.relative_to(base):f.read_bytes() for f in base.rglob('*') if f.is_file()}
@@ -98,6 +106,41 @@ if international:
             for row in rows:
                 if row['name']==case: reject(case,row)
         finally: path.write_bytes(raw)
+if files:
+    ui=root/'triple/ui'
+    panel=ui/'panel.ts'
+    actions=ui/'actions.ts'
+    fault(panel,actions.read_bytes())
+    fault(actions,panel.read_bytes())
+    fault(edges,edges.read_bytes().replace(b'ui/panel.ts:0',b'ui/page.ts:0'))
+    fault(log,log.read_bytes().replace(b'ui/actions.ts',b'ui/page.ts'))
+    for f in (panel,actions):
+        held=root.parent/'held'
+        f.rename(held)
+        try:
+            for row in rows[-2:]: reject('triple',row)
+            f.symlink_to(held)
+            try:
+                for row in rows[-2:]: reject('triple',row)
+            finally: f.unlink()
+        finally: held.rename(f)
+        mode=f.stat().st_mode
+        f.chmod(0)
+        try:
+            for row in rows[-2:]: reject('triple',row)
+        finally: f.chmod(mode)
+    extra=ui/'extra.ts'
+    extra.write_bytes(actions.read_bytes())
+    try:
+        for row in rows[-2:]: reject('triple',row)
+    finally: extra.unlink()
+    # The whole source revision is pinned, including files without an entry.
+    action=root/'pair/ui/actions.ts'
+    original_bytes=action.read_bytes()
+    action.write_bytes(original_bytes+b' ')
+    try:
+        for row in rows[:2]: reject('pair',row)
+    finally: action.write_bytes(original_bytes)
 check()
 print(stem,'scenes:',len(rows),'matched,',len(views)*(len(views)-1),'cross-head and',
-      38 if international else 32 if named else 26,'corruption refusals; restoration and originals matched')
+      50 if files else 38 if international else 32 if named else 26,'corruption refusals; restoration and originals matched')

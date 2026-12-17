@@ -1646,3 +1646,18 @@ a44782b に同梱差分を適用し、3cg と同じ環境で bash build.sh を�
 normal、address、undefined を順に渡して検証する。前回の関連バイナリの
 ビルド時の空き減少は各2 MiB 未満。今回は一時ディレクトリを構成ごとに
 分け、各開始時の空き確認を24 MiBに設定した。既存証跡は保持する。
+
+### 3ci 複数ソースの直接入口
+
+direct-cli.mjs --files が旧版の正規同期と CLI を実行し files.inc と
+files-cli.golden に照合する。CTest 名は knowledge.files_cli_oracle。
+通常表示と JSON 計10件、異なる履歴20組、破損と入力不一致50件を検査。
+後者は既存の13種に、別ファイルの差替え2種、辺とログのパス差替え2種、
+追加2ファイルの欠落・リンク・権限6種、余分なソース、入口に含まれない
+ファイルの変更を加えた25種を両表示で検査する。復元後の再読と原本も照合。
+
+9fbce83 に差分を適用し、3ch と同じ環境で TMPDIR を専用の絶対パスにし、
+リポジトリ直下で同梱の bash build.sh を実行する。外部文法は無効。
+bash export.sh "$TMPDIR/golden" で未使用の場所に合成入力を1回生成する。
+続いて bash run.sh normal "$TMPDIR/golden" を実行し、address、undefined
+でも同じ入力を使う。開始時に各24 MiB 以上の空きが必要。

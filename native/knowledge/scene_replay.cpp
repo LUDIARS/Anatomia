@@ -38,9 +38,11 @@ struct Cursor {
     }
 };
 
+struct DirectEntry { string id,path; };
+
 struct Page {
     string id, label, scene, transition;
-    std::vector<string> entries;
+    std::vector<DirectEntry> entries;
 };
 
 // Decode only the BMP forms used below. Overlong and surrogate encodings
@@ -63,7 +65,8 @@ unsigned next_unit(string_view& text) {
 
 // Restricted durableNativeKey. NFKC affects the readable part alone.
 // Preserve the raw graph spelling for the digest and the canonical node.
-string symbol_id(const string& name) {
+string symbol_id(const string& name,const string& path) {
+    require(path=="ui/page.ts" || path=="ui/panel.ts" || path=="ui/actions.ts");
     require(!name.empty() && name.size()<=96);
     string_view text=name;
     string readable;
@@ -104,8 +107,10 @@ string symbol_id(const string& name) {
     }
     require(!start);
     if (!readable.empty()) readable+='-';
+    readable+="ui-"+path.substr(3);
+    if (readable.size()>48) readable.resize(48);
     return "code:demo/typescript-" + hex("typescript").substr(0,12) + "/" +
-           readable + "ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
+           readable + "-" + hex(name + "\n" + path).substr(0,12);
 }
 
 // Only the variable ASCII suffix of an ID differs here. Node uses localeCompare
@@ -116,54 +121,54 @@ bool record_less(string_view a,string_view b) {
         [order](char x,char y){return order.find(x)<order.find(y);});
 }
 
-void code_node(Cursor& c,const string& id,const string& name,const string& anchor,const string& revision) {
+void code_node(Cursor& c,const string& id,const string& name,const string& anchor,const string& path,const string& revision) {
     c.take(R"({"data":{"derivedOwner":"scene-definition:demo","language":"typescript","qualifiedName":")" +
            name + R"(","signature":")" + name + R"(","signatureShape":")" + name +
            R"("},"id":")" + id + R"(","kind":"code-symbol","revision":{"contentFingerprint":"anchor:)" +
-           anchor + R"(","sourcePath":"ui/page.ts","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
+           anchor + R"(","sourcePath":")" + path + R"(","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
            revision + R"("}},)");
 }
 
 // reachFrom inserts unique anchors in ascending order. derive keeps the last
-// node per symbol ID after stable sorting. Equal names therefore retain the
+// node per symbol ID after stable sorting. Equal names in one file retain the
 // greatest anchor, independently of input order, in this direct-only subset.
-std::vector<string> direct_entries(Cursor& c, const CodeEvidence& code, const string& revision) {
+std::vector<DirectEntry> direct_entries(Cursor& c, const CodeEvidence& code, const string& revision) {
     require(code.source_revision==revision && code.additional.size()<=2);
     std::map<string,CodeEvidence::Input,decltype(&record_less)> unique(record_less);
     std::map<string,string> anchors;
-    auto add=[&](const string& name,const string& anchor) {
+    auto add=[&](const string& name,const string& anchor,const string& path) {
         require(anchor.size()==16 && anchor.find_first_not_of("0123456789abcdef")==string::npos);
-        const auto id=symbol_id(name);
-        const auto [old,fresh]=anchors.emplace(anchor,name);
-        require(fresh || old->second==name);
-        const auto [it,added]=unique.emplace(id,CodeEvidence::Input{name,anchor});
+        const auto id=symbol_id(name,path);
+        const auto [old,fresh]=anchors.emplace(anchor,id);
+        require(fresh || old->second==id);
+        const auto [it,added]=unique.emplace(id,CodeEvidence::Input{name,anchor,path});
         if (!added) {
-            require(it->second.name==name);
+            require(it->second.name==name && it->second.path==path);
             require(code.complete_direct_set || it->second.anchor==anchor);
             it->second.anchor=std::max(it->second.anchor,anchor);
         }
     };
-    add(code.name,code.anchor);
-    for (const auto& item:code.additional) add(item.name,item.anchor);
-    std::vector<string> ids;
+    add(code.name,code.anchor,code.path);
+    for (const auto& item:code.additional) add(item.name,item.anchor,item.path);
+    std::vector<DirectEntry> ids;
     for (const auto& [id,item]:unique) {
-        code_node(c,id,item.name,item.anchor,revision);
-        ids.push_back(id);
+        code_node(c,id,item.name,item.anchor,item.path,revision);
+        ids.push_back({id,item.path});
     }
-    std::ranges::sort(ids);
+    std::ranges::sort(ids,{},&DirectEntry::id);
     return ids;
 }
 
-Page page(Cursor& c, const string& revision, const std::vector<string>& entries) {
+Page page(Cursor& c, const string& revision, const std::vector<DirectEntry>& entries) {
     c.take(R"({"aliases":[],"data":)");
     const string prefix = R"({"activeDomainIds":[],"aliases":[],"containedSceneIds":[],)";
     c.take(prefix);
     c.take(R"("derivedOwner":"scene-definition:demo",)");
     const auto start = c.rest;
     string item;
-    for (const auto& id:entries) {
+    for (const auto& entry:entries) {
         if (!item.empty()) item+=',';
-        item+='"'+id+'"';
+        item+='"'+entry.id+'"';
     }
     c.take(R"("elements":[],"entryCodeSymbolIds":[)" + item + R"(],"id":")");
     Page p;
@@ -196,17 +201,19 @@ Page page(Cursor& c, const string& revision, const std::vector<string>& entries)
 string membership(const Page& p, const string& separator) {
     string result;
     auto records=p.entries;
-    std::ranges::sort(records,record_less);
-    auto links = [&](const string& kind, const string& evidence) {
-        for (const auto& id:records) {
+    std::ranges::sort(records,record_less,&DirectEntry::id);
+    auto links = [&](const string& kind) {
+        for (const auto& [id,path]:records) {
+            const string evidence=kind=="scene-activates-code" ?
+                R"(,"reachability":"direct","sourceAnchor":")" + path + R"(:0")" : "";
             if (!result.empty()) result+=separator;
             result+=R"({"evidence":{"derivedOwner":"scene-definition:demo")" + evidence +
                     R"(},"from":")" + p.id + R"(","id":")" + kind + ":" + p.id + "->" + id +
                     R"(","kind":")" + kind + R"(","to":")" + id + R"("})";
         }
     };
-    links("scene-activates-code",R"(,"reachability":"direct","sourceAnchor":"ui/page.ts:0")");
-    links("scene-has-entry","");
+    links("scene-activates-code");
+    links("scene-has-entry");
     return result;
 }
 
@@ -224,9 +231,9 @@ string edge(const std::vector<Page>& pages) {
 
 string markdown(const Page& p, const Generation& g) {
     string list;
-    for (const auto& id:p.entries) {
+    for (const auto& entry:p.entries) {
         if (!list.empty()) list+="\n- ";
-        list+=id;
+        list+=entry.id;
     }
     return "---\ntype: data\ntitle: \"" + p.label + "\"\nservice: \"demo\"\nstatus: implemented\n"
            "x-anatomia:\n  kind: scene\n  id: \"" + p.id + "\"\n  generated: true\n"

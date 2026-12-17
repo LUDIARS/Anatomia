@@ -34,8 +34,11 @@ const heads=new Set();
 const fingerprints=new Set();
 const named=process.argv.at(-1)==='--names';
 const unicode=process.argv.at(-1)==='--unicode';
-const stem=unicode?'unicode':named?'named':'direct';
-const cases=unicode
+const files=process.argv.at(-1)==='--files';
+const stem=files?'files':unicode?'unicode':named?'named':'direct';
+const cases=files
+  ? {pair:'pa',reverse:'ap',duplicate:'pap',secondary:'ba',triple:'bpa'}
+  : unicode
   ? {pair:'jr',reverse:'rj',duplicate:'jrj',methods:'spa',collision:'jt',accents:'efw',
      dotted:'spa',scoped:'asp',triple:'wjp'}
   : named
@@ -55,7 +58,12 @@ try {
     languages:['typescript'],addedAt:'2026-01-02T03:04:05.000Z'}]});
   await writeFile(join(home,'projects.json'),registry);
   {
-    const source=unicode
+    const extras=files ? [
+      ['ui/panel.ts','function load(){return 2+1;}\n'],
+      ['ui/actions.ts','function save(){return 3;}\n']
+    ] : [];
+    for(const [path,data] of extras) await writeFile(join(root,path),data);
+    const source=files ? 'function load(){return 2;}\n' : unicode
       ? 'function 表示(){return 1;} function 読込(){return 2;} class Panel { show(){return 3;} 保存(){return 4;} } namespace App { export function load(){return 5;} } function ｌｏａｄ(){return 6;} function café(){return 7;} function cafe\u0301(){return 8;} class 画面 { 表示(){return 9;} }\n'
       : named
       ? 'function load(){return 1;} function load_item2(){return 2;} function loadItem(){return 3;} function Load(){return 4;} function load(){return 3+1;}\n'
@@ -84,7 +92,7 @@ try {
     const byName=new Map();
     for(const node of await context.graph.allNodes()) {
       const symbol=describeCodeSymbol('demo',root,node,sourceRevision);
-      const key=unicode ? ({表示:'j',読込:'r',show:'s',保存:'p',load:'a',ｌｏａｄ:'w',
+      const key=files ? ({'ui/page.ts':'p','ui/panel.ts':'a','ui/actions.ts':'b'})[symbol.sourcePath] : unicode ? ({表示:'j',読込:'r',show:'s',保存:'p',load:'a',ｌｏａｄ:'w',
         café:'e','cafe\u0301':'f'})[symbol.qualifiedName.split(/::|\./).at(-1)] : named ? ({load:'l',load_item2:'s',loadItem:'c',Load:'L'})[symbol.qualifiedName] : symbol.qualifiedName;
       if(key==='j' && byName.has(key)) byName.set('t',symbol);
       else if(key==='l' && byName.has(key)) byName.set('d',symbol);
@@ -111,6 +119,18 @@ try {
     assert.equal((await readProjectSceneInspection(project)).stale,false);
     assert.equal(state.edges.size,ids.length*2);
     assert.equal(state.nodes.size,ids.length+1);
+    if(files) {
+      assert.equal(byName.size,3);
+      assert.equal(byName.get('p').qualifiedName,byName.get('a').qualifiedName);
+      assert.notEqual(byName.get('p').symbolId,byName.get('a').symbolId);
+      assert.equal(new Set([...byName.values()].map(x=>x.anchorId)).size,3);
+      assert.deepEqual([...state.nodes.keys()].filter(k=>k.startsWith('code:')),
+        ids.slice().sort((a,b)=>a.localeCompare(b)));
+      for(const s of inputs) {
+        assert.equal(state.nodes.get(s.symbolId).revision.sourcePath,s.sourcePath);
+        assert.equal(state.nodes.get(s.symbolId).revision.contentFingerprint,'anchor:'+s.anchorId);
+      }
+    }
     if(named || unicode) {
       const lo=byName.get(unicode?'j':'l'),other=byName.get(unicode?'t':'d');
       assert.equal(lo.symbolId,other.symbolId);
@@ -127,7 +147,8 @@ try {
     fingerprints.add(graph.definitionFingerprint);
     const q=JSON.stringify;
     pins+='{'+[state.head,sourceRevision,source].map(q).join(',')+',{'+
-      inputs.map(s=>'{'+q(s.qualifiedName)+','+q(s.anchorId)+'}').join(',')+'}},\n';
+      inputs.map(s=>'{'+q(s.qualifiedName)+','+q(s.anchorId)+(files?','+q(s.sourcePath):'')+'}').join(',')+'}'+
+      (files?',{'+extras.map(item=>'{'+item.map(q).join(',')+'}').join(',')+'}':'')+'},\n';
     const before=await capture(root);
     const pin=['--code-snapshot',result.knowledgeHead,sourceRevision,'--'];
     if(process.argv[2]==='--export') await cp(root,join(process.argv[3],name),{recursive:true});
@@ -144,6 +165,7 @@ try {
       assert.equal(expected.stderr,'');
       if(flags.includes('-j')) {
         const view=JSON.parse(expected.stdout);
+        if(files) assert.equal(view.scenes[0].sourceAnchor.path,'ui/page.ts');
         assert.equal(view.stale,false);
         assert.equal(view.manifest.knowledgeHead,result.knowledgeHead);
         assert.equal(view.scenes.length,1);
