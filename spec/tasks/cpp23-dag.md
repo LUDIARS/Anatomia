@@ -981,3 +981,20 @@ all.golden は合成 C++ 13 ファイルの相対パス、旧版の所属と MCP
 SDK は設定ファイル原文を使う。Node 不在では同じ定義を JSON から復元する。
 全 10 ドメインを非空にし、11 件の応答を全文照合する。未所属 2 件と定義内の壊れた
 選択肢は判定不能にする。再読込ではスタブ呼出し 0 とキャッシュの内容不変を要求する。
+
+### 3aw　同一ファイルの複数ハンク
+
+3av と同じ隔離構成で、合成リポジトリの 4 関数を旧 Node で解析する。
+
+```sh
+node native/cache/__tests__/hunks-fixture.mjs --print > "$root/hunks.actual"
+cmp native/cache/__tests__/hunks.golden "$root/hunks.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_hunks$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_hunks_oracle$'
+```
+
+2、3、4 ハンク、文脈、空行をまたぐ省略、CRLF を含む 6 応答を全文比較。
+文脈に alpha が含まれるときだけ警告付き通過、その他は重複遮断。
+文脈ありのベクトルを取り除いて文脈なしのヒットを誤用しないことを検査する。
+Node 不在の試験は旧新の位置差、重複、上限超過、前像・文脈不一致、範囲外、欠落、
+不正な関数など計 23 件で判定を含まないエラーを要求し、復元後に再読込する。

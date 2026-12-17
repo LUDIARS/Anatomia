@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <set>
 #include <cmath>
+#include <algorithm>
+#include <map>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -31,12 +33,21 @@ cache::CardBytes read_regular(const string& path) {
 
 // Inputs to the renderer are restricted to validated names, hex IDs,
 // ASCII literals and pre-escaped suggestions.
-string verdict(const string& name, const string& anchor, const cache::Match& match, bool test_file) {
+string verdict(const dag::TranslationUnit& functions, const cache::Match& match, bool test_file) {
     const bool duplicate=match.blocked();
     const string pass = duplicate ? "false" : "true";
-    const string ids = "[\"" + anchor + "\"]";
-    const string orphan = R"(Orphan code (no spec link). Link to a spec clause via @implements SPEC-xxx or add a spec clause:\n  - )" +
-                          name + " [anchor=" + anchor + "]";
+    string ids="[";
+    std::vector<string> labels;
+    for (const auto& fn:functions) {
+        if (ids.size()>1) ids+=',';
+        ids+="\"" + fn.anchors.id + "\"";
+        labels.push_back("  - "+fn.normalized.name+" [anchor="+fn.anchors.id+"]");
+    }
+    ids+=']';
+    // Gate anchors follow ID order, but the orphan message sorts rendered names.
+    std::ranges::sort(labels);
+    string orphan="Orphan code (no spec link). Link to a spec clause via @implements SPEC-xxx or add a spec clause:";
+    for (const auto& label:labels) orphan+="\\n"+label;
     const string warning = "New code is " + std::to_string(std::lround(match.similarity*100)) +
         R"(% similar to existing domain \")" + match.domain + R"(\" (threshold 85%). Extend the existing domain instead of reimplementing it.)";
     string advice;
@@ -73,16 +84,23 @@ auto snippet(string_view diff, string_view path) -> std::optional<dag::SourceAnc
     return std::move(*fn);
 }
 
-std::optional<string> verify(const dag::SourceAnchor& fn, std::span<const cache::CardQuery> domains,
+std::optional<string> verify(dag::TranslationUnit functions, std::span<const cache::CardQuery> domains,
                              const cache::CardStore& store, string path={}) {
-    const auto& name=fn.normalized.name;
-    auto match=cache::duplication(name+" int "+name+"(int x)",domains,"embed",store);
+    if (functions.empty()) return {};
+    std::ranges::sort(functions,{},[](const auto& fn){return fn.anchors.id;});
+    string text;
+    for (const auto& fn:functions) {
+        const auto& name=fn.normalized.name;
+        if (!text.empty()) text+='\n';
+        text+=name+" int "+name+"(int x)";
+    }
+    auto match=cache::duplication(text,domains,"embed",store);
     if (!match) return {};
     // isTestFilePath on the accepted ASCII, slash-separated .cpp paths.
     for (char& c:path) if (c>='A' && c<='Z') c+='a'-'A';
     const auto file=path.substr(path.rfind('/')+1);
     const bool test_file=("/"+path).contains("/__tests__/") || file.contains(".test.") || file.contains(".spec.");
-    return verdict(name,fn.anchors.id,*match,test_file);
+    return verdict(functions,*match,test_file);
 }
 
 bool directory(const char* path) {
@@ -114,7 +132,7 @@ std::optional<string> scoped_verify(string_view patch) {
         fn->anchors.id==cards[target->index].anchors.front()) return {};
     // The patch selects one file. Duplication still needs every nonempty
     // domain in the base analysis, including those outside the changed file.
-    return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");});
+    return verify({*fn},cards,[](string_view key){return read_regular("cache/"+string(key)+".json");});
 
 }
 namespace fs=std::filesystem;
@@ -166,39 +184,61 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
     if (!defs || defs->empty()) return {};
     std::set<string> seen;
     std::vector<dag::ScopedSource> scope;
-    std::vector<dag::SourceAnchor> base;
+    std::vector<std::map<std::size_t,dag::SourceAnchor>> base;
     for (const auto& path:paths) {
         if (!cache::safe_relative(path) || !path.ends_with(".cpp") ||
             !seen.insert(path).second || repo_directory(fs::path(path).parent_path())!=Dir::valid) return {};
         auto bytes=read_regular("repo/"+path);
         if (!bytes || !bytes->ends_with('\n')) return {};
-        auto fn=snippet(string_view(*bytes).substr(0,bytes->size()-1),path);
-        if (!fn) return {};
-        base.push_back(std::move(*fn));
+        auto& functions=base.emplace_back();
+        std::set<string> names;
+        string_view rest=*bytes;
+        std::size_t row=0;
+        while (!rest.empty()) {
+            if (++row>32) return {};
+            auto n=rest.find('\n');
+            auto text=rest.substr(0,n);
+            rest.remove_prefix(n+1);
+            if (text.empty()) continue;
+            auto fn=snippet(text,path);
+            if (!fn || !names.insert(fn->normalized.name).second || names.size()>4) return {};
+            functions.emplace(row,std::move(*fn));
+        }
+        if (functions.empty()) return {};
         scope.push_back({path,std::move(*bytes)});
     }
-    const auto target=dag::resolve_replacement(scope,patch);
+    const auto target=dag::resolve_hunks(scope,patch);
     if (!target) return {};
     const auto index=target->index;
-    auto fn=snippet(target->postimage,paths[index]);
-    if (!fn || fn->normalized.name!=base[index].normalized.name ||
-        fn->anchors.id==base[index].anchors.id) return {};
     const auto root=fs::absolute("repo").generic_string();
-    bool assigned=false;
+    std::set<std::size_t> assigned;
     std::vector<cache::CardQuery> cards;
     for (const auto& def:*defs) {
         cache::CardQuery card{def.domain,{},"stub"};
         for (std::size_t i=0;i<paths.size();++i) {
-            const auto owns=def.owns(paths[i],root+"/"+paths[i],base[i].normalized.name);
-            if (!owns) return {};
-            if (!*owns) continue;
-            card.anchors.push_back(base[i].anchors.id);
-            if (i==index) assigned=true;
+            for (const auto& [row,fn]:base[i]) {
+                const auto owns=def.owns(paths[i],root+"/"+paths[i],fn.normalized.name);
+                if (!owns) return {};
+                if (!*owns) continue;
+                card.anchors.push_back(fn.anchors.id);
+                if (i==index) assigned.insert(row);
+            }
         }
         if (!card.anchors.empty()) cards.push_back(std::move(card));
     }
-    if (!assigned) return {};
-    return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");},paths[index]);
+    dag::TranslationUnit changed;
+    for (const auto& line:target->postimage) {
+        if (!line.changed && line.text.empty()) continue;
+        const auto old=base[index].find(line.row);
+        if (old==base[index].end() || !assigned.contains(line.row)) return {};
+        auto fn=snippet(line.text,paths[index]);
+        if (!fn || fn->normalized.name!=old->second.normalized.name ||
+            (fn->anchors.id!=old->second.anchors.id)!=line.changed) return {};
+        changed.push_back(std::move(*fn));
+    }
+    return verify(std::move(changed),cards,[](string_view key){
+        return read_regular("cache/"+string(key)+".json");
+    },paths[index]);
 }
 }
 
@@ -239,6 +279,6 @@ int main(int argc, char** argv) {
     knowledge::serve_verify_mcp([&](string_view diff) -> std::optional<string> {
         auto fn=snippet(diff,"<diff>");
         if (!fn) return {};
-        return verify(*fn,q,[](string_view key){return read_regular(string(key)+".json");});
+        return verify({*fn},q,[](string_view key){return read_regular(string(key)+".json");});
     },std::cin,std::cout);
 }

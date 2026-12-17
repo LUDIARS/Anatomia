@@ -44,6 +44,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/membership.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_subtree COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/subtree.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_hunks COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/hunks.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
@@ -106,6 +108,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/membership-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_subtree_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/subtree-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_hunks_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/hunks-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
