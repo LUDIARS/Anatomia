@@ -2325,3 +2325,34 @@ data/generated/anatomia/scene-manifest.json だけを退避した場合。
   テスト用 --snapshot は正規保存で確定した2組の値だけを受理する。
   観測間の変更後復元を検出する本番同期、実データの権限や復旧は未検証。
   analyze、厳格 verify、認可への転用なし。3bw の機能台帳に件数変更なし。
+
+### 3bz 旧ドメイン定義の移行計画を読み取る
+
+- anatomia.knowledge.migration.plan を選択。既存の正規ログ・投影検査により
+  現行世代を確定でき、旧 DomainDef の非空の移行案を外部モデルなしで
+  比較できる。src/knowledge/migration/{inventory,plan}.ts と identity.ts、
+  canonical-json.ts、src/adapters/mcp.ts を基準にした。
+- 既存の合成 demo のうち、固定された初回の経路同期だけを持つプロジェクトが
+  対象。隔離用 scene_mcp_fixture --plan を合成ルートで起動する。
+  プロジェクト名と ID は demo、書込ルート設定は spec。呼出側からパス、
+  世代、適用指示は受け取らない。プロジェクト指定は省略または demo のみ。
+  読み取り専用で移行実行機能なし。canApply は旧版の計画内の競合判定であり、
+  適用権限や本番での安全性を示さない。
+- spec/data/ontology に1〜16個の単一定義 JSON。ファイル名は小文字英数、
+  ハイフン、下線と .json、各4 KiB 以下。コンパクトな name、description、
+  presetRules、templateRules の順で、名前は小文字英字1〜48字、説明は
+  エスケープ不要な非空の印字 ASCII、両ルールは空配列。ファイル名順の
+  原文連結と5項目の台帳から指紋を作り、名前順に操作を生成する。
+  重複名、配列形式、実行形式、別資料や未検証の項目は拒否。
+- .anatomia、taxonomy、screens、manual scenes、scene-annotations の
+  不在を確認する。起動時と要求前後の旧資料照合、監視ディレクトリの
+  inotify 失効、正規ログ再生と投影全件検査が必要。変更後の復元でも
+  再起動が必要。欠測や stale を安全な計画として扱わない。
+
+MCP 部分移植13件は projects.list、projects.analyze、verify、find、callers、
+callees、impact、scenes、map.domains、map.functions、map.function、
+knowledge.status、knowledge.migration.plan。未接続4件は context、where、
+domains.suggest、projects.add。CLI は限定5・未接続19。一般の登録簿との結合、
+既存ドメインとの競合や注釈移行、正式な認可・世代取得・同期・復旧、
+正式 Revisor 提出は未済。静止した私有合成ツリーが前提で、実環境の
+閲覧権限や同時更新保証を推定しない。analyze と厳格 verify の境界は不変。

@@ -1474,3 +1474,26 @@ Node 不在の mcp.sh は同じ1応答を明示 ID と省略の2要求で比較�
 ログ切断、固定 head 不一致の9条件を拒否する。3bw・3bx、scene_read、
 scene_current も回帰対象。新しい CTest 登録は knowledge.scene_stale_oracle。
 容量節約のため同じ試験を直接起動し、全体の CMake 再構築は行わない。
+
+### 3bz migration.plan の比較と再現
+
+ab0fe8a に差分を適用。既存の dist と SDK があるリポジトリ直下で、
+非特権 Linux、inotify、C++23、OpenSSL、Python 3 を使用する。作業領域内の
+空の専用ディレクトリを TMPDIR に絶対パスで指定。構成ごとに開始時32 MiB
+以上の空きを確認し、同梱 run.sh で関連コードだけを逐次再構築する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+native/knowledge/__tests__/plan-fixture.mjs --print を node で実行すると
+旧 SDK の非空2応答を再採取できる。ファイル順と名前順を逆にし、
+指紋、取引 ID、操作、原文を含む応答全文を比較。--export で合成入力を
+別に用意し、PATH=/nonexistent の plan.py でコピーを使用する。
+引数4件、未提供ツール3件、入力異常6件、起動拒否8件、変更復元失効3件、
+再起動と原文一致を確認する。SDK 比較時も同じディスクで Node、C++、
+新しい Node の順に読み、定義・ログ・投影の原文を確認。件数は重複加算しない。
+3bw〜3by と scene_read、scene_current を回帰対象とする。
+CTest 名は knowledge.migration_plan_oracle。全体の再構築は対象外。

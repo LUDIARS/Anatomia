@@ -1,4 +1,7 @@
 #include "../scene_mcp.hpp"
+#include "../migration_plan.hpp"
+#include <sys/inotify.h>
+#include <poll.h>
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -136,9 +139,63 @@ struct SnapshotFixture final : SceneSource {
     }
 };
 
+// Private synthetic tree, rooted at the demo project. A new session is
+// required after any observed inventory or canonical input change.
+struct PlanFixture final : PlanSource {
+    static constexpr auto data="spec/data/";
+    int events=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
+    std::optional<DomainFiles> pinned;
+    ~PlanFixture() override {if (events>=0) close(events);}
+    bool stable() const {
+        pollfd state{events,POLLIN,0};
+        return events>=0 && poll(&state,1,0)==0;
+    }
+    bool start() try {
+        constexpr auto mask=IN_ATTRIB|IN_CREATE|IN_DELETE|IN_DELETE_SELF|IN_MODIFY|IN_MOVE|
+            IN_MOVE_SELF|IN_DONT_FOLLOW|IN_ONLYDIR;
+        for (auto path:{".","spec","spec/data","spec/data/ontology","spec/data/domain-map",
+                       "spec/data/generated","spec/data/generated/anatomia","spec/data/generated/anatomia/scenes"})
+            if (inotify_add_watch(events,path,mask)<0) return false;
+        pinned=legacy();
+        return pinned.has_value();
+    } catch (...) {return false;}
+    std::optional<DomainFiles> legacy() override try {
+        if (!stable()) return {};
+        for (auto path:{".anatomia","spec/data/demo.taxonomy.json","spec/data/demo.screens.json",
+                       "spec/data/demo.scenes.json","spec/data/scene-annotations"}) {
+            struct stat st{};
+            if (lstat(path,&st)==0 || errno!=ENOENT) return {};
+        }
+        DomainFiles files;
+        for (const auto& entry:std::filesystem::directory_iterator("spec/data/ontology")) {
+            const auto name=entry.path().filename().string();
+            if (files.size()>=16 || !name.ends_with(".json") ||
+                !std::filesystem::is_regular_file(entry.symlink_status()) || entry.hard_link_count()!=1) return {};
+            auto content=SnapshotFixture::read(entry.path().string());
+            if (!content || !files.emplace(name,*content).second) return {};
+        }
+        if (!stable() || files.empty() || (pinned && *pinned!=files)) return {};
+        return files;
+    } catch (const std::filesystem::filesystem_error&) {return {};}
+    std::optional<SceneAuthority> observe() override {
+        auto log=SnapshotFixture::read(std::string(data)+"domain-map/demo.knowledge.jsonl");
+        if (!log || !stable()) return {};
+        return SceneAuthority{"demo",*log,full_ref.generation.head,full_ref.generation.source_revision,{}};
+    }
+    std::optional<std::string> artifact(std::string_view path) override {
+        return SnapshotFixture::read(std::string(data)+"generated/anatomia/"+std::string(path));
+    }
+};
+
 }
 
 int main(int argc, char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--plan") {
+        PlanFixture plan;
+        if (!plan.start()) return 2;
+        serve_scene_mcp(plan,std::cin,std::cout);
+        return 0;
+    }
     if (argc == 4 && std::string_view(argv[1]) == "--snapshot" &&
         (argv[2] == full_ref.generation.head || argv[2] == clear_ref.generation.head) && argv[3] == full_ref.generation.source_revision) {
         SnapshotFixture snapshot;

@@ -1,4 +1,5 @@
 #include "scene_mcp.hpp"
+#include "migration_plan.hpp"
 #include <istream>
 #include <charconv>
 #include <map>
@@ -308,6 +309,24 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
                 return success(R"({"content":[{"type":"text","text":)" + quote(*verdict) + "}]}");
         }
         return success(R"({"isError":true,"content":[{"type":"text","text":"Cached verification unavailable"}]})");
+    }
+    if (auto* plan=dynamic_cast<PlanSource*>(source)) {
+        if (method=="tools/list" && params->only({}))
+            return success(R"({"tools":[{"name":"anatomia.knowledge.migration.plan","description":"Preview legacy domains in the isolated demo. No apply operation.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}}]})");
+        if (method!="tools/call") return error(key,-32601,"Method not found");
+        if (!params->only({"name","arguments"}) || params->token_of("name")!="anatomia.knowledge.migration.plan")
+            return error(key,-32602,"Unsupported tool");
+        const auto* args=params->get("arguments");
+        const auto fail=success(R"({"isError":true,"content":[{"type":"text","text":"Migration plan unavailable"}]})");
+        if (args && (!args->only({"project"}) || (args->get("project") && args->token_of("project")!="demo")))
+            return fail;
+        auto files=plan->legacy();
+        if (!files) return fail;
+        auto scene=read_current_scene(*plan);
+        if (!scene) return fail;
+        auto result=migration::plan(scene->generation,*files);
+        if (!result || plan->legacy()!=files) return fail;
+        return success(R"({"content":[{"type":"text","text":)"+quote(*result)+"}]}");
     }
     if (method == "tools/list" && params->only({}))
         return success(R"schema({"tools":[{"name":"anatomia.scenes","description":"Read the revision-validated canonical scene manifest without mutating the repository.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}},{"name":"anatomia.knowledge.status","description":"Read the validated demo knowledge head and source revision. Incomplete or stale inputs are rejected.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}}]})schema");
