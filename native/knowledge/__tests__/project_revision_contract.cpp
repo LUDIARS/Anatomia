@@ -31,7 +31,7 @@ struct Capture {
     std::span<const ObservedFile> files;
 };
 
-enum class Result { match, incomplete, generation, inventory, version };
+enum class Result { unavailable, match, incomplete, generation, inventory, version };
 
 Result check(const ProjectReference& ref, const Capture& observed) {
     const auto& g=ref.generation;
@@ -51,6 +51,20 @@ Result check(const ProjectReference& ref, const Capture& observed) {
         previous=expected.key;
     }
     return Result::match;
+}
+
+// The declared scope is independent of both lists and the display selection.
+struct Scope {
+    Generation generation;
+    std::span<const string_view> keys;
+};
+
+Result check_supply(const Scope& scope, const ProjectReference& supplied, const Capture& observed) {
+    if (scope.generation!=supplied.generation || scope.keys.empty() ||
+        scope.keys.size()!=supplied.inventory.size()) return Result::unavailable;
+    for (std::size_t i=0;i<scope.keys.size();++i)
+        if (scope.keys[i]!=supplied.inventory[i].key) return Result::unavailable;
+    return check(supplied,observed);
 }
 }
 
@@ -101,6 +115,18 @@ int main() {
     expect("projection schema changed rejected",Result::generation,ref,snapshot);
     snapshot.closing=g;
     expect("restored complete capture accepted",Result::match,ref,snapshot);
+    // Pair fixture. The two shortened lists agree without the supplier gate.
+    constexpr std::array<string_view,3> keys{"ui/actions.ts","ui/page.ts","ui/panel.ts"};
+    const Scope scope{g,keys};
+    const ProjectReference shortened{g,ref.inventory.subspan(1)};
+    const Capture visible{g,g,snapshot.files.subspan(1)};
+    const bool complete=check_supply(scope,ref,snapshot)==Result::match;
+    const bool agree=check(shortened,visible)==Result::match;
+    const bool refused=check_supply(scope,shortened,visible)==Result::unavailable;
+    const bool ok=complete && agree && refused;
+    std::printf("%s supply full accepted=%d shortened agree=%d shortened refused=%d\n",
+                ok?"PASS":"FAIL",complete,agree,refused);
+    if (ok) ++passed; else ++failed;
     std::printf("%d passed, %d failed\n",passed,failed);
     return failed!=0;
 }
