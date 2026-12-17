@@ -22,7 +22,8 @@
 - [x] 3p. 複数行の引数と必須引数の平坦なオブジェクト分割を比較する。
 - [x] 3q. 平坦な分割引数の識別子キーと別名を比較し、署名原文と集約への影響を確認する。
 - [x] 3r. 入れ子のオブジェクト分割を深さ 2 まで比較し、深さ超過と不正入力を拒否する。
-- [ ] 3s. 深さ 3 以上、配列、既定値、残余引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
+- [x] 3s. 平坦な配列分割で空き、項目順、改行、オブジェクト分割との併用と拒否境界を照合する。
+- [ ] 3t. 配列の入れ子、オブジェクトの深さ 3 以上、既定値、残余引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -444,3 +445,22 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(objects|aliases|parameters)(_or
   の 4 例を生成する。すべて正常ファイルと混在させ、両入口と --bases、
   --resolve-method で終了値 1 と空の標準出力を確認する。
   TSX 無効時は受理 20 例、拒否 20 例と深さ 4 例を検査する。
+
+## 3s の再現
+
+3m と同じ構成と、3i の TSX 無効構成で回帰を確認する。
+
+```sh
+node native/dag/__tests__/imports.mjs --arrays --print > "$root/arrays.actual"
+diff -u native/dag/__tests__/arrays.golden "$root/arrays.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(arrays|objects|aliases|parameters)(_oracle)?$'
+```
+
+- dag.arrays_oracle は旧 Node の受理比較 28 例・29 定義の位置、署名原文の
+  UTF-8 バイト列、正規化した署名と本文、構造ハッシュ、Anchor、File、Repo を
+  比較する。旧 find 5 検索と、3p に保存した array.ts の旧 ID も確認する。
+  以前の data と golden を保持し、この 1 例は dag.arrays の受理側へ移す。
+- dag.arrays は --tree と同じパスを重複指定した --files を照合する。
+  拒否 22 例はそれぞれ正常ファイルと混在させ、両入口と --bases、
+  --resolve-method で終了値 1 と空の標準出力を確認する。
+  TSX 無効時は受理 26 例と拒否 20 例を検査する。

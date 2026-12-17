@@ -220,6 +220,15 @@ class Function {
                     bind_object(pattern, bound, 1);
                     return;
                 }
+                if (kind(pattern) == "array_pattern") {
+                    // Only identifiers bind names. Holes and trailing commas
+                    // stay in the token stream rendered into the signature.
+                    children(pattern, [&](TSNode item) {
+                        if (kind(item) != "identifier" || !bound.insert(text(item, source)).second)
+                            throw SourceError::unsupported;
+                    });
+                    return;
+                }
                 if (kind(pattern) != "identifier") throw SourceError::unsupported;
                 auto name = text(pattern, source);
                 if (!bound.insert(name).second) throw SourceError::unsupported;
@@ -260,6 +269,10 @@ class Function {
                 throw SourceError::unsupported;
         } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
             return "(string_fragment)";
+        } else if (type == "array_pattern") {
+            auto parent = ts_node_parent(n);
+            if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
+                throw SourceError::unsupported;
         } else if (type == "object_pattern") {
             auto parent = ts_node_parent(n);
             const bool root = kind(parent) == "required_parameter" && ts_node_eq(field(parent, "pattern"), n);

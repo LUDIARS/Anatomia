@@ -18,6 +18,11 @@ if [[ $suite == objects ]]; then
 fi
 while IFS='|' read -r key path code; do
   if [[ $3 != ON && $path != *.ts ]]; then continue; fi
+  if [[ $suite == parameters && $path == array.ts ]]; then
+    # Keep 3p's historical input and ID intact. dag.arrays checks this case.
+    grep -Fxq "previous|$path|$code" "$tests/arrays.data"
+    continue
+  fi
   if [[ $key == objects ]]; then
     case "$suite/$path" in
       parameters/deep.ts) variant=previous ;;
@@ -55,7 +60,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
