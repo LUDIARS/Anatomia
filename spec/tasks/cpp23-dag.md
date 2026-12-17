@@ -1300,3 +1300,21 @@ Node 不在の隔離試験は同梱 test.sh に固定済みビルド親（vendor
 と release、address、undefined のいずれかを渡し、ルートから逐次実行。
 通常の run.sh にも symbols.py を追加した。登録簿を往復移動する負例だけは
 poll ラッパーを使い、通常の出力照合は実行ファイルを直接使用する。
+
+### 3br cache-stats の再現
+
+リポジトリ直下で TMPDIR を専用作業領域内の既存ディレクトリに設定する。
+旧版ビルド済み環境で node native/cache/__tests__/stats.mjs "$TMPDIR/new-oracle"
+を実行。末尾のディレクトリは未作成のものを指定する。旧版 writer の6ログと
+実 CLI のテキスト・JSON 計12出力を比較。入力は stats.inputs、出力は stats.golden。
+生成は --print。秘密情報・実ログ・モデルキーは使用しない。
+
+C++23、Linux、既存 OpenSSL 3、CMake、Python 3 が必要。Node 不在の PATH で
+cmake -S native -B "$TMPDIR/build" -DANATOMIA_ISOLATED_CACHE_STATS=ON
+-DBUILD_TESTING=ON -DANATOMIA_NODE_PARITY=OFF を1行で実行。
+cmake --build "$TMPDIR/build" --target anatomia_cache_stats -j1 の後、
+ctest --test-dir "$TMPDIR/build" -R '^cache\.stats$' --output-on-failure で検証。
+実行例は隔離ログのあるディレクトリで "$TMPDIR/build/anatomia_cache_stats"
+cache-stats --log mixed.jsonl --json。通常・ASan・UBSan は同梱 build.sh に
+空の専用ビルド先と normal、address、undefined のうち一つを渡す。
+各試験は専用ディレクトリを新規作成し原本を変更・削除しない。

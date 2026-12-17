@@ -2115,3 +2115,45 @@ src/adapters/mcp.ts の17操作、src/adapters/cli.ts の24コマンドと cf7a1
 無結果は (no hits) または空 hits。改行を含めて旧 CLI と照合する。
 既存 MCP は区切りなしで起動し従来のコンパクト JSON を選ぶ。
 analyze だけに作業ツリーを許す境界と verify の前像条件は変えない。
+
+### 3br 機能台帳と cache-stats
+
+基点 1ca3d14、GitHub main とローカル main はともに 620406f。
+src/adapters/cli.ts の24コマンドと src/adapters/mcp.ts の17操作を照合。
+「限定」は隔離候補の対応を示す。製品入口を切り替えたものはない。
+
+|入口|対応と残件|
+|---|---|
+|CLI 限定 4|find、callers、callees は登録済みの厳格な Git 入力。今回 cache-stats を追加。一般の入力・設定・製品ランチャーは残る。|
+|CLI 未接続 20|verify、context、where、review、spec-review、domain-review、pr-review、project、export-graph、web、integral、domains、trace、screens、scenes、entrypoints、knowledge、links、plan、map|
+|MCP 限定 8（anatomia. を省略）|projects.list、projects.analyze、verify、find、callers、callees、impact は隔離環境。scenes は別の合成正本再生。一般構文・多言語・型解決・一般イベントを含む完全な接続が残る。|
+|MCP 未接続 9|map.domains、map.functions、map.function、context、where、domains.suggest、knowledge.status、knowledge.migration.plan、projects.add|
+
+実環境では対象を登録した管理者から許可 ID・ルート・設定と読取権限を得て、
+登録簿・Git 前像・モデル版・プロンプト版の揃ったカードを照合する。
+正規の世代発行者・同期と利用者認可を確定し、変更中の拒否、再取得、
+旧版での再読込を隔離した複製で検査する。作業ツリーを許すのは analyze のみ。
+verify と検索には厳格な前像を維持する。map は準備済み索引とその版、
+knowledge は正規ログと完全な投影の読取権限が必要。登録・更新と共有ストア
+への書込み、実モデル呼出し、配布・本番切替にはそれぞれ別の承認が必要。
+提出には容量のある別の作業領域でのクリーンビルドと全体回帰、差分・流出検査、
+正式 Revisor の local PR 経路が残る。ここでは .revisor-version が uninitialized。
+
+#### 読み取り契約
+
+旧版の src/cache/transcript.ts、stats.ts、cost-estimate.ts、CLI runCacheStats
+を基準に選定。分析やモデル呼出しをせず既存ログを単独で集計できる。
+Linux の隔離ディレクトリ内で所有者が一致する単一リンクの通常ファイルを指定。
+--log / -l を ANATOMIA_CACHE_LOG より優先。テキストと --json / -j に対応。
+JSON は名前空間・セッションの初出順、テキストは旧版の並び・丸めを維持。
+節約呼出し数は card、phase、embedding のヒットだけ。費用推計には旧版どおり
+構造キャッシュを含む全体件数を使う。既定単価と仮定トークン数は旧版の比較値で、
+実際の課金額を示さない。利用量あり、仮定値、get なしを区別する。
+
+basename の .jsonl、最大1 MiB、4096行、改行前4096バイト、各128グループ。
+既知 get / llm 形式、32・64桁小文字16進キー、非負整数の使用量（各1億以下）、
+非数値の限定 ASCII ラベル。外部パス・リンク・価格上書き・不明な形式は対象外。
+旧 Node が欠落ファイルを空扱いしたり壊れた行を飛ばしたりする場合も、候補は
+末尾改行のない入力を含め全体を拒否する。監視と再読照合で変更を検出した場合も
+終了2、標準出力なし。親ディレクトリ内の別の書込みでも保守的に失効し得る。
+設定自体がない場合は旧版どおり案内と終了1。共有キャッシュの同期や書込みはない。
