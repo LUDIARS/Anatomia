@@ -222,7 +222,7 @@ void validate_if(TSNode node) {
 
 // Only value expressions inside function bodies. In particular, rendering
 // a top-level callback registration also walks its surrounding arguments.
-bool body_string(TSNode node) {
+bool body_literal(TSNode node) {
     static const std::set<std::string_view> positions{
         "return_statement", "throw_statement", "binary_expression", "arguments", "array",
         "variable_declarator", "assignment_expression", "parenthesized_expression",
@@ -237,6 +237,25 @@ bool body_string(TSNode node) {
             return ts_node_eq(field(parent, "body"), node);
     }
     return false;
+}
+
+// Use only the pinned grammar's tokens. Never compile or match the pattern.
+// Node drops both leaf spellings but retains the presence of a flags node.
+void validate_regex(TSNode node, std::string_view source) {
+    const auto parent = ts_node_parent(node);
+    const auto count = ts_node_child_count(node);
+    if ((kind(parent) != "arguments" &&
+         !(kind(parent) == "member_expression" && ts_node_eq(field(parent, "object"), node))) ||
+        !body_literal(node) || (count != 3 && count != 4) ||
+        kind(ts_node_child(node, 0)) != "/" || kind(ts_node_child(node, 1)) != "regex_pattern" ||
+        kind(ts_node_child(node, 2)) != "/")
+        throw SourceError::unsupported;
+    if (count == 4) {
+        const auto flags = ts_node_child(node, 3);
+        const auto value = text(flags, source);
+        if (kind(flags) != "regex_flags" || (value != "g" && value != "i"))
+            throw SourceError::unsupported;
+    }
 }
 
 TSNode only_operand(TSNode node) {
@@ -433,7 +452,7 @@ class Function {
         // rules for JSX attributes, including multiline attribute text.
         if (!signature && type == "string") {
             if (kind(ts_node_parent(n)) != "jsx_attribute" &&
-                (!body_string(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
+                (!body_literal(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
                 throw SourceError::unsupported;
             const auto count = ts_node_child_count(n);
             if (count != 2 && count != 3) throw SourceError::unsupported;
@@ -441,10 +460,15 @@ class Function {
             if ((quote != "'" && quote != "\"") || kind(ts_node_child(n, count - 1)) != quote ||
                 (count == 3 && kind(ts_node_child(n, 1)) != "string_fragment"))
                 throw SourceError::unsupported;
+        } else if (!signature && type == "regex") {
+            validate_regex(n, source);
+        } else if (!signature && (type == "regex_pattern" || type == "regex_flags")) {
+            if (kind(ts_node_parent(n)) != "regex") throw SourceError::unsupported;
+            return "(" + std::string(type) + ")";
         } else if (!signature && type == "template_string") {
             // Exclude tagged templates and parameter/JSX contexts. Render
             // delimiters and identifiers normally, without evaluating text.
-            if (!body_string(n)) throw SourceError::unsupported;
+            if (!body_literal(n)) throw SourceError::unsupported;
             children(n, [](TSNode part) {
                 if (kind(part) != "string_fragment" && kind(part) != "template_substitution")
                     throw SourceError::unsupported;

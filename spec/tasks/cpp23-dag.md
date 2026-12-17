@@ -606,3 +606,18 @@ File、Repo と旧 find 5 検索を照合する。以前の templates の member
 旧 ID を維持して受理に移す。拒否 15 例は正常なファイルと混在させ、--tree、
 --files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
 TSX 無効時は受理 17 例、拒否 14 例を検査する。
+
+## 3ac の再現
+
+3m と同じ構成で旧 Node を比較する。Node 不在では dag.regexes を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --regexes --print > "$root/regexes.actual"
+diff -u native/dag/__tests__/regexes.golden "$root/regexes.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(regexes|members|templates|strings)(_oracle)?$'
+```
+
+受理 17 例・18 定義の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、
+File、Repo と旧 find 5 検索を比較する。拒否 15 例は正常なファイルと混在させ、
+--tree、--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
+TSX 無効時は受理 15 例、拒否 14 例を検査する。
