@@ -2482,3 +2482,23 @@ src/adapters/cli.ts の runScenes と正規ライターの出力を基準にす�
   最大3入力に限定。旧導出処理が除外する未知 Anchor を推測で取り込まない。
   実ファイル群の収集、一般の名前照合、間接到達は未対応。登録簿、
   認証・認可、analyze／verify、書込み、運用入口と3cdの台帳件数は不変。
+
+### 3cg 一般名を持つ直接エントリの表示
+
+- 3cf の合成ページで load、Load、loadItem、load_item2 と本文が異なる
+  もう一つの load を観測。対象は同一行の最大3入力、英字で始まる
+  ASCII 英数字と下線の1〜32文字。名前と署名形が一致する場合だけを扱う。
+  src/knowledge/identity.ts に従い ID の可読部を小文字にし、ハッシュは
+  大文字小文字を保持した原文と改行、ui/page.ts から作る。Load と load は別 ID。
+- src/knowledge/scene/derive.ts と sync.ts のノードと辺は localeCompare 順。
+  この ID の可変部に限定し、下線、ハイフン、数字、英小文字の順を使う。
+  表示配列と Markdown は ID の文字コード順。load_item2 が履歴では load より
+  先、表示では後になる。実行環境のロケールで再整列しない。
+- src/graph/traverse.ts の reachFrom は入口 Anchor を重複排除して昇順に渡す。
+  derive の安定ソートと ID 別 Map の最後の値により、同一 ID の直接入力は
+  最大の Anchor が履歴に残る。独立した全入力を固定した合成ケースに限り
+  同名の異なる Anchor を扱う。証拠不十分な場合は3cfの拒否を維持する。
+  同名2件の入力順を反転しても表示1件と採用 Anchor は同じ。定義の指紋と
+  knowledgeHead は別々に検証する。
+- 外部文法、別ファイル、Unicode、修飾名、オーバーロード、間接到達は対象外。
+  登録簿・認証・権限、analyze／verify、旧実装、永続形式に変更なし。

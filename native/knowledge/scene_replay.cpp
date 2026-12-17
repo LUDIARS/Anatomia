@@ -2,6 +2,7 @@
 #include "../dag/hash.hpp"
 #include <set>
 #include <map>
+#include <algorithm>
 
 namespace anatomia::knowledge {
 namespace {
@@ -44,41 +45,59 @@ struct Page {
 
 // Mirror the graph node used by deriveCanonicalSceneGraph. For this
 // subset its signature and shape are the unqualified function name.
-string code_node(Cursor& c, const CodeEvidence& code, const string& revision) {
-    const auto& name = code.name;
-    require(code.source_revision == revision && !name.empty() && name.size() <= 32 &&
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == string::npos &&
-            code.anchor.size() == 16 &&
-            code.anchor.find_first_not_of("0123456789abcdef") == string::npos);
-    const auto id = "code:demo/typescript-" + hex("typescript").substr(0,12) + "/" +
-                    name + "-ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
+string symbol_id(const string& name) {
+    constexpr string_view letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    require(!name.empty() && name.size()<=32 && letters.contains(name.front()) &&
+            name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")==string::npos);
+    string readable=name;
+    for (char& ch:readable) if (ch>='A' && ch<='Z') ch=char(ch-'A'+'a');
+    return "code:demo/typescript-" + hex("typescript").substr(0,12) + "/" +
+           readable + "-ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
+}
+
+// Only the variable ASCII suffix of an ID differs here. Node uses localeCompare
+// for records and edges, ordinal sort for the scene's arrays and Markdown.
+bool record_less(string_view a,string_view b) {
+    constexpr string_view order="_-./0123456789abcdefghijklmnopqrstuvwxyz";
+    return std::lexicographical_compare(a.begin(),a.end(),b.begin(),b.end(),
+        [order](char x,char y){return order.find(x)<order.find(y);});
+}
+
+void code_node(Cursor& c,const string& id,const string& name,const string& anchor,const string& revision) {
     c.take(R"({"data":{"derivedOwner":"scene-definition:demo","language":"typescript","qualifiedName":")" +
            name + R"(","signature":")" + name + R"(","signatureShape":")" + name +
            R"("},"id":")" + id + R"(","kind":"code-symbol","revision":{"contentFingerprint":"anchor:)" +
-           code.anchor + R"(","sourcePath":"ui/page.ts","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
+           anchor + R"(","sourcePath":"ui/page.ts","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
            revision + R"("}},)");
-    return id;
 }
 
-// The writer sorts symbol IDs and deduplicates repeated input anchors.
-// Only simple single-letter ASCII names in the multi-entry fixture have
-// verified ordering across the writer's locale and ordinal comparisons.
+// reachFrom inserts unique anchors in ascending order. derive keeps the last
+// node per symbol ID after stable sorting. Equal names therefore retain the
+// greatest anchor, independently of input order, in this direct-only subset.
 std::vector<string> direct_entries(Cursor& c, const CodeEvidence& code, const string& revision) {
-    if (code.additional.empty()) return {code_node(c,code,revision)};
     require(code.source_revision==revision && code.additional.size()<=2);
-    std::map<string,string> unique;
-    std::set<string> anchors;
+    std::map<string,CodeEvidence::Input,decltype(&record_less)> unique(record_less);
+    std::map<string,string> anchors;
     auto add=[&](const string& name,const string& anchor) {
-        require(name.size()==1);
-        const auto [it,added]=unique.emplace(name,anchor);
-        if (added) require(anchors.insert(anchor).second);
-        else require(it->second==anchor);
+        require(anchor.size()==16 && anchor.find_first_not_of("0123456789abcdef")==string::npos);
+        const auto id=symbol_id(name);
+        const auto [old,fresh]=anchors.emplace(anchor,name);
+        require(fresh || old->second==name);
+        const auto [it,added]=unique.emplace(id,CodeEvidence::Input{name,anchor});
+        if (!added) {
+            require(it->second.name==name);
+            require(code.complete_direct_set || it->second.anchor==anchor);
+            it->second.anchor=std::max(it->second.anchor,anchor);
+        }
     };
     add(code.name,code.anchor);
     for (const auto& item:code.additional) add(item.name,item.anchor);
     std::vector<string> ids;
-    for (const auto& [name,anchor]:unique)
-        ids.push_back(code_node(c,{revision,name,anchor},revision));
+    for (const auto& [id,item]:unique) {
+        code_node(c,id,item.name,item.anchor,revision);
+        ids.push_back(id);
+    }
+    std::ranges::sort(ids);
     return ids;
 }
 
@@ -123,8 +142,10 @@ Page page(Cursor& c, const string& revision, const std::vector<string>& entries)
 
 string membership(const Page& p, const string& separator) {
     string result;
+    auto records=p.entries;
+    std::ranges::sort(records,record_less);
     auto links = [&](const string& kind, const string& evidence) {
-        for (const auto& id:p.entries) {
+        for (const auto& id:records) {
             if (!result.empty()) result+=separator;
             result+=R"({"evidence":{"derivedOwner":"scene-definition:demo")" + evidence +
                     R"(},"from":")" + p.id + R"(","id":")" + kind + ":" + p.id + "->" + id +

@@ -1618,3 +1618,16 @@ da46005 に同梱差分を適用し、3cd と同じ環境で TMPDIR を作業領
 に normal、address、undefined を順に渡す。各開始時に32 MiB 以上の空きが
 必要。後者は関連コードを直接ビルドして既存 MCP と単一エントリの回帰、
 複数入力の旧版比較と Node なしの試験を行う。
+
+### 3cg 一般名と同名の直接入力
+
+direct-cli.mjs の --names で7組の入力を旧版の合成グラフから採取し、
+named.inc と named-cli.golden に照合する。通常表示と JSON 計14件、
+同じ sourceRevision の異なる履歴42組、両表示での破損拒否32件を検査する。
+破損には辺の表示順への置換と同名2組の採用 Anchor の入替を含む。
+復元後の再照合と原本一致も検査する。CTest 名は knowledge.named_cli_oracle。
+
+b6ac786 に同梱差分を適用し、3cf と同じ環境で bash build.sh、
+bash run.sh normal、bash run.sh address、bash run.sh undefined を順に実行。
+前者は外部文法なしの既定構成、後者は対象コードと既存の単一・複数直接入力、
+MCP 回帰、Node なしの比較。既存ビルドと証跡は消さない。

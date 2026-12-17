@@ -18,6 +18,8 @@ struct CodeEvidence {
         bool operator==(const Input&) const = default;
     };
     std::vector<Input> additional{};
+    // Only an independently pinned complete set can resolve same-ID ties.
+    bool complete_direct_set{};
     bool operator==(const CodeEvidence&) const = default;
 };
 

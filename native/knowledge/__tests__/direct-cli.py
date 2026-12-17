@@ -3,15 +3,17 @@ import json,shutil,subprocess,sys,tempfile
 from pathlib import Path
 
 assert not shutil.which('node')
-exe,original=map(Path,sys.argv[1:])
+named=sys.argv[-1]=='--names'
+stem='named' if named else 'direct'
+exe,original=map(Path,sys.argv[1:3])
 root=Path(tempfile.mkdtemp())/'trees'
 shutil.copytree(original,root)
-rows=[json.loads(line) for line in Path(__file__).with_name('direct-cli.golden').read_text().splitlines()]
-assert len(rows)==8
+rows=[json.loads(line) for line in Path(__file__).with_name(stem+'-cli.golden').read_text().splitlines()]
+assert len(rows)==(14 if named else 8)
 views=[json.loads(row['expected']['stdout']) for row in rows[1::2]]
 assert views[0]['scenes']==views[1]['scenes']==views[2]['scenes']
-assert len({v['manifest']['definitionFingerprint'] for v in views})==4
-assert len({v['manifest']['knowledgeHead'] for v in views})==4
+assert len({v['manifest']['definitionFingerprint'] for v in views})==len(views)
+assert len({v['manifest']['knowledgeHead'] for v in views})==len(views)
 assert len({v['manifest']['sourceRevision'] for v in views})==1
 
 def capture(base):
@@ -30,6 +32,10 @@ def reject(name,row):
 for row in rows[1::2]:
     for other in rows[1::2]:
         if row!=other: reject(row['name'],other)
+if named:
+    assert views[4]['scenes']==views[5]['scenes']
+    assert len(views[4]['scenes'][0]['entryCodeSymbolIds'])==1
+    assert len(views[3]['scenes'][0]['entryCodeSymbolIds'])==3
 def fault(file,changed):
     raw=file.read_bytes()
     assert raw!=changed
@@ -58,5 +64,22 @@ log=data/'domain-map/demo.knowledge.jsonl'
 fault(log,log.read_bytes().replace(b'"direct"',b'"reached"',1))
 md,=(generated/'scenes').glob('*.md')
 fault(md,md.read_bytes().replace(ids[1].encode(),ids[0].encode()))
+if named:
+    # Swapping the persisted edge order to match the display is invalid.
+    targets=[json.loads(line)['to'] for line in lines[:3]]
+    assert targets==[ids[1],ids[0],ids[2]]
+    fault(edges,b''.join(lines[i] for i in (1,0,2,4,3,5)))
+    for case in ('collision','swapped'):
+        path=root/case/'spec/data/domain-map/demo.knowledge.jsonl'
+        raw=path.read_bytes()
+        anchors=sorted(set(s.split('"')[0] for s in
+            Path(__file__).with_name('named.inc').read_text().split('{"load","')[1:]))
+        assert len(anchors)==2 and ('anchor:'+anchors[-1]).encode() in raw
+        path.write_bytes(raw.replace(anchors[-1].encode(),anchors[0].encode()))
+        try:
+            for row in rows:
+                if row['name']==case: reject(case,row)
+        finally: path.write_bytes(raw)
 check()
-print('direct scenes: 8 matched, 12 cross-head and 13 x 2 corruption refusals; restoration and originals matched')
+print(stem,'scenes:',len(rows),'matched,',len(views)*(len(views)-1),'cross-head and',
+      32 if named else 26,'corruption refusals; restoration and originals matched')
