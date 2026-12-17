@@ -52,17 +52,21 @@ Stamp stamp(const Fd& file) {
 }
 
 struct Closedir { void operator()(DIR* dir) const { closedir(dir); } };
-struct Session {
-    Pins pins;
-    Fd events{inotify_init1(IN_NONBLOCK|IN_CLOEXEC)};
-    std::map<string,std::pair<Stamp,string>> pinned;
-    std::map<string,string> records;
+struct Project {
     std::vector<dag::ScopedSource> scope;
     std::vector<cache::Membership> definitions;
     string root,leaf="repo",ontology="spec/domains";
+    std::optional<cache::ProjectAnalysis> analysis;
+};
+
+struct Session {
+    string cwd_name,model,embedding;
+    std::map<string,Project,std::less<>> projects;
+    Fd events{inotify_init1(IN_NONBLOCK|IN_CLOEXEC)};
+    std::map<string,std::pair<Stamp,string>> pinned;
+    std::map<string,string> records;
     std::optional<Registry> registry;
     bool dirty=false;
-    std::optional<cache::ProjectAnalysis> analysis;
 
     // Watches are armed before enumeration. No event is consumed: overflow,
     // replacement, unlink, write, or even a change followed by restoration
@@ -97,7 +101,8 @@ struct Session {
         require(digest && pinned.emplace(path,std::pair{prior,*digest}).second);
         return bytes;
     }
-    void load(const Fd& dir,const string& prefix,unsigned depth) {
+    void load(const Pins& pins,Project& project,const Fd& dir,const string& prefix,unsigned depth) {
+        const auto& leaf=project.leaf;
         require(depth<=16);
         std::set<string> expected;
         for (const auto& [path,id]:pins.blobs)
@@ -120,54 +125,61 @@ struct Session {
             }
             const auto path=prefix+name;
             if (!pins.blobs.contains(path)) {
-                load(child(dir.fd,name),path+"/",depth+1);
+                load(pins,project,child(dir.fd,name),path+"/",depth+1);
                 continue;
             }
             auto bytes=read(dir,name,leaf+"/"+path);
             require(dag::staged_blob(bytes,pins.blobs.at(path)));
-            if (path.ends_with(".cpp")) scope.push_back({path,std::move(bytes)});
+            if (path.ends_with(".cpp")) project.scope.push_back({path,std::move(bytes)});
             else {
                 auto def=cache::parse_membership(bytes);
                 require(bool(def));
                 // Validate every staged JSON, but only use the selected directory.
-                if (path.starts_with(ontology+"/")) definitions.push_back(std::move(*def));
+                if (path.starts_with(project.ontology+"/")) project.definitions.push_back(std::move(*def));
             }
         }
     }
-    explicit Session(Pins input):pins(std::move(input)) {
-        require(pins.index_sha256.size()==64 && !pins.model.empty() && !pins.embedding.empty() &&
-                pins.blobs.size()<=128);
-        initialize(cwd_path());
-    }
-
-    static string cwd_path() {return std::filesystem::current_path().string();}
-    void initialize(const string& cwd_name) {
+    explicit Session(const std::vector<Pins>& inputs):cwd_name(std::filesystem::current_path().string()) {
+        require(!inputs.empty() && inputs.size()<=8);
+        const auto& first=inputs.front();
+        model=first.model;
+        embedding=first.embedding;
+        require(!model.empty() && !embedding.empty());
         Fd cwd(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
         watch(cwd);
-        if (!pins.registry_sha256.empty()) {
-            auto bytes=read(cwd,"projects.json","projects.json");
-            require(dag::sha256_hex(bytes)==pins.registry_sha256);
-            registry=parse_registry(bytes,cwd_name,pins.project);
-            require(bool(registry));
-            for (const auto& entry:registry->roots) watch(child(cwd.fd,entry));
-            leaf=registry->leaf;
-            ontology=registry->ontology;
+        string bytes;
+        if (!first.registry_sha256.empty()) {
+            bytes=read(cwd,"projects.json","projects.json");
+            require(dag::sha256_hex(bytes)==first.registry_sha256);
         } else {
             struct stat info{};
-            require(pins.project.empty() && fstatat(cwd.fd,"projects.json",&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
+            require(inputs.size()==1 && first.project.empty() &&
+                    fstatat(cwd.fd,"projects.json",&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
         }
-        root=cwd_name+"/"+leaf;
-        for (const auto& [path,id]:pins.blobs) {
-            require(cache::safe_relative(path) && id.size()==40 &&
-                    !path.contains("/.git/") && !path.contains("/dist/") &&
-                    !path.contains("/node_modules/") && !path.contains("/.anatomia/") &&
-                    ((path.starts_with("src/") && path.ends_with(".cpp")) ||
-                     ((path.substr(0,path.rfind('/'))=="spec/domains" ||
-                       path.substr(0,path.rfind('/'))==ontology) &&
-                      path.ends_with(".json") && !path.ends_with("/builtins.json"))));
+        // All roots share one watch queue and one final validation barrier.
+        for (const auto& pins:inputs) {
+            require(pins.registry_sha256==first.registry_sha256 && pins.model==model &&
+                    pins.embedding==embedding && pins.index_sha256.size()==64 &&
+                    !pins.blobs.empty() && pins.blobs.size()<=128 &&
+                    (inputs.size()==1 || !pins.project.empty()));
+            Project project;
+            string id="demo";
+            if (!bytes.empty()) {
+                auto entry=parse_registry(bytes,cwd_name,pins.project);
+                require(bool(entry));
+                id=entry->bound;
+                project.leaf=entry->leaf;
+                project.ontology=entry->ontology;
+                if (!registry) {
+                    registry=std::move(entry);
+                    for (const auto& leaf:registry->roots) watch(child(cwd.fd,leaf));
+                }
+            }
+            require(!projects.contains(id));
+            project.root=cwd_name+"/"+project.leaf;
+            load_project(cwd,pins,project);
+            projects.emplace(id,std::move(project));
         }
-        load(child(cwd.fd,leaf),"",0);
-        require(!scope.empty() && !definitions.empty());
         auto cache_dir=child(cwd.fd,"cache");
         for (const auto& name:entries(cache_dir)) {
             require(name.size()==69 && name.ends_with(".json") &&
@@ -177,8 +189,22 @@ struct Session {
         require(!records.empty() && current());
     }
 
+    void load_project(const Fd& cwd,const Pins& pins,Project& project) {
+        for (const auto& [path,id]:pins.blobs) {
+            require(cache::safe_relative(path) && id.size()==40 &&
+                    !path.contains("/.git/") && !path.contains("/dist/") &&
+                    !path.contains("/node_modules/") && !path.contains("/.anatomia/") &&
+                    ((path.starts_with("src/") && path.ends_with(".cpp")) ||
+                     ((path.substr(0,path.rfind('/'))=="spec/domains" ||
+                       path.substr(0,path.rfind('/'))==project.ontology) &&
+                      path.ends_with(".json") && !path.ends_with("/builtins.json"))));
+        }
+        load(pins,project,child(cwd.fd,project.leaf),"",0);
+        require(!project.scope.empty() && !project.definitions.empty());
+    }
+
     bool current() const {
-        if (registry && root!=cwd_path()+"/"+leaf) return false;
+        if (registry && cwd_name!=std::filesystem::current_path().string()) return false;
         // Re-resolve from the pinned working directory without following links.
         // fstat also catches changes that directory notifications alone miss.
         for (const auto& [path,identity]:pinned) {
@@ -210,23 +236,27 @@ struct Session {
     }
     // Both operations run against one fenced generation. Publish a new
     // analysis only after successful completion and the final identity check.
-    std::optional<string> request(std::optional<string_view> patch) {
+    std::optional<string> request(string_view id,std::optional<string_view> patch) {
+        auto it=projects.find(id);
+        if (it==projects.end()) return {};
+        auto& project=it->second;
+        auto& analysis=project.analysis;
         if (dirty) return {};
         dirty=true;
         try {
             if (!current()) return {};
             std::optional<cache::ProjectAnalysis> pending;
-            if (!analysis) pending=cache::ProjectAnalysis::build(scope,definitions,root,pins.model);
+            if (!analysis) pending=cache::ProjectAnalysis::build(project.scope,project.definitions,project.root,model);
             const auto& context=analysis ? analysis : pending;
             std::optional<string> response;
             if (context && patch) {
-                response=context->verify(*patch,pins.embedding,[&](string_view key)->cache::CardBytes {
+                response=context->verify(*patch,embedding,[&](string_view key)->cache::CardBytes {
                     auto it=records.find(string(key));
                     if (it==records.end()) return std::unexpected(cache::CardError::miss);
                     return it->second;
                 });
             } else if (context) {
-                response="{\"project\":\""+(registry?registry->bound:string("demo"))+"\",\"files\":"+std::to_string(context->files())+
+                response="{\"project\":\""+it->first+"\",\"files\":"+std::to_string(context->files())+
                     R"(,"functions":)"+std::to_string(context->functions())+
                     R"(,"cacheHit":)"+(analysis?"true":"false")+"}";
             }
@@ -240,15 +270,18 @@ struct Session {
 };
 }
 
-Operations isolated_session(Pins pins) {
+knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs) {
     try {
-        auto session=std::make_shared<Session>(std::move(pins));
+        auto session=std::make_shared<Session>(inputs);
         knowledge::ProjectBinding projects;
         if (session->registry) {
-            projects={session->registry->bound,session->registry->selected,[session]{return session->list();}};
+            projects.selected=session->registry->selected;
+            projects.list=[session]{return session->list();};
         }
-        return {[session](string_view diff){return session->request(diff);},
-                [session](){return session->request(std::nullopt);},std::move(projects)};
+        projects.request=[session](string_view id,std::optional<string_view> patch){
+            return session->request(id,patch);
+        };
+        return projects;
     } catch (Invalid) {return {};}
       catch (const std::filesystem::filesystem_error&) {return {};}
 }

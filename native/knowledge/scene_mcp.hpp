@@ -12,8 +12,9 @@ void serve_scene_mcp(SceneSource&, std::istream&, std::ostream&);
 using CachedVerify = std::function<std::optional<std::string>(std::string_view)>;
 using CachedAnalysis = std::function<std::optional<std::string>()>;
 struct ProjectBinding {
-    std::string bound="demo", selected="demo";
+    std::string selected="demo";
+    std::function<std::optional<std::string>(std::string_view,std::optional<std::string_view>)> request;
     CachedAnalysis list;
 };
-void serve_verify_mcp(const CachedVerify&, std::istream&, std::ostream&, const CachedAnalysis& analyze={}, const ProjectBinding& projects={});
+void serve_verify_mcp(const CachedVerify&, std::istream&, std::ostream&, const ProjectBinding& projects={});
 }

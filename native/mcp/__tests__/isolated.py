@@ -149,6 +149,68 @@ with TemporaryDirectory() as tmp:
         registry.write_text(raw.replace('Alpha Team','changed'))
         registry.write_text(raw)
         assert listing(p)==unavailable and analyze(p)==analysis_error and verify(p,0)==error
+    # A second full Git index with the same relative source path but fewer files.
+    second_src=other/'src/cache'
+    second_src.mkdir(parents=True)
+    (second_src/'a.cpp').write_bytes((src/'a.cpp').read_bytes())
+    (other/'spec/domains').mkdir(parents=True)
+    (other/'spec/domains/cache.json').write_bytes(domain.read_bytes())
+    def secondary(*cmd):
+        return git('-C',str(other),*cmd)
+    secondary('init','-q','--object-format=sha1')
+    secondary('add','--','src','spec')
+    index2=other/'.git/index'
+    digest2=sha(index2)
+    blobs2=[row.split()[1]+':'+row.split('\t')[1] for row in
+            secondary('ls-files','--stage','-z').decode().split('\0')[:-1]]
+    first=[*registered()[:5],'--project='+bound,*pins]
+    both=[*first,'--project=alpha-team',digest2,*blobs2]
+    baseline=denied
+    for tag,ident,files in [(bound,digest,pins),('unknown',digest2,blobs2),
+                            ('alpha-team',digest,blobs2),('alpha-team',digest2,pins),
+                            ('alpha-team',digest2,[]),('alpha-team',digest2,blobs2[:-1])]:
+        refuse([*first,'--project='+tag,ident,*files])
+    def summary(project,files,functions,hit):
+        body=dict(project=project,files=files,functions=functions,cacheHit=hit)
+        return {'content':[{'type':'text','text':json.dumps(body,separators=(',',':'))}]}
+    a={'project':'alpha-team'}
+    with session(opts=both) as p:
+        assert verify(p,0)==results[0]
+        assert analyze(p,a)==summary('alpha-team',1,1,False)
+        assert analyze(p)==summary(bound,3,4,True)
+        assert analyze(p,a)==summary('alpha-team',1,1,True)
+        assert listing(p)==case['result']
+        # Changing even the inactive root invalidates the fixed set.
+        victim2=second_src/'a.cpp'
+        old=victim2.read_bytes()
+        victim2.write_bytes(old+b' ')
+        victim2.write_bytes(old)
+        assert analyze(p)==analysis_error and listing(p)==unavailable and verify(p,0)==error
+    for change in [False,True]:
+        with session(probe,both) as p:
+            def enqueue(num,options):
+                msg=dict(jsonrpc='2.0',id=num,method='tools/call',
+                         params=dict(name='anatomia.projects.analyze',arguments=options))
+                p.stdin.write(json.dumps(msg)+'\n')
+                p.stdin.flush()
+            enqueue(81,a)
+            assert p.stderr.readline()=='resolved\n'
+            if change:
+                registry.write_text(raw.replace('Alpha Team','Changed'))
+                registry.write_text(raw)
+            enqueue(82,{})
+            enqueue(83,a)
+            expected=[summary('alpha-team',1,1,False),summary(bound,3,4,False),summary('alpha-team',1,1,True)]
+            for i,value in enumerate(expected,81):
+                result=json.loads(p.stdout.readline())
+                assert result['id']==i and result['result']==(analysis_error if change else value)
+            if change:
+                assert listing(p)==unavailable and verify(p,0)==error
+    assert sha(index)==digest and sha(index2)==digest2 and registry.read_text()==raw
+    print('switch:',denied-baseline,'group refusals, queued A/B/A, restored config and inactive source refused')
+    denied=baseline
+    other.rename(root/'unused')
+    other.mkdir()
     # The second same-name project now owns the complete staged tree.
     # Do not permit a missing index to silently reuse the first root.
     baseline=denied

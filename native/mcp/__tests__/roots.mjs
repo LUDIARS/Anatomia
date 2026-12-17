@@ -28,6 +28,18 @@ const list=c=>c.callTool({name:'anatomia.projects.list',arguments:{}});
 const reg=new ProjectRegistry();
 const fixed=[];
 const replies=[];
+const stages=[];
+const printing=process.argv[2]?.startsWith('--print');
+async function sequence(c){
+  const rows=[];
+  for(const args of [{project:'east'},{},{project:'east'},{project:'west'}]){
+    const reply=await call(c,args);
+    assert(!reply.isError);
+    rows.push(reply);
+  }
+  assert.deepEqual(rows.map(r=>JSON.parse(r.content[0].text).cacheHit),[false,false,true,true]);
+  return rows;
+}
 try {
   for(const key of Object.keys(process.env)) if(key.startsWith('ANATOMIA_')) delete process.env[key];
   process.env.HOME=home;
@@ -66,7 +78,8 @@ try {
     });
     assert.equal(digest(index),sha);
     fixed.push({id,config:effectiveConfigDirs(project),knowledge:resolveKnowledgeWriteRoot(project)});
-    if(process.argv[2]==='--print') continue;
+    stages.push({id,sha,pins,index});
+    if(printing) continue;
     const cpp=client();
     try {
       await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:home,env:{PATH:'/nonexistent'},
@@ -81,6 +94,30 @@ try {
       assert.equal(digest(file),before);
     } finally {await cpp.close();}
   }
+  let switched;
+  if(!printing){
+    const [east,west]=stages;
+    const cpp=client();
+    try {
+      await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:home,env:{PATH:'/nonexistent'},
+        args:['--isolated-git',east.sha,'stub','embed','--registry='+before,'--project=east',...east.pins,
+          '--project=west',west.sha,...west.pins]}));
+      const saved=await list(cpp);
+      assert.deepEqual(saved,replies[0]);
+      assert((await call(cpp,{project:'Same'})).isError);
+      switched=await sequence(cpp);
+      const verify=project=>cpp.callTool({name:'anatomia.verify',arguments:{project,diff:JSON.parse(data[10])}});
+      assert.deepEqual(await verify('west'),JSON.parse(data[19]));
+      assert((await verify('east')).isError);
+      assert.deepEqual(await verify('west'),JSON.parse(data[19]));
+      const burst=await Promise.all([call(cpp,{}),call(cpp,{project:'east'}),call(cpp,{project:'unknown'}),call(cpp,{})]);
+      assert(burst[2].isError);
+      assert.deepEqual([burst[0],burst[1],burst[3]],[switched[3],switched[2],switched[3]]);
+      assert.deepEqual(await list(cpp),saved);
+      for(const item of stages) assert.equal(digest(item.index),item.sha);
+      assert.equal(digest(file),before);
+    } finally {await cpp.close();}
+  }
   // Node can write analysis artifacts. Run it last on the same disposable trees.
   const server=new AnatomiaServer(manager),peer=client();
   const [a,b]=InMemoryTransport.createLinkedPair();
@@ -90,15 +127,30 @@ try {
     for(const id of ['east','west']){
       const result=[await list(peer),await call(peer,{project:id}),await call(peer,id==='west'?{}:{project:id})];
       assert(result.every(r=>!r.isError));
-      if(process.argv[2]!=='--print') assert.deepEqual(replies.splice(0,3),result);
+      if(!printing) assert.deepEqual(replies.splice(0,3),result);
       const ctx=await manager.analyzeProject(id);
       fixed.push({responses:result.slice(1),domains:ctx.domains.map(d=>d.domain)});
     }
   } finally {await peer.close();await server.server.close();}
   assert.equal(before,digest(file));
+  const fresh=new ProjectManager(await loadRegistry(home),{homeDir:home,analyzeOptions:{builtins:'none',quiet:true}});
+  const old=new AnatomiaServer(fresh),oracle=client();
+  const [left,right]=InMemoryTransport.createLinkedPair();
+  try {
+    await old.server.connect(right);
+    await oracle.connect(left);
+    const rows=await sequence(oracle);
+    const encoded=rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
+    if(process.argv[2]==='--print-switch') process.stdout.write(encoded);
+    else if(!printing){
+      assert.deepEqual(switched,rows);
+      assert.equal(encoded,text('switch.golden'));
+      console.log('single process A/B/A/B matches Node, pipelined IDs, verify B/miss A/B, unchanged selection');
+    }
+  } finally {await oracle.close();await old.server.close();}
   const output=JSON.stringify(fixed).replaceAll(home,'/synthetic')+'\n';
   if(process.argv[2]==='--print') process.stdout.write(output);
-  else {
+  else if(!printing){
     assert.equal(output,text('roots.golden'));
     console.log('2 pinned roots, 2 exact lists, 4 exact analyses, explicit ontology verify, registry/index unchanged');
   }

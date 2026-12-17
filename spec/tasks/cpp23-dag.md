@@ -1113,3 +1113,17 @@ done
 - isolated.py で選択と異なる明示 ID、未知・重複・対象外設定、別ルート・不正な
   index と blob、設定復元、解析途中のルート改名・復元を検査する。
   故障注入は別リンクの probe だけに限定する。
+
+### 3bf 要求単位の切替試験
+
+- 3be と同じ準備で `node native/mcp/__tests__/roots.mjs --print-switch | cmp - native/mcp/__tests__/switch.golden`。
+  同名の独立した実 Git 2 件を用意し、新しい旧 Node 管理器で A、選択中の B、
+  A、明示した B を順に呼ぶ。1 ファイル 1 関数と 3 ファイル 4 関数が交互に
+  現れ、cacheHit は false、false、true、true となる。
+- run.sh を normal、address、undefined で実行。C++ の同じ stdio プロセスで
+  旧版との 4 応答、B の verify 成功・A の拒否・B の再成功、SDK の複数要求、
+  選択値と入力の不変を検査。追加グループに関する起動拒否は 6 件。
+- 別リンクの during.cpp は 2 ルート試験で最初の ID 解決後に通知し、次の行が
+  stdin に届くまで待つ。入力は消費しない。isolated.py は応答 ID 81、82、83 と
+  A、B、A の順と各件数を検査する。待機中の設定変更・復元では全要求を拒否する。
+  非選択側のソース変更・復元も別に検査する。通常バイナリに同期用の機能を入れない。
