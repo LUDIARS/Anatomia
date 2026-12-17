@@ -2427,3 +2427,18 @@ CLI 部分移植7件は project、find、callers、callees、cache-stats、knowl
 scenes。未接続17件は verify、context、where、review、spec-review、
 domain-review、pr-review、export-graph、web、integral、domains、trace、
 screens、entrypoints、links、plan、map。MCP は部分13・未接続4を維持。
+
+### 3cd knowledge migration-plan の CLI 読み取り
+
+- src/adapters/cli.ts の parseKnowledgeArgs と runKnowledge に合わせ、
+  登録済み合成 demo のルートで scene_mcp_fixture --plan -- knowledge migration-plan
+  を実行する。--project demo（-p）と --json（-j）は各1回まで省略可能。
+  JSON 指定の有無にかかわらず、2字インデントと末尾改行を付けて終了0。
+- 3bz の MCP と同じ checked_plan が旧資料を取得し、正規ログと現行投影を
+  照合して計画を作る。整形後に旧資料の一致と失効を再確認してから出力する。
+  合成ルートの固定、読取上限、許容形式、監視条件は3bzを維持する。
+- 旧版の競合計画（終了1）は未対応。競合や不明な入力、検査失敗では
+  終了2で標準出力なし。canApply は計画内の判定に限る。適用機能なし。
+  一般登録簿からの取得、実運用の認可・同期・復旧、正式審査は未済。
+  analyze／verify の境界は不変。3cc の CLI 部分7・未接続17と MCP 部分13・
+  未接続4は変わらない。独立コマンド plan は今回の対象外。

@@ -176,7 +176,7 @@ std::optional<string> scene_json(const CheckedScene& checked) {
 
 // Input is the compact JSON already produced for MCP. Preserve punctuation
 // inside strings and empty containers as JSON.stringify(value, null, 2) does.
-string indent_scene_json(string_view json) {
+string indent_checked_json(string_view json) {
     string out;
     std::size_t depth=0;
     bool quoted=false,escaped=false;
@@ -241,6 +241,18 @@ std::optional<FunctionQuery> function_query(const Value& args) {
     if (!number("limit",q.limit) || !q.limit || !number("offset",q.offset)) return {};
     if (q.limit>200) q.limit=200;
     return q;
+}
+
+std::optional<string> checked_plan(PlanSource& source,bool pretty) {
+    auto files=source.legacy();
+    if (!files) return {};
+    auto scene=read_current_scene(source);
+    if (!scene) return {};
+    auto result=migration::plan(scene->generation,*files);
+    if (!result) return {};
+    if (pretty) *result=indent_checked_json(*result);
+    if (result->empty() || source.legacy()!=files) return {};
+    return result;
 }
 
 string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify, const ProjectBinding& projects) {
@@ -391,12 +403,8 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
         const auto fail=success(R"({"isError":true,"content":[{"type":"text","text":"Migration plan unavailable"}]})");
         if (args && (!args->only({"project"}) || (args->get("project") && args->token_of("project")!="demo")))
             return fail;
-        auto files=plan->legacy();
-        if (!files) return fail;
-        auto scene=read_current_scene(*plan);
-        if (!scene) return fail;
-        auto result=migration::plan(scene->generation,*files);
-        if (!result || plan->legacy()!=files) return fail;
+        auto result=checked_plan(*plan,false);
+        if (!result) return fail;
         return success(R"({"content":[{"type":"text","text":)"+quote(*result)+"}]}");
     }
     if (method == "tools/list" && params->only({}))
@@ -460,7 +468,7 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
     if (json) {
         const auto compact=scene_json(*checked);
         if (!compact) return 2;
-        result=indent_scene_json(*compact);
+        result=indent_checked_json(*compact);
         if (result.empty()) return 2;
     } else {
         const auto& g=scene->generation;
@@ -473,8 +481,10 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
     return 0;
 }
 
-int knowledge_status_cli(SceneSource& source,std::span<const std::string_view> args,std::ostream& out) {
-    if (args.size()<2 || args[0]!="knowledge" || args[1]!="status") return 2;
+int knowledge_cli(SceneSource& source,std::span<const std::string_view> args,std::ostream& out) {
+    if (args.size()<2 || args[0]!="knowledge") return 2;
+    auto* plan=dynamic_cast<PlanSource*>(&source);
+    if (args[1]!=(plan?"migration-plan":"status")) return 2;
     bool json=false,explicit_id=false;
     for (std::size_t i=2;i<args.size();++i) {
         if (!json && (args[i]=="-j" || args[i]=="--json")) json=true;
@@ -482,6 +492,14 @@ int knowledge_status_cli(SceneSource& source,std::span<const std::string_view> a
             if (++i>=args.size() || args[i]!="demo") return 2;
             explicit_id=true;
         } else return 2;
+    }
+    if (plan) {
+        // Node always emits pretty JSON here. Only conflict-free previews
+        // are supported; failed validation must not emit a partial draft.
+        auto result=checked_plan(*plan,true);
+        if (!result) return 2;
+        out<<*result<<'\n';
+        return 0;
     }
     auto checked=checked_scene(source);
     if (!checked) return 2;

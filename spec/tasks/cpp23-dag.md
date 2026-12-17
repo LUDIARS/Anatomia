@@ -1570,3 +1570,20 @@ node native/knowledge/__tests__/scenes-cli.mjs --print で旧版を再採取す�
 全ファイルのバイトを照合する。3bw〜3cb、scene_read、scene_current を回帰。
 CTest 名は knowledge.scenes_cli_oracle。容量を抑えるため全体のビルドを避け、
 関連コードを直接コンパイルして同じ試験を実行する。
+
+### 3cd knowledge migration-plan の CLI 読み取り
+
+plan-cli.mjs が隔離した登録簿で bin/anatomia.mjs を実行する。定義1件と
+2件で異なる計画を作り、引数なし・長形式・短形式の計6件の標準出力、
+標準エラー、終了値を固定 golden と比較する。CTest は knowledge.plan_cli_oracle。
+plan-cli.py は Node のない PATH で同じ6件を比較し、引数9件、4ファイルの
+切断・権限・リンク12件、余分な資料5件、非対応定義3件を拒否すること、
+復元後の再実行と原本一致を確認する。既存の MCP、status、scenes、正規ログと
+投影の完全性・世代境界を回帰する。
+
+再現には f0db4ad に同梱差分を適用し、旧版ビルド済み dist と既存依存、
+Linux 非特権ユーザー、inotify、C++23、OpenSSL、Python 3 を用意する。
+TMPDIR は作業領域内の専用ディレクトリを絶対パスで指定し、各開始時に
+32 MiB 以上の空きを確保する。Node は /usr/bin と /bin 以外の PATH に置く。
+リポジトリ直下から同梱 run.sh を normal、address、undefined の順に
+bash で1回ずつ実行する。容量のため関連コードだけ直接コンパイルする。

@@ -222,9 +222,14 @@ struct PlanFixture final : PlanSource {
 }
 
 int main(int argc, char** argv) {
-    if (argc==2 && std::string_view(argv[1])=="--plan") {
+    if (argc>=2 && std::string_view(argv[1])=="--plan") {
         PlanFixture plan;
         if (!plan.start()) return 2;
+        if (argc>2) {
+            if (argc>8 || std::string_view(argv[2])!="--") return 2;
+            std::vector<std::string_view> args(argv+3,argv+argc);
+            return knowledge_cli(plan,args,std::cout);
+        }
         serve_scene_mcp(plan,std::cin,std::cout);
         return 0;
     }
@@ -237,7 +242,7 @@ int main(int argc, char** argv) {
             if (argc>10 || std::string_view(argv[4])!="--") return 2;
             std::vector<std::string_view> args(argv+5,argv+argc);
             if (!args.empty() && args.front()=="scenes") return scenes_cli(snapshot,args,std::cout);
-            return knowledge_status_cli(snapshot,args,std::cout);
+            return knowledge_cli(snapshot,args,std::cout);
         }
         serve_scene_mcp(snapshot,std::cin,std::cout);
         return 0;
