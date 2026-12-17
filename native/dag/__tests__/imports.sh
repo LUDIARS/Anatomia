@@ -3,6 +3,8 @@ set -euo pipefail
 export PATH=/usr/bin:/bin
 tests=$(dirname "$0")
 suite=${4:-imports}
+# Under env -i Bash otherwise prints Unicode escapes as literal backslashes.
+if [[ $suite == throws ]]; then export LC_ALL=C.UTF-8; fi
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/root"
@@ -54,13 +56,18 @@ while IFS='|' read -r key path code; do
       continue ;;
   esac
   case "$suite/$path" in
+    branches/throw.ts) promoted=branches_throw ;;
+    branches/inner.ts) promoted=branches_inner ;;
+    strings/nested.ts) promoted=strings_nested ;;
     attributes/body.ts) promoted=attributes_body ;;
     attributes/body.tsx) promoted=attributes_tsx ;;
     branches/string.ts) promoted=branches_string ;;
     *) promoted= ;;
   esac
   if [[ -n $promoted ]]; then
-    grep -Fxq "$promoted|$path|$code" "$tests/strings.data"
+    target=strings
+    case $promoted in branches_throw|branches_inner|strings_nested) target=throws ;; esac
+    grep -Fxq "$promoted|$path|$code" "$tests/$target.data"
     continue
   fi
   if [[ $suite == compounds && ( $path == constraint.ts || $path == class.ts ) ]]; then
@@ -109,7 +116,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == throws || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"

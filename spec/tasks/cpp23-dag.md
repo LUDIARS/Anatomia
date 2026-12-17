@@ -557,3 +557,20 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(strings|branches|attributes|typ
 typescript、attributes、branches の旧 ID と比較する。拒否 19 例は正常ファイルと
 混在させ、--tree、--files、--bases、--resolve-method の各入口で終了値 1 と
 空の標準出力を確認する。TSX 無効時は受理 29 例、拒否 16 例を検査する。
+
+## 3z の再現
+
+3m と同じ構成で旧 Node を比較する。Node 不在では dag.throws を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --throws --print > "$root/throws.actual"
+diff -u native/dag/__tests__/throws.golden "$root/throws.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(throws|strings|branches)(_oracle)?$'
+```
+
+受理 29 例・32 定義の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、
+File、Repo と旧 find 5 検索を比較する。branches と strings から受理に移した 3 例は
+以前の入力と旧 ID を照合する。拒否 30 例は正常なファイルと混在させ、--tree、
+--files、--bases、--resolve-method の終了値 1 と空の標準出力を確認する。
+TSX 無効時は受理 28 例、拒否 29 例を検査する。C.UTF-8 で Bash の Unicode
+エスケープを実際の改行文字に展開し、旧 Node と同じバイト列を渡す。

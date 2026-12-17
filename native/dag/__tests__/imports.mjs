@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests','compounds','constraints','branches','strings'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds','constraints','branches','strings','throws'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -89,7 +89,17 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns === 'strings') {
+if (patterns === 'throws') {
+  for (const key of ['other','comments','crlf'])
+    assert.deepEqual(results.get(key),results.get('base'),key);
+  for (const [a,b] of [['comma','commaLines'],['join','joinComments'],['value','rename']])
+    assert.deepEqual(results.get(a),results.get(b));
+  const variants = ['base','comma','join','joinFour','single','empty','noSemi','value','free',
+                    'literal','return','arm','block','alternative','local'];
+  for (const i of [0,1,2])
+    assert.equal(new Set(variants.map(key => JSON.stringify(results.get(key)[i]))).size,variants.length);
+  assert.equal(results.get('callback')[0].length,2);
+} else if (patterns === 'strings') {
   for (const key of ['other','unicode','space','punct','crlf'])
     assert.deepEqual(results.get(key),results.get('base'),key);
   for (const [a,b] of [['single','singleOther'],['compare','compareOther'],['local','localRename']])

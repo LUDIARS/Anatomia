@@ -200,7 +200,7 @@ void validate_if(TSNode node) {
     const auto arm = [](TSNode statement) {
         const auto type = kind(statement);
         if (type != "statement_block" && type != "return_statement" &&
-            type != "expression_statement" && type != "if_statement")
+            type != "expression_statement" && type != "if_statement" && type != "throw_statement")
             throw SourceError::unsupported;
     };
     if (kind(field(node, "condition")) != "parenthesized_expression")
@@ -221,7 +221,7 @@ void validate_if(TSNode node) {
 // a top-level callback registration also walks its surrounding arguments.
 bool body_string(TSNode node) {
     static const std::set<std::string_view> positions{
-        "return_statement", "binary_expression", "arguments", "array",
+        "return_statement", "throw_statement", "binary_expression", "arguments", "array",
         "variable_declarator", "assignment_expression", "parenthesized_expression",
         "unary_expression", "member_expression", "arrow_function"};
     if (!positions.contains(kind(ts_node_parent(node)))) return false;
@@ -234,6 +234,46 @@ bool body_string(TSNode node) {
             return ts_node_eq(field(parent, "body"), node);
     }
     return false;
+}
+
+TSNode only_operand(TSNode node) {
+    TSNode operand{};
+    children(node, [&](TSNode child) {
+        if (!ts_node_is_null(operand)) throw SourceError::unsupported;
+        operand = child;
+    });
+    if (ts_node_is_null(operand)) throw SourceError::unsupported;
+    return operand;
+}
+
+void validate_throw(TSNode node, std::string_view source) {
+    const auto value = only_operand(node);
+    // The pinned parser accepts line breaks between throw and its operand.
+    // Check the original bytes, including comments. It may also tokenize
+    // U+2028 or U+2029 as part of the identifier.
+    const auto start = ts_node_end_byte(ts_node_child(node, 0));
+    const auto end = kind(value) == "identifier" ? ts_node_end_byte(value) : ts_node_start_byte(value);
+    const auto gap = source.substr(start, end - start);
+    if (gap.find_first_of("\r\n") != gap.npos || gap.contains("\u2028") || gap.contains("\u2029"))
+        throw SourceError::syntax;
+
+    if (kind(value) == "identifier" || kind(value) == "string") return;
+    if (kind(value) != "new_expression") throw SourceError::unsupported;
+    const auto constructor = field(value, "constructor");
+    const auto args = field(value, "arguments");
+    if (kind(constructor) != "identifier" || text(constructor, source) != "Error" ||
+        kind(args) != "arguments" || !ts_node_is_null(field(value, "type_arguments")))
+        throw SourceError::unsupported;
+
+    // Only a single string or left-associated string concatenation. The
+    // renderer still checks each string and preserves any trailing comma.
+    auto message = only_operand(args);
+    while (kind(message) == "binary_expression") {
+        if (kind(field(message, "operator")) != "+" || kind(field(message, "right")) != "string")
+            throw SourceError::unsupported;
+        message = field(message, "left");
+    }
+    if (kind(message) != "string") throw SourceError::unsupported;
 }
 
 class Function {
@@ -399,6 +439,10 @@ class Function {
                 throw SourceError::unsupported;
         } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
             return "(string_fragment)";
+        } else if (!signature && type == "throw_statement") {
+            validate_throw(n, source);
+        } else if (!signature && type == "new_expression") {
+            if (kind(ts_node_parent(n)) != "throw_statement") throw SourceError::unsupported;
         } else if (type == "array_pattern") {
             auto parent = ts_node_parent(n);
             if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
