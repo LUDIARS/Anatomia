@@ -188,11 +188,12 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
     if (method == "ping") return success("{}");
     if (projects.domains) {
         if (method=="tools/list" && params->only({}))
-            return success(R"({"tools":[{"name":"anatomia.map.domains","description":"Read a prepared business and program domain catalog. Freshness unchecked.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}},{"name":"anatomia.map.functions","description":"Read one prepared domain function page. Freshness unchecked.","inputSchema":{"type":"object","properties":{"domainId":{"type":"string"},"layer":{"enum":["business","program"]},"project":{"type":"string"},"name":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1}},"required":["domainId"],"additionalProperties":false}}]})");
+            return success(R"({"tools":[{"name":"anatomia.map.domains","description":"Read a prepared business and program domain catalog. Freshness unchecked.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}},{"name":"anatomia.map.functions","description":"Read one prepared domain function page. Freshness unchecked.","inputSchema":{"type":"object","properties":{"domainId":{"type":"string"},"layer":{"enum":["business","program"]},"project":{"type":"string"},"name":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1}},"required":["domainId"],"additionalProperties":false}},{"name":"anatomia.map.function","description":"Find prepared domains and locations by anchor. Freshness unchecked.","inputSchema":{"type":"object","properties":{"anchor":{"type":"string","pattern":"^[0-9a-f]{16}$"},"project":{"type":"string"}},"required":["anchor"],"additionalProperties":false}}]})");
         if (method!="tools/call") return error(key,-32601,"Method not found");
         const auto tool=params->token_of("name");
         if (!params->only({"name","arguments"}) || (tool!="anatomia.map.domains" &&
-            (tool!="anatomia.map.functions" || !projects.functions)))
+            (tool!="anatomia.map.functions" || !projects.functions) &&
+            (tool!="anatomia.map.function" || !projects.lookup)))
             return error(key,-32602,"Unsupported tool");
         const auto* args=params->get("arguments");
         const auto* project=args ? args->get("project") : nullptr;
@@ -201,6 +202,10 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             std::optional<string> response;
             if (tool=="anatomia.map.domains") {
                 if (!args || args->only({"project"})) response=projects.domains(id);
+            } else if (args && tool=="anatomia.map.function") {
+                auto anchor=args->get("anchor");
+                if (args->only({"anchor","project"}) && anchor && anchor->kind==Value::text)
+                    response=projects.lookup(id,anchor->token);
             } else if (args) {
                 if (auto q=function_query(*args)) response=projects.functions(id,*q);
             }

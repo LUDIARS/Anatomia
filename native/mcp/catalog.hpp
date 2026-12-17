@@ -2,6 +2,7 @@
 #include "registry.hpp"
 #include "../dag/hash.hpp"
 #include <charconv>
+#include <map>
 #include "../knowledge/scene_mcp.hpp"
 #include "../cache/membership.hpp"
 
@@ -60,9 +61,18 @@ inline bool catalog_v1(std::string_view bytes,std::string_view project,Catalog& 
     return take("]}") && in.rest.empty();
 }
 
-// Validate even rows outside the selected page. Paths are data, never opened.
-inline std::optional<std::string> function_page(const Catalog& catalog,const Domain& domain,
-        std::string_view bytes,knowledge::FunctionQuery q) {
+struct Reference {
+    std::string value,raw;
+};
+struct FunctionRow {
+    std::string anchor,name,path,prefix,comment,raw;
+    unsigned long long line;
+    std::vector<Reference> refs;
+};
+
+// Both queries validate every row in the requested shards, including nonmatches.
+inline bool visit_shard(const Domain& domain,std::string_view bytes,
+                        const std::function<bool(FunctionRow&&)>& visit) {
     using std::string;
     using std::string_view;
     cache::detail::Record in{bytes};
@@ -72,14 +82,8 @@ inline std::optional<std::string> function_page(const Catalog& catalog,const Dom
         return true;
     };
     auto text=[&](string& value) {return in.rest.starts_with('"') && in.text(value);};
-    auto lower=[](string s) {
-        for (char& c:s) if (c>='A' && c<='Z') c+='a'-'A';
-        return s;
-    };
-    const auto needle=lower(string(q.name));
-    string id,page;
+    string id;
     if (!take(R"({"id":)") || !text(id) || id!=domain.id || !take(R"(,"functions":[)")) return {};
-    std::size_t total=0,returned=0;
     for (std::size_t i=0;i<domain.count;++i) {
         if (i && !take(",")) return {};
         auto row=in.rest;
@@ -97,32 +101,108 @@ inline std::optional<std::string> function_page(const Catalog& catalog,const Dom
         auto [ptr,ec]=std::from_chars(start,start+in.rest.size(),line);
         if (ec!=std::errc{} || line>9007199254740991ULL || (*start=='0' && ptr-start!=1)) return {};
         in.rest.remove_prefix(ptr-start);
-        if (!take(R"(,"comment":)") || (!take("null") && !text(comment)) ||
-            !take(R"(,"specRefs":[)")) return {};
+        if (!take(R"(,"comment":)")) return false;
+        const auto start_comment=in.rest;
+        if (!take("null") && !text(comment)) return false;
+        FunctionRow item{anchor,name,path,string(row.substr(0,row.size()-start_comment.size())),
+            string(start_comment.substr(0,start_comment.size()-in.rest.size())),{},line,{}};
+        if (!take(R"(,"specRefs":[)")) return false;
         if (!take("]")) {
             do {
+                const auto before=in.rest;
                 string ref;
-                if (!text(ref)) return {};
+                if (!text(ref)) return false;
+                item.refs.push_back({ref,string(before.substr(0,before.size()-in.rest.size()))});
             } while (take(","));
-            if (!take("]")) return {};
+            if (!take("]")) return false;
         }
-        if (!take("}")) return {};
+        if (!take("}")) return false;
+        item.raw=row.substr(0,row.size()-in.rest.size());
+        if (!visit(std::move(item))) return false;
+    }
+    return take("]}") && in.rest.empty();
+}
+
+inline std::optional<std::string> function_page(const Catalog& catalog,const Domain& domain,
+        std::string_view bytes,knowledge::FunctionQuery q) {
+    using std::string;
+    auto lower=[](string s) {
+        for (char& c:s) if (c>='A' && c<='Z') c+='a'-'A';
+        return s;
+    };
+    const auto needle=lower(string(q.name));
+    string page;
+    std::size_t total=0,returned=0;
+    if (!visit_shard(domain,bytes,[&](FunctionRow&& item) {
+        const auto& name=item.name;
         if (!needle.empty()) {
             // No approximation of JS Unicode case folding.
-            if (std::ranges::any_of(name,[](unsigned char c){return c>=128;})) return {};
-            if (!lower(name).contains(needle)) continue;
+            if (std::ranges::any_of(name,[](unsigned char c){return c>=128;})) return false;
+            if (!lower(name).contains(needle)) return true;
         }
-        if (total++<q.offset || returned==q.limit) continue;
+        if (total++<q.offset || returned==q.limit) return true;
         if (returned++) page+=',';
-        page+=row.substr(0,row.size()-in.rest.size());
-    }
-    if (!take("]}") || !in.rest.empty()) return {};
+        page+=item.raw;
+        return true;
+    })) return {};
     return R"({"domain":)"+domain.row+R"(,"preparedAt":")"+catalog.date+
         R"(","fingerprint":")"+catalog.hash+R"(","freshness":"unchecked","total":)"+
         std::to_string(total)+R"(,"offset":)"+std::to_string(q.offset)+
         R"(,"truncated":)"+(total>q.offset && total-q.offset>returned?"true":"false")+
         R"(,"functions":[)"+page+"]}";
 }
+
+// Preserve first occurrence order. Only repeated locations get a sorted union.
+struct AnchorLookup {
+    using String=std::string;
+    String domains;
+    std::map<std::pair<String,unsigned long long>,std::size_t> index;
+    std::vector<FunctionRow> rows;
+    bool scan(const Domain& d,std::string_view bytes,std::string_view anchor) {
+        bool included=false;
+        return visit_shard(d,bytes,[&](FunctionRow&& row) {
+            if (row.anchor!=anchor) return true;
+            if (!included) {
+                if (!domains.empty()) domains+=',';
+                domains+=d.row.substr(0,d.row.find(R"(,"name":)"))+"}";
+                included=true;
+            }
+            auto [it,first]=index.emplace(std::pair{row.path,row.line},rows.size());
+            if (first) rows.push_back(std::move(row));
+            else {
+                auto& prior=rows[it->second];
+                prior.raw.clear();
+                if (prior.comment=="null") prior.comment=row.comment;
+                for (auto& ref:row.refs) prior.refs.push_back(std::move(ref));
+            }
+            return true;
+        });
+    }
+    std::optional<String> render(const Catalog& catalog,std::string_view anchor) const {
+        String out=R"({"anchor":")"+String(anchor)+R"(","preparedAt":")"+catalog.date+
+            R"(","fingerprint":")"+catalog.hash+R"(","freshness":"unchecked","domains":[)"+
+            domains+R"(],"functions":[)";
+        bool first=true;
+        for (const auto& row:rows) {
+            if (!first) out+=',';
+            first=false;
+            if (!row.raw.empty()) {out+=row.raw;continue;}
+            std::map<String,String> refs;
+            for (const auto& ref:row.refs) {
+                // ASCII ordering agrees with JS UTF-16 ordering.
+                if (std::ranges::any_of(ref.value,[](unsigned char c){return c>=128;})) return {};
+                refs.emplace(ref.value,ref.raw);
+            }
+            out+=row.prefix+row.comment+R"(,"specRefs":[)";
+            for (const auto& [value,raw]:refs) {
+                if (out.back()!='[') out+=',';
+                out+=raw;
+            }
+            out+="]}";
+        }
+        return out+"]}";
+    }
+};
 
 inline std::optional<std::string> active_generation(std::string_view pointer) {
     constexpr std::string_view prefix=R"({"generation":")";

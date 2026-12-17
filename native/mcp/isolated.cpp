@@ -647,6 +647,38 @@ struct Session {
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;
     }
+    const string& shard(const string& key) {
+        auto it=shards.find(key);
+        if (it==shards.end()) {
+            const auto cache=child(AT_FDCWD,"cache");
+            const auto owner=child(cache.fd,registry->bound);
+            const auto locator=child(owner.fd,"domain-locator");
+            const auto dir=child(locator.fd,generation_id);
+            auto path="cache/"+registry->bound+"/domain-locator/"+generation_id+"/"+key;
+            it=shards.emplace(key,read(dir,key,path)).first;
+        }
+        return it->second;
+    }
+    std::optional<string> lookup(string_view anchor) {
+        if (dirty || !registry || anchor.size()!=16 ||
+            anchor.find_first_not_of("0123456789abcdef")!=string_view::npos) return {};
+        dirty=true;
+        try {
+            if (!current()) return {};
+            detail::AnchorLookup matches;
+            std::size_t remaining=1024*1024;
+            for (const auto& domain:metadata.domains) {
+                const auto& bytes=shard(domain.shard);
+                if (bytes.size()>remaining || !matches.scan(domain,bytes,anchor)) return {};
+                remaining-=bytes.size();
+            }
+            auto result=matches.render(metadata,anchor);
+            if (!result || !current()) return {};
+            dirty=false;
+            return result;
+        } catch (Invalid) {return {};}
+          catch (const std::filesystem::filesystem_error&) {return {};}
+    }
     std::optional<string> functions(knowledge::FunctionQuery q) {
         if (dirty || !registry) return {};
         const detail::Domain* selected=nullptr;
@@ -659,17 +691,7 @@ struct Session {
         dirty=true;
         try {
             if (!current()) return {};
-            const auto& key=selected->shard;
-            auto it=shards.find(key);
-            if (it==shards.end()) {
-                const auto cache=child(AT_FDCWD,"cache");
-                const auto owner=child(cache.fd,registry->bound);
-                const auto locator=child(owner.fd,"domain-locator");
-                const auto dir=child(locator.fd,generation_id);
-                auto path="cache/"+registry->bound+"/domain-locator/"+generation_id+"/"+key;
-                it=shards.emplace(key,read(dir,key,path)).first;
-            }
-            auto result=detail::function_page(metadata,*selected,it->second,q);
+            auto result=detail::function_page(metadata,*selected,shard(selected->shard),q);
             if (!result || !current()) return {};
             dirty=false;
             return result;
@@ -797,6 +819,10 @@ knowledge::ProjectBinding catalog_session(string_view digest,string_view id) {
         projects.domains=[session](string_view requested)->std::optional<string> {
             if (requested!=session->registry->bound) return {};
             return session->pinned_response(session->catalog);
+        };
+        projects.lookup=[session](string_view requested,string_view anchor)->std::optional<string> {
+            if (requested!=session->registry->bound) return {};
+            return session->lookup(anchor);
         };
         projects.functions=[session](string_view requested,knowledge::FunctionQuery q)->std::optional<string> {
             if (requested!=session->registry->bound) return {};

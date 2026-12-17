@@ -2240,3 +2240,25 @@ map.function、context、where、domains.suggest、knowledge.status、
 knowledge.migration.plan、projects.add。CLI は限定5・未接続19を維持。
 実環境では登録簿・対象ルート・現行世代と該当区画の正式な読み取り権限が必要。
 正規の世代取得、認可、同期、共有キャッシュ復旧と正式 Revisor 提出は未済。
+
+### 3bv Anchor から準備済みの所属と位置を引く
+
+- 同じ --isolated-map に anatomia.map.function を追加。登録簿と世代を
+  3bt の規則で固定し、src/adapters/mcp.ts と
+  src/web-cache/domain-locator-store.ts の findPreparedFunction に合わせて
+  カタログ順に全区画を読む。3bu と行検査を共通化し、検索値からパスを作らない。
+- 所属は layer と id の組、位置は path と line の組を初出順に返す。
+  同一位置では最初の名前、最初の非 null コメントを残し、specRefs は
+  重複排除して整列する。単独の位置では元の並びを維持する。
+- 3bu の区画制約に加え、逆引きは合計1 MiB まで、Anchor は小文字16進16桁。
+  統合対象の specRefs は ASCII に限定する。未対応、欠損、末尾の異常、
+  要求前後の不一致を検出した場合は部分結果も空の成功も返さない。
+  0件は読み取れた台帳内だけの結論。ソースの最新性、一次資料との対応、
+  台帳自体の網羅性は未確認で freshness は unchecked。verify には転用しない。
+
+MCP 部分移植11件は projects.list、projects.analyze、verify、find、callers、
+callees、impact、scenes、map.domains、map.functions、map.function。未接続6件は
+context、where、domains.suggest、knowledge.status、knowledge.migration.plan、
+projects.add。CLI は限定5・未接続19を維持。実環境では対象登録簿、ルート、
+現行世代の全区画への正規の閲覧権限が必要。発行・同期・認可、共有キャッシュの
+復旧、正式 Revisor 提出は未済。作業ツリーを許す analyze と厳格な verify は不変。
