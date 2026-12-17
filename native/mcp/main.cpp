@@ -1,11 +1,59 @@
 #include "isolated.hpp"
 #include "../knowledge/scene_mcp.hpp"
 #include <iostream>
+#include <charconv>
+
+namespace {
+using namespace std::literals;
+using std::string_view;
+using anatomia::knowledge::FindQuery;
+using anatomia::knowledge::SymbolOutput;
+
+// Parse only the command tail. A CLI argument never supplies snapshot authority.
+std::optional<FindQuery> parse_symbols(int argc,char** argv,string_view bound) {
+    if (argc<4 || bound.empty()) return {};
+    const string_view command=argv[0];
+    const auto op=command=="find" ? "anatomia.find"sv :
+                  command=="callers" ? "anatomia.callers"sv :
+                  command=="callees" ? "anatomia.callees"sv : ""sv;
+    if (op.empty()) return {};
+    FindQuery query{{},"exact",20,op,SymbolOutput::text};
+    bool project=false,mode=false,limit=false;
+    for (int i=1;i<argc;++i) {
+        const string_view arg=argv[i];
+        if (arg=="--project" || arg=="-p") {
+            if (project || ++i>=argc || argv[i]!=bound) return {};
+            project=true;
+        } else if (arg=="--json" || arg=="-j") {
+            if (query.output==SymbolOutput::pretty) return {};
+            query.output=SymbolOutput::pretty;
+        } else if (arg=="--mode") {
+            if (mode || command!="find" || ++i>=argc) return {};
+            mode=true;
+            query.mode=argv[i];
+        } else if (arg=="--limit") {
+            if (limit || ++i>=argc) return {};
+            limit=true;
+            const string_view value=argv[i];
+            const auto end=value.data()+value.size();
+            const auto [ptr,ec]=std::from_chars(value.data(),end,query.limit);
+            if (ec!=std::errc{} || ptr!=end || !query.limit) return {};
+        } else {
+            if (arg.empty() || arg.starts_with('-') || !query.name.empty()) return {};
+            query.name=arg;
+        }
+    }
+    if (!project || query.name.empty()) return {};
+    return query;
+}
+}
+
 
 int main(int argc,char** argv) {
     if (argc<7 || argc>1053) return 2;
     std::vector<anatomia::mcp::Pins> inputs;
     const std::string_view mode=argv[1];
+    std::optional<FindQuery> symbols;
     if (mode=="--isolated-worktree") {
         // One registered project, no staged preimage, patch or embedding provider.
         inputs.push_back({{},argv[3],{},{},argv[2],argv[4],argv[5],true});
@@ -19,6 +67,12 @@ int main(int argc,char** argv) {
         for (int i=5;i<argc;++i) {
             auto& pins=inputs.back();
             std::string arg=argv[i];
+            if (arg=="--") {
+                if (inputs.size()!=1 || pins.registry_sha256.empty() || pins.blobs.empty()) return 2;
+                symbols=parse_symbols(argc-i-1,argv+i+1,pins.project);
+                if (!symbols) return 2;
+                break;
+            }
             if (i==5 && arg.starts_with("--registry=")) {
                 pins.registry_sha256=arg.substr(11);
                 if (pins.registry_sha256.size()!=64) return 2;
@@ -51,6 +105,16 @@ int main(int argc,char** argv) {
     if (!session.request) {
         std::cerr<<"Isolated Git snapshot unavailable\n";
         return 2;
+    }
+    if (symbols) {
+        if (!session.find) return 2;
+        const auto result=session.find(inputs.front().project,*symbols);
+        if (!result) {
+            std::cerr<<"Symbol lookup unavailable\n";
+            return 2;
+        }
+        std::cout<<*result<<'\n';
+        return std::cout.flush() ? 0 : 2;
     }
     anatomia::knowledge::serve_verify_mcp({},std::cin,std::cout,session);
 }

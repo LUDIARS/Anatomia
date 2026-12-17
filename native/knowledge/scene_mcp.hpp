@@ -11,10 +11,12 @@ void serve_scene_mcp(SceneSource&, std::istream&, std::ostream&);
 // or no value on a cache miss, unsupported input, or invalid evidence.
 using CachedVerify = std::function<std::optional<std::string>(std::string_view)>;
 using CachedAnalysis = std::function<std::optional<std::string>()>;
+enum class SymbolOutput { compact, pretty, text };
 struct FindQuery {
     std::string_view name,mode;
     std::size_t limit;
     std::string_view operation;
+    SymbolOutput output=SymbolOutput::compact;
 };
 struct ProjectBinding {
     std::string selected="demo";

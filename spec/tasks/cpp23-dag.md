@@ -1289,3 +1289,14 @@ Node 不在で isolated.py、再取得5状態、既存8状態と追加3状態を
 再起動、従来の分析と検証への流用拒否を確認。低容量環境では test.sh
 （証跡同梱）に既存の固定文法・コアビルドの親と release / address /
 undefined を渡し、6翻訳単位を逐次再コンパイル・再リンクした。
+
+### 3bq 登録済み CLI 検索の再現
+
+TMPDIR は十分な空きがある作業領域内の専用ディレクトリに設定。
+旧版ビルド済み環境で python3 native/mcp/__tests__/symbols.py --node を実行。
+--print で bin/anatomia.mjs の10応答を再生成できる。置換は一時ルートだけ。
+今回は3bp の固定合成ソースで新たに CLI を起動し、stdout と終了値を収集した。
+Node 不在の隔離試験は同梱 test.sh に固定済みビルド親（vendor と各構成を含む）
+と release、address、undefined のいずれかを渡し、ルートから逐次実行。
+通常の run.sh にも symbols.py を追加した。登録簿を往復移動する負例だけは
+poll ラッパーを使い、通常の出力照合は実行ファイルを直接使用する。

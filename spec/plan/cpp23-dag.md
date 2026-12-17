@@ -2092,3 +2092,26 @@ src/graph/symbol-lookup.ts、build.ts、in-memory.ts と src/core.ts を照合�
   既存の解析キャッシュに入る。呼出しを含む今回の例は analyze / verify
   ともに引き続き拒否。作業ツリーの採用は analyze 限定のまま。外部の
   世代発行・利用者認可・共有キャッシュ同期と正式切替は未接続。
+
+### 3bq 現行 main との照合と登録済みシンボル CLI
+
+GitHub main 620406f9594abff511be297022c77a56921372cf とローカル main の一致を確認。
+src/adapters/mcp.ts の17操作、src/adapters/cli.ts の24コマンドと cf7a10f を照合した。
+
+|区分|到達点と完了までの残り|
+|---|---|
+|機能|隔離 MCP は projects.list / analyze、verify、find / callers / callees / impact を限定入力で提供。scenes は別の合成再生。map 3操作、knowledge 2操作、projects.add、where、context、domains.suggest、一般構文・呼出し解決と全 CLI の製品接続が残る。今回 CLI の検索3コマンドのみ隔離で接続。|
+|実環境|固定登録簿・Git 前像・既存カードを読み取る範囲。正規の世代発行・利用者認可と同期、共有キャッシュ永続化・復旧、実規模の性能と配布条件の確認が残る。合成入力に付与した権限を実運用に転用しない。|
+|提出|別領域でのクリーンビルド・全体回帰、提出時の基点再照合と流出検査、正式 Revisor の local PR と審査が残る。ここでは .revisor-version は uninitialized で PATH に revisor がない。|
+
+旧 CLI の resolveContext は --project で ProjectManager を選ぶ。3bp と同じ
+照会処理を利用できるため、この経路を先行。既定 OFF の隔離実行ファイルで
+従来の単一プロジェクト --isolated-git 引数の後に -- を置く。その後だけが
+旧 CLI 互換引数。例は「-- callers twin --project sample --json」。
+明示 ID は起動側の許可 ID と一致必須。作業ツリー、暗黙 cwd、--repo、
+重複指定、部分的な整数や無効オプションは拒否する。旧版が parseInt で
+接頭辞を採用する場合もある。検索失敗は終了2・標準出力なし。
+成功は終了0。テキストは0起点行、次数、Anchor を含む。JSON は2空白字下げ。
+無結果は (no hits) または空 hits。改行を含めて旧 CLI と照合する。
+既存 MCP は区切りなしで起動し従来のコンパクト JSON を選ぶ。
+analyze だけに作業ツリーを許す境界と verify の前像条件は変えない。

@@ -108,19 +108,49 @@ inline std::optional<std::string> find_symbols(const std::vector<dag::ScopedSour
         }
         hits.assign(adjacent.begin(),adjacent.end());
     }
-    string out=R"({"hits":[)";
+    using knowledge::SymbolOutput;
+    const bool text=query.output==SymbolOutput::text;
+    const bool pretty=query.output==SymbolOutput::pretty;
+    if (hits.empty() && text) return "(no hits)";
+    string out=text ? "" : pretty ? "{\n  \"hits\": [" : "{\"hits\":[";
     for (std::size_t i=0;i<hits.size() && i<query.limit;++i) {
         const auto& h=nodes[hits[i]];
-        if (i) out+=',';
-        // Registry and the strict C++ source gate exclude quotes, escapes
-        // and non-printable bytes. Lines are zero-based Tree-sitter rows.
-        out+=R"({"name":")"+h.name+R"(","signature":")"+h.signature+
-             R"(","filePath":")"+root+"/"+h.path+R"(","startLine":)"+std::to_string(h.start)+
-             R"(,"endLine":)"+std::to_string(h.end)+R"(,"anchor":")"+h.anchor+
-             R"(","fanIn":)"+std::to_string(h.incoming.size())+
-             R"(,"fanOut":)"+std::to_string(h.outgoing.size())+"}";
-        if (out.size()>65536) return {};
+        const auto file=root+"/"+h.path;
+        const auto start=std::to_string(h.start);
+        const auto incoming=std::to_string(h.incoming.size());
+        const auto outgoing=std::to_string(h.outgoing.size());
+        if (text) {
+            if (i) out+='\n';
+            out+=h.name+"  "+file+":"+start+"  fanIn="+incoming+" fanOut="+outgoing+"  "+h.anchor;
+        } else {
+            // The registered path and source gates exclude escapes and control bytes.
+            if (i) out+=',';
+            out+=pretty ? "\n    {" : "{";
+            auto field=[&](string_view key,const string& value,bool quoted=true) {
+                if (pretty) out+="\n      ";
+                out+='"';
+                out+=key;
+                out+=pretty ? "\": " : "\":";
+                if (quoted) out+='"';
+                out+=value;
+                if (quoted) out+='"';
+            };
+            field("name",h.name); out+=',';
+            field("signature",h.signature); out+=',';
+            field("filePath",file); out+=',';
+            field("startLine",start,false); out+=',';
+            field("endLine",std::to_string(h.end),false); out+=',';
+            field("anchor",h.anchor); out+=',';
+            field("fanIn",incoming,false); out+=',';
+            field("fanOut",outgoing,false);
+            out+=pretty ? "\n    }" : "}";
+        }
     }
-    return out+"]}";
+    if (!text) {
+        if (pretty && !hits.empty()) out+="\n  ";
+        out+=pretty ? "]\n}" : "]}";
+    }
+    if (out.size()>65536) return {};
+    return out;
 }
 }
