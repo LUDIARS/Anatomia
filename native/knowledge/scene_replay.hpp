@@ -52,7 +52,9 @@ struct CurrentScene {
 };
 
 struct MissingManifest { std::string project,head; };
-using SceneInspection = std::variant<CurrentScene,MissingManifest>;
+// A validated predecessor is diagnostic only and carries no readable scenes.
+struct StaleManifest { std::string project,head,source_revision; };
+using SceneInspection = std::variant<CurrentScene,MissingManifest,StaleManifest>;
 [[nodiscard]] std::expected<SceneInspection, ReadError> inspect_scene(SceneSource&);
 
 // Single attempt. A successful result owns the checked bytes as of the

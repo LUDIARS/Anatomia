@@ -255,9 +255,27 @@ std::expected<SceneInspection, ReadError> inspect_scene(SceneSource& source) try
     // The supported writer fixes all three schemas to 1. Only the verified
     // chain defines the generation, file inventory and expected contents.
     Generation generation{before->project,tip.head,tip.revision,tip.fingerprint,1,1,1};
-    const auto ref = project(generation,tip.pages,tip.relation);
+    auto ref = project(generation,tip.pages,tip.relation);
     auto manifest = source.artifact("manifest.json");
     if (!manifest) return std::unexpected(ReadError::incomplete);
+    const auto current=matches_inventory(ref,*manifest);
+    if (!current) return std::unexpected(current.error());
+    const bool lagging=!*current;
+    if (lagging) {
+        // Only a route-only, same-revision, immediately preceding transaction.
+        // The verified log, never a projected head, determines the candidate.
+        const string_view log=before->log;
+        const auto end=log.substr(0,log.size()-1).rfind('\n');
+        if (end==log.npos || !before->evidence.empty())
+            return std::unexpected(ReadError::inventory_mismatch);
+        const auto prior=replay_chain(log.substr(0,end+1),{});
+        if (prior.revision!=tip.revision || prior.head==tip.head)
+            return std::unexpected(ReadError::inventory_mismatch);
+        Generation previous{before->project,prior.head,prior.revision,prior.fingerprint,1,1,1};
+        ref=project(previous,prior.pages,prior.relation);
+        if (!matches_inventory(ref,*manifest).value_or(false))
+            return std::unexpected(ReadError::inventory_mismatch);
+    }
     bool missing=false;
     Snapshot snapshot{std::move(*manifest),{}};
     for (const auto& entry : ref.entries) {
@@ -273,20 +291,23 @@ std::expected<SceneInspection, ReadError> inspect_scene(SceneSource& source) try
         snapshot.files.push_back({entry.path,std::move(*bytes)});
     }
     if (missing) {
-        if (!only_scene_manifest_absent(ref,generation,snapshot))
+        if (lagging || !only_scene_manifest_absent(ref,generation,snapshot))
             return std::unexpected(ReadError::incomplete);
         auto again=source.scene_manifest();
         if (again || again.error()!=ManifestError::absent) return std::unexpected(ReadError::stale);
     } else {
-        const auto checked = check_scene_snapshot(ref,generation,snapshot);
+        const auto checked = check_scene_snapshot(ref,lagging ? ref.generation : generation,snapshot);
         if (!checked) return std::unexpected(checked.error());
     }
 
+    if (lagging && source.artifact("manifest.json")!=snapshot.ownership_manifest)
+        return std::unexpected(ReadError::stale);
     // Equality with the verified first sample covers all log bytes and
     // evidence, including changes that leave the source revision untouched.
     const auto after = source.observe();
     if (!after) return std::unexpected(ReadError::unverified);
     if (*after != *before) return std::unexpected(ReadError::stale);
+    if (lagging) return StaleManifest{generation.project,generation.head,ref.generation.source_revision};
     if (missing) return MissingManifest{generation.project,generation.head};
     CurrentScene result{std::move(generation),std::move(snapshot),{}};
     for (const auto& page : tip.pages) result.canonical_scenes.push_back(page.scene);
@@ -300,6 +321,7 @@ std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) {
     auto result=inspect_scene(source);
     if (!result) return std::unexpected(result.error());
     if (auto scene=std::get_if<CurrentScene>(&*result)) return std::move(*scene);
+    if (std::holds_alternative<StaleManifest>(*result)) return std::unexpected(ReadError::stale);
     return std::unexpected(ReadError::incomplete);
 }
 }

@@ -111,6 +111,13 @@ string inspect(SceneSource& source,bool status) {
             R"(,"sourceRevision":null,"rebuildRequired":true,"sceneProjection":"missing","staleReasons":["manifest-missing"]})";
         return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
     }
+    if (const auto* stale=std::get_if<StaleManifest>(&*inspection)) {
+        if (!status) return failure;
+        const auto result=R"({"projectId":)"+quote(stale->project)+
+            R"(,"knowledgeHead":)"+quote(stale->head)+R"(,"sourceRevision":)"+quote(stale->source_revision)+
+            R"(,"rebuildRequired":true,"sceneProjection":"stale","staleReasons":["knowledge-head-mismatch"]})";
+        return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
+    }
     const auto current=std::get_if<CurrentScene>(&*inspection);
     if (!current) return failure;
     if (status) {

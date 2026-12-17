@@ -1,0 +1,1 @@
+{"content":[{"type":"text","text":"{\"projectId\":\"demo\",\"knowledgeHead\":\"sha256:c434747c0842a4c277956ad476832655a91db4d399404e5dd6935e41f2adf304\",\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\",\"rebuildRequired\":true,\"sceneProjection\":\"stale\",\"staleReasons\":[\"knowledge-head-mismatch\"]}"}]}

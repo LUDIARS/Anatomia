@@ -44,6 +44,8 @@ enum class ReadError {
 // only on success; reopening paths would lose the integrity guarantee.
 [[nodiscard]] std::expected<void, ReadError> check_scene_snapshot(
     const Reference&, const Generation& current, const Snapshot&);
+// Inventory selection only. The selected snapshot still needs full validation.
+[[nodiscard]] std::expected<bool,ReadError> matches_inventory(const Reference&,const std::string&);
 // Diagnostic only. Never permits a scene read.
 [[nodiscard]] bool only_scene_manifest_absent(const Reference&,const Generation&,const Snapshot&);
 }

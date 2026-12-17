@@ -19,7 +19,8 @@ using namespace anatomia::knowledge;
 struct Fixture final : SceneSource {
     SceneAuthority authority{"demo",full_log,full_ref.generation.head,full_ref.generation.source_revision,{}};
     Snapshot files = full;
-    bool conflict = false;
+    bool conflict = false, republish=false;
+    unsigned inventories=0;
     unsigned observations = 0;
     bool absent=false,returned=false;
     std::expected<std::string,ManifestError> scene_manifest() override {
@@ -30,6 +31,22 @@ struct Fixture final : SceneSource {
 
     bool select(std::string_view name) {
         if (name == "full") return true;
+        if (name.starts_with("lag")) {
+            authority.log+=clear_line;
+            authority.committed_head=clear_ref.generation.head;
+            if (name=="lag") return true;
+            if (name=="lag-absent") absent=true;
+            else if (name=="lag-short") files.files.pop_back();
+            else if (name=="lag-damaged") files.files.back().bytes+="!";
+            else if (name=="lag-inventory") files.ownership_manifest+="!";
+            else if (name=="lag-conflict") conflict=true;
+            else if (name=="lag-republish") republish=true;
+            else if (name=="lag-mixed") files.files.front()=clear_snapshot.files.front();
+            else if (name=="lag-log") authority.log.pop_back();
+            else if (name=="lag-pin") authority.committed_head=full_ref.generation.head;
+            else return false;
+            return true;
+        }
         if (name.starts_with("absent")) {
             absent=true;
             if (name=="absent") return true;
@@ -75,6 +92,7 @@ struct Fixture final : SceneSource {
         return authority;
     }
     std::optional<std::string> artifact(std::string_view path) override {
+        if (path=="manifest.json" && republish && ++inventories==2) return clear_snapshot.ownership_manifest;
         if (path == "manifest.json") return files.ownership_manifest;
         for (const auto& f : files.files) if (f.path == path) return f.bytes;
         return std::nullopt;
@@ -95,6 +113,7 @@ struct SnapshotFixture final : SceneSource {
         if (!S_ISREG(st.st_mode)) return std::unexpected(ManifestError::unavailable);
         return SceneSource::scene_manifest();
     }
+    std::string pinned_head;
     static std::optional<std::string> read(const std::string& path) {
         std::error_code ec;
         if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path,ec))) return {};
@@ -109,7 +128,7 @@ struct SnapshotFixture final : SceneSource {
     std::optional<SceneAuthority> observe() override {
         auto log = read("data/domain-map/demo.knowledge.jsonl");
         if (!log) return {};
-        return SceneAuthority{"demo",std::move(*log),full_ref.generation.head,
+        return SceneAuthority{"demo",std::move(*log),pinned_head,
                               full_ref.generation.source_revision,{}};
     }
     std::optional<std::string> artifact(std::string_view path) override {
@@ -121,8 +140,9 @@ struct SnapshotFixture final : SceneSource {
 
 int main(int argc, char** argv) {
     if (argc == 4 && std::string_view(argv[1]) == "--snapshot" &&
-        argv[2] == full_ref.generation.head && argv[3] == full_ref.generation.source_revision) {
+        (argv[2] == full_ref.generation.head || argv[2] == clear_ref.generation.head) && argv[3] == full_ref.generation.source_revision) {
         SnapshotFixture snapshot;
+        snapshot.pinned_head=argv[2];
         serve_scene_mcp(snapshot,std::cin,std::cout);
         return 0;
     }

@@ -2307,3 +2307,21 @@ data/generated/anatomia/scene-manifest.json だけを退避した場合。
   既存の隔離された静止ディスク試験が対象。観測間に変更後復元されたことの
   検出や本番同期は保証しない。認可・復旧・厳格 verify の証拠に転用しない。
   analyze と verify の境界、3bw の機能数と未接続項目は不変。
+
+### 3by 直前の完全な投影に対する stale 診断
+
+- src/knowledge/scene/reader.ts と application/service.ts に従い、合成 demo
+  の同一ソース版で、経路定義の正規取引が1件進んだ場合だけを扱う。
+  最新ログを末尾まで再生し、独立に固定した head と source revision が
+  一致することが前提。現在の所有台帳と異なる場合に限り、検証済みログの
+  最後の1取引を除いた履歴を再生し、直前の世代の期待値を独立に組み立てる。
+- 先代の所有台帳、scene-manifest、辺、全ページの完全一致、所有台帳の
+  再読一致、正規側の前後観測一致を要求。status には最新の knowledgeHead、
+  投影の sourceRevision、rebuildRequired=true、sceneProjection=stale、
+  staleReasons=["knowledge-head-mismatch"] を返す。診断型はシーンを持たず
+  scenes と read_current_scene は拒否する。3bx の missing は最新世代限定。
+- 2取引以上の遅延、版違い、コード証拠付き履歴、複合理由の stale は未対応。
+  欠損、権限不足、破損、混在、競合、固定値との不一致には応答データを返さない。
+  テスト用 --snapshot は正規保存で確定した2組の値だけを受理する。
+  観測間の変更後復元を検出する本番同期、実データの権限や復旧は未検証。
+  analyze、厳格 verify、認可への転用なし。3bw の機能台帳に件数変更なし。

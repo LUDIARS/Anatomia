@@ -1449,3 +1449,28 @@ done
 部分破損、復元を同じプロセスで検査する。退避と権限変更は試験側で戻し、
 旧 Node の新規サーバーで再読込。ログと投影の原文を比較する。
 本番データ、共有キャッシュ、正式提出は対象外。
+
+### 3by stale の旧 SDK 照合と原状復元
+
+2754de5 に差分を適用。3bx と同じ Linux 非特権環境で、既存 dist と SDK がある
+リポジトリ直下から実行する。作業領域内の空の専用ディレクトリを TMPDIR に
+絶対パスで指定。開始前32 MiB 以上を毎回確認し、関連コードだけを再構築する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+native/knowledge/__tests__/stale-fixture.mjs の --print-stale で旧版応答を
+再採取できる。旧 Node の syncCanonicalScenes で2つの合成保存履歴を作り、
+先頭取引のバイト一致を確認。試験側で先代の完全な投影と後続取引を含む
+正規ログを組み合わせる。同じ一時ディスクで旧 Node と C++ の status を
+照合し、scenes、実際の EACCES、退避、破損、固定 head に対するログの
+巻戻しを拒否。原状復元後に旧 Node で再読し、ログと全投影の原文を比較する。
+
+Node 不在の mcp.sh は同じ1応答を明示 ID と省略の2要求で比較。単独欠測、
+別区画欠落、区画破損、所有台帳破損、正規側競合、台帳再発行、世代混在、
+ログ切断、固定 head 不一致の9条件を拒否する。3bw・3bx、scene_read、
+scene_current も回帰対象。新しい CTest 登録は knowledge.scene_stale_oracle。
+容量節約のため同じ試験を直接起動し、全体の CMake 再構築は行わない。

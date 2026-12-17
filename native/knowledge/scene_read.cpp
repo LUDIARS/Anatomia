@@ -63,15 +63,21 @@ std::expected<std::string, ReadError> ownership_bytes(const Reference& ref) {
 }
 }
 
+std::expected<bool,ReadError> matches_inventory(const Reference& ref,const std::string& bytes) {
+    const auto expected=ownership_bytes(ref);
+    if (!expected) return std::unexpected(expected.error());
+    return bytes==*expected;
+}
+
 static std::expected<void, ReadError> check_inventory(
     const Reference& ref, const Generation& current, const Snapshot& snapshot, bool missing) {
     if (!ref.replay_verified) return std::unexpected(ReadError::unverified);
     if (current.schema != 1 || current.generator != 1 || current.projection != 1)
         return std::unexpected(ReadError::unsupported_schema);
     if (ref.generation != current) return std::unexpected(ReadError::stale);
-    const auto expected = ownership_bytes(ref);
+    const auto expected = matches_inventory(ref,snapshot.ownership_manifest);
     if (!expected) return std::unexpected(expected.error());
-    if (snapshot.ownership_manifest != *expected) return std::unexpected(ReadError::inventory_mismatch);
+    if (!*expected) return std::unexpected(ReadError::inventory_mismatch);
 
     std::map<string_view, string_view> remaining;
     for (const auto& e : ref.entries) remaining.emplace(e.path, e.content_hash);

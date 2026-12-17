@@ -76,3 +76,13 @@ for fixture in absent-damaged absent-page absent-log absent-change absent-confli
   [[ ${rows[1]} == "$failure" ]]
 done
 echo 'missing: exact SDK result explicit + selected, scenes refused, 6 additional faults refused'
+
+read -r stale < "${0%/*}/stale.golden"
+request lag "$status_call" "$status_selected" "$call"
+want='{"jsonrpc":"2.0","id":"r","result":'"$stale"'}'
+[[ ${rows[1]} == "$want" && ${rows[2]} == "$want" && ${rows[3]} == "$failure" ]]
+for fixture in lag-absent lag-short lag-damaged lag-inventory lag-conflict lag-republish lag-mixed lag-log lag-pin; do
+  request "$fixture" "$status_call"
+  [[ ${rows[1]} == "$failure" ]] || { echo "unexpected status $fixture"; exit 1; }
+done
+echo 'stale: exact SDK result explicit + selected, scenes refused, 9 additional faults refused'
