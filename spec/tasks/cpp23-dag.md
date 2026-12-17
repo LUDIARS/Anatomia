@@ -925,3 +925,21 @@ ctest --test-dir "$root/with-node" -V -R '^cache\.verify_target_oracle$'
 ベクトルを除いた 5 件が必須。SDK はキャッシュ内容不変と再読込のスタブ呼出し 0 を検査。
 Node 不在では拒否 23 件と再読込を検査。単体試験で同一パスが二重に登録された場合と
 basename のみの一致も拒否する。
+
+### 3at　宣言型設定に従うファイル選択
+
+3as の隔離構成で合成リポジトリを用意する。旧 Node は実際の参照定義を読み、
+C++ の隔離試験では同じ JSON を golden から復元する。実案件や資格情報は不要。
+
+```sh
+node native/cache/__tests__/membership-fixture.mjs --print > "$root/membership.actual"
+cmp native/cache/__tests__/membership.golden "$root/membership.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_membership$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_membership_oracle$'
+```
+
+5 段階ごとに 3 件の同名変更、未所属、指定外、存在しないパス、パスなしを旧 Node で固定。
+明示指定と環境指定を競合させ、その後、上位の設定を順に外す。SDK では C++ のファイル
+指定順を反転し、応答全文 15 件、意図的拒否 20 件、キャッシュ不変、再読込のスタブ呼出し
+0 を照合。Node 不在では不正設定、シンボリックリンク、前像不一致、複数置換などを含む
+41 件の拒否を検査。20 件はこの 41 件に含む。

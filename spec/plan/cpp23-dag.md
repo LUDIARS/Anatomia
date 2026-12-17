@@ -1389,3 +1389,32 @@ buildDomainCardTexts、src/domains/detect.ts、src/dag/hash.ts。
   一般のパッチ適用も対象外。3aq と 3ar の旧試験モードへのフォールバックはない。
   一般の ontology 解釈、実 project と scope の取得、他ゲートの一般化、完全な分析スナップ
   ショット、並行更新、本番復旧は別工程。
+
+### 3at　解析ファイルの指定と宣言型所属の解決
+
+3as の単一置換と事前条件を維持する。正本は src/core.ts の analyze、
+src/domains/ontology.ts の resolveCommittedOntologyDir と loadOntology、
+src/plugins/loader.ts、src/domains/detect.ts、src/domains/predicate.ts。
+実際の spec/domains/deterministic-cache.domain.json と合成の DomainDef を使う。
+
+- 試験用 MCP の verify-config は起動時に合成 repo 内の相対ファイルを 1〜64 個指定する。
+  scope.paths のうち実ファイルを全て明記する場合だけを扱う。ディレクトリの展開、
+  Git による収集済み集合の確定は呼出側の責任。空、重複、欠落、リンク、範囲外を拒否し、
+  ディレクトリ走査でソースを追加しない。MCP の引数で設定や範囲は変更できない。
+- 明示の --plugin-dir（合成 repo 相対）、ANATOMIA_PLUGIN_DIR（同 repo 内の絶対パス）、
+  spec/domains、spec/data/ontology、.anatomia/domains の順。自動探索では存在しない
+  ディレクトリだけを飛ばし、選んだ 1 か所だけを読む。明示指定や環境指定の失敗時に
+  下位へ移らない。builtins は none。実運用の環境や外部プラグインは対象外。
+- DomainDef は UTF-8 の JSON に限定。name、description、空の presetRules と templateRules、
+  非空の membership が必須。任意の cardTemplate と specRefs は型を確認。最大 64 定義、
+  各 65536 バイト、各 128 フィルタ。重複名、予約名 unassigned、不明なフィールド、
+  実行形式や未対応の規則は拒否。旧版が不正な定義を飛ばす自動探索や同名を上書きする
+  場合にも、候補では一部の定義だけで成功させない。
+- pathPattern は (^|/)dir/[^/]+$ の直下ファイルと ^dir/file[.]cpp$ の完全一致に限定。
+  パスの可変部分は英数字、下線、ハイフンと区切り文字のみ。任意の namePattern は
+  ^echo$ のような小文字の完全一致を扱う。入力の正規表現は実行しない。各フィルタの
+  条件は AND、同じ定義内のフィルタ同士は OR。複数ドメインが一致した場合は全て保持する。
+- 変更対象の所属が一つもない場合も旧 Node は判定し得るが、候補では拒否する。
+  変更ファイルが一意なら、所属数で優先度は付けない。比較には変更前の全非空ドメインの
+  カードを要求し、3ar のキーと版を使用する。設定とファイルの並行変更、一般の正規表現、
+  ポリシー、テンプレート、一般 diff、実プロジェクトへの接続と本番復旧は対象外。

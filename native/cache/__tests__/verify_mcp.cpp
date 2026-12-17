@@ -3,6 +3,9 @@
 #include "../../dag/typescript.hpp"
 #include "../../dag/target.hpp"
 #include "../duplication.hpp"
+#include "../membership.hpp"
+#include <cstdlib>
+#include <set>
 #include <cmath>
 #include <iostream>
 #include <filesystem>
@@ -103,10 +106,112 @@ std::optional<string> scoped_verify(string_view patch) {
     return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");});
 
 }
+namespace fs=std::filesystem;
+enum class Dir { missing, valid, invalid };
+Dir repo_directory(const fs::path& relative) {
+    fs::path path="repo";
+    for (const auto& segment:relative) {
+        path/=segment;
+        std::error_code ec;
+        auto status=fs::symlink_status(path,ec);
+        if (ec==std::errc::no_such_file_or_directory) return Dir::missing;
+        if (ec || !fs::is_directory(status)) return Dir::invalid;
+    }
+    return Dir::valid;
+}
+
+// The fixture disables builtins. A selected directory
+// is authoritative even when it contains no usable definitions.
+std::optional<std::vector<cache::Membership>> definitions(const std::optional<string>& plugin) {
+    std::vector<string> locations{"spec/domains","spec/data/ontology",".anatomia/domains"};
+    if (plugin) {
+        if (!cache::safe_relative(*plugin)) return {};
+        locations={*plugin};
+    }
+    for (const auto& relative:locations) {
+        const auto status=repo_directory(relative);
+        if (status==Dir::missing) continue;
+        if (status!=Dir::valid) return {};
+        std::vector<cache::Membership> result;
+        std::set<string> seen;
+        for (const auto& entry:fs::directory_iterator(fs::path("repo")/relative)) {
+            if (entry.path().extension()!=".json" || entry.path().filename()=="builtins.json" ||
+                result.size()>=64) return {};
+            auto bytes=read_regular(entry.path().string());
+            if (!bytes) return {};
+            auto def=cache::parse_membership(*bytes);
+            if (!def || !seen.insert(def->domain).second) return {};
+            result.push_back(std::move(*def));
+        }
+        return result;
+    }
+    return {};
+}
+
+std::optional<string> configured_verify(string_view patch, const std::optional<string>& plugin,
+                                         const std::vector<string>& paths) {
+    if (paths.empty() || paths.size()>64 || !directory("repo") || !directory("cache")) return {};
+    const auto defs=definitions(plugin);
+    if (!defs || defs->empty()) return {};
+    std::set<string> seen;
+    std::vector<dag::ScopedSource> scope;
+    std::vector<dag::SourceAnchor> base;
+    for (const auto& path:paths) {
+        if (!cache::safe_relative(path) || !path.ends_with(".cpp") ||
+            !seen.insert(path).second || repo_directory(fs::path(path).parent_path())!=Dir::valid) return {};
+        auto bytes=read_regular("repo/"+path);
+        if (!bytes || !bytes->ends_with('\n')) return {};
+        auto fn=snippet(string_view(*bytes).substr(0,bytes->size()-1),path);
+        if (!fn) return {};
+        base.push_back(std::move(*fn));
+        scope.push_back({path,std::move(*bytes)});
+    }
+    const auto target=dag::resolve_replacement(scope,patch);
+    if (!target) return {};
+    const auto index=target->index;
+    auto fn=snippet(target->postimage,paths[index]);
+    if (!fn || fn->normalized.name!=base[index].normalized.name ||
+        fn->anchors.id==base[index].anchors.id) return {};
+    const auto root=fs::absolute("repo").generic_string();
+    bool assigned=false;
+    std::vector<cache::CardQuery> cards;
+    for (const auto& def:*defs) {
+        cache::CardQuery card{def.domain,{},"stub"};
+        for (std::size_t i=0;i<paths.size();++i) {
+            if (!def.owns(paths[i],root+"/"+paths[i],base[i].normalized.name)) continue;
+            card.anchors.push_back(base[i].anchors.id);
+            if (i==index) assigned=true;
+        }
+        if (!card.anchors.empty()) cards.push_back(std::move(card));
+    }
+    if (!assigned) return {};
+    return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");});
+}
 }
 
 int main(int argc, char** argv) {
-    if (argc!=3 || string_view(argv[1])!="--fixture") return 2;
+    if (argc<3 || string_view(argv[1])!="--fixture") return 2;
+    if (string_view(argv[2])=="verify-config") {
+        std::optional<string> plugin;
+        int first=3;
+        if (argc>=5 && string_view(argv[3])=="--plugin-dir") {
+            plugin=argv[4];
+            first=5;
+        } else if (const char* env=std::getenv("ANATOMIA_PLUGIN_DIR"); env && *env) {
+            // Absolute operator paths are confined to the synthetic repository.
+            // A mismatch remains an invalid override, never auto-discovery.
+            std::error_code ec;
+            const string root=fs::absolute("repo",ec).generic_string()+"/";
+            plugin=(!ec && string_view(env).starts_with(root)) ? string(env+root.size()) : string{};
+        }
+        const std::vector<string> paths(argv+first,argv+argc);
+        knowledge::serve_verify_mcp([&](string_view patch) -> std::optional<string> {
+            try {return configured_verify(patch,plugin,paths);}
+            catch (const fs::filesystem_error&) {return {};}
+        },std::cin,std::cout);
+        return 0;
+    }
+    if (argc!=3) return 2;
     if (string_view(argv[2])=="verify-target") {
         knowledge::serve_verify_mcp(scoped_verify,std::cin,std::cout);
         return 0;
