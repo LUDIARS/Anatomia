@@ -1,0 +1,106 @@
+// Test-only model. No filesystem, projection, registry or runtime adapter.
+#include "../scene_read.hpp"
+#include <array>
+#include <cstdio>
+#include <span>
+#include <string_view>
+
+namespace {
+using anatomia::knowledge::Generation;
+using std::string_view;
+
+struct FileVersion {
+    string_view key, content;
+    bool operator==(const FileVersion&) const = default;
+};
+
+// The producer of this trusted reference must know the complete scope.
+// A projection cannot supply it. All views are immutable during a check.
+struct ProjectReference {
+    Generation generation;
+    std::span<const FileVersion> inventory;
+};
+
+struct ObservedFile {
+    FileVersion version;
+    string_view source_revision; // capture generation, not last edit
+};
+
+struct Capture {
+    Generation opening, closing;
+    std::span<const ObservedFile> files;
+};
+
+enum class Result { match, incomplete, generation, inventory, version };
+
+Result check(const ProjectReference& ref, const Capture& observed) {
+    const auto& g=ref.generation;
+    if (g.project.empty() || g.head.empty() || g.source_revision.empty() ||
+        g.definition_fingerprint.empty() || !g.schema || !g.generator || !g.projection ||
+        ref.inventory.empty()) return Result::incomplete;
+    if (observed.opening!=g || observed.closing!=g) return Result::generation;
+    if (observed.files.size()!=ref.inventory.size()) return Result::inventory;
+    string_view previous;
+    for (std::size_t i=0;i<ref.inventory.size();++i) {
+        const auto& expected=ref.inventory[i];
+        const auto& actual=observed.files[i];
+        if (expected.key<=previous || expected.content.empty()) return Result::incomplete;
+        if (actual.version.key!=expected.key) return Result::inventory;
+        if (actual.source_revision!=g.source_revision) return Result::generation;
+        if (actual.version!=expected) return Result::version;
+        previous=expected.key;
+    }
+    return Result::match;
+}
+}
+
+int main() {
+    // Same three normalized keys as the pair fixture. Only page and panel
+    // have direct entries. The check receives no display selection.
+    const Generation g{"demo","head-2","rev-2","definition-2",1,1,1};
+    const std::array<FileVersion,3> inventory{{
+        {"ui/actions.ts","actions-v2"}, {"ui/page.ts","page-v1"}, {"ui/panel.ts","panel-v1"}}};
+    const ProjectReference ref{g,inventory};
+    const std::array<ObservedFile,3> current{{
+        {{"ui/actions.ts","actions-v2"},"rev-2"},
+        {{"ui/page.ts","page-v1"},"rev-2"},
+        {{"ui/panel.ts","panel-v1"},"rev-2"}}};
+    auto files=current;
+    Capture snapshot{g,g,files};
+    int passed=0, failed=0;
+    auto expect=[&](const char* label,Result result,const ProjectReference& reference,const Capture& input) {
+        const bool ok=check(reference,input)==result;
+        std::printf("%s %s\n",ok?"PASS":"FAIL",label);
+        if (ok) ++passed; else ++failed;
+    };
+    expect("same generation accepted",Result::match,ref,snapshot);
+    files[0].version.content="actions-v1";
+    expect("non-entry content changed under same revision rejected",Result::version,ref,snapshot);
+    files=current;
+    files[0].source_revision="rev-1";
+    expect("non-entry older generation with equal content rejected",Result::generation,ref,snapshot);
+    files=current;
+    expect("display-only subset rejected",Result::inventory,ref,{g,g,snapshot.files.subspan(1)});
+    auto extra=inventory;
+    extra[0].key="ui/other.ts";
+    expect("same count substitution rejected",Result::inventory,{g,extra},snapshot);
+    files[1]=files[0];
+    expect("duplicate observation rejected",Result::inventory,ref,snapshot);
+    auto repeated=inventory;
+    repeated[1]=repeated[0];
+    expect("duplicates in both lists rejected",Result::incomplete,{g,repeated},snapshot);
+    files=current;
+    expect("no inventory rejected",Result::incomplete,{g,{}},{g,g,{}});
+    snapshot.opening.project="other";
+    expect("wrong project rejected",Result::generation,ref,snapshot);
+    snapshot.opening=g;
+    snapshot.closing.head="head-3";
+    expect("head changed during capture rejected",Result::generation,ref,snapshot);
+    snapshot.closing=g;
+    ++snapshot.closing.projection;
+    expect("projection schema changed rejected",Result::generation,ref,snapshot);
+    snapshot.closing=g;
+    expect("restored complete capture accepted",Result::match,ref,snapshot);
+    std::printf("%d passed, %d failed\n",passed,failed);
+    return failed!=0;
+}

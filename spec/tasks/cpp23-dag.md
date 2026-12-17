@@ -1676,3 +1676,16 @@ bash export.sh "$TMPDIR/golden" で合成入力を準備し、bash run.sh normal
 "$TMPDIR/golden" "$TMPDIR/golden/lines-cli" を実行。address、undefined も
 同様に逐次実行する。各開始時の空き条件は24 MiB。今回の実行では3ciの
 既存5種の原本を読み取り、新しい lines-cli だけを別の専用領域に用意した。
+
+### 3ck インメモリの全件照合
+
+native/knowledge/__tests__/project_revision_contract.cpp を独立にコンパイルする。
+表示対象は ui/page.ts と ui/panel.ts。全件一覧には ui/actions.ts も含める。
+全件一致と復元後は受理。非表示の内容版のみ変更、同内容で取得版のみ変更、
+表示分だけの短縮、同数のキー置換、観測側の重複、両側の重複、空一覧、
+別プロジェクト、途中の head 変更、投影スキーマ変更を拒否する。計12件。
+
+508eaa4 に同梱差分を適用し、リポジトリ直下で TMPDIR に専用の空ディレクトリの
+絶対パスを指定して bash run.sh を実行する。通常、ASan、UBSan の各実行で
+失敗0を要求する。入力はすべてプログラム内の合成値。製品ターゲット、CMake、
+CLI、MCP に接続しない。実ファイル取得、同時更新と実配線の試験は対象外。
