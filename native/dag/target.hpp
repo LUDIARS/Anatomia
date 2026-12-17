@@ -28,6 +28,10 @@ struct CheckedHunks {
 [[nodiscard]] std::expected<CheckedHunks,TargetError>
 resolve_hunks(std::span<const ScopedSource> scope, std::string_view patch);
 
+// All sections must name distinct, unambiguous entries in the same scope.
+[[nodiscard]] std::expected<std::vector<CheckedHunks>,TargetError>
+resolve_change(std::span<const ScopedSource> scope, std::string_view patch);
+
 [[nodiscard]] std::expected<Replacement,TargetError>
 resolve_replacement(std::span<const ScopedSource> scope, std::string_view patch);
 }

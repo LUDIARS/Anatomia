@@ -141,6 +141,24 @@ resolve_hunks(std::span<const ScopedSource> scope, string_view patch) {
     return result;
 }
 
+std::expected<std::vector<CheckedHunks>,TargetError>
+resolve_change(std::span<const ScopedSource> scope,string_view patch) {
+    if (patch.empty() || patch.size()>4096) return std::unexpected(TargetError::unsupported);
+    std::vector<CheckedHunks> result;
+    while (!patch.empty()) {
+        if (result.size()==3) return std::unexpected(TargetError::unsupported);
+        const auto next=patch.find("\ndiff --git ");
+        const auto length=next==patch.npos ? patch.size() : next+1;
+        auto section=resolve_hunks(scope,patch.substr(0,length));
+        if (!section) return std::unexpected(section.error());
+        for (const auto& prior:result)
+            if (section->index==prior.index) return std::unexpected(TargetError::ambiguous);
+        result.push_back(std::move(*section));
+        patch.remove_prefix(length);
+    }
+    return result;
+}
+
 std::expected<Replacement,TargetError>
 resolve_replacement(std::span<const ScopedSource> scope,string_view patch) {
     auto result=resolve_hunks(scope,patch);

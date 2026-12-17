@@ -50,6 +50,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/delta.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_mixed COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/mixed.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_multi COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/multi.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
@@ -118,6 +120,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/hunks-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture> delta)
     add_test(NAME cache.verify_mixed_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/hunks-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture> mixed)
+    add_test(NAME cache.verify_multi_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/multi-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
