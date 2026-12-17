@@ -193,6 +193,30 @@ void validate_jsx(TSNode n, std::string_view source) {
     }
 }
 
+// Tree-sitter can put a lexical or function declaration directly after
+// if (...) or else. Require a block for declarations and inspect both arms,
+// including branches that would be unreachable at run time.
+void validate_if(TSNode node) {
+    const auto arm = [](TSNode statement) {
+        const auto type = kind(statement);
+        if (type != "statement_block" && type != "return_statement" &&
+            type != "expression_statement" && type != "if_statement")
+            throw SourceError::unsupported;
+    };
+    if (kind(field(node, "condition")) != "parenthesized_expression")
+        throw SourceError::unsupported;
+    arm(field(node, "consequence"));
+    const auto alternative = field(node, "alternative");
+    if (ts_node_is_null(alternative)) return;
+    if (kind(alternative) != "else_clause") throw SourceError::unsupported;
+    unsigned count = 0;
+    children(alternative, [&](TSNode child) {
+        arm(child);
+        ++count;
+    });
+    if (count != 1) throw SourceError::unsupported;
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -324,6 +348,7 @@ class Function {
             "property_identifier", "private_property_identifier", "accessibility_modifier", "override_modifier"};
         static const std::set<std::string_view> body{
             "statement_block", "return_statement", "lexical_declaration", "variable_declarator",
+            "if_statement", "else_clause",
             "identifier", "binary_expression", "parenthesized_expression", "unary_expression",
             "true", "false", "null", "number", "this", "member_expression",
             "property_identifier", "expression_statement", "assignment_expression",
@@ -377,6 +402,7 @@ class Function {
         } else if (!type_node(type) && !(signature ? header : body).contains(type) &&
                    !checked_compound(n, compound))
             throw SourceError::unsupported;
+        if (type == "if_statement") validate_if(n);
         if (type.starts_with("jsx_")) validate_jsx(n, source);
         if (!signature && type == "type_identifier") return "(sym " + text(n, source) + ")";
         if (type == "accessibility_modifier" && kind(ts_node_parent(n)) != "method_definition")

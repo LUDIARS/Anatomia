@@ -525,3 +525,19 @@ compounds で以前拒否していた 3 例は原文と旧 ID の一致を確認
 関数とクラスの 128、512 重の括弧 4 例を加え、正常ファイルと混在させて --tree、
 --files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
 TSX 無効時は受理 31 例と拒否 30 例、深さ 4 例を検査する。
+
+## 3x の再現
+
+3m と同じ構成で旧 Node 実測値を比較する。Node 不在では dag.branches を実行する。
+
+```sh
+node native/dag/__tests__/imports.mjs --branches --print > "$root/branches.actual"
+diff -u native/dag/__tests__/branches.golden "$root/branches.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(branches|nested)(_oracle)?$'
+```
+
+受理 30 例・35 定義の UTF-16 位置、UTF-8 署名原文、正規化署名と本文、
+構造ハッシュ、Anchor、File、Repo を比較する。旧 find 5 検索と以前の拒否例
+nested.data の statements.ts の原文・旧 ID も確認する。拒否 21 例と 128、512 重の
+if 文を正常なファイルと混在させ、--tree、--files、--bases、--resolve-method で
+終了値 1 と空の標準出力を確認する。TSX 無効時は受理 29 例、拒否 20 例と深さ 2 例。

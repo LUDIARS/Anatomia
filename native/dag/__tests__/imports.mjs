@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests','compounds','constraints'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds','constraints','branches'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -89,7 +89,18 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns === 'compounds' || patterns === 'constraints') {
+if (patterns === 'branches') {
+  for (const key of ['crlf','comments','rename','number'])
+    assert.deepEqual(results.get(key),results.get('base'),key);
+  assert.deepEqual(results.get('locals'),results.get('localRename'));
+  assert.notDeepEqual(rawSignatures.get('rename'),rawSignatures.get('base'));
+  const variants = ['base','reverse','operator','braces','alternative','blocks','chain','nested',
+                    'nearest','nearestBlock','double','true','false','empty','assign','logic'];
+  for (const i of [0,1,2])
+    assert.equal(new Set(variants.map(key => JSON.stringify(results.get(key)[i]))).size,variants.length);
+  assert.equal(results.get('callback')[0].length,2);
+  assert.equal(results.get('sameName')[0].length,3);
+} else if (patterns === 'compounds' || patterns === 'constraints') {
   const variants = new Set(results.keys());
   if (patterns === 'constraints') {
     // Class constraints are not part of the extracted method signature.

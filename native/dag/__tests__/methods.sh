@@ -18,6 +18,10 @@ else
 fi
 while IFS='|' read -r policy path code; do
   if [[ $path == */* ]]; then mkdir -p "$(dirname "$path")"; fi
+  if [[ $suite == nested && $path == statements.ts ]]; then
+    grep -Fxq "nested_statements|$path|$code" "$tests/branches.data"
+    continue
+  fi
   if [[ $suite == heritage && $path == constraint.ts ]]; then
     grep -Fxq "heritage_constraint|$path|$code" "$tests/constraints.data"
     continue

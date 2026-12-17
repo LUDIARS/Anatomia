@@ -16,6 +16,13 @@ if [[ $suite == objects ]]; then
     printf 'reject|depth-%s.ts|function bad(%s){return x;}\n' "$depth" "$pattern" >>"$temp/cases"
   done
 fi
+if [[ $suite == branches ]]; then
+  for depth in 128 512; do
+    branch='return x;'
+    for ((i=0; i<depth; i++)); do branch="if(x)$branch"; done
+    printf 'reject|depth-%s.ts|function bad(x){%s}\n' "$depth" "$branch" >>"$temp/cases"
+  done
+fi
 if [[ $suite == constraints ]]; then
   for depth in 128 512; do
     bound='A | B'
@@ -92,7 +99,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
