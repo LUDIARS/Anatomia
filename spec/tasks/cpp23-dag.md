@@ -18,7 +18,8 @@
 - [x] 3l. TypeScript の継承とジェネリックの限定対応、親メソッドの候補順を照合する。
 - [x] 3m. 固定済み TSX 文法で .tsx と .jsx の限定抽出、正規化と集約を照合する。
 - [x] 3n. 静的 import 宣言の受理範囲と定義・Anchor・File・Repo への影響を照合する。
-- [ ] 3o. 文字列、複合型、引数、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
+- [x] 3o. TSX の直接の文字列属性を同一パスで比較し、定義・正規化・Anchor・集約を照合する。
+- [ ] 3p. 文字参照、文字列式、複合型、引数、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -364,3 +365,21 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(imports|tsx)(_oracle)?$'
   拒否 18 例には正常な別ファイルを加え、両入口と --bases、--resolve-method の
   全てで終了値 1、標準出力なしを検査する。3m の残り 11 拒否も継続する。
   TSX 無効時は .ts の受理 18 例と拒否 16 例だけを実行する。
+
+## 3o の再現
+
+3m と同じ TSX 有効構成で、3n の一例ごとの比較手順を再利用する。
+
+```sh
+node native/dag/__tests__/imports.mjs --attributes --print > "$root/attributes.actual"
+diff -u native/dag/__tests__/attributes.golden "$root/attributes.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(attributes|imports|tsx)(_oracle)?$'
+```
+
+- dag.attributes_oracle は旧 Node の抽出、署名、正規化、出現位置、Anchor と
+  File／Repo を照合し、旧 CLI find の bad、title、View、&lt;anonymous&gt; を確認する。
+  3m の attr.tsx は旧 tsx.golden に記録された ID とも比較する。
+- dag.attributes は Node 不在で 19 例・計 19 定義を --tree と --files で照合する。
+  未対応 12 例は正常な別ファイルと合わせ、両入口と --bases、--resolve-method の
+  全てで終了値 1、標準出力なしを確認する。3m の残り 10 拒否と 3n の回帰も続ける。
+  TSX 無効時は追加の 2 試験を登録しない。

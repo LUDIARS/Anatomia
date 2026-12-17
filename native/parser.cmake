@@ -79,6 +79,9 @@ if(ANATOMIA_TYPESCRIPT)
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> ${ANATOMIA_TSX})
       if(ANATOMIA_TSX)
+        add_test(NAME dag.attributes COMMAND /bin/bash
+          "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
+          $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> ON attributes)
         add_test(NAME dag.tsx COMMAND /bin/bash
           "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/methods.sh"
           $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> tsx)

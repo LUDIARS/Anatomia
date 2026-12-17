@@ -19,7 +19,7 @@ ok|sub/a.tsx|function Badge(){return <span>demo</span>;}
 reject|mismatch.tsx|function bad(){return <div></span>;}
 reject|broken.tsx|function bad(){return <div>;}
 reject|spread.tsx|function bad(x:Props){return <Panel {...x}/>;}
-reject|attr.tsx|function bad(){return <p title="demo"/>;}
+attributes|attr.tsx|function bad(){return <p title="demo"/>;}
 reject|ns.tsx|function bad(){return <svg:path/>;}
 imports|import.tsx|import X from "x"; function bad(){return <X/>;}
 reject|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}

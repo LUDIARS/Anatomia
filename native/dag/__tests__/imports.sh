@@ -2,6 +2,7 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin
 tests=$(dirname "$0")
+suite=${4:-imports}
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/root"
@@ -22,7 +23,7 @@ while IFS='|' read -r key path code; do
     rm a.ts
     echo "rejected $path"
   else
-    awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/imports.golden" >"$temp/expected"
+    awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     PATH=/nonexistent "$2" "$path" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
@@ -33,4 +34,4 @@ while IFS='|' read -r key path code; do
     echo "matched $key"
   fi
   rm "$path"
-done <"$tests/imports.data"
+done <"$tests/$suite.data"

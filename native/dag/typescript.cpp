@@ -218,7 +218,18 @@ class Function {
             "jsx_element", "jsx_opening_element", "jsx_closing_element", "jsx_self_closing_element",
             "jsx_text", "jsx_expression", "jsx_attribute"};
         const auto type = kind(n);
-        if (!type_node(type) && !(signature ? header : body).contains(type))
+        // Node keeps the quote tokens and the fragment node, but drops its
+        // spelling. Only direct JSX attributes can introduce these strings.
+        if (!signature && type == "string" && kind(ts_node_parent(n)) == "jsx_attribute") {
+            const auto count = ts_node_child_count(n);
+            if (count != 2 && count != 3) throw SourceError::unsupported;
+            const auto quote = kind(ts_node_child(n, 0));
+            if ((quote != "'" && quote != "\"") || kind(ts_node_child(n, count - 1)) != quote ||
+                (count == 3 && kind(ts_node_child(n, 1)) != "string_fragment"))
+                throw SourceError::unsupported;
+        } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
+            return "(string_fragment)";
+        } else if (!type_node(type) && !(signature ? header : body).contains(type))
             throw SourceError::unsupported;
         if (type.starts_with("jsx_")) validate_jsx(n, source);
         if (!signature && type == "type_identifier") return "(sym " + text(n, source) + ")";
