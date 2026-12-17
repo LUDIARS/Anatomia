@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -100,8 +101,22 @@ try {
       const native=client();
       calls=0;
       try {
-        await native.connect(new StdioClientTransport({command:process.argv[2],cwd:root,
-          args:['--fixture','verify-config',...paths.slice().reverse()],env:{PATH:'/nonexistent'}}));
+        const isolated=process.argv[3]==='--isolated-git';
+        let args=['--fixture','verify-config',...paths.slice().reverse()];
+        if(isolated){
+          git('add','--','spec/domains/cache.json');
+          const digest=()=>createHash('sha256').update(readFileSync(join(repo,'.git/index'))).digest('hex');
+          const index=digest();
+          const pins=git('ls-files','--stage','-z').split('\0').filter(Boolean).map(line=>{
+            const m=/^100644 ([a-f0-9]{40}) 0\t(.+)$/.exec(line);
+            assert(m);
+            return m[1]+':'+m[2];
+          });
+          assert.equal(index,digest());
+          args=['--isolated-git',index,'stub','embed',...pins];
+        }
+        await native.connect(new StdioClientTransport({command:process.argv[2],cwd:root,args,env:{PATH:'/nonexistent'}}));
+        if(isolated) assert.equal(native.getServerVersion().name,'anatomia-isolated-git');
         for(const [i,d] of examples.entries()){
           assert.deepEqual(await call(native,d),results[i]);
           assert.deepEqual(await call(oracle,d),results[i]);

@@ -1,0 +1,151 @@
+"""Synthetic Git index, fixed old Node responses, no production configuration."""
+import hashlib, json, os, subprocess, sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import contextmanager
+
+binary,probe=map(lambda p: str(Path(p).resolve()),sys.argv[1:])
+data=(Path(__file__).resolve().parents[2]/'cache/__tests__/git.golden').read_text().splitlines()
+patches=[json.loads(s) for s in data[10:19]+data[28:49]]
+results=[json.loads(s) for s in data[19:28]]
+error={'isError':True,'content':[{'type':'text','text':'Cached verification unavailable'}]}
+env={'PATH':'/nonexistent','ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1','UBSAN_OPTIONS':'halt_on_error=1'}
+
+def git(*args):
+    return subprocess.check_output(['git',*args],cwd=repo,env={'HOME':str(root),'PATH':os.environ['PATH'],
+        'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'})
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def send(p,method,params,i=None):
+    obj={'jsonrpc':'2.0','method':method,'params':params}
+    if i is not None: obj['id']=i
+    p.stdin.write(json.dumps(obj,separators=(',',':'))+'\n')
+    p.stdin.flush()
+    if i is not None:
+        reply=json.loads(p.stdout.readline())
+        assert reply['id']==i
+        return reply['result']
+
+def verify(p,i):
+    return send(p,'tools/call',{'name':'anatomia.verify','arguments':{'diff':patches[i]}},2)
+
+@contextmanager
+def session(exe=binary,opts=None):
+    p=subprocess.Popen([exe,*(args if opts is None else opts)],cwd=root,env=env,
+        stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    try:
+        hello=send(p,'initialize',{'protocolVersion':'2025-11-25','capabilities':{},
+            'clientInfo':{'name':'probe','version':'1'}},1)
+        assert hello['serverInfo']['name']=='anatomia-isolated-git'
+        send(p,'notifications/initialized',{})
+        assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==['anatomia.verify']
+        yield p
+    finally:
+        p.stdin.close()
+        status=p.wait(timeout=10)
+        err=p.stderr.read()
+        assert status==0 and not p.stdout.read() and err==('injected\n' if exe==probe else ''),(status,err)
+
+denied=0
+def refuse(opts):
+    global denied
+    r=subprocess.run([binary,*opts],cwd=root,env=env,input=b'',capture_output=True,timeout=10)
+    assert r.returncode==2 and not r.stdout and r.stderr in (b'',b'Isolated Git snapshot unavailable\n'),r
+    denied+=1
+
+with TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    repo=root/'repo'
+    cache=root/'cache'
+    cache.mkdir()
+    src=repo/'src/cache'
+    src.mkdir(parents=True)
+    domain=repo/'spec/domains/cache.json'
+    domain.parent.mkdir(parents=True)
+    domain.write_text(data[0])
+    for name,body in zip('abc',[data[1:4],data[4:8],data[8:10]]):
+        (src/(name+'.cpp')).write_text('\n'.join(body)+'\n')
+    for r in data[49:]:
+        name,body=r.split(' ',1)
+        (cache/name).write_text(body)
+    git('init','-q','--object-format=sha1')
+    git('add','--','src','spec')
+    index=repo/'.git/index'
+    digest=sha(index)
+    pins=[]
+    for item in git('ls-files','--stage','-z').decode().split('\0')[:-1]:
+        mode,oid,path=item.split(' ',2)
+        assert mode=='100644' and path.startswith('0\t')
+        pins.append(oid+':'+path[2:])
+    assert sha(index)==digest
+    args=['--isolated-git',digest,'stub','embed',*pins]
+    originals={p:sha(p) for p in [index,domain,*src.iterdir(),*cache.iterdir()]}
+    with session() as p:
+        for i,expected in enumerate(results): assert verify(p,i)==expected
+        for i in range(9,len(patches)): assert verify(p,i)==error
+        assert verify(p,8)==results[8]
+    assert all(sha(p)==expected for p,expected in originals.items())
+    print('9 exact verdicts, 21 rejected, 1 reread, inputs unchanged')
+    refuse([])
+    refuse(['--fixture','verify-config'])
+    refuse([args[0],'0'*64,*args[2:]])
+    refuse(args+[pins[-1]])
+    refuse(args[:-1])
+    refuse([*args[:-1],'0'*40+pins[-1][40:]])
+    for path in ['../outside.cpp','/tmp/other.cpp','src/../outside.cpp','src//cache/a.cpp',
+                 'src/.git/index.cpp','src/cache/a.ts']:
+        refuse([*args[:-1],pins[-1][:41]+path])
+    lock=repo/'.git/index.lock'
+    lock.touch()
+    refuse(args)
+    lock.unlink()
+    for path in [src,src/'a.cpp',domain,index,cache,next(cache.iterdir())]:
+        saved=root/'held'
+        path.rename(saved)
+        path.symlink_to(saved)
+        refuse(args)
+        path.unlink()
+        saved.rename(path)
+    alias=root/'alias'
+    os.link(src/'a.cpp',alias)
+    refuse(args)
+    alias.unlink()
+    saved=root/'held'
+    victim=src/'c.cpp'
+    victim.rename(saved)
+    os.mkfifo(victim)
+    refuse(args)
+    victim.unlink()
+    saved.rename(victim)
+    print(denied,'startup refusals')
+    for i in (2,3):
+        opts=args.copy()
+        opts[i]='other'
+        with session(opts=opts) as p: assert verify(p,0)==error
+    for file in [victim,domain,index,next(cache.iterdir())]:
+        before=file.read_bytes()
+        with session() as p:
+            assert verify(p,0)==results[0]
+            file.write_bytes(before+b' ')
+            assert verify(p,0)==error
+            file.write_bytes(before)
+            assert verify(p,0)==error
+    with session() as p:
+        victim.write_bytes(victim.read_bytes()+b' ')
+        refuse(args)
+        victim.write_bytes(victim.read_bytes()[:-1])
+        assert verify(p,0)==error
+    with session() as p:
+        victim.rename(saved)
+        victim.symlink_to(saved)
+        assert verify(p,8)==error
+        victim.unlink()
+        saved.rename(victim)
+    with session(probe) as p:
+        assert verify(p,8)==error
+        assert verify(p,0)==error
+    with session() as p: assert verify(p,8)==results[8]
+    assert all(sha(p)==expected for p,expected in originals.items())
+    print('2 model misses, 6 live drift scenarios, 1 separate mid-verdict probe, restart OK')

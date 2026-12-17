@@ -37,6 +37,10 @@ bool parse_range(string_view range,std::size_t& start,std::size_t& count) {
 }
 }
 
+bool staged_blob(string_view bytes,string_view id) {
+    return id.size()==40 && blob_matches(bytes,id);
+}
+
 std::expected<CheckedHunks,TargetError>
 resolve_hunks(std::span<const ScopedSource> scope, string_view patch, DiffFormat format) {
     constexpr auto unsupported=std::unexpected(TargetError::unsupported);

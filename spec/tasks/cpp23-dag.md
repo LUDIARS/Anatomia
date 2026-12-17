@@ -1051,3 +1051,23 @@ Node 不在の試験は旧新の位置差、重複、上限超過、前像・文
 - BUILD_TESTING、ANATOMIA_TYPESCRIPT、ANATOMIA_TSX を OFF とし、
   anatomia_git_verify を別の C++23 プログラムから直接呼ぶ。正常応答全文と、
   不正・未対応 21 件でキャッシュ読取回数が 0 であることを独立に確認する。
+
+### 3bb 隔離 MCP の再現
+
+Linux、既存の固定文法、CMake、GNU リンカ、Python、旧 Node の dist と SDK を使用。
+リポジトリ直下から各構成を別の一時ビルドで実行する。
+
+```sh
+for mode in normal address undefined; do
+  bash native/mcp/__tests__/run.sh "$ANATOMIA_TS_ROOT" "$mode"
+done
+```
+
+- SDK の既存 git.golden を再生成して照合。合成 Git index の前後でダイジェストを
+  比較し、git ls-files --stage -z の結果を起動引数に使う。C++ の PATH は
+  /nonexistent。旧 Node と 9 応答を全文照合し、未対応 21 件ではエラーだけを返す。
+- isolated.py は別の合成 repo から起動し、初期化、tools/list、再読込、入力不変、
+  起動拒否 21 件、モデル違い 2 件、起動後の変更 6 ケース、再起動後の復旧を検査。
+- during.cpp は別の検査用プログラムだけにリンクし、実判定計算後の最終 poll
+  直前に監視下のファイルを一時作成して削除する。注入の実行、判定全体の破棄、
+  同じセッションの再利用拒否を検証。通常の実行ファイルに故障注入機能はない。

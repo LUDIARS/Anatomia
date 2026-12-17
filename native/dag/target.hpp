@@ -5,6 +5,8 @@ namespace anatomia::dag {
 // A complete, trusted analysis scope. Paths are repo-relative. No filesystem
 // lookup or unscoped fallback is permitted when matching a submitted patch.
 struct ScopedSource { std::string path, bytes; };
+// Match a complete staged SHA-1 ID provided by the isolated launcher.
+[[nodiscard]] bool staged_blob(std::string_view bytes,std::string_view id);
 struct Replacement {
     std::size_t index;
     std::string postimage;

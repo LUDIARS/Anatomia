@@ -127,7 +127,7 @@ string error(const string& id, int code, string_view message) {
 }
 
 enum class State { initial, negotiated, ready };
-string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify) {
+string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify, bool isolated_git) {
     Parser parser{line};
     const auto request = parser.parse();
     expect(parser.rest.find_first_not_of(" \r\t") == string_view::npos);
@@ -158,6 +158,8 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             info->token_of("version").empty() || info->get("name")->kind != Value::text ||
             info->get("version")->kind != Value::text) return error(key,-32602,"Unsupported initialization");
         state = State::negotiated;
+        if (isolated_git)
+            return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-isolated-git","version":"0.1.0"}})");
         return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-scene-fixture","version":"0.1.0"}})");
     }
     if (state != State::ready) return error(key,-32002,"Not initialized");
@@ -196,7 +198,7 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
 }
 
 
-void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, std::ostream& out) {
+void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, std::ostream& out, bool isolated_git) {
     State state = State::initial;
     string line;
     char c;
@@ -210,7 +212,7 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
             continue;
         }
         try {
-            auto response = dispatch(line,state,source,verify);
+            auto response = dispatch(line,state,source,verify,isolated_git);
             if (!response.empty()) out << response << std::endl;
         } catch (Invalid) {
             out << error("null",-32700,"Invalid or unsupported JSON") << std::endl;
@@ -221,10 +223,10 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
 }
 
 void serve_scene_mcp(SceneSource& source, std::istream& in, std::ostream& out) {
-    serve(&source,{},in,out);
+    serve(&source,{},in,out,false);
 }
 
-void serve_verify_mcp(const CachedVerify& verify, std::istream& in, std::ostream& out) {
-    if (verify) serve(nullptr,verify,in,out);
+void serve_verify_mcp(const CachedVerify& verify, std::istream& in, std::ostream& out, bool isolated_git) {
+    if (verify) serve(nullptr,verify,in,out,isolated_git);
 }
 }

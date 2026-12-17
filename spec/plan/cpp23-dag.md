@@ -1593,3 +1593,40 @@ mergeVerdicts、src/dag/extract.ts の extractSignature、src/supply/gates/dupli
   扱う。既存契約では部分ハンクの完全な関数への拡張、最新スナップショットの
   同期、一般のルール・リンク・兄弟サンプルの完全性をこの入口で確定できない。
   本番 MCP の接続、プロバイダ呼出し、キャッシュ作成や復旧は別の判定とする。
+
+### 3bb 試験機能を外した隔離 MCP verify
+
+**接続境界**。4f0b6aa 時点で C++ の serve_verify_mcp は存在するが、
+起動する実行ファイルは BUILD_TESTING 内の verify_mcp_fixture だけだった。
+src/adapters/mcp.ts は source.resolve(project) の結果を buildVerdict に渡す。
+src/project/cache.ts の AnalysisContext は生きた AST を含み、snapshot.json は
+再構築判定用の要約である。knowledge の投影判定からも verify の対象範囲・所属・
+キャッシュを原子的に取得する契約は得られない。この段階では正式なプロジェクト
+解決、最新世代の証明、運用中プロセスへの接続、外部モデル呼出しを行わない。
+
+**対象**。Linux のローカルな使い捨てディレクトリで、固定された合成 Git 前像
+1 個だけを読む。ANATOMIA_ISOLATED_VERIFY_MCP は既定 OFF。明示的に ON にすると
+試験機能と TypeScript が無効でも anatomia_verify_mcp を構築できる。
+既存の stdio 処理から 3ba の verify_git を呼ぶ。ツールは anatomia.verify のみ。
+3ba のファイル数・形式・ハンク・文法・所属・キャッシュの制約はそのまま維持。
+改名・作成・削除、ワークツリーの自動探索、index なし形式への切替は認めない。
+
+**信頼する入力**。起動側が合成プロジェクトを用意し、同じ静止した Git index から
+取得した SHA-256（index ファイルのバイト列）、カードと埋め込みのモデル ID、
+stage 0・100644 の各ファイルの完全な Git SHA-1 blob ID と相対パスを渡す。
+`anatomia_verify_mcp --isolated-git INDEX_SHA256 MODEL EMBED OID:PATH ...`。
+OID と PATH の対応は信頼する起動側の責務。C++ は index を独自解釈せず、
+index のダイジェストと全対象の blob を個別に検証する。HEAD や refs の最新性、
+別サービスの更新順、呼出側そのものの正当性は保証しない。永続形式は追加しない。
+
+**境界と同一性**。作業ディレクトリの repo/ は .git/ と列挙済みの src/ 以下の
+.cpp および spec/domains/ 直下の .json のみ。cache/ は既存の 64 桁小文字 hex の
+.json のみ。各ファイルは所有者が同じ非実行通常ファイル、単一リンク、
+1〜65536 バイト。openat2 で下位パスだけを許し、symlink とマウント越えを拒否。
+Git index.lock がある場合も起動しない。起動時にディレクトリを列挙する前から
+inotify を設定し、キャッシュを含め固定バイト列をメモリに保持する。
+判定前後でパスを再解決し、デバイス、inode、サイズ、ctime、SHA-256 を比較する。
+監視イベント、オーバーフロー、読取障害、差異があれば結果全体を破棄し、
+復元されてもそのセッションは再利用しない。再起動であらためて全入力を検査する。
+照合時点は応答を返す直前の最終チェック。書込側ロックや送信完了までの排他、
+ネットワーク FS、mmap 書込みなど全変更経路の捕捉を保証する仕組みは未確定。
