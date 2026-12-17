@@ -767,3 +767,24 @@ full の真の接頭辞全 2731 個、途中破損、世代違い、ハッシュ
 C++ は完全な 3 取引も中抜けも単一取引の対象外として拒否するため、多世代の
 連鎖検証成功には数えない。MCP 結合時は withSceneFixture の log を入力にし、
 保存投影を期待値の供給元にせず、3aj の短縮試験を実経路で再実行する。
+
+## 3al 単一プロジェクトの scene 連鎖再生
+
+3ak の隔離ビルドと同じ手順で knowledge.scene_replay を実行する。
+旧 Node がある比較環境で以下も実行する。
+
+```sh
+node native/knowledge/__tests__/chain-fixture.mjs --print > "$root/chain.actual"
+cmp native/knowledge/__tests__/chain.inc "$root/chain.actual"
+ctest --test-dir "$root/with-node" -V -R '^knowledge\.scene_'
+```
+
+初回ログは replay.inc の full_log。旧 Node の同期処理で同じ一時プロジェクトに
+空集合、遷移先変更、初期内容復帰を順に書き、追記行・所有一覧・実ファイルを
+chain.inc に固定。各時点を 2 回再生し、ID、全ファイルのハッシュと読み取り判定を比較。
+初回と復帰後の定義指紋が同じでも初回の投影は拒否する。
+
+旧 Node の replayKnowledgeLog でも欠落、順序違反、行重複、終端欠落、正しいハッシュで
+同一 ID の再利用を検査する。C++ は第 1 行完了から最終 LF 直前までの接頭辞 6321 通り、
+途中のハッシュ改変、空行、異世代、未対応イベント混入も拒否する。3ak の別シナリオ
+tx:middle と tx:end は scene 同期の取引 ID 規則外なので引き続き拒否する。

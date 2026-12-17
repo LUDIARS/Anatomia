@@ -1,5 +1,6 @@
 #include "scene_replay.hpp"
 #include "../dag/hash.hpp"
+#include <set>
 
 namespace anatomia::knowledge {
 namespace {
@@ -116,16 +117,25 @@ Reference project(const Generation& g, const std::vector<Page>& pages, const str
     }
     return ref;
 }
+
+void digest(string_view value) {
+    require(value.size() == 71 && value.starts_with("sha256:") &&
+            value.find_first_not_of("0123456789abcdef",7) == string_view::npos,
+            ReplayError::invalid_digest);
 }
 
-std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g) try {
-    require(g.project == "demo" && g.schema == 1 && g.generator == 1 && g.projection == 1);
-    for (const auto* value : {&g.head, &g.source_revision, &g.definition_fingerprint})
-        require(value->size() == 71 && value->starts_with("sha256:") &&
-                value->find_first_not_of("0123456789abcdef",7) == string::npos, ReplayError::invalid_digest);
-    require(bytes.size() <= 8192 && bytes.ends_with('\n') && bytes.find('\n') == bytes.size()-1);
+struct Replacement {
+    string head, fingerprint, relation;
+    std::vector<Page> pages;
+};
+
+Replacement transaction(string_view bytes, const Generation& g, const string& previous,
+                        std::set<string>& seen) {
     Cursor c{bytes};
-    c.take(R"({"analysisSnapshotId":"scene:)" + g.definition_fingerprint + R"(","operations":[{"edges":[)");
+    c.take(R"({"analysisSnapshotId":"scene:)");
+    const string fingerprint(c.before("\""));
+    digest(fingerprint);
+    c.take(R"(","operations":[{"edges":[)");
     const auto edges = c.before(R"(],"nodes":[)");
     c.take(R"(],"nodes":[)");
     std::vector<Page> pages;
@@ -138,16 +148,45 @@ std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const 
     }
     const auto relation = edge(pages);
     require(edges == relation, ReplayError::inconsistent_graph);
-    c.take(R"(],"op":"replace-derived-set","owner":"scene-definition:demo"}],"origin":"code-sync","previousHead":null,)"
+    c.take(R"(],"op":"replace-derived-set","owner":"scene-definition:demo"}],"origin":"code-sync","previousHead":)" + previous + ","
            R"("provenance":{"approval":{"kind":"automatic","reviewRef":null},"generatorSchema":1,"proposalIds":[]},)"
            R"("schemaVersion":1,"sourceRevisions":{"code":")" + g.source_revision + R"(","spec":null,"trace":null})");
     const string payload_start(bytes.substr(0, bytes.size()-c.rest.size()));
-    c.take(R"(,"transactionHash":")" + g.head + "\"");
-    const auto tx = hex(R"({"fingerprint":")" + g.definition_fingerprint + R"(","head":null})").substr(0,24);
-    const auto suffix = R"(,"transactionId":"tx:scene-sync/)" + tx + "\"}";
-    require(c.rest == suffix + "\n");
-    require(hash(payload_start + suffix) == g.head, ReplayError::invalid_digest);
-    return project(g,pages,relation);
+    c.take(R"(,"transactionHash":")");
+    const string head(c.before("\""));
+    digest(head);
+    c.take("\"");
+    const string suffix(c.rest);
+    c.take(R"(,"transactionId":"tx:scene-sync/)");
+    const string id(c.before("\""));
+    require(c.rest == "\"}" && seen.insert(id).second);
+    const auto tx = hex(R"({"fingerprint":")" + fingerprint + R"(","head":)" + previous + "}").substr(0,24);
+    require(id == tx);
+    require(hash(payload_start + suffix) == head, ReplayError::invalid_digest);
+    return {head, fingerprint, relation, std::move(pages)};
+}
+}
+
+std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g) try {
+    require(g.project == "demo" && g.schema == 1 && g.generator == 1 && g.projection == 1);
+    digest(g.head);
+    digest(g.source_revision);
+    digest(g.definition_fingerprint);
+    constexpr std::size_t line_limit = 8192, transaction_limit = 256;
+    require(bytes.size() <= line_limit * transaction_limit && bytes.ends_with('\n'));
+    std::set<string> seen;
+    Replacement current;
+    while (!bytes.empty()) {
+        const auto n = bytes.substr(0,line_limit).find('\n');
+        require(n != string_view::npos && n != 0 && seen.size() < transaction_limit);
+        const string previous = seen.empty() ? "null" : "\"" + current.head + "\"";
+        // One owner and a full replacement per transaction. No old edges survive.
+        current = transaction(bytes.substr(0,n),g,previous,seen);
+        bytes.remove_prefix(n+1);
+    }
+    require(current.head == g.head && current.fingerprint == g.definition_fingerprint,
+            ReplayError::invalid_digest);
+    return project(g,current.pages,current.relation);
 } catch (ReplayError error) {
     return std::unexpected(error);
 }

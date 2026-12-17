@@ -6,6 +6,7 @@ namespace {
 using namespace anatomia::knowledge;
 #include "scenes.inc"
 #include "replay.inc"
+#include "chain.inc"
 
 void check(bool ok, int line) {
     if (!ok) {
@@ -28,9 +29,57 @@ void compare(const std::string& log, const Reference& golden, const Snapshot& sn
         CHECK(check_scene_snapshot(*ref, golden.generation, snapshot));
     }
 }
+
+void chain() {
+    const auto cleared = full_log + clear_line;
+    const auto replaced = cleared + replace_line;
+    const auto restored = replaced + restore_line;
+    compare(cleared,clear_ref,clear_snapshot);
+    compare(replaced,replace_ref,replace_snapshot);
+    compare(restored,restore_ref,restore_snapshot);
+    const auto g = restore_ref.generation;
+    const auto current = replay_scene_log(restored,g);
+    CHECK(current && current->scene_ids == full_ref.scene_ids);
+    CHECK(g.definition_fingerprint == full_ref.generation.definition_fingerprint);
+    CHECK(g.head != full_ref.generation.head);
+    CHECK(!check_scene_snapshot(*current,g,full));
+    CHECK(!check_scene_snapshot(*current,g,replace_snapshot));
+    CHECK(!replay_scene_log(restored,full_ref.generation));
+    CHECK(!replay_scene_log(full_log,g));
+    CHECK(!replay_scene_log(replaced,g));
+    CHECK(!replay_scene_log(clear_line+replace_line+restore_line,g));
+    CHECK(!replay_scene_log(full_log+replace_line+restore_line,g));
+    CHECK(!replay_scene_log(cleared+restore_line,g));
+    CHECK(!replay_scene_log(full_log+replace_line+clear_line+restore_line,g));
+    CHECK(!replay_scene_log(cleared+clear_line+replace_line+restore_line,g));
+    CHECK(!replay_scene_log(restored+restore_line,g));
+    CHECK(!replay_scene_log(cleared+unsupported_log+replace_line+restore_line,g));
+    CHECK(!replay_scene_log(full_log+"\n"+clear_line+replace_line+restore_line,g));
+    CHECK(!replay_scene_log(restored.substr(0,restored.size()-1),g));
+    CHECK(!replay_scene_log(cleared+replace_line.substr(0,200)+restore_line,g));
+    auto duplicate = clear_ref.generation;
+    duplicate.head = duplicate_head;
+    CHECK(!replay_scene_log(full_log+duplicate_line,duplicate));
+    auto mixed = replace_ref.generation;
+    mixed.definition_fingerprint = g.definition_fingerprint;
+    CHECK(!replay_scene_log(replaced,mixed));
+    auto corrupt = clear_line;
+    corrupt.replace(corrupt.find(clear_ref.generation.head),g.head.size(),g.head);
+    CHECK(replay_scene_log(full_log+corrupt+replace_line+restore_line,g) ==
+          std::unexpected(ReplayError::invalid_digest));
+    std::size_t rejected = 0;
+    for (std::size_t n = full_log.size(); n < restored.size(); ++n) {
+        CHECK(!replay_scene_log(std::string_view(restored).substr(0,n),g));
+        ++rejected;
+    }
+    std::cout << "Node chain 2/3/4 x2 matched; " << rejected
+              << " additional prefixes rejected; replacement, order, gap and duplicate checks passed\n";
+}
+
 }
 
 int main() {
+    chain();
     compare(full_log,full_ref,full);
     compare(later_log,later_ref,later);
     compare(empty_log,empty_ref,empty);

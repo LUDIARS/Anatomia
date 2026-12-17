@@ -54,6 +54,8 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/scene-fixture.mjs")
   add_test(NAME knowledge.scene_replay_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/replay-fixture.mjs")
+  add_test(NAME knowledge.scene_chain_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/chain-fixture.mjs")
   add_test(NAME dag.oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/golden.mjs")
   add_test(NAME dag.normalize_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/normalize.mjs")
   add_test(NAME dag.signature_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/signature.mjs")
