@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -31,7 +31,8 @@ const previous = JSON.parse(read('tsx.golden').split('[legacy]\n')[1]).rejected;
 const results = new Map(), rejected = [];
 let golden = '';
 for (const row of read(suite + '.data').trimEnd().split('\n')) {
-  const [key,path,raw] = row.split('|');
+  const [key,path,...source] = row.split('|');
+  const raw = source.join('|');
   const code = JSON.parse('"' + raw.replaceAll('"','\\"') + '"');
   const tree = await parse(code, langFor(path));
   const shapes = [];
@@ -88,7 +89,18 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns) {
+if (patterns === 'compounds') {
+  const variants = new Set(results.keys());
+  for (const key of ['crlf','comments','lines','andLines']) {
+    const reference = key === 'andLines' ? 'intersection' : 'base';
+    assert.notDeepEqual(rawSignatures.get(key),rawSignatures.get(reference));
+    assert.deepEqual(results.get(key),results.get(reference));
+    variants.delete(key);
+  }
+  for (const i of [0,1,2])
+    assert.equal(new Set([...variants].map(key => JSON.stringify(results.get(key)[i]))).size,variants.size);
+  assert.equal(results.get('callback')[0].length,2);
+} else if (patterns) {
   assert.notDeepEqual(rawSignatures.get('crlf'),rawSignatures.get('base'));
   assert.deepEqual(results.get('crlf'),results.get('base'));
   const variants = [...results].filter(([key]) => /^(base|case[0-9]+|typed)$/.test(key));

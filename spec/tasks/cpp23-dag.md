@@ -491,3 +491,20 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(defaults|rests)(_oracle)?$'
 受理 21 例・22 定義、拒否 28 例。既定値との併用、オブジェクト深さ 2 と 3、
 空き要素、コメント、残余の後ろにある区切り、異常構文を含む。旧 Node が
 ID を生成した場合も未対応のものは拒否し、旧版の観測値を legacy に残す。
+
+## 3v の再現
+
+3m の構成を使う。行形式は先頭の二つの区切り以降をすべてソースとして読み、
+union の縦棒を失わない。旧 Node を使って実測値と比較する。
+
+```sh
+node native/dag/__tests__/imports.mjs --compounds --print > "$root/compounds.actual"
+diff -u native/dag/__tests__/compounds.golden "$root/compounds.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.compounds(_oracle)?$'
+```
+
+Node 不在では dag.compounds を実行する。受理 30 例・31 定義の UTF-16 位置、
+UTF-8 署名原文、正規化署名・本文、構造ハッシュ、Anchor、File、Repo を比較する。
+旧 find の 5 検索も照合する。拒否 25 例に 128、512 重の括弧を加え、正常な
+ファイルと混在させて --tree、--files、--bases、--resolve-method で終了値 1 と
+空の標準出力を確認する。TSX 無効時は受理 29 例と拒否 24 例、深さ 2 例を使う。

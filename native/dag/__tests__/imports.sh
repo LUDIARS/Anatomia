@@ -16,6 +16,14 @@ if [[ $suite == objects ]]; then
     printf 'reject|depth-%s.ts|function bad(%s){return x;}\n' "$depth" "$pattern" >>"$temp/cases"
   done
 fi
+if [[ $suite == compounds ]]; then
+  for depth in 128 512; do
+    annotation='A | B'
+    for ((i=0; i<depth; i++)); do annotation="($annotation)"; done
+    printf 'reject|depth-%s.ts|function bad(x:%s){return x;}\n' "$depth" "$annotation" >>"$temp/cases"
+  done
+fi
+# Keep every union separator in the last field.
 while IFS='|' read -r key path code; do
   if [[ $3 != ON && $path != *.ts ]]; then continue; fi
   # Match promoted fixtures byte-for-byte before using the new positive suite.
@@ -72,7 +80,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"

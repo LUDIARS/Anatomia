@@ -281,7 +281,7 @@ class Function {
         }
     }
 
-    std::string render(TSNode n, bool signature) const {
+    std::string render(TSNode n, bool signature, bool annotation = false) const {
         static const std::set<std::string_view> header{
             "function_declaration", "identifier", "formal_parameters", "required_parameter",
             "type_annotation", "predefined_type", "method_definition", "arrow_function", "function_expression",
@@ -297,6 +297,14 @@ class Function {
             "jsx_element", "jsx_opening_element", "jsx_closing_element", "jsx_self_closing_element",
             "jsx_text", "jsx_expression", "jsx_attribute"};
         const auto type = kind(n);
+        // Only parameter and return annotations opt into compound types.
+        // Keep constraints, class metadata and type arguments of calls closed.
+        if (type == "type_annotation") {
+            const auto parent = ts_node_parent(n);
+            annotation = kind(parent) == "required_parameter" ||
+                         ts_node_eq(field(parent, "return_type"), n);
+        }
+        const bool binary = type == "union_type" || type == "intersection_type";
         // Node keeps the quote tokens and the fragment node, but drops its
         // spelling. Only direct JSX attributes can introduce these strings.
         if (!signature && type == "string" && kind(ts_node_parent(n)) == "jsx_attribute") {
@@ -308,6 +316,13 @@ class Function {
                 throw SourceError::unsupported;
         } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
             return "(string_fragment)";
+        } else if (binary || type == "parenthesized_type") {
+            if (!annotation) throw SourceError::unsupported;
+            // The pinned grammar also accepts unary operator nodes in A | | B.
+            // Comments are named extras and must not count as operands.
+            unsigned operands = 0;
+            children(n, [&](TSNode) { ++operands; });
+            if (operands != (binary ? 2u : 1u)) throw SourceError::unsupported;
         } else if (type == "array_pattern") {
             auto parent = ts_node_parent(n);
             if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
@@ -360,7 +375,7 @@ class Function {
                 kind(child) != "get" && kind(child) != "set") throw SourceError::unsupported;
             if (type == "statement_block" && kind(child) == "statement_block")
                 throw SourceError::unsupported;
-            if (ts_node_is_named(child)) parts += " " + render(child, signature);
+            if (ts_node_is_named(child)) parts += " " + render(child, signature, annotation);
             else parts += " (t " + text(child, source) + ")";
         }
         // Node's LITERAL_TYPES does not contain TypeScript's 'number'.
