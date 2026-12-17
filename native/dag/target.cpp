@@ -6,14 +6,7 @@ namespace anatomia::dag {
 namespace {
 using std::string_view;
 
-// Only count-preserving hunks. Both coordinates refer to the same base rows.
-bool header(string_view line,std::size_t& start,std::size_t& count) {
-    if (!line.starts_with("@@ -") || !line.ends_with(" @@") || line.size()<10) return false;
-    line.remove_prefix(4);
-    line.remove_suffix(3);
-    const auto split=line.find(" +");
-    if (split==line.npos || line.substr(0,split)!=line.substr(split+2)) return false;
-    auto range=line.substr(0,split);
+bool parse_range(string_view range,std::size_t& start,std::size_t& count) {
     auto number=[](string_view digits,std::size_t& n) {
         if (digits.empty() || digits.front()=='0') return false;
         const auto end=digits.data()+digits.size();
@@ -66,13 +59,50 @@ resolve_hunks(std::span<const ScopedSource> scope, string_view patch) {
         base.push_back(bytes.substr(0,end));
         bytes.remove_prefix(end+1);
     }
-    CheckedHunks result{*selected,{}};
-    std::size_t pos=3,last=0,hunks=0;
+    CheckedHunks result{*selected,{},{}};
+    std::size_t pos=3,last=0,new_last=0,hunks=0;
     while (pos<lines.size()) {
-        std::size_t start=0,count=0;
-        if (++hunks>4 || !header(lines[pos++],start,count) || start<=last ||
-            start+count-1>base.size()) return unsupported;
+        auto header=lines[pos++];
+        if (++hunks>4 || !header.starts_with("@@ -") || !header.ends_with(" @@") ||
+            header.size()<10) return unsupported;
+        header.remove_prefix(4);
+        header.remove_suffix(3);
+        const auto split=header.find(" +");
+        std::size_t start=0,count=0,next=0,length=0;
+        if (split==header.npos || !parse_range(header.substr(0,split),start,count) ||
+            !parse_range(header.substr(split+2),next,length) || start<=last || next<=new_last ||
+            start-last!=next-new_last || start+count-1>base.size() || next+length-1>32)
+            return unsupported;
         last=start+count-1;
+        new_last=next+length-1;
+        if (count!=length) {
+            if (!result.postimage.empty()) return unsupported;
+            LineDelta delta{start,{},{}};
+            std::size_t row=start,written=0;
+            // One direction per hunk. Context must enclose the entire edit.
+            const char edit=count<length?'+':'-';
+            bool context=false;
+            while (row<=last || written<length) {
+                if (pos==lines.size()) return unsupported;
+                const auto line=lines[pos++];
+                context=line.front()==' ';
+                if (!context && (line.size()==1 || line.front()!=edit || row==start)) return unsupported;
+                const auto text=line.substr(1);
+                if (line.front()!='+') {
+                    if (row>last || text!=base[row-1]) return std::unexpected(TargetError::stale);
+                    ++row;
+                    delta.before.append(text).push_back('\n');
+                }
+                if (line.front()!='-') {
+                    if (++written>length) return unsupported;
+                    delta.after.append(text).push_back('\n');
+                }
+            }
+            if (!context) return unsupported;
+            result.deltas.push_back(std::move(delta));
+            continue;
+        }
+        if (!result.deltas.empty() || header.substr(0,split)!=header.substr(split+2)) return unsupported;
         bool replaced=false;
         for (auto row=start;row<=last;++row) {
             if (pos==lines.size()) return unsupported;
@@ -90,7 +120,8 @@ resolve_hunks(std::span<const ScopedSource> scope, string_view patch) {
         }
         if (!replaced) return unsupported;
     }
-    if (hunks==1 && (base.size()!=1 || lines[3]!="@@ -1 +1 @@")) return unsupported;
+    if (base.size()-last+new_last>32) return unsupported;
+    if (result.deltas.empty() && hunks==1 && (base.size()!=1 || lines[3]!="@@ -1 +1 @@")) return unsupported;
     return result;
 }
 

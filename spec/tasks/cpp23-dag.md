@@ -998,3 +998,15 @@ ctest --test-dir "$root/with-node" -V -R '^cache\.verify_hunks_oracle$'
 文脈ありのベクトルを取り除いて文脈なしのヒットを誤用しないことを検査する。
 Node 不在の試験は旧新の位置差、重複、上限超過、前像・文脈不一致、範囲外、欠落、
 不正な関数など計 23 件で判定を含まないエラーを要求し、復元後に再読込する。
+
+### 3ax 行数の変化を含む合成 MCP verify
+
+- Node の固定値を再生成するにはリポジトリ直下で
+  `node native/cache/__tests__/hunks-fixture.mjs --print delta` を実行し
+  `native/cache/__tests__/delta.golden` と比較する。
+- `cache.verify_delta_oracle` は同一の旧 Node と C++ stdio で 8 応答全文を比較。
+  1・2 行の増減、正負両方向の後続位置、隣の関数を含む文脈、4 ハンクの CRLF。
+  警告付き通過 5、遮断 3。異常 9 件は判定なし。既存キャッシュ 9 件とスタブ呼出し数を照合。
+- `cache.verify_delta` は Node なしで同じ固定値を読み、20 件の拒否と復元を検査。
+  第 2 ハンクだけの前像不一致でも先頭の部分判定を返さない。
+  SDK と同じフィクスチャを使うので件数は合算しない。

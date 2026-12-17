@@ -15,8 +15,13 @@ struct HunkLine {
     std::string text;
     bool changed;
 };
+struct LineDelta {
+    std::size_t start;
+    std::string before, after; // contiguous hunk images, not the omitted gaps
+};
 struct CheckedHunks {
     std::size_t index;
+    std::vector<LineDelta> deltas;
     std::vector<HunkLine> postimage; // context and additions only, excluding gaps
 };
 [[nodiscard]] std::expected<CheckedHunks,TargetError>

@@ -177,6 +177,54 @@ std::optional<std::vector<cache::Membership>> definitions(const std::optional<st
     return {};
 }
 
+// Require complete functions in each image. Constrain the synthetic gates to
+// local arithmetic, with no calls, external state or additional dependencies.
+using Functions = std::map<std::size_t,dag::SourceAnchor>;
+std::optional<Functions> complete_functions(string_view bytes,const string& path) {
+    Functions result;
+    std::set<string> names;
+    std::size_t row=0;
+    while (!bytes.empty()) {
+        auto n=bytes.find('\n');
+        if (n==bytes.npos || ++row>32) return {};
+        auto text=bytes.substr(0,n);
+        bytes.remove_prefix(n+1);
+        if (text.empty()) continue;
+        const auto start=row;
+        std::optional<dag::SourceAnchor> fn;
+        if (text.ends_with(" {")) {
+            const auto end=bytes.find("\n}\n");
+            if (end==bytes.npos || end>256 || text.size()>128) return {};
+            auto body=bytes.substr(0,end);
+            const auto whole=string(text)+"\n"+string(body)+"\n}";
+            bytes.remove_prefix(end+3);
+            std::set<char> locals;
+            while (body.contains('\n')) {
+                auto line=body.substr(0,body.find('\n'));
+                // int <lowercase local> = x +/- <digit>;
+                if (line.size()!=16 || !line.starts_with("  int ") || line[6]<'a' ||
+                    line[6]>'z' || line[6]=='x' || !locals.insert(line[6]).second ||
+                    line.substr(7,5)!=" = x " || (line[12]!='+' && line[12]!='-') ||
+                    line[13]!=' ' || line[14]<'0' || line[14]>'9' || line[15]!=';') return {};
+                body.remove_prefix(line.size()+1);
+                ++row;
+            }
+            if (body!="  return x;" && body!="  return 7;") return {};
+            row+=2;
+            if (row>32) return {};
+            auto parsed=dag::anchor_source(whole,path);
+            if (!parsed || text!="int "+parsed->normalized.name+"(int x) {" ||
+                parsed->normalized.name.find_first_not_of("abcdefghijklmnopqrstuvwxyz")!=string::npos)
+                return {};
+            fn=std::move(*parsed);
+        } else fn=snippet(text,path);
+        if (!fn || !names.insert(fn->normalized.name).second || names.size()>4) return {};
+        result.emplace(start,std::move(*fn));
+    }
+    if (result.empty()) return {};
+    return result;
+}
+
 std::optional<string> configured_verify(string_view patch, const std::optional<string>& plugin,
                                          const std::vector<string>& paths) {
     if (paths.empty() || paths.size()>64 || !directory("repo") || !directory("cache")) return {};
@@ -184,27 +232,15 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
     if (!defs || defs->empty()) return {};
     std::set<string> seen;
     std::vector<dag::ScopedSource> scope;
-    std::vector<std::map<std::size_t,dag::SourceAnchor>> base;
+    std::vector<Functions> base;
     for (const auto& path:paths) {
         if (!cache::safe_relative(path) || !path.ends_with(".cpp") ||
             !seen.insert(path).second || repo_directory(fs::path(path).parent_path())!=Dir::valid) return {};
         auto bytes=read_regular("repo/"+path);
         if (!bytes || !bytes->ends_with('\n')) return {};
-        auto& functions=base.emplace_back();
-        std::set<string> names;
-        string_view rest=*bytes;
-        std::size_t row=0;
-        while (!rest.empty()) {
-            if (++row>32) return {};
-            auto n=rest.find('\n');
-            auto text=rest.substr(0,n);
-            rest.remove_prefix(n+1);
-            if (text.empty()) continue;
-            auto fn=snippet(text,path);
-            if (!fn || !names.insert(fn->normalized.name).second || names.size()>4) return {};
-            functions.emplace(row,std::move(*fn));
-        }
-        if (functions.empty()) return {};
+        auto functions=complete_functions(*bytes,path);
+        if (!functions) return {};
+        base.push_back(std::move(*functions));
         scope.push_back({path,std::move(*bytes)});
     }
     const auto target=dag::resolve_hunks(scope,patch);
@@ -227,6 +263,24 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
         if (!card.anchors.empty()) cards.push_back(std::move(card));
     }
     dag::TranslationUnit changed;
+    for (const auto& delta:target->deltas) {
+        const auto before=complete_functions(delta.before,paths[index]);
+        auto after=complete_functions(delta.after,paths[index]);
+        if (!before || !after || before->size()!=after->size()) return {};
+        auto next=after->begin();
+        bool modified=false;
+        for (const auto& [offset,fn]:*before) {
+            const auto row=delta.start+offset-1;
+            const auto old=base[index].find(row);
+            if (old==base[index].end() || !assigned.contains(row) ||
+                old->second.anchors.id!=fn.anchors.id ||
+                next->second.normalized.name!=fn.normalized.name) return {};
+            modified |= next->second.anchors.id!=fn.anchors.id;
+            changed.push_back(std::move(next->second));
+            ++next;
+        }
+        if (!modified) return {};
+    }
     for (const auto& line:target->postimage) {
         if (!line.changed && line.text.empty()) continue;
         const auto old=base[index].find(line.row);

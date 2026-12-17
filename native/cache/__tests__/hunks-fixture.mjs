@@ -1,3 +1,5 @@
+import {base, patches, invalid} from './delta.mjs';
+const delta=process.argv[3]==='delta';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -12,12 +14,12 @@ import {CARD_PROMPT_VERSION} from '../../../dist/domains/card.js';
 const root=mkdtempSync(join(tmpdir(),'hunks-'));
 const repo=join(root,'repo'),store=join(root,'cache');
 const path='src/cache/work.cpp';
-const lines=['zebra','alpha','','bravo','','cider'].map(n=>n?'int '+n+'(int x){return x;}':'');
+const lines=delta?base:['zebra','alpha','','bravo','','cider'].map(n=>n?'int '+n+'(int x){return x;}':'');
 const header=['diff --git a/'+path+' b/'+path,'--- a/'+path,'+++ b/'+path];
 const hunk=i=>['@@ -'+i+' +'+i+' @@','-'+lines[i-1],'+'+lines[i-1].replace('return x','return 7')];
 const diff=(...chunks)=>[...header,...chunks.flat(),''].join('\n');
 const context=['@@ -1,2 +1,2 @@',...hunk(1).slice(1),' '+lines[1]];
-const examples=[diff(hunk(1),hunk(4)),diff(context,hunk(4)),diff(hunk(1),hunk(4),hunk(6)),
+const examples=delta?patches(diff):[diff(hunk(1),hunk(4)),diff(context,hunk(4)),diff(hunk(1),hunk(4),hunk(6)),
   diff(hunk(2),hunk(6)),diff(hunk(1),hunk(4)).replaceAll('\n','\r\n'),diff(hunk(1),hunk(2),hunk(4),hunk(6))];
 const definition=JSON.stringify({name:'cache',description:'synthetic',presetRules:[],templateRules:[],
   membership:[{pathPattern:'(^|/)src/cache/[^/]+$'}]});
@@ -54,16 +56,23 @@ try {
       results.push(reply);
     }
     const verdicts=results.map(r=>JSON.parse(r.content[0].text));
-    assert.deepEqual(verdicts.map(v=>v.pass),[false,true,false,true,false,true]);
-    assert.deepEqual(verdicts.map(v=>v.anchors.length),[2,3,3,2,2,4]);
-    assert.deepEqual(results[0],results[4]);
+    if(delta) {
+      assert.deepEqual(verdicts.map(v=>v.pass),[false,true,true,true,false,false,true,true]);
+      assert.deepEqual(verdicts.map(v=>v.anchors.length),[1,1,2,2,1,1,2,4]);
+    } else {
+      assert.deepEqual(verdicts.map(v=>v.pass),[false,true,false,true,false,true]);
+      assert.deepEqual(verdicts.map(v=>v.anchors.length),[2,3,3,2,2,4]);
+      assert.deepEqual(results[0],results[4]);
+    }
     const records=files();
-    assert.equal(records.length,7);
+    assert.equal(records.length,delta?9:7);
     const snapshot=[definition,...lines,...examples.map(d=>JSON.stringify(d)),...results.map(r=>JSON.stringify(r)),...records].join('\n')+'\n';
     if(process.argv[2]==='--print') process.stdout.write(snapshot);
     else {
-      assert.equal(snapshot,readFileSync(new URL('hunks.golden',import.meta.url),'utf8'));
+      assert.equal(snapshot,readFileSync(new URL(delta?'delta.golden':'hunks.golden',import.meta.url),'utf8'));
       const native=client();
+      const rejected=delta?invalid(diff):[diff(hunk(4),hunk(1)),diff(hunk(1),hunk(1)),examples[0]+examples[1],
+          examples[0].replace('bravo','other'),examples[0].replaceAll(path,'other.cpp')];
       calls=0;
       try {
         await native.connect(new StdioClientTransport({command:process.argv[2],cwd:root,
@@ -72,15 +81,14 @@ try {
           assert.deepEqual(await call(native,d),results[i]);
           assert.deepEqual(await call(c,d),results[i]);
         }
-        for(const d of [diff(hunk(4),hunk(1)),diff(hunk(1),hunk(1)),examples[0]+examples[1],
-          examples[0].replace('bravo','other'),examples[0].replaceAll(path,'other.cpp')]){
+        for(const d of rejected){
           assert.deepEqual(await call(native,d),{isError:true,content:[{type:'text',text:'Cached verification unavailable'}]});
         }
         assert.deepEqual(await call(native,examples[0]),results[0]);
       } finally {await native.close();}
       assert.deepEqual(files(),records);
       assert.equal(calls,0);
-      console.log('6 exact same-file responses, 5 rejected, 7 records unchanged, warm calls 0');
+      console.log(examples.length+' exact same-file responses, '+rejected.length+' rejected, '+records.length+' records unchanged, warm calls 0');
     }
   } finally {await c.close();await server.server.close();}
 } finally {rmSync(root,{recursive:true,force:true});}
