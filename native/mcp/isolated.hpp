@@ -9,7 +9,7 @@ namespace anatomia::mcp {
 struct Pins {
     std::string index_sha256, model, embedding;
     std::map<std::string,std::string> blobs;
-    std::string registry_sha256;
+    std::string registry_sha256, project;
 };
 
 // The callback only sees the pinned bytes. A dirty session never rebinds.

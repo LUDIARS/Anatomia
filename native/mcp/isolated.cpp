@@ -59,7 +59,7 @@ struct Session {
     std::map<string,string> records;
     std::vector<dag::ScopedSource> scope;
     std::vector<cache::Membership> definitions;
-    string root;
+    string root,leaf="repo",ontology="spec/domains";
     std::optional<Registry> registry;
     bool dirty=false;
     std::optional<cache::ProjectAnalysis> analysis;
@@ -114,7 +114,7 @@ struct Session {
                 watch(git);
                 struct stat lock{};
                 require(fstatat(git.fd,"index.lock",&lock,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
-                auto digest=dag::sha256_hex(read(git,"index","repo/.git/index"));
+                auto digest=dag::sha256_hex(read(git,"index",leaf+"/.git/index"));
                 require(digest && *digest==pins.index_sha256);
                 continue;
             }
@@ -123,41 +123,50 @@ struct Session {
                 load(child(dir.fd,name),path+"/",depth+1);
                 continue;
             }
-            auto bytes=read(dir,name,"repo/"+path);
+            auto bytes=read(dir,name,leaf+"/"+path);
             require(dag::staged_blob(bytes,pins.blobs.at(path)));
             if (path.ends_with(".cpp")) scope.push_back({path,std::move(bytes)});
             else {
                 auto def=cache::parse_membership(bytes);
                 require(bool(def));
-                definitions.push_back(std::move(*def));
+                // Validate every staged JSON, but only use the selected directory.
+                if (path.starts_with(ontology+"/")) definitions.push_back(std::move(*def));
             }
         }
     }
     explicit Session(Pins input):pins(std::move(input)) {
         require(pins.index_sha256.size()==64 && !pins.model.empty() && !pins.embedding.empty() &&
                 pins.blobs.size()<=128);
+        initialize(cwd_path());
+    }
+
+    static string cwd_path() {return std::filesystem::current_path().string();}
+    void initialize(const string& cwd_name) {
+        Fd cwd(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
+        watch(cwd);
+        if (!pins.registry_sha256.empty()) {
+            auto bytes=read(cwd,"projects.json","projects.json");
+            require(dag::sha256_hex(bytes)==pins.registry_sha256);
+            registry=parse_registry(bytes,cwd_name,pins.project);
+            require(bool(registry));
+            for (const auto& entry:registry->roots) watch(child(cwd.fd,entry));
+            leaf=registry->leaf;
+            ontology=registry->ontology;
+        } else {
+            struct stat info{};
+            require(pins.project.empty() && fstatat(cwd.fd,"projects.json",&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
+        }
+        root=cwd_name+"/"+leaf;
         for (const auto& [path,id]:pins.blobs) {
             require(cache::safe_relative(path) && id.size()==40 &&
                     !path.contains("/.git/") && !path.contains("/dist/") &&
                     !path.contains("/node_modules/") && !path.contains("/.anatomia/") &&
                     ((path.starts_with("src/") && path.ends_with(".cpp")) ||
-                     (path.starts_with("spec/domains/") && path.ends_with(".json") &&
-                      path.rfind('/')==12 && !path.ends_with("/builtins.json"))));
+                     ((path.substr(0,path.rfind('/'))=="spec/domains" ||
+                       path.substr(0,path.rfind('/'))==ontology) &&
+                      path.ends_with(".json") && !path.ends_with("/builtins.json"))));
         }
-        Fd cwd(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
-        watch(cwd);
-        root=(std::filesystem::current_path()/"repo").string();
-        if (!pins.registry_sha256.empty()) {
-            auto bytes=read(cwd,"projects.json","projects.json");
-            require(dag::sha256_hex(bytes)==pins.registry_sha256);
-            registry=parse_registry(bytes,std::filesystem::current_path().string());
-            require(bool(registry));
-            for (const auto& leaf:registry->roots) watch(child(cwd.fd,leaf));
-        } else {
-            struct stat info{};
-            require(fstatat(cwd.fd,"projects.json",&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
-        }
-        load(child(cwd.fd,"repo"),"",0);
+        load(child(cwd.fd,leaf),"",0);
         require(!scope.empty() && !definitions.empty());
         auto cache_dir=child(cwd.fd,"cache");
         for (const auto& name:entries(cache_dir)) {
@@ -169,7 +178,7 @@ struct Session {
     }
 
     bool current() const {
-        if (registry && root!=(std::filesystem::current_path()/"repo").string()) return false;
+        if (registry && root!=cwd_path()+"/"+leaf) return false;
         // Re-resolve from the pinned working directory without following links.
         // fstat also catches changes that directory notifications alone miss.
         for (const auto& [path,identity]:pinned) {

@@ -25,3 +25,4 @@ python3 native/mcp/__tests__/isolated.py "$build/anatomia_verify_mcp" "$build/pr
 node native/cache/__tests__/git-fixture.mjs "$build/anatomia_verify_mcp" --isolated-git
 node native/mcp/__tests__/analyze.mjs "$build/anatomia_verify_mcp"
 node native/mcp/__tests__/projects.mjs
+node native/mcp/__tests__/roots.mjs "$build/anatomia_verify_mcp"

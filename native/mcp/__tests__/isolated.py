@@ -149,6 +149,64 @@ with TemporaryDirectory() as tmp:
         registry.write_text(raw.replace('Alpha Team','changed'))
         registry.write_text(raw)
         assert listing(p)==unavailable and analyze(p)==analysis_error and verify(p,0)==error
+    # The second same-name project now owns the complete staged tree.
+    # Do not permit a missing index to silently reuse the first root.
+    baseline=denied
+    def repin(project):
+        return [*registered()[:5],'--project='+project,*pins]
+    for bad in ['alpha-team','Alpha Team','unknown','../repo','']:
+        refuse(repin(bad))
+    other.rmdir()
+    repo.rename(other)
+    repo.mkdir()
+    spec=str(other/'spec')
+    config=json.loads(raw)
+    config['selected']='alpha-team'
+    entry=config['projects'][0]
+    entry.update(languages=['typescript'],specDirs=[spec],specDirsAuto=True,
+                 knowledgeWriteRoot=spec,ontologyDir=spec+'/domains')
+    encoded=json.dumps(config)
+    registry.write_text(encoded)
+    chosen=repin('alpha-team')
+    refuse(repin(bound))
+    refuse(registered())
+    refuse([chosen[0],'0'*64,*chosen[2:]])
+    refuse([*chosen[:-1],'0'*40+chosen[-1][40:]])
+    for key,bad in [('languages',['unknown']),('languages',['cpp','cpp']),('languages','cpp'),
+                    ('specDirs',[spec,spec]),('specDirs',[str(repo/'spec')]),('specDirsAuto',1),
+                    ('ontologyDir',spec+'/ontology'),('ontologyDir',spec+'/../domains'),
+                    ('knowledgeWriteRoot',str(repo/'spec')),('pluginDir',spec)]:
+        saved=entry.copy()
+        entry[key]=bad
+        registry.write_text(json.dumps(config))
+        refuse(repin('alpha-team'))
+        entry.clear()
+        entry.update(saved)
+    registry.write_text(encoded.replace('"languages":','"languages":["tsx"],"languages":'))
+    refuse(repin('alpha-team'))
+    registry.write_text(encoded)
+    with session(opts=chosen) as p:
+        assert json.loads(listing(p)['content'][0]['text'])['projects']==config['projects']
+        assert analyze(p,{'project':bound})==analysis_error
+        assert json.loads(analyze(p)['content'][0]['text'])==dict(project='alpha-team',files=3,functions=4,cacheHit=False)
+        registry.write_text(encoded.replace('typescript','cpp'))
+        registry.write_text(encoded)
+        assert analyze(p)==analysis_error and listing(p)==unavailable and verify(p,0)==error
+    with session(probe,chosen) as p:
+        assert analyze(p)==analysis_error and listing(p)==unavailable and verify(p,0)==error
+    with session(opts=chosen) as p:
+        assert verify(p,0)==results[0]
+        cfg=other/'spec/domains/cache.json'
+        prior=cfg.read_bytes()
+        cfg.write_bytes(prior+b' ')
+        cfg.write_bytes(prior)
+        assert analyze(p)==analysis_error and verify(p,0)==error
+    repo.rmdir()
+    other.rename(repo)
+    other.mkdir()
+    registry.write_text(raw)
+    print('repin:',denied-baseline,'startup refusals, mid-analysis root swap and restored registry/ontology refused')
+    denied=baseline
     before=denied
     refuse(args)
     refuse([*args[:4],'--registry='+'0'*64,*pins])

@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {ProjectRegistry} from '../../../dist/project/registry.js';
+import {saveRegistry,loadRegistry} from '../../../dist/project/store.js';
+import {ProjectManager} from '../../../dist/project/manager.js';
+import {AnatomiaServer} from '../../../dist/adapters/mcp.js';
+import {effectiveConfigDirs} from '../../../dist/project/config-paths.js';
+import {resolveKnowledgeWriteRoot} from '../../../dist/knowledge/write-root.js';
+
+const text=url=>readFileSync(new URL(url,import.meta.url),'utf8');
+const data=text('../../cache/__tests__/git.golden').trimEnd().split('\n');
+const bodies=[data.slice(1,4),data.slice(4,8),data.slice(8,10)];
+
+const home=mkdtempSync(join(tmpdir(),'roots-'));
+const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
+const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',
+  env:{PATH:process.env.PATH,HOME:home,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'}});
+const client=()=>new Client({name:'roots',version:'1'});
+const call=(c,args)=>c.callTool({name:'anatomia.projects.analyze',arguments:args});
+const list=c=>c.callTool({name:'anatomia.projects.list',arguments:{}});
+const reg=new ProjectRegistry();
+const fixed=[];
+const replies=[];
+try {
+  for(const key of Object.keys(process.env)) if(key.startsWith('ANATOMIA_')) delete process.env[key];
+  process.env.HOME=home;
+  mkdirSync(join(home,'cache'));
+  for(const r of data.slice(49)) writeFileSync(join(home,'cache',r.slice(0,69)),r.slice(70));
+  for(const [id,leaf,n] of [['east','one',1],['west','two',3]]){
+    const rootPath=join(home,leaf);
+    const spec=join(rootPath,'spec');
+    mkdirSync(join(rootPath,'src/cache'),{recursive:true});
+    mkdirSync(join(spec,'domains'),{recursive:true});
+    const config={};
+    if(id==='west'){
+      Object.assign(config,{languages:['typescript','cpp'],ontologyDir:join(spec,'ontology'),
+        specDirs:[spec],knowledgeWriteRoot:spec});
+      mkdirSync(config.ontologyDir);
+      writeFileSync(join(config.ontologyDir,'cache.json'),data[0]);
+    }
+    writeFileSync(join(spec,'domains/cache.json'),id==='east'?data[0]:data[0].replace('"cache"','"fallback"'));
+    for(let i=0;i<n;i++) writeFileSync(join(rootPath,'src/cache','abc'[i]+'.cpp'),bodies[i].join('\n')+'\n');
+    git(rootPath,'init','-q','--object-format=sha1');
+    git(rootPath,'add','--','src','spec');
+    reg.add({id,name:'Same',rootPath,...config});
+  }
+  reg.select('west');
+  const file=await saveRegistry(reg,home);
+  const before=digest(file);
+  const loaded=await loadRegistry(home);
+  const manager=new ProjectManager(loaded,{homeDir:home,analyzeOptions:{builtins:'none',quiet:true}});
+  for(const project of loaded.list()){
+    const {rootPath,id}=project;
+    const index=join(rootPath,'.git/index');
+    const sha=digest(index);
+    const pins=git(rootPath,'ls-files','--stage','-z').split('\0').filter(Boolean).map(s=>{
+      const [,oid,path]=/^100644 ([a-f0-9]{40}) 0\t(.+)$/.exec(s);
+      return oid+':'+path;
+    });
+    assert.equal(digest(index),sha);
+    fixed.push({id,config:effectiveConfigDirs(project),knowledge:resolveKnowledgeWriteRoot(project)});
+    if(process.argv[2]==='--print') continue;
+    const cpp=client();
+    try {
+      await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:home,env:{PATH:'/nonexistent'},
+        args:['--isolated-git',sha,'stub','embed','--registry='+before,'--project='+id,...pins]}));
+      if(id==='east') assert((await call(cpp,{})).isError);
+      assert((await call(cpp,{project:id==='east'?'west':'east'})).isError);
+      assert((await call(cpp,{project:'Same'})).isError);
+      replies.push(await list(cpp),await call(cpp,{project:id}),await call(cpp,id==='west'?{}:{project:id}));
+      if(id==='west') assert.deepEqual(await cpp.callTool({name:'anatomia.verify',
+        arguments:{diff:JSON.parse(data[10])}}),JSON.parse(data[19]));
+      assert.equal(digest(index),sha);
+      assert.equal(digest(file),before);
+    } finally {await cpp.close();}
+  }
+  // Node can write analysis artifacts. Run it last on the same disposable trees.
+  const server=new AnatomiaServer(manager),peer=client();
+  const [a,b]=InMemoryTransport.createLinkedPair();
+  try {
+    await server.server.connect(b);
+    await peer.connect(a);
+    for(const id of ['east','west']){
+      const result=[await list(peer),await call(peer,{project:id}),await call(peer,id==='west'?{}:{project:id})];
+      assert(result.every(r=>!r.isError));
+      if(process.argv[2]!=='--print') assert.deepEqual(replies.splice(0,3),result);
+      const ctx=await manager.analyzeProject(id);
+      fixed.push({responses:result.slice(1),domains:ctx.domains.map(d=>d.domain)});
+    }
+  } finally {await peer.close();await server.server.close();}
+  assert.equal(before,digest(file));
+  const output=JSON.stringify(fixed).replaceAll(home,'/synthetic')+'\n';
+  if(process.argv[2]==='--print') process.stdout.write(output);
+  else {
+    assert.equal(output,text('roots.golden'));
+    console.log('2 pinned roots, 2 exact lists, 4 exact analyses, explicit ontology verify, registry/index unchanged');
+  }
+} finally {rmSync(home,{recursive:true,force:true});}

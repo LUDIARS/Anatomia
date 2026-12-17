@@ -3,13 +3,18 @@
 #include <iostream>
 
 int main(int argc,char** argv) {
-    if (argc<7 || argc>134 || std::string_view(argv[1])!="--isolated-git") return 2;
-    anatomia::mcp::Pins pins{argv[2],argv[3],argv[4],{}, {}};
+    if (argc<7 || argc>135 || std::string_view(argv[1])!="--isolated-git") return 2;
+    anatomia::mcp::Pins pins{argv[2],argv[3],argv[4],{}, {}, {}};
     for (int i=5;i<argc;++i) {
         std::string arg=argv[i];
         if (i==5 && arg.starts_with("--registry=")) {
             pins.registry_sha256=arg.substr(11);
             if (pins.registry_sha256.size()!=64) return 2;
+            continue;
+        }
+        if (i==6 && !pins.registry_sha256.empty() && arg.starts_with("--project=")) {
+            pins.project=arg.substr(10);
+            if (pins.project.empty()) return 2;
             continue;
         }
         if (arg.size()<42 || arg[40]!=':' ||
