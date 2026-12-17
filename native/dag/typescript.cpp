@@ -1,5 +1,6 @@
 #include "typescript.hpp"
 #include "parse_tree.hpp"
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -52,8 +53,7 @@ std::string signature_prefix(std::string_view bytes) {
     return std::string(bytes.substr(0, end));
 }
 
-struct Definitions {
-    std::vector<TypeScriptDefinition> items;
+struct Definitions : TypeScriptFile {
     uint32_t previous = 0;
 
     void add(SourceAnchor anchor, TSNode fn, TSNode body, std::string_view source) {
@@ -74,6 +74,68 @@ struct Definitions {
         items.push_back({std::move(anchor), column, signature_prefix(prefix)});
     }
 };
+
+bool type_node(std::string_view type) {
+    static const std::set<std::string_view> kinds{
+        "type_parameters", "type_parameter", "constraint", "default_type",
+        "type_identifier", "generic_type", "type_arguments", "nested_type_identifier",
+        "array_type", "predefined_type", "type_annotation"};
+    return kinds.contains(type);
+}
+
+// Class metadata is not rendered into signatures. Validate these subtrees
+// separately so a computed base or unsupported constraint cannot disappear.
+void validate_type(TSNode node, unsigned depth = 1) {
+    if (depth > 128) throw SourceError::depth;
+    if (!type_node(kind(node)) && !(kind(node) == "identifier" &&
+        kind(ts_node_parent(node)) == "nested_type_identifier")) throw SourceError::unsupported;
+    children(node, [&](TSNode child) { validate_type(child, depth + 1); });
+}
+
+void unique_push(std::vector<std::string>& values, const std::string& value) {
+    if (std::ranges::find(values, value) == values.end()) values.push_back(value);
+}
+
+std::string base_name(TSNode base, std::string_view source) {
+    if (kind(base) == "identifier") return text(base, source);
+    if (kind(base) == "member_expression") {
+        auto property = field(base, "property");
+        if (kind(property) != "property_identifier") throw SourceError::unsupported;
+        auto part = base;
+        for (unsigned depth = 0; kind(part) == "member_expression"; ++depth) {
+            if (depth >= 128) throw SourceError::depth;
+            if (kind(field(part, "property")) != "property_identifier" ||
+                !ts_node_is_null(field(part, "optional_chain"))) throw SourceError::unsupported;
+            part = field(part, "object");
+        }
+        if (kind(part) != "identifier") throw SourceError::unsupported;
+        return text(property, source);
+    }
+    validate_type(base);
+    if (kind(base) == "generic_type") base = field(base, "name");
+    if (kind(base) == "nested_type_identifier") base = field(base, "name");
+    if (kind(base) != "type_identifier") throw SourceError::unsupported;
+    return text(base, source);
+}
+
+std::vector<std::string> script_bases(TSNode heritage, std::string_view source) {
+    std::vector<std::string> result;
+    children(heritage, [&](TSNode clause) {
+        if (kind(clause) != "extends_clause" && kind(clause) != "implements_clause")
+            throw SourceError::unsupported;
+        unsigned names = 0;
+        children(clause, [&](TSNode child) {
+            if (kind(child) == "type_arguments") validate_type(child);
+            else {
+                ++names;
+                unique_push(result, base_name(child, source));
+            }
+        });
+        if (!names || (kind(clause) == "extends_clause" && names != 1))
+            throw SourceError::unsupported;
+    });
+    return result;
+}
 
 class Function {
     std::string_view source;
@@ -124,7 +186,7 @@ class Function {
         static const std::set<std::string_view> header{
             "function_declaration", "identifier", "formal_parameters", "required_parameter",
             "type_annotation", "predefined_type", "method_definition", "arrow_function", "function_expression",
-            "property_identifier", "private_property_identifier", "accessibility_modifier"};
+            "property_identifier", "private_property_identifier", "accessibility_modifier", "override_modifier"};
         static const std::set<std::string_view> body{
             "statement_block", "return_statement", "lexical_declaration", "variable_declarator",
             "identifier", "binary_expression", "parenthesized_expression", "unary_expression",
@@ -132,9 +194,11 @@ class Function {
             "property_identifier", "expression_statement", "assignment_expression",
             "function_declaration", "arrow_function", "function_expression", "formal_parameters",
             "required_parameter", "type_annotation", "predefined_type", "variable_declaration",
-            "call_expression", "arguments", "array"};
+            "call_expression", "arguments", "array", "super"};
         const auto type = kind(n);
-        if (!(signature ? header : body).contains(type)) throw SourceError::unsupported;
+        if (!type_node(type) && !(signature ? header : body).contains(type))
+            throw SourceError::unsupported;
+        if (!signature && type == "type_identifier") return "(sym " + text(n, source) + ")";
         if (type == "accessibility_modifier" && kind(ts_node_parent(n)) != "method_definition")
             throw SourceError::unsupported;
         if (type == "identifier") {
@@ -240,8 +304,8 @@ void class_member(Definitions& out, TSNode member, std::string_view source,
     children(member, [&](TSNode child) {
         if (ts_node_eq(child, name) || ts_node_eq(child, value) ||
             kind(child) == "accessibility_modifier") return;
-        if (kind(child) != "type_annotation" || ts_node_named_child_count(child) != 1 ||
-            kind(ts_node_named_child(child, 0)) != "predefined_type") throw SourceError::unsupported;
+        if (kind(child) != "type_annotation") throw SourceError::unsupported;
+        validate_type(child);
     });
     if (kind(value) == "arrow_function") {
         // Only a variable_declarator supplies the extracted arrow name.
@@ -262,11 +326,16 @@ void declaration(Definitions& out, TSNode node, std::string_view source, std::st
         auto body = field(node, "body");
         if (kind(name) != "type_identifier" || kind(body) != "class_body")
             throw SourceError::unsupported;
+        TypeScriptClass decl{text(name, source), {}, out.items.size(), 0};
         children(node, [&](TSNode child) {
-            if (!ts_node_eq(child, name) && !ts_node_eq(child, body)) throw SourceError::unsupported;
+            if (ts_node_eq(child, name) || ts_node_eq(child, body)) return;
+            if (kind(child) == "type_parameters") validate_type(child);
+            else if (kind(child) == "class_heritage") decl.bases = script_bases(child, source);
+            else throw SourceError::unsupported;
         });
-        const auto scope = text(name, source);
-        children(body, [&](TSNode member) { class_member(out, member, source, path, scope); });
+        children(body, [&](TSNode member) { class_member(out, member, source, path, decl.name); });
+        decl.count = out.items.size() - decl.first;
+        out.classes.push_back(std::move(decl));
     } else if (kind(node) == "expression_statement") {
         Function(source).callbacks(out, node, path);
     } else if (kind(node) == "lexical_declaration" || kind(node) == "variable_declaration") {
@@ -292,8 +361,8 @@ void declaration(Definitions& out, TSNode node, std::string_view source, std::st
 }
 }
 
-std::expected<std::vector<TypeScriptDefinition>, SourceError>
-typescript_definitions(std::string_view source, std::string_view location) try {
+std::expected<TypeScriptFile, SourceError>
+typescript_file(std::string_view source, std::string_view location) try {
     auto tree = detail::parse_tree(source, location, tree_sitter_typescript());
     if (!tree) return std::unexpected(tree.error());
     Definitions result;
@@ -307,9 +376,46 @@ typescript_definitions(std::string_view source, std::string_view location) try {
         }
         declaration(result, node, source, location);
     });
-    return std::move(result.items);
+    return TypeScriptFile{std::move(result.items), std::move(result.classes)};
 } catch (SourceError error) {
     return std::unexpected(error);
+}
+
+void TypeScriptRegistry::add(const TypeScriptFile& file) {
+    for (const auto& decl : file.classes) {
+        auto& direct = bases[decl.name];
+        for (const auto& base : decl.bases) unique_push(direct, base);
+        for (std::size_t i = 0; i < decl.count; ++i) {
+            const auto& fn = file.items.at(decl.first + i).anchor;
+            unique_push(methods[decl.name][fn.normalized.name], fn.anchors.id);
+        }
+    }
+}
+
+std::vector<std::string> TypeScriptRegistry::resolve_method(
+    const std::string& type, const std::string& method) const {
+    // TypeRegistry.resolveMethod uses a stack, including all override candidates.
+    std::vector<std::string> pending{type}, ids;
+    std::set<std::string> seen;
+    while (!pending.empty()) {
+        auto current = std::move(pending.back());
+        pending.pop_back();
+        if (!seen.insert(current).second) continue;
+        if (auto owner = methods.find(current); owner != methods.end()) {
+            if (auto found = owner->second.find(method); found != owner->second.end())
+                for (const auto& id : found->second) unique_push(ids, id);
+        }
+        if (auto direct = bases.find(current); direct != bases.end())
+            pending.insert(pending.end(), direct->second.begin(), direct->second.end());
+    }
+    return ids;
+}
+
+std::expected<std::vector<TypeScriptDefinition>, SourceError>
+typescript_definitions(std::string_view source, std::string_view location) {
+    auto file = typescript_file(source, location);
+    if (!file) return std::unexpected(file.error());
+    return std::move(file->items);
 }
 
 std::expected<TranslationUnit, SourceError>

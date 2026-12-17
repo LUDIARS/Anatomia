@@ -8,8 +8,8 @@ ok|g.ts|class C { same(x:number){return x;} same(y:number){return y;} } function
 ok|h.ts|function same(x:number){return x;} class C { same(y:number){return y;} same(x:number){return x;} }
 reject|computed.ts|class C { [name](){return 1;} }
 reject|decorator.ts|@dec class C {same(){return true;}}
-reject|extends.ts|class C extends Base {same(){return true;}}
-reject|type.ts|class C<T> {same(x:T){return x;}}
+heritage|extends.ts|class C extends Base {same(){return true;}}
+heritage|type.ts|class C<T> {same(x:T){return x;}}
 reject|pattern.ts|const a=({x})=>{return x;};
 reject|default.ts|const a=(x=2)=>{return x;};
 reject|optional.ts|class C { same(x?:number){return x;} }

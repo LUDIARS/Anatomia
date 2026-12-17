@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join, relative} from 'node:path';
+import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {TypeRegistry} from '../../../dist/graph/type-resolve.js';
 import {analyze} from '../../../dist/core.js';
 import {buildRepoNode} from '../../../dist/dag/merkle.js';
 import {parse} from '../../../dist/dag/parser.js';
@@ -13,7 +14,8 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const nested = process.argv.includes('--nested');
-const suite = nested ? 'nested' : 'methods';
+const heritage = process.argv.includes('--heritage');
+const suite = heritage ? 'heritage' : nested ? 'nested' : 'methods';
 const rows = read(suite + '.data').trimEnd().split('\n');
 const moved = new Map();
 if (nested) {
@@ -48,13 +50,56 @@ try {
       if (policy === 'ok') {
         assert.equal(tree.rootNode.hasError, false);
         if (moved.has(path)) assert.deepEqual(ids, moved.get(path));
+        mkdirSync(dirname(join(root, path)), {recursive:true});
         writeFileSync(join(root, path), code);
       } else rejected.push([path, tree.rootNode.hasError, ids]);
     } finally { tree.delete(); }
   }
   const {files} = await analyze(root, {quiet:true, scope:{domains:false}});
+  const walk = [...files];
   files.sort((a,b) => Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)));
-  if (nested) {
+  let registryOutput = '';
+  if (heritage) {
+    assert.equal(files.length, 18);
+    const registry = TypeRegistry.build(walk);
+    rawSignatures.sort((a,b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
+    const lookup = (type, method) => registry.resolveMethod(type, method);
+    const at = path => files.find(file => relative(root,file.path) === path);
+    const first = path => at(path).functions[0];
+    assert.deepEqual(at('c.ts').types[0].bases, ['Base','Face','Extra']);
+    assert.deepEqual(lookup('Leaf','same'), [first('c.ts').id, at('b.ts').functions[1].id,
+      first('b.ts').id, first('a.ts').id]);
+    assert.equal(lookup('Diamond','same').length, 2);
+    assert.equal(lookup('CycleA','same').length, 2);
+    assert.equal(lookup('Repeat','same').length, 1);
+    assert.deepEqual(lookup('Same','echo'), ['k.ts','l.ts','zulu/impl.ts','alpha/impl.ts']
+      .map(path => first(path).id));
+    assert.equal(first('k.ts').structuralHash,first('l.ts').structuralHash);
+    assert.notEqual(first('n.ts').structuralHash,at('n.ts').functions[1].structuralHash);
+    registryOutput += '[bases]\n';
+    for (const file of walk) {
+      for (const type of file.types ?? []) {
+        registryOutput += [JSON.stringify(relative(root,file.path)),type.name,...type.bases].join(' ') + '\n';
+      }
+    }
+    registryOutput += '[queries]\n';
+    for (const key of ['Child same','Leaf same','Leaf only','Leaf read','Leaf missing','Diamond same',
+        'CycleA same','CycleB same','X same','X map','Empty same','Same echo','Same same',
+        '子 same','Derived same','Derived <anonymous>','Repeat same','Unknown same']) {
+      const ids = lookup(...key.split(' '));
+      registryOutput += [key,...ids].join(' ') + '\n';
+    }
+    registryOutput += '[accepted]\n';
+    for (const prior of ['methods','nested']) {
+      const old = JSON.parse(read(prior + '.golden').split('[legacy]\n')[1]);
+      for (const row of read(prior + '.data').trimEnd().split('\n')) {
+        const [policy,path] = row.split('|');
+        if (policy !== 'heritage') continue;
+        const ids = old.rejected.find(entry => entry[0] === path)[2];
+        registryOutput += [prior,path,...ids].join(' ') + '\n';
+      }
+    }
+  } else if (nested) {
     assert.equal(files.length, 18);
     const byPath = path => files.find(file => relative(root,file.path) === path).functions;
     const names = path => byPath(path).map(f => f.name);
@@ -90,7 +135,7 @@ try {
   }
   report += 'repo ' + buildRepoNode(files).hash + '\n';
   const finds = {};
-  const queries = nested ? ['same','handler','<anonymous>','outer'] :
+  const queries = heritage ? ['same','pick','map','echo'] : nested ? ['same','handler','<anonymous>','outer'] :
     ['same','value','alpha','<anonymous>','ignored'];
   for (const name of queries) {
     const hits = JSON.parse(execFileSync(process.execPath,
@@ -102,7 +147,7 @@ try {
     console.error('find',name,hits.length);
   }
   const golden = '[report]\n' + report + '[shapes]\n' + shapes.join('\n') +
-    '\n[legacy]\n' + JSON.stringify({finds,rejected}, null, 2) + '\n';
+    '\n[legacy]\n' + JSON.stringify({finds,rejected}, null, 2) + '\n' + registryOutput;
   console.error('shapes',shapes.length,'unsupported',rejected.length);
   if (process.argv.includes('--print')) process.stdout.write(golden);
   else assert.equal(golden, read(suite + '.golden'));

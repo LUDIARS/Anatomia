@@ -15,7 +15,8 @@
 - [x] 3i. 旧版の文法と入口を照合し TypeScript のトップレベル関数を比較する。
 - [x] 3j. TypeScript クラス・メソッド・直接束縛アローの出現、署名と集約を確認する。
 - [x] 3k. TypeScript の入れ子とコールバックを実測し親子の正規化、位置、順序と集約を照合する。
-- [ ] 3l. 継承、ジェネリックとその他の構文、他文法、運用適用と配布を個別に判定する。
+- [x] 3l. TypeScript の継承とジェネリックの限定対応、親メソッドの候補順を照合する。
+- [ ] 3m. 複合型と引数、制御構文、TSX/JSX、その他の言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -303,3 +304,20 @@ ctest --test-dir "$root/ts-build" -V -R '^dag\.(nested|methods|typescript)(_orac
   legacy は旧検索と拒否例の旧抽出結果。TypeScript の従来 2 系統の固定値は変更しない。
   3j の 4 例と 3i の nested.ts、call.ts 計 6 例は旧 ID 列に一致する成功試験へ移した。
   3j の残り 14 拒否と 3i の残り 15 拒否を継続する。
+
+### 3l 継承とジェネリック
+
+```sh
+ctest --test-dir "$root/ts-build" -V -R '^dag\.(heritage|nested|methods|typescript)(_oracle)?$'
+# 合成 .ts だけの隔離ディレクトリで実行
+"$root/ts-build/anatomia_ts_repo" --bases
+"$root/ts-build/anatomia_ts_repo" --resolve-method Leaf same
+```
+
+- native/dag/__tests__/methods.mjs --heritage --print を node で実行すると
+  旧実装から比較値を得る。dag.heritage_oracle は固定値との差を検査する。
+  find の same、pick、map、echo と TypeRegistry の 18 検索は別に比較する。
+- dag.heritage は 18 ファイル・25 定義の署名、本文、UTF-16 位置、構造ハッシュ、
+  Anchor、File/Repo、直接の親と候補列を照合する。循環、合流、同名、別ディレクトリ、
+  日本語、CRLF、逆順と重複指定を含む。以前の拒否 7 例を成功側へ移し旧 ID と照合。
+  未対応 14 例は --tree、--bases、--resolve-method の全てで標準出力なしで拒否する。

@@ -8,13 +8,25 @@ mkdir "$temp/root"
 cd "$temp/root"
 suite=${3:-methods}
 paths=()
-if [[ $suite == nested ]]; then
+if [[ $suite == heritage ]]; then
+  cp "$tests/heritage.data" "$temp/data"
+elif [[ $suite == nested ]]; then
   cat "$tests/nested.data" >"$temp/data"
   sed -n 's/^moved|/ok|/p' "$tests/methods.data" >>"$temp/data"
 else
   grep -v '^moved|' "$tests/methods.data" >"$temp/data"
 fi
 while IFS='|' read -r policy path code; do
+  if [[ $path == */* ]]; then mkdir -p "$(dirname "$path")"; fi
+  if [[ $policy == heritage ]]; then
+    printf '%b' "$code" >"$path"
+    PATH=/nonexistent "$1" --files "$path" >"$temp/current"
+    ids=$(awk '/^anchor /{printf " %s", $4}' "$temp/current")
+    grep -Fxq "$suite $path$ids" "$tests/heritage.golden"
+    echo "matched previous $path"
+    rm "$path"
+    continue
+  fi
   printf '%b' "$code" >"$path"
   if [[ $policy == ok ]]; then
     paths=("$path" "${paths[@]}")
@@ -23,6 +35,15 @@ while IFS='|' read -r policy path code; do
     status=0
     PATH=/nonexistent "$1" --tree >"$temp/out" 2>"$temp/err" || status=$?
     [[ $status == 1 && ! -s "$temp/out" && $(cat "$temp/err") == 'source rejected' ]]
+    if [[ $suite == heritage ]]; then
+      for mode in --bases --resolve-method; do
+        args=("$mode")
+        if [[ $mode == --resolve-method ]]; then args+=(Leaf same); fi
+        status=0
+        PATH=/nonexistent "$1" "${args[@]}" >"$temp/out" 2>"$temp/err" || status=$?
+        [[ $status == 1 && ! -s "$temp/out" && $(cat "$temp/err") == 'source rejected' ]]
+      done
+    fi
     echo "rejected $path"
     rm "$path"
   fi
@@ -36,3 +57,15 @@ diff -u "$temp/expected" "$temp/out"
 PATH=/nonexistent "$1" --files "${paths[@]}" a.ts >"$temp/out"
 diff -u "$temp/expected" "$temp/out"
 echo "matched $(wc -l <"$temp/shapes") normalized shapes, tree and reversed selection"
+if [[ $suite == heritage ]]; then
+  sed -n '/^\[bases\]$/,/^\[queries\]$/{ /^\[/!p; }' "$tests/heritage.golden" >"$temp/expected"
+  PATH=/nonexistent "$1" --bases >"$temp/out"
+  diff -u "$temp/expected" "$temp/out"
+  sed -n '/^\[queries\]$/,/^\[accepted\]$/{ /^\[/!p; }' "$tests/heritage.golden" >"$temp/queries"
+  test -s "$temp/queries"
+  while read -r owner method ids; do
+    PATH=/nonexistent "$1" --resolve-method "$owner" "$method" >"$temp/out"
+    [[ $(paste -sd ' ' "$temp/out") == "$ids" ]]
+    echo "resolved $owner $method"
+  done <"$temp/queries"
+fi

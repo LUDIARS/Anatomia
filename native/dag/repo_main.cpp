@@ -136,7 +136,8 @@ bool prune_checkout(int root, const std::string& prefix, bool git) {
 
 struct CloseDir { void operator()(DIR* d) const { closedir(d); } };
 
-Paths discover(int root, const Paths& selected, const Ignore* ignore) {
+Paths discover(int root, const Paths& selected, const Ignore* ignore,
+               std::vector<std::string>* walk_order = nullptr) {
     Paths files, ancestors;
     for (const auto& path : selected) {
         for (auto slash = path.find('/'); slash != path.npos; slash = path.find('/', slash + 1))
@@ -189,6 +190,7 @@ Paths discover(int root, const Paths& selected, const Ignore* ignore) {
                 validate(name);
                 if (!S_ISREG(mode)) throw std::runtime_error("not regular");
                 files.insert(path);
+                if (walk_order) walk_order->push_back(path);
             }
         }
     }
@@ -216,6 +218,33 @@ std::string load(int root, const std::string& path) {
         throw std::runtime_error("size changed");
     return content;
 }
+
+#ifdef ANATOMIA_TS_REPO
+std::string hierarchy(int root, const char* owner = nullptr, const char* method = nullptr) {
+    // TypeRegistry sees the original walk order. The Merkle report separately
+    // sorts paths, which would reorder same-name definitions across directories.
+    std::vector<std::string> paths;
+    discover(root, {}, nullptr, &paths);
+    anatomia::dag::TypeScriptRegistry registry;
+    std::ostringstream out;
+    for (const auto& path : paths) {
+        auto file = anatomia::dag::typescript_file(load(root, path), path);
+        if (!file) throw std::runtime_error("source rejected");
+        if (owner) registry.add(*file);
+        else {
+            for (const auto& decl : file->classes) {
+                out << std::quoted(path) << ' ' << decl.name;
+                for (const auto& base : decl.bases) out << ' ' << base;
+                out << '\n';
+            }
+        }
+    }
+    if (owner) {
+        for (const auto& id : registry.resolve_method(owner, method)) out << id << '\n';
+    }
+    return out.str();
+}
+#endif
 
 std::string report(int root, const Paths& paths) {
     Hashes hashes;
@@ -246,10 +275,23 @@ std::string report(int root, const Paths& paths) {
 int main(int argc, char** argv) try {
     Paths selected;
     const std::string_view command = argc > 1 ? argv[1] : "";
+#ifdef ANATOMIA_TS_REPO
+    if ((command == "--bases" && argc == 2) ||
+        (command == "--resolve-method" && argc == 4 && *argv[2] && *argv[3])) {
+        Descriptor root(open(".", O_DIRECTORY | O_CLOEXEC | O_PATH));
+        std::cout << (argc == 4 ? hierarchy(root.fd, argv[2], argv[3]) : hierarchy(root.fd));
+        return std::cout ? 0 : 1;
+    }
+#endif
     if (argc >= 3 && (command == "--files" || command == "--git-files")) {
         for (int i = 2; i < argc; ++i) selected.insert(relative_source(argv[i]));
     } else if (argc != 2 || (command != "--tree" && command != "--git-tree")) {
+#ifdef ANATOMIA_TS_REPO
+        throw std::runtime_error("usage: anatomia_ts_repo --bases | --resolve-method TYPE NAME | "
+                                 "--[git-]tree | --[git-]files relative-source...");
+#else
         throw std::runtime_error("usage: anatomia_repo --[git-]tree | --[git-]files relative-source...");
+#endif
     }
     Descriptor root(open(".", O_DIRECTORY | O_CLOEXEC | O_PATH));
     std::optional<Ignore> ignore;

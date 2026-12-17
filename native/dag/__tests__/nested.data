@@ -12,10 +12,10 @@ ok|k.ts|function host(){function same(x:number){return x;}function same(y:number
 ok|l.ts|function host(){function same(y:number){return y;}function same(x:number){return x;}return 0;}
 ok|m.ts|function wrap(){return [1,2].map(x=>x+1);}
 ok|n.ts|const outer=(x:number)=>{return use(t=>{return use(u=>{return t+u;});});};
-reject|extends.ts|class A extends Base {run(x:number){return items.map(y=>{return x+y;});}}
-reject|generic.ts|class C<T> extends Base<T> { same<U>(a:U):U {return a;} }
-reject|generic-call.ts|function valid(){} function outer(){return use<number>(x=>{return x;});}
-reject|generic-fn.ts|function host(){function inner<T>(x:T){return x;}return 0;}
+heritage|extends.ts|class A extends Base {run(x:number){return items.map(y=>{return x+y;});}}
+heritage|generic.ts|class C<T> extends Base<T> { same<U>(a:U):U {return a;} }
+heritage|generic-call.ts|function valid(){} function outer(){return use<number>(x=>{return x;});}
+heritage|generic-fn.ts|function host(){function inner<T>(x:T){return x;}return 0;}
 reject|destructure.ts|function outer(){return use(({x})=>{return x;});}
 reject|default.ts|function outer(){function inner(x=1){return x;}return inner();}
 reject|optional.ts|function outer(){return use((x?:number)=>{return x;});}
