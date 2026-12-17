@@ -723,3 +723,27 @@ card get とモデル代替スタブの実呼出し回数、編集前後の ID�
 scene manifest の head・source・schema・件数を一つずつ変えた結果を記録する。
 3ai の証跡に mcp-process、snapshot、scene の再現用スクリプトを同梱。
 部分投影の反例を再現した試験の終了値 0 は切替条件の合格を意味しない。
+
+## 3aj の再現
+
+既存の C++23 / OpenSSL 構成で実行する。固定 fixture は旧 Node の正規出力から
+作ったテスト定数。依存の追加、入力の評価、外部モデルの利用はない。
+
+```sh
+cmake -S native -B "$root/scene" -DANATOMIA_NODE_PARITY=OFF
+cmake --build "$root/scene" --target scene_read_test
+ctest --test-dir "$root/scene" -V -R '^knowledge\.scene_read$'
+node native/knowledge/__tests__/scene-fixture.mjs --print > "$root/scenes.actual"
+diff -u native/knowledge/__tests__/scenes.inc "$root/scenes.actual"
+```
+
+旧 Node ビルド済み環境では knowledge.scene_oracle でも再生成を照合する。
+knowledge.scene_read は 40 ケース。完全版・別世代自身・空集合・取得順変更を許可し、
+単純短縮・所有一覧更新を伴う短縮・世代混在・スキーマ不一致・破損・欠落等を拒否する。
+
+将来の MCP 統合では scene-fixture.mjs の withSceneFixture(['/one','/two'], visit) を使う。
+visit 内で一時 project を開き、original と完全版の応答を比較する。続いて shorten(false)、
+shorten(true) の直後に同じ project を再読する。各回とも現在のファイルを読み直し、
+拒否または正本から検証済みの完全版への再構築を要求する。1 件だけを完全版として返したら
+失敗。inspect は旧版の反例確認用、reference はテスト側の照合専用。visit の終了時に
+一時 root を削除する。実際の MCP 切替、再起動と旧経路への復旧は別試験とする。

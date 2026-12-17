@@ -1110,3 +1110,45 @@ GitHub main 620406f の [domain-knowledge-log](../data/domain-knowledge-log.md)
 | 所属と版 | 同じパス・署名で load → save。両実装の Anchor は上記のとおり変化。旧 describeCodeSymbol の ID は不変。合成ログで最初だけ domain-owns-code を設定し、同じ ID のノード改訂後に所有辺を再読した。ソースは同じ仮想 HEAD でも bytes の SHA-256 を別に記録 | 候補由来の CodeSymbol が実際の投影・所属更新まで通ること。テスト用に明示した辺の維持だけでは自動更新を証明できない |
 | 投影の読み取り | 正規 syncCanonicalScenes と readProjectSceneInspection を使用。head・source 不一致は stale とともに内容も返り、スキーマ不一致とログ破損は拒否。2 件の scenes をメタデータ不変で 1 件に短縮すると stale=false で 1 件が返った | **未達**。欠落や世代混在を検知し、完全性を検証できなければ再構築または読取拒否。呼出側が stale を完全版として扱わないことを含め Kuzu・edge JSONL・Web cache も確認 |
 | 復旧 | 旧 Node の別 FileAnalysisDiskCache で元の bytes を再読して hit。保存した旧ログを replay し元の ID・所有辺を確認。元の scene manifest とログの復元後にも同一結果 | 候補の書込や本番切替は行っていない。実際のバックエンド切替後に旧 Node だけで元のスナップショットを再読する試験が必要 |
+
+## 3aj scene 投影の読み取り判定
+
+50d9a6a の構文比較と分け、C++23 の check_scene_snapshot を独立した静的ライブラリ
+anatomia_scene_read に置く。正本は [domain-knowledge-log](../data/domain-knowledge-log.md)
+の hash chain と該当ソース。判定器は取得済みバイト列だけを読み、ファイルを開かず、
+修復・永続化・CLI / MCP への接続をしない。旧 Node の判定も変更しない。
+
+### 既存の証拠と信頼境界
+
+1. 呼出側は src/knowledge/log.ts の replayKnowledgeLog で正本を検証する。
+   現在の head と、対象 project の scene-definition 集合を生成した transaction を区別する。
+   scene/sync.ts の analysisSnapshotId は scene: と definitionFingerprint の連結で、
+   sourceRevisions.code は source revision。無関係の後続 transaction を scene の根拠にしない。
+   現在のソースとの一致も必要。検証不能時は未検証とし、保存済みの投影から補わない。
+2. Reference は信頼するアダプターが独立に再構築する。scene/projection.ts の
+   buildSceneProjection と artifact-writer.ts に従い、全 scene ID、各 path・entityId・
+   contentHash を writer の順で渡す。保存された manifest.json の files を期待値に
+   流用しない。replay_verified は検証済みであることを伝える内部引数で、外部入力や
+   MCP リクエストが指定してよい値ではない。テストは一件の scene-sync transaction に限定。
+3. C++ は schemaVersion・generatorSchema・projectionSchema の 1 のみを扱う。
+   head、sourceRevision、definitionFingerprint、project を取得後の世代と再照合する。
+   scene-manifest.json、scene-edges.jsonl と各 scene の OKF を一対一で要求し、空集合でも
+   先の二つは必須。既存の小文字 ASCII 識別子と sha256: 付き 64 桁の小文字 hex に限定。
+   生成済みの順序を保持して canonicalJson(entries) の SHA-256 を求め、既存形式の
+   ownership manifest 全バイト（末尾 LF を含む）と各ファイルの内容を照合する。
+   sourceFingerprint は定義側の値、outputFingerprint は出力一覧の値。新しい永続形式はない。
+4. エラー時は部分結果を返さない。成功時のみ同じ Snapshot のバイトを消費し、パスを
+   開き直さない。照合対象は取得した scene 所有集合のみ。順序違いのファイル取得は許す。
+   重複・過不足・異世代・内容不一致・再生証拠なしは拒否。取得と再確認の同期は呼出側が担う。
+
+### 互換差と残件
+
+旧 readProjectSceneInspection は scenes を 2 件から 1 件へ縮めると stale=false を返す。
+既存 writer で短縮後の contentHash と outputFingerprint まで作り直しても同じ。
+C++ は前者を content_mismatch、後者を inventory_mismatch として拒否する。
+完全版と、正本から再生成した空集合は許可する。これは意図した旧版との差である。
+
+単独の ownership manifest は真正性を保証しない。正本・該当 transaction・現行ソースから
+期待値を独立に作れない場合は読み取りを認めない。永続的な信頼点の追加や形式変更は保留。
+複数世代の実アダプター、並行更新時の一貫した取得、C++ 側のログ再生と投影生成、
+Kuzu・Web cache、MCP 実経路、旧 Node への切替復旧は今回の対象外。切替不可。
