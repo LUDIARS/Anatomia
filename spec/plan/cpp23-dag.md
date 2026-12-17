@@ -2403,3 +2403,27 @@ CLI 部分移植6件は project、find、callers、callees、cache-stats、knowl
 未接続18件は verify、context、where、review、spec-review、domain-review、
 pr-review、export-graph、web、integral、domains、trace、screens、scenes、
 entrypoints、links、plan、map。MCP は部分13・未接続4を維持。正式提出は未済。
+
+### 3cc 登録済みプロジェクトの scenes CLI
+
+未接続の scenes から、保存済みの正規シーンを確認する読み取りを選択した。
+bin/anatomia.mjs と src/adapters/cli.ts の runScenes では、project 指定を
+省くと別の解析を開始する。この候補では対象を明示した読み取りだけを許す。
+
+- 既存の隔離起動引数 --snapshot <head> <source-revision> に続けて
+  -- scenes --project demo を指定する。-p、--json、-j に対応。
+  案内文、並び順、JSON の2空白インデントと末尾改行を旧版に合わせる。
+  MCP と同じ checked_scene でログ、世代、所有台帳、投影全件、注釈を
+  照合し、同じ検証済みのバイトから JSON を組み立てる。
+- 既存の2組の固定値による合成 demo 限定。再生器が page、ui/page.ts の
+  1行目、空の所属と直接・到達コードなしを確認できる経路定義だけを扱う。
+  有効な空の置換取引は0件で成功する。未対応の形式や確認不能な状態は
+  終了2・標準出力なし。旧版は stale 時にも終了1で内容を表示できるが、
+  この候補は既存の scenes 読み取りと同じく旧世代の表示を拒否する。
+- 一般の登録簿解決、コード付きシーン、未登録の単発解析、実環境の
+  同期・認可・復旧、正式提出は未済。書込みと analyze／verify に変更なし。
+
+CLI 部分移植7件は project、find、callers、callees、cache-stats、knowledge、
+scenes。未接続17件は verify、context、where、review、spec-review、
+domain-review、pr-review、export-graph、web、integral、domains、trace、
+screens、entrypoints、links、plan、map。MCP は部分13・未接続4を維持。

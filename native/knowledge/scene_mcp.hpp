@@ -6,6 +6,7 @@
 namespace anatomia::knowledge {
 // Isolated MCP stdio subset for the synthetic demo project, optional checked display annotations.
 // Same read gate as knowledge.status, single pinned demo snapshot.
+int scenes_cli(SceneSource&,std::span<const std::string_view>,std::ostream&);
 int knowledge_status_cli(SceneSource&,std::span<const std::string_view>,std::ostream&);
 void serve_scene_mcp(SceneSource&, std::istream&, std::ostream&);
 

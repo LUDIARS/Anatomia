@@ -151,6 +151,61 @@ Status describe(const SceneInspection& inspection) {
     return {g.project,g.head,g.source_revision,"current",{}};
 }
 
+std::optional<string> scene_json(const CheckedScene& checked) {
+    auto* current=std::get_if<CurrentScene>(&checked.inspection);
+    if (!current) return {};
+    const auto& notes=checked.notes;
+    // Only the checked, owned manifest and independently replayed scenes.
+    string manifest;
+    for (const auto& file : current->snapshot.files)
+        if (file.path == "scene-manifest.json") manifest = file.bytes;
+    if (!manifest.ends_with("}\n")) return {};
+    manifest.pop_back();
+    string scenes;
+    std::size_t index=0;
+    for (auto& page : current->canonical_scenes) {
+        const auto note=notes.find(current->scene_ids[index++]);
+        if (!page.ends_with('}')) return {};
+        if (!scenes.empty()) scenes += ',';
+        scenes += page.substr(0,page.size()-1) + R"(,"annotation":)" + (note==notes.end() ? "null" : note->second) + "}";
+    }
+    const auto result = R"({"manifest":)" + manifest + R"(,"scenes":[)" + scenes +
+                        R"(],"observations":[],"stale":false,"staleReasons":[]})";
+    return result;
+}
+
+// Input is the compact JSON already produced for MCP. Preserve punctuation
+// inside strings and empty containers as JSON.stringify(value, null, 2) does.
+string indent_scene_json(string_view json) {
+    string out;
+    std::size_t depth=0;
+    bool quoted=false,escaped=false;
+    auto newline=[&]{out+='\n';out.append(2*depth,' ');};
+    for (std::size_t i=0;i<json.size();++i) {
+        const char ch=json[i];
+        if (quoted) {
+            out+=ch;
+            if (escaped) escaped=false;
+            else if (ch=='\\') escaped=true;
+            else if (ch=='"') quoted=false;
+        } else if (ch=='{' || ch=='[') {
+            out+=ch;
+            if (i+1<json.size() && json[i+1]==(ch=='{'?'}':']')) out+=json[++i];
+            else {++depth;newline();}
+        } else if (ch=='}' || ch==']') {
+            if (!depth) return {};
+            --depth;newline();out+=ch;
+        } else {
+            out+=ch;
+            if (ch=='"') quoted=true;
+            if (ch==':') out+=' ';
+            if (ch==',') newline();
+        }
+    }
+    if (depth || quoted) return {};
+    return out;
+}
+
 string inspect(SceneSource& source,bool status) {
     auto checked=checked_scene(source);
     if (!checked) return failure;
@@ -158,27 +213,9 @@ string inspect(SceneSource& source,bool status) {
         auto result=describe(checked->inspection).json(false);
         return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
     }
-    auto* current=std::get_if<CurrentScene>(&checked->inspection);
-    if (!current) return failure;
-    const auto& notes=checked->notes;
-    // Only the checked, owned manifest and independently replayed scenes.
-    string manifest;
-    for (const auto& file : current->snapshot.files)
-        if (file.path == "scene-manifest.json") manifest = file.bytes;
-    if (!manifest.ends_with("}\n")) return failure;
-    manifest.pop_back();
-    string scenes;
-    std::size_t index=0;
-    for (auto& page : current->canonical_scenes) {
-        const auto note=notes.find(current->scene_ids[index++]);
-        if (!page.ends_with('}')) return failure;
-        if (!scenes.empty()) scenes += ',';
-        page.pop_back();
-        scenes += page + R"(,"annotation":)" + (note==notes.end() ? "null" : note->second) + "}";
-    }
-    const auto result = R"({"manifest":)" + manifest + R"(,"scenes":[)" + scenes +
-                        R"(],"observations":[],"stale":false,"staleReasons":[]})";
-    return R"({"content":[{"type":"text","text":)" + quote(result,true) + "}]}";
+    auto result=scene_json(*checked);
+    if (!result) return failure;
+    return R"({"content":[{"type":"text","text":)" + quote(*result,true) + "}]}";
 }
 
 string error(const string& id, int code, string_view message) {
@@ -397,6 +434,43 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
         line.clear();
     }
 }
+}
+
+int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::ostream& out) {
+    if (args.empty() || args.front()!="scenes") return 2;
+    bool json=false,registered=false;
+    for (std::size_t i=1;i<args.size();++i) {
+        if (!json && (args[i]=="--json" || args[i]=="-j")) json=true;
+        else if (!registered && (args[i]=="--project" || args[i]=="-p")) {
+            if (++i>=args.size() || args[i]!="demo") return 2;
+            registered=true;
+        } else return 2;
+    }
+    if (!registered) return 2; // Omission in Node requests a separate one-off analysis.
+    auto checked=checked_scene(source);
+    if (!checked) return 2;
+    const auto* scene=std::get_if<CurrentScene>(&checked->inspection);
+    if (!scene || scene->generation.project!="demo") return 2;
+    // replay::page verifies kind, source range, empty domain list and equal
+    // direct/reached entries. This CLI slice supports only route-only pages.
+    for (const auto& page:scene->canonical_scenes)
+        if (!page.starts_with(R"({"activeDomainIds":[],"aliases":[],"containedSceneIds":[],"elements":[],"entryCodeSymbolIds":[],)"))
+            return 2;
+    string result;
+    if (json) {
+        const auto compact=scene_json(*checked);
+        if (!compact) return 2;
+        result=indent_scene_json(*compact);
+        if (result.empty()) return 2;
+    } else {
+        const auto& g=scene->generation;
+        result="シーン: "+std::to_string(scene->scene_ids.size())+" canonical scenes — head "+g.head+
+               "\nsource "+g.source_revision+" / schema "+std::to_string(g.projection);
+        for (const auto& id:scene->scene_ids)
+            result+="\n  [page] "+id+"  direct 0 / reached 0  domains: -  source: ui/page.ts:1";
+    }
+    out<<result<<'\n';
+    return 0;
 }
 
 int knowledge_status_cli(SceneSource& source,std::span<const std::string_view> args,std::ostream& out) {

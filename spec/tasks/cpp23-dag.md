@@ -1544,3 +1544,29 @@ current、missing、stale で無指定・長い指定・短縮指定を比較す
 同じ合成ディスクを読む試験では、登録簿・ログ・投影と旧版再読を照合する。
 3bw〜3ca、scene_read、scene_current も回帰対象。CTest 登録名は
 knowledge.status_cli_oracle。全体ビルドを避け、同じ試験を直接実行する。
+
+### 3cc scenes CLI の実行比較と再現
+
+2a82eb3 に差分を適用し、既存 dist と SDK のあるリポジトリ直下で実行。
+Linux 非特権ユーザー、inotify、C++23、OpenSSL、Python 3 を使用する。
+作業領域内の空の専用ディレクトリを TMPDIR に絶対パスで指定し、
+各回の開始前に空き32 MiB 以上を確認する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+node native/knowledge/__tests__/scenes-cli.mjs --print で旧版を再採取する。
+合成登録簿に対して bin/anatomia.mjs を直接起動。2シーン、注釈付き2シーン、
+正規取引による0件の3状態で通常と JSON を照合する。6呼出し中4件に
+シーンがあり、通常表示は注釈によらず同一なので標準出力は5種類。
+終了コードと標準エラーも比較する。
+
+--export で用意した入力のコピーを使い、PATH=/nonexistent の scenes-cli.py で
+同じ6件と拒否26件を検査する。拒否は引数8件、固定値3件、旧世代2件、
+ログ・所有台帳・シーンマニフェスト各4件、注釈1件。復元後の再実行と原本の
+全ファイルのバイトを照合する。3bw〜3cb、scene_read、scene_current を回帰。
+CTest 名は knowledge.scenes_cli_oracle。容量を抑えるため全体のビルドを避け、
+関連コードを直接コンパイルして同じ試験を実行する。

@@ -236,6 +236,7 @@ int main(int argc, char** argv) {
         if (argc>4) {
             if (argc>10 || std::string_view(argv[4])!="--") return 2;
             std::vector<std::string_view> args(argv+5,argv+argc);
+            if (!args.empty() && args.front()=="scenes") return scenes_cli(snapshot,args,std::cout);
             return knowledge_status_cli(snapshot,args,std::cout);
         }
         serve_scene_mcp(snapshot,std::cin,std::cout);
