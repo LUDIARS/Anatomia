@@ -1156,3 +1156,27 @@ done
   実保存と再計算を比較。during.cpp の SNAPSHOT_EDIT は合成 Git 専用の検査用
   プログラムにだけ存在する。変更した 1 バイトの復元を SHA-256 で確認し、
   通常の MCP 実行ファイルに故障注入を含めない。
+
+### 3bi 作業ツリー候補の再現
+
+Linux でリポジトリ直下から実行。固定済みの ANATOMIA_TS_ROOT と CMake が必要。
+PATH から Node を外し、既存の golden だけを参照する。旧版の変更中試験は呼ばない。
+
+```sh
+for mode in normal address undefined; do
+  bash native/mcp/__tests__/run.sh "$ANATOMIA_TS_ROOT" "$mode" --worktree-only || exit 1
+done
+```
+
+隔離ビルドした実行ファイルの引数順は次のとおり。作業ディレクトリは
+合成 projects.json と登録ルートを置く私有ディレクトリ。
+
+```sh
+"$binary" --isolated-worktree "$registry_sha256" stub sample "$expected_fingerprint" \
+  "$cpp_sha256:src/cache/a.cpp" "$membership_sha256:spec/domains/cache.json"
+```
+
+各構成で作業ツリー 8 入力の初回・再要求 16 応答、verify 拒否 8 件、厳格モード
+一致 4 件・不一致 4 件、起動拒否 11 件、別リンクでの途中変更・復元 2 件、
+ヒット後の変更と復元、再起動後の再取得を確認する。試験では対象外のファイルと
+リンク先も一時領域だけに生成する。

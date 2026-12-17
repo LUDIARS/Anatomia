@@ -84,6 +84,55 @@ def refuse(args):
     r=subprocess.run(args,cwd=work,env=native_env,input=b'',capture_output=True,timeout=10)
     assert r.returncode==2 and not r.stdout and r.stderr==b'Isolated Git snapshot unavailable\n',r
 
+def check_worktree(args):
+    assert offline and sys.argv[3]=='--worktree'
+    error={'isError':True,'content':[{'type':'text','text':'Project analysis unavailable'}]}
+    for mode,path in [('worktree',source),('index',repo/'.git/index')]:
+        before=digest(path)
+        with server([sys.argv[4],*args[1:]],{**native_env,'SNAPSHOT_EDIT':mode},work) as p:
+            assert analyze(p)==error and analyze(p)==error
+        assert before==digest(path)
+    for i,value in [(2,'0'*64),(4,'unknown'),(5,'0'*32),(6,'0'*64+':spec/domains/cache.json'),
+                    (7,'0'*64+':src/cache/a.cpp'),(7,digest(source)+':src/../outside.cpp')]:
+        bad=args.copy()
+        bad[i]=value
+        refuse(bad)
+    refuse(args[:-1])
+    other=source.with_name('not-approved.cpp')
+    other.write_bytes(source.read_bytes())
+    refuse(args)
+    other.unlink()
+    outside=temp/'outside.cpp'
+    source.rename(outside)
+    source.symlink_to(outside)
+    refuse(args)
+    source.unlink()
+    source.hardlink_to(outside)
+    refuse(args)
+    source.unlink()
+    outside.rename(source)
+    source.chmod(0)
+    try:
+        assert not os.access(source,os.R_OK)
+        refuse(args)
+    finally:
+        source.chmod(0o600)
+    # No read of the card store or index required. Newly pinned, same bytes.
+    (work/'cache').rename(temp/'cards')
+    index=repo/'.git/index'
+    index.chmod(0)
+    with server(args,native_env,work) as p:
+        assert [analyze(p),analyze(p)]==recorded[0]
+        old=source.read_bytes()
+        source.write_bytes(old+b' ')
+        assert analyze(p)==error
+        source.write_bytes(old)
+        assert analyze(p)==error
+    with server(args,native_env,work) as p:
+        assert analyze(p)==recorded[0][0]
+    print('8 worktree cases with 16 golden responses, 8 verify refusals, 4 strict refusals')
+    print('11 startup refusals, 2 transient invalidations, warm invalidation and cold reacquisition')
+
 def compare_trees():
     # Each row uses a new Node process so an old in-memory context cannot
     # explain which path was read. Only the private synthetic repo is staged.
@@ -98,6 +147,10 @@ def compare_trees():
         if other.exists(): other.rename(path)
         path.write_text(body)
     table=[]
+    if offline:
+        oracle=[json.loads(line) for line in (here/'trees.golden').read_text().splitlines()]
+        fingerprints=set()
+        fingerprints_seen=[]
     for label,staged,worktree in [
         ('base',(source,initial),(source,initial)),
         ('worktree-only',(source,initial),(source,edited)),
@@ -112,6 +165,29 @@ def compare_trees():
         update(*worktree)
         index=repo/'.git/index'
         prior=digest(index)
+        if offline:
+            path,body=worktree
+            row=oracle[len(fingerprints_seen)]
+            assert (label,path.name)==(row['case'],row['file'])
+            expected=recorded[row['functions']-1]
+            fp=hashlib.sha256((str(path)+'\0'+digest(path)+'\n').encode()).hexdigest()[:32]
+            fingerprints.add(fp)
+            fingerprints_seen.append(label)
+            args=[command,'--isolated-worktree',digest(registry),'stub','sample',fp,
+                  digest(ontology)+':spec/domains/cache.json',digest(path)+':'+str(path.relative_to(repo))]
+            strict=acquire(fp)
+            if staged!=worktree: refuse(strict)
+            else:
+                with server(strict,native_env,work) as p:
+                    assert [analyze(p),analyze(p)]==expected
+            with server(args,native_env,work) as p:
+                assert [analyze(p),analyze(p)]==expected
+                result=send(p,'tools/call',dict(name='anatomia.verify',arguments=dict(
+                    project='sample',diff=json.loads(data[10]))),3)
+                assert result.get('isError') is True,result
+            assert digest(index)==prior and path.read_text()==body
+            print(label,row['functions'],fp,'matched', 'strict matched' if staged==worktree else 'strict refused')
+            continue
         fp,expected=read_node()
         assert digest(index)==prior
         actual=json.loads(expected[0]['content'][0]['text'])
@@ -128,6 +204,10 @@ def compare_trees():
             with server(args,native_env,work) as p:
                 assert [analyze(p),analyze(p)]==expected
         print(label,actual['functions'],'matched' if staged==worktree else 'rejected')
+    if offline:
+        assert len(fingerprints)==3 and len(fingerprints_seen)==len(oracle)==8
+        check_worktree(args)
+        return
     assert len({row['merkle'] for row in table})==3
     result=''.join(json.dumps(r,separators=(',',':'))+'\n' for r in table)
     if printing: sys.stdout.write(result)
@@ -158,7 +238,7 @@ with TemporaryDirectory() as tmp:
     git('init','-q','--object-format=sha1')
     git('add','--','src','spec')
     rows=[]
-    if "--matrix" in sys.argv[2:]:
+    if "--matrix" in sys.argv[2:] or "--worktree" in sys.argv[2:]:
         compare_trees()
         sys.exit(0)
     previous=None

@@ -13,6 +13,9 @@ struct Pins {
     std::string registry_sha256, project;
     // Optional comparison against ProjectManager.fingerprint, not an authority.
     std::string fingerprint;
+    // Explicit analysis-only mode. blobs then holds the exact permitted
+    // working paths and their SHA-256 digests, never stage IDs.
+    bool worktree=false;
 };
 
 // The callback only sees the pinned bytes. A dirty session never rebinds.
