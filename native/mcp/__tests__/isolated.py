@@ -207,6 +207,109 @@ with TemporaryDirectory() as tmp:
     assert sha(index)==digest and registry.read_text()==raw
     assert all(sha(p)==expected for p,expected in originals.items())
     print('registered verify: 9 preimage refusals, 5 restored inputs invalidated, 3 wrong IDs, warm mid-verdict invalidation, cold restart OK')
+    # Pack a separate synthetic checkout. Keep the original loose fixture
+    # untouched for the existing registry and multi-project tests below.
+    import shutil
+    loose=root/'loose'
+    repo.rename(loose)
+    for tree in ['src','spec']:
+        shutil.copytree(loose/tree,repo/tree)
+    git('init','-q','--object-format=sha1')
+    git('add','--','src','spec')
+    git('-c','user.name=Fixture','-c','user.email=test@example.invalid',
+        '-c','core.hooksPath=/dev/null','commit','-qm','fixture')
+    git('-c','pack.writeReverseIndex=true','repack','-ad')
+    packs=gitdir/'objects/pack'
+    pack,=packs.glob('*.pack')
+    idx,rev=pack.with_suffix('.idx'),pack.with_suffix('.rev')
+    info=gitdir/'objects/info/packs'
+    files=[pack,idx,rev,info]
+    fingerprint={item:sha(item) for item in [*files,index,registry,domain,*src.iterdir(),*cache.iterdir()]}
+    for pin in pins:
+        key,path=pin.split(':',1)
+        assert not (gitdir/'objects'/key[:2]/key[2:]).exists()
+        assert git('cat-file','blob',key)==(repo/path).read_bytes()
+    packed=fresh_index()
+    with session(opts=packed) as p:
+        for i,expected in enumerate(results):
+            assert verify(p,i)==expected
+        assert verify(p,8)==results[8]
+        for i in range(9,len(patches)):
+            assert verify(p,i)==error
+    start=denied
+    for item in files:
+        held=root/'preserved'
+        item.rename(held)
+        if item in (idx,pack):
+            refuse(packed)
+        item.symlink_to(held)
+        refuse(packed)
+        item.unlink()
+        body=held.read_bytes()
+        mid=len(body)//2
+        item.write_bytes(body[:mid]+bytes([body[mid]^1])+body[mid+1:])
+        refuse(packed)
+        item.unlink()
+        held.rename(item)
+    for item in (packs/'unlisted.idx',pack.with_suffix('.promisor'),info.with_name('alternates')):
+        item.write_bytes(b'forbidden\n')
+        refuse(packed)
+        item.unlink()
+    refuse([*packed[:-1],pins[-1][:41]+'../outside.cpp'])
+    # No loose copy to fall back to when the entire collection disappears.
+    packs.rename(root/'saved-pack')
+    packs.mkdir()
+    info.rename(root/'saved-info')
+    refuse(packed)
+    packs.rmdir()
+    (root/'saved-pack').rename(packs)
+    (root/'saved-info').rename(info)
+    # A valid SHA-1 trailer cannot authorize a bogus reverse mapping.
+    rev.rename(root/'held-rev')
+    body=(root/'held-rev').read_bytes()
+    altered=body[:12]+body[16:20]+body[16:-20]
+    rev.write_bytes(altered+hashlib.sha1(altered).digest())
+    refuse(packed)
+    rev.unlink()
+    info.rename(root/'held-info')
+    with session(opts=packed) as p:
+        assert verify(p,0)==results[0]
+    assert not rev.exists() and not info.exists()
+    (root/'held-rev').rename(rev)
+    (root/'held-info').rename(info)
+    # A matching pack must never excuse a symlink in a loose lookup.
+    obj.parent.mkdir(exist_ok=True)
+    obj.symlink_to(loose/'.git/objects'/oid[:2]/oid[2:])
+    refuse(packed)
+    obj.unlink()
+    assert denied-start==17
+    denied=start
+    for item in files:
+        with session(opts=packed) as p:
+            assert verify(p,0)==results[0]
+            item.rename(root/'preserved')
+            (root/'preserved').rename(item)
+            assert verify(p,0)==error and analyze(p)==analysis_error
+    with session(probe,packed,warm=True) as p:
+        assert verify(p,0)==results[0] and verify(p,0)==error and verify(p,8)==error
+    with session(opts=packed) as p:
+        assert verify(p,8)==results[8]
+    assert all(sha(item)==value for item,value in fingerprint.items())
+    # New uncommitted membership JSON is loose alongside packed C++ blobs.
+    domain.write_bytes(domain.read_bytes()+b' ')
+    git('add','--','spec')
+    mixed=git('ls-files','--stage','-z').decode().split('\0')[:-1]
+    now=[row.split()[1]+':'+row.split('\t')[1] for row in mixed]
+    assert len(set(now)-set(pins))==1
+    new_oid=next(iter(set(now)-set(pins)))[:40]
+    assert (gitdir/'objects'/new_oid[:2]/new_oid[2:]).is_file()
+    refuse(fresh_index())
+    with session(opts=[*fresh_index()[:-len(pins)],*now]) as p:
+        assert verify(p,0)==results[0]
+    denied=start
+    repo.rename(root/'packed')
+    loose.rename(repo)
+    print('packed: 4 blobs, 9 exact verdicts, 21 rejected, reread, 17 startup refusals, optional metadata absent OK, 4 restored changes, warm invalidation, restart, mixed stale refused and fresh matched')
     # A second full Git index with the same relative source path but fewer files.
     second_src=other/'src/cache'
     second_src.mkdir(parents=True)

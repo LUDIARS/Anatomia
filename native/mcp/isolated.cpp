@@ -149,6 +149,87 @@ struct Session {
                     match && expected.empty());
         }
     }
+    // Preserve the local SHA-1 fixture boundary. The Git trailer protects
+    // format consistency, while read() pins the entire file with SHA-256.
+    static string_view checked_trailer(string_view bytes) {
+        require(bytes.size()>=20);
+        const auto end=bytes.size()-20;
+        unsigned char checksum[EVP_MAX_MD_SIZE];
+        std::size_t n=0;
+        require(EVP_Q_digest(nullptr,"SHA1",nullptr,bytes.data(),end,checksum,&n)==1 &&
+                n==20 && std::memcmp(checksum,bytes.data()+end,n)==0);
+        return bytes.substr(end);
+    }
+    bool check_pack(const Fd& dir,const Fd& objects,const string& admin) {
+        const auto info=child(objects.fd,"info");
+        const auto pack=child(objects.fd,"pack");
+        const auto metadata=entries(info),files=entries(pack);
+        if (files.empty()) {
+            require(metadata.empty());
+            return false;
+        }
+        // A single ordinary repack. No alternates, promisor packs, MIDX,
+        // symlinks, user-supplied arguments or paths taken from info/packs.
+        const auto base=files.begin()->substr(0,45);
+        require(base.size()==45 && base.starts_with("pack-") &&
+                base.find_first_not_of("0123456789abcdef",5)==string::npos);
+        std::set<string> allowed{base+".idx",base+".pack"};
+        if (files.contains(base+".rev")) allowed.insert(base+".rev");
+        require(files==allowed);
+        if (!metadata.empty()) {
+            require(metadata==std::set<string>{"packs"});
+            require(read(info,"packs",admin+"objects/info/packs")=="P "+base+".pack\n\n");
+        }
+        const auto prefix=admin+"objects/pack/"+base;
+        const auto bytes=read(pack,base+".pack",prefix+".pack");
+        require(bytes.size()>=32 && bytes.starts_with("PACK"));
+        const auto checksum=checked_trailer(bytes);
+        string hex;
+        constexpr char digits[]="0123456789abcdef";
+        for (unsigned char b:checksum) {
+            hex+=digits[b>>4];
+            hex+=digits[b&15];
+        }
+        require(base=="pack-"+hex);
+        const auto index=read(pack,base+".idx",prefix+".idx");
+        checked_trailer(index);
+        require(index.size()>=1072 && index.compare(0,8,"\xfftOc\0\0\0\2",8)==0 &&
+                string_view(index).substr(index.size()-40,20)==checksum);
+        // Small v2 indexes only. A reverse index must map each entry back
+        // to an increasing offset in this exact pack, even with a valid hash.
+        const auto word=[](const string& data,std::size_t pos) {
+            std::size_t result=0;
+            for (unsigned i=0;i<4;++i)
+                result=(result<<8)|static_cast<unsigned char>(data.at(pos+i));
+            return result;
+        };
+        const auto count=word(index,1028);
+        require(count>0 && count<=(index.size()-1072)/28 &&
+                index.size()==1072+28*count && word(bytes,8)==count);
+        if (files.contains(base+".rev")) {
+            const auto rev=read(pack,base+".rev",prefix+".rev");
+            checked_trailer(rev);
+            require(rev.size()==52+4*count && rev.compare(0,12,"RIDX\0\0\0\1\0\0\0\1",12)==0 &&
+                    string_view(rev).substr(rev.size()-40,20)==checksum);
+            std::size_t previous=0;
+            for (std::size_t i=0;i<count;++i) {
+                const auto slot=word(rev,12+4*i);
+                require(slot<count);
+                const auto offset=word(index,1032+24*count+4*slot);
+                require((i ? offset>previous : offset==12) && offset<bytes.size()-20);
+                previous=offset;
+            }
+        }
+        const auto path=".git/objects/pack/"+base+".idx";
+        check_git(dir,"verify-pack","--",path.c_str(),{});
+        return true;
+    }
+    static bool missing(const Fd& dir,const string& name) {
+        struct stat st{};
+        if (fstatat(dir.fd,name.c_str(),&st,AT_SYMLINK_NOFOLLOW)==0) return false;
+        require(errno==ENOENT);
+        return true;
+    }
     void check_stage(const Fd& dir,const Fd& git,const Pins& pins,const string& leaf) {
         const auto admin=leaf+"/.git/";
         require(read(git,"config",admin+"config")==
@@ -163,8 +244,7 @@ struct Session {
         }
         const auto objects=child(git.fd,"objects");
         watch(objects);
-        require(entries(child(objects.fd,"info")).empty() &&
-                entries(child(objects.fd,"pack")).empty());
+        const bool packed=check_pack(dir,objects,admin);
         string stage;
         for (const auto& [path,oid]:pins.blobs) {
             stage+="H 100644 "+oid+" 0\t"+path;
@@ -172,8 +252,12 @@ struct Session {
             const auto prefix=oid.substr(0,2),suffix=oid.substr(2);
             const auto name=admin+"objects/"+prefix+"/"+suffix;
             if (pinned.contains(name)) continue;
+            // Only actual absence permits a packed lookup. Existing entries
+            // must pass the loose-file checks even if Git has another copy.
+            if (packed && missing(objects,prefix)) continue;
             const auto fanout=child(objects.fd,prefix);
             watch(fanout);
+            if (packed && missing(fanout,suffix)) continue;
             (void)read(fanout,suffix,name);
         }
         check_git(dir,"ls-files","--stage","-vz",stage);
@@ -200,11 +284,7 @@ struct Session {
                 const auto index=read(git,"index",leaf+"/.git/index");
                 require(index.size()>=32 && index.starts_with("DIRC") &&
                         pinned.at(leaf+"/.git/index").second==pins.index_sha256);
-                unsigned char checksum[EVP_MAX_MD_SIZE];
-                std::size_t n=0;
-                const auto end=index.size()-20;
-                require(EVP_Q_digest(nullptr,"SHA1",nullptr,index.data(),end,checksum,&n)==1 &&
-                        n==20 && std::memcmp(checksum,index.data()+end,n)==0);
+                checked_trailer(index);
                 check_stage(dir,git,pins,leaf);
                 continue;
             }
