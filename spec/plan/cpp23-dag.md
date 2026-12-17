@@ -2356,3 +2356,27 @@ domains.suggest、projects.add。CLI は限定5・未接続19。一般の登録�
 既存ドメインとの競合や注釈移行、正式な認可・世代取得・同期・復旧、
 正式 Revisor 提出は未済。静止した私有合成ツリーが前提で、実環境の
 閲覧権限や同時更新保証を推定しない。analyze と厳格 verify の境界は不変。
+
+### 3ca scenes の表示注釈
+
+- 3an 以降の合成 demo に対する anatomia.scenes の読み取りを拡張。
+  src/knowledge/scene/reader.ts と okf-parser.ts を根拠に、旧 SDK で
+  注釈1件と2件の差を確認。正規ログ再生で得た scene ID で対応付ける。
+  ファイル名順とシーン順が違っても manifest、正規の label、ソース版、
+  シーン順序を保ち、表示用 annotation にだけ sceneId、label、
+  任意の description と reviewNote を付ける。未指定シーンは null。
+- 既存 --snapshot の data/scene-annotations を対象とする。親を監視した上で
+  そのディレクトリの ENOENT は注釈なし。存在時は通常ファイルのみ最大16件、
+  各4096バイト以内、名前は小文字英数字・下線・ハイフンと .md で64バイト以内。
+  type: data、引用符付き title と service "demo"、kind: scene-annotation、
+  引用符付き scene-id、label、任意の description、review-note の順、
+  固定の見出しと LF のみ。文字列はエスケープ不要な非空 UTF-8 で各512バイト以内。
+- 注釈の前後照合と inotify の失効を既存の正規世代確認に追加。監視対象で
+  変更後の復元を観測しても再起動まで拒否する。注釈がある場合は完全な
+  current が必要。未解決 ID、同一 ID の重複、未知フィールド、読取不能は
+  scenes と status の両方でエラー。旧 Node の重複時の後勝ちや未対応 ID の
+  無視は採用しない。注釈は権限・所属・検証・復旧の証拠にしない。
+- 私有の静止合成プロジェクト限定。一般の OKF、観測データ、同時更新の本番保証、
+  登録簿との結合、正式な世代取得と認可、正式提出は未済。注釈の書込みや
+  移行、analyze／verify の範囲に変更なし。3bz の MCP 部分13・未接続4、
+  CLI 限定5・未接続19は変わらない。

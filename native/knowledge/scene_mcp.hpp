@@ -4,7 +4,7 @@
 #include <functional>
 
 namespace anatomia::knowledge {
-// Isolated MCP stdio subset for the synthetic demo project, no overlays.
+// Isolated MCP stdio subset for the synthetic demo project, optional checked display annotations.
 void serve_scene_mcp(SceneSource&, std::istream&, std::ostream&);
 
 // Dedicated read-only verify session. The verifier returns validated verdict JSON

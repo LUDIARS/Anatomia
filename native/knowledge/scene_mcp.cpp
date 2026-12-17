@@ -1,6 +1,8 @@
 #include "scene_mcp.hpp"
+#include "scene_annotations.hpp"
 #include "migration_plan.hpp"
 #include <istream>
+#include <algorithm>
 #include <charconv>
 #include <map>
 #include <ostream>
@@ -103,7 +105,14 @@ string quote(string_view s,bool validated_utf8=false) {
 const string failure = R"({"isError":true,"content":[{"type":"text","text":"Scene inspection unavailable"}]})";
 
 string inspect(SceneSource& source,bool status) {
+    auto* annotated=dynamic_cast<AnnotatedSource*>(&source);
+    auto files=annotated ? annotated->annotations() : std::optional<AnnotationFiles>{AnnotationFiles{}};
+    if (!files) return failure;
+    auto notes=annotations::parse(*files);
+    if (!notes) return failure;
     auto inspection=inspect_scene(source);
+    if (annotated && annotated->annotations()!=files) return failure;
+    if (!notes->empty() && (!inspection || !std::holds_alternative<CurrentScene>(*inspection))) return failure;
     if (!inspection) return failure;
     if (const auto* absent=std::get_if<MissingManifest>(&*inspection)) {
         if (!status) return failure;
@@ -121,6 +130,9 @@ string inspect(SceneSource& source,bool status) {
     }
     const auto current=std::get_if<CurrentScene>(&*inspection);
     if (!current) return failure;
+    if (current->canonical_scenes.size()!=current->scene_ids.size()) return failure;
+    for (const auto& [id,json]:*notes)
+        if (std::ranges::find(current->scene_ids,id)==current->scene_ids.end()) return failure;
     if (status) {
         // Never derive "current" from projection metadata alone.
         const auto& g=current->generation;
@@ -136,15 +148,17 @@ string inspect(SceneSource& source,bool status) {
     if (!manifest.ends_with("}\n")) return failure;
     manifest.pop_back();
     string scenes;
+    std::size_t index=0;
     for (auto& page : current->canonical_scenes) {
+        const auto note=notes->find(current->scene_ids[index++]);
         if (!page.ends_with('}')) return failure;
         if (!scenes.empty()) scenes += ',';
         page.pop_back();
-        scenes += page + R"(,"annotation":null})";
+        scenes += page + R"(,"annotation":)" + (note==notes->end() ? "null" : note->second) + "}";
     }
     const auto result = R"({"manifest":)" + manifest + R"(,"scenes":[)" + scenes +
                         R"(],"observations":[],"stale":false,"staleReasons":[]})";
-    return R"({"content":[{"type":"text","text":)" + quote(result) + "}]}";
+    return R"({"content":[{"type":"text","text":)" + quote(result,true) + "}]}";
 }
 
 string error(const string& id, int code, string_view message) {

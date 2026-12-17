@@ -1497,3 +1497,26 @@ native/knowledge/__tests__/plan-fixture.mjs --print を node で実行すると
 新しい Node の順に読み、定義・ログ・投影の原文を確認。件数は重複加算しない。
 3bw〜3by と scene_read、scene_current を回帰対象とする。
 CTest 名は knowledge.migration_plan_oracle。全体の再構築は対象外。
+
+### 3ca 表示注釈の旧版比較と再現
+
+67d5f3e に差分を適用し、ビルド済みの旧 dist と SDK があるリポジトリ直下で
+実行する。Linux 非特権ユーザー、inotify、C++23、OpenSSL、Python 3 を使用。
+作業領域内の空の専用ディレクトリを TMPDIR に絶対パスで指定する。
+各回の開始時に空き32 MiB 以上を確認し、関連コードを逐次再構築する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+node native/knowledge/__tests__/annotations-fixture.mjs --print で旧 SDK の
+2応答を再採取できる。--export で別途用意した合成入力のコピーに対して、
+PATH=/nonexistent の annotations.py で2応答、未知 project、異常13条件、
+注釈・投影・ログの変更復元による失効3件と再起動を検査。異常は scenes と
+status の両方で拒否する。SDK で同じディスクを Node、C++、新しい Node の順に
+読み、注釈・ログ・投影の原文も比較。再照合は新規ケースに加算しない。
+3bw〜3bz、scene_read、scene_current も回帰対象。CTest 登録名は
+knowledge.scene_annotations_oracle。全体の CMake 再構築は行わず直接実行。
+試験後に scene_mcp.hpp の説明コメントだけを更新した。before.log と after.log は3構成の該当翻訳単位で c++ -E -P の出力ハッシュ一致を確認した記録。

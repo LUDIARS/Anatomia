@@ -48,7 +48,7 @@ struct SceneSource {
 struct CurrentScene {
     Generation generation;
     Snapshot snapshot;
-    std::vector<std::string> canonical_scenes;
+    std::vector<std::string> canonical_scenes,scene_ids;
 };
 
 struct MissingManifest { std::string project,head; };

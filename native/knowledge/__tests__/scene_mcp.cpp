@@ -1,4 +1,5 @@
 #include "../scene_mcp.hpp"
+#include "../scene_annotations.hpp"
 #include "../migration_plan.hpp"
 #include <sys/inotify.h>
 #include <poll.h>
@@ -103,7 +104,38 @@ struct Fixture final : SceneSource {
 };
 // Private, quiescent, Node-created fixture only. Pin the known full sync
 // result at launch and read the actual files afresh on every request.
-struct SnapshotFixture final : SceneSource {
+struct SnapshotFixture final : AnnotatedSource {
+    static constexpr auto directory="data/scene-annotations";
+    int watcher=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
+    bool present=false;
+    ~SnapshotFixture() override {if (watcher>=0) close(watcher);}
+    bool start() {
+        constexpr auto mask=IN_ATTRIB|IN_CREATE|IN_DELETE|IN_DELETE_SELF|IN_MODIFY|IN_MOVE|
+            IN_MOVE_SELF|IN_DONT_FOLLOW|IN_ONLYDIR;
+        if (inotify_add_watch(watcher,"data",mask)<0) return false;
+        struct stat st{};
+        if (lstat(directory,&st)!=0) return errno==ENOENT;
+        if (!S_ISDIR(st.st_mode)) return false;
+        present=true;
+        for (auto path:{directory,"data/domain-map","data/generated","data/generated/anatomia",
+                        "data/generated/anatomia/scenes"})
+            if (inotify_add_watch(watcher,path,mask)<0) return false;
+        return true;
+    }
+    std::optional<AnnotationFiles> annotations() override try {
+        AnnotationFiles files;
+        if (present) {
+            for (const auto& entry:std::filesystem::directory_iterator(directory)) {
+                if (files.size()>=16 || !std::filesystem::is_regular_file(entry.symlink_status()) ||
+                    entry.hard_link_count()!=1) return {};
+                auto bytes=read(entry.path().string());
+                if (!bytes || !files.emplace(entry.path().filename().string(),*bytes).second) return {};
+            }
+        }
+        pollfd state{watcher,POLLIN,0};
+        if (poll(&state,1,0)!=0) return {};
+        return files;
+    } catch (const std::filesystem::filesystem_error&) {return {};}
     std::expected<std::string,ManifestError> scene_manifest() override {
         // Resolve the fixed leaf relative to an already opened fixture directory.
         const int dir=open("data/generated/anatomia",O_DIRECTORY|O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
@@ -199,6 +231,7 @@ int main(int argc, char** argv) {
     if (argc == 4 && std::string_view(argv[1]) == "--snapshot" &&
         (argv[2] == full_ref.generation.head || argv[2] == clear_ref.generation.head) && argv[3] == full_ref.generation.source_revision) {
         SnapshotFixture snapshot;
+        if (!snapshot.start()) return 2;
         snapshot.pinned_head=argv[2];
         serve_scene_mcp(snapshot,std::cin,std::cout);
         return 0;
