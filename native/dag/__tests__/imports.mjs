@@ -13,13 +13,14 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
+const patterns = ['defaults'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
-const parameters = arrays || aliases || process.argv.includes('--parameters');
+const parameters = patterns || arrays || aliases || process.argv.includes('--parameters');
 const attributes = process.argv.includes('--attributes');
-const suite = arrays ? 'arrays' : objects ? 'objects' : aliases ? 'aliases' : parameters ? 'parameters' : attributes ? 'attributes' : 'imports';
-const queries = arrays || aliases ? {crlf:['pick'],comments:['pick'],callback:['bad','<anonymous>'],view:['View']} :
+const suite = patterns ?? (arrays ? 'arrays' : objects ? 'objects' : aliases ? 'aliases' : parameters ? 'parameters' : attributes ? 'attributes' : 'imports');
+const queries = patterns || arrays || aliases ? {crlf:['pick'],comments:['pick'],callback:['bad','<anonymous>'],view:['View']} :
   parameters ? {lines:['pick'],crlf:['pick'],nested:['outer','<anonymous>'],tsx:['bad']} :
   attributes ? {attr:['bad','title'],callback:['View','<anonymous>']} :
   {alias:['run','use','original'],tsx:['bad','X']};
@@ -50,8 +51,9 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     assert.equal(tree.rootNode.hasError,false,key);
     if (parameters) {
       rawSignatures.set(key,shapes.map(line => line.split('\t')[4]));
-      if (promoted[key]) {
-        const old = JSON.parse(read(promoted[key]+'.golden').split('[legacy]\n')[1]);
+      const prior = patterns ? key.split('_')[0] : promoted[key];
+      if (patterns ? key.includes('_') : prior) {
+        const old = JSON.parse(read(prior+'.golden').split('[legacy]\n')[1]);
         assert.deepEqual(ids,(Array.isArray(old) ? old : old.rejected).find(r => r[0] === path)[2]);
       }
     } else if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
@@ -86,7 +88,14 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (arrays) {
+if (patterns) {
+  assert.notDeepEqual(rawSignatures.get('crlf'),rawSignatures.get('base'));
+  assert.deepEqual(results.get('crlf'),results.get('base'));
+  const variants = [...results].filter(([key]) => /^(base|case[0-9]+|typed)$/.test(key));
+  for (const i of [0,1,2])
+    assert.equal(new Set(variants.map(([,value]) => JSON.stringify(value[i]))).size,variants.length);
+  assert.equal(results.get('callback')[0].length,2);
+} else if (arrays) {
   for (const key of ['lines','crlf','comments','plain']) {
     assert.notDeepEqual(rawSignatures.get(key),rawSignatures.get('base'),key);
     assert.deepEqual(results.get(key),results.get('base'),key);

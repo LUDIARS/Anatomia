@@ -182,6 +182,26 @@ class Function {
         children(n, [&](TSNode child) { collect(child, depth + 1); });
     }
 
+    // Preserve literal spelling in signatures. Never evaluate an initializer.
+    TSNode binding_name(TSNode item, bool shorthand = false) const {
+        if (kind(item) == (shorthand ? "object_assignment_pattern" : "assignment_pattern")) {
+            const auto value = field(item, "right");
+            const auto type = kind(value);
+            if (type == "number") {
+                const auto digits = text(value, source);
+                if (digits.empty() || (digits.size() > 1 && digits.front() == '0') ||
+                    digits.find_first_not_of("0123456789") != std::string::npos)
+                    throw SourceError::unsupported;
+            } else if (type != "true" && type != "false" && type != "null") {
+                throw SourceError::unsupported;
+            }
+            item = field(item, "left");
+        }
+        if (kind(item) != (shorthand ? "shorthand_property_identifier_pattern" : "identifier"))
+            throw SourceError::unsupported;
+        return item;
+    }
+
     // Count only object patterns, not AST wrappers. Node keeps destructured
     // names verbatim, so they participate in collision checks but not $p indices.
     void bind_object(TSNode pattern, std::set<std::string>& bound, unsigned depth) const {
@@ -198,9 +218,9 @@ class Function {
                     bind_object(binding, bound, depth + 1);
                     return;
                 }
-                if (kind(binding) != "identifier") throw SourceError::unsupported;
-            } else if (kind(item) != "shorthand_property_identifier_pattern") {
-                throw SourceError::unsupported;
+                binding = binding_name(binding);
+            } else {
+                binding = binding_name(item, true);
             }
             if (!bound.insert(text(binding, source)).second) throw SourceError::unsupported;
         });
@@ -224,7 +244,7 @@ class Function {
                     // Only identifiers bind names. Holes and trailing commas
                     // stay in the token stream rendered into the signature.
                     children(pattern, [&](TSNode item) {
-                        if (kind(item) != "identifier" || !bound.insert(text(item, source)).second)
+                        if (!bound.insert(text(binding_name(item), source)).second)
                             throw SourceError::unsupported;
                     });
                     return;
@@ -278,8 +298,19 @@ class Function {
             const bool root = kind(parent) == "required_parameter" && ts_node_eq(field(parent, "pattern"), n);
             const bool nested = kind(parent) == "pair_pattern" && ts_node_eq(field(parent, "value"), n);
             if (!root && !nested) throw SourceError::unsupported;
-        } else if (type == "shorthand_property_identifier_pattern" || type == "pair_pattern") {
+        } else if (type == "object_assignment_pattern" || type == "pair_pattern") {
             if (kind(ts_node_parent(n)) != "object_pattern") throw SourceError::unsupported;
+        } else if (type == "assignment_pattern") {
+            const auto parent = kind(ts_node_parent(n));
+            if (parent != "array_pattern" && parent != "pair_pattern") throw SourceError::unsupported;
+        } else if (type == "shorthand_property_identifier_pattern") {
+            const auto parent = kind(ts_node_parent(n));
+            if (parent != "object_pattern" && parent != "object_assignment_pattern")
+                throw SourceError::unsupported;
+        } else if (signature && (type == "number" || type == "true" || type == "false" || type == "null")) {
+            const auto parent = kind(ts_node_parent(n));
+            if (parent != "assignment_pattern" && parent != "object_assignment_pattern")
+                throw SourceError::unsupported;
         } else if (!type_node(type) && !(signature ? header : body).contains(type))
             throw SourceError::unsupported;
         if (type.starts_with("jsx_")) validate_jsx(n, source);

@@ -464,3 +464,16 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(arrays|objects|aliases|paramete
   拒否 22 例はそれぞれ正常ファイルと混在させ、両入口と --bases、
   --resolve-method で終了値 1 と空の標準出力を確認する。
   TSX 無効時は受理 26 例と拒否 20 例を検査する。
+
+## 3t の再現
+
+3m の構成で旧 Node と固定値を比較する。Node 不在では dag.defaults を実行する。
+
+```sh
+node native/dag/__tests__/imports.mjs --defaults --print > "$root/defaults.actual"
+diff -u native/dag/__tests__/defaults.golden "$root/defaults.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.defaults(_oracle)?$'
+```
+
+受理 20 例・21 定義、拒否 24 例。署名原文、正規化、ID、両集約を照合し、
+拒否例は正常ファイルと混在させて 4 入口で終了値 1 と空の標準出力を確認する。
