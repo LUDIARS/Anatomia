@@ -66,6 +66,26 @@ Result check_supply(const Scope& scope, const ProjectReference& supplied, const 
         if (scope.keys[i]!=supplied.inventory[i].key) return Result::unavailable;
     return check(supplied,observed);
 }
+
+// Synthetic supplier only. Epoch zero denotes unavailable evidence.
+// Every update, including restoration, advances a non-reused epoch.
+struct Supplier {
+    std::array<ObservedFile,3> files;
+    unsigned epoch=1;
+
+    void update_actions(string_view content) {
+        files[0].version.content=content;
+        if (epoch) ++epoch; // overflow permanently invalidates this supplier
+    }
+
+    Result finish(unsigned opening, const Scope& scope, const ProjectReference& ref,
+                  const Capture& captured) const {
+        const auto result=check_supply(scope,ref,captured);
+        if (!opening || !epoch) return Result::unavailable;
+        if (opening!=epoch) return Result::generation;
+        return result;
+    }
+};
 }
 
 int main() {
@@ -127,6 +147,31 @@ int main() {
     std::printf("%s supply full accepted=%d shortened agree=%d shortened refused=%d\n",
                 ok?"PASS":"FAIL",complete,agree,refused);
     if (ok) ++passed; else ++failed;
+    auto verify=[&](const char* label,bool valid) {
+        std::printf("%s %s\n",valid?"PASS":"FAIL",label);
+        if (valid) ++passed; else ++failed;
+    };
+    Supplier supplier{current};
+    const auto opening=supplier.epoch;
+    const auto stable=supplier.files;
+    verify("stable acquisition accepted",
+           supplier.finish(opening,scope,ref,{g,g,stable})==Result::match);
+    const auto start=supplier.epoch;
+    supplier.update_actions("actions-v1");
+    const bool changed=supplier.files[0].version!=current[0].version;
+    supplier.update_actions(current[0].version.content);
+    const auto restored=supplier.files;
+    const Capture after{g,g,restored};
+    verify("A-B-A matches metadata but invalidates acquisition",
+           changed && check_supply(scope,ref,after)==Result::match &&
+           supplier.finish(start,scope,ref,after)==Result::generation);
+    const auto retry=supplier.epoch;
+    const auto fresh=supplier.files;
+    verify("new stable acquisition after restoration accepted",
+           supplier.finish(retry,scope,ref,{g,g,fresh})==Result::match);
+    const Supplier unknown{current,0};
+    verify("missing epoch evidence rejected",
+           unknown.finish(unknown.epoch,scope,ref,after)==Result::unavailable);
     std::printf("%d passed, %d failed\n",passed,failed);
     return failed!=0;
 }
