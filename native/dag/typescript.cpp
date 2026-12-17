@@ -86,13 +86,49 @@ bool type_node(std::string_view type) {
     return kinds.contains(type);
 }
 
+// Opt in only plain, distinct names with optional extends clauses. A false
+// result preserves the old simple-type path, including its existing defaults.
+bool compound_constraints(TSNode list, std::string_view source) {
+    std::set<std::string> names;
+    bool allowed = true;
+    children(list, [&](TSNode param) {
+        const auto name = field(param, "name");
+        const auto bound = field(param, "constraint");
+        if (kind(param) != "type_parameter" || kind(name) != "type_identifier" ||
+            !names.insert(text(name, source)).second) allowed = false;
+        // The pinned grammar accepts both ':' and 'extends' as constraint
+        // tokens, and 'const' is unnamed. Inspect concrete children too.
+        if (!ts_node_is_null(bound) && kind(ts_node_child(bound, 0)) != "extends")
+            allowed = false;
+        for (uint32_t i = 0; i < ts_node_child_count(param); ++i) {
+            const auto part = ts_node_child(param, i);
+            if (!skipped(part) && !ts_node_eq(part, name) && !ts_node_eq(part, bound))
+                allowed = false;
+        }
+    });
+    return allowed;
+}
+
+bool checked_compound(TSNode node, bool allowed) {
+    const auto type = kind(node);
+    const bool binary = type == "union_type" || type == "intersection_type";
+    if (!binary && type != "parenthesized_type") return false;
+    if (!allowed) throw SourceError::unsupported;
+    // Ignore comments but reject unary nodes such as the right side of A | | B.
+    unsigned operands = 0;
+    children(node, [&](TSNode) { ++operands; });
+    if (operands != (binary ? 2u : 1u)) throw SourceError::unsupported;
+    return true;
+}
+
 // Class metadata is not rendered into signatures. Validate these subtrees
 // separately so a computed base or unsupported constraint cannot disappear.
-void validate_type(TSNode node, unsigned depth = 1) {
+void validate_type(TSNode node, bool compound = false, unsigned depth = 1) {
     if (depth > 128) throw SourceError::depth;
-    if (!type_node(kind(node)) && !(kind(node) == "identifier" &&
-        kind(ts_node_parent(node)) == "nested_type_identifier")) throw SourceError::unsupported;
-    children(node, [&](TSNode child) { validate_type(child, depth + 1); });
+    if (!type_node(kind(node)) && !checked_compound(node, compound) &&
+        !(kind(node) == "identifier" && kind(ts_node_parent(node)) == "nested_type_identifier"))
+        throw SourceError::unsupported;
+    children(node, [&](TSNode child) { validate_type(child, compound, depth + 1); });
 }
 
 void unique_push(std::vector<std::string>& values, const std::string& value) {
@@ -281,7 +317,7 @@ class Function {
         }
     }
 
-    std::string render(TSNode n, bool signature, bool annotation = false) const {
+    std::string render(TSNode n, bool signature, bool compound = false) const {
         static const std::set<std::string_view> header{
             "function_declaration", "identifier", "formal_parameters", "required_parameter",
             "type_annotation", "predefined_type", "method_definition", "arrow_function", "function_expression",
@@ -297,14 +333,13 @@ class Function {
             "jsx_element", "jsx_opening_element", "jsx_closing_element", "jsx_self_closing_element",
             "jsx_text", "jsx_expression", "jsx_attribute"};
         const auto type = kind(n);
-        // Only parameter and return annotations opt into compound types.
-        // Keep constraints, class metadata and type arguments of calls closed.
-        if (type == "type_annotation") {
+        if (type == "type_parameters") {
+            compound = compound_constraints(n, source);
+        } else if (type == "type_annotation") {
             const auto parent = ts_node_parent(n);
-            annotation = kind(parent) == "required_parameter" ||
-                         ts_node_eq(field(parent, "return_type"), n);
+            compound = kind(parent) == "required_parameter" ||
+                       ts_node_eq(field(parent, "return_type"), n);
         }
-        const bool binary = type == "union_type" || type == "intersection_type";
         // Node keeps the quote tokens and the fragment node, but drops its
         // spelling. Only direct JSX attributes can introduce these strings.
         if (!signature && type == "string" && kind(ts_node_parent(n)) == "jsx_attribute") {
@@ -316,13 +351,6 @@ class Function {
                 throw SourceError::unsupported;
         } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
             return "(string_fragment)";
-        } else if (binary || type == "parenthesized_type") {
-            if (!annotation) throw SourceError::unsupported;
-            // The pinned grammar also accepts unary operator nodes in A | | B.
-            // Comments are named extras and must not count as operands.
-            unsigned operands = 0;
-            children(n, [&](TSNode) { ++operands; });
-            if (operands != (binary ? 2u : 1u)) throw SourceError::unsupported;
         } else if (type == "array_pattern") {
             auto parent = ts_node_parent(n);
             if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
@@ -346,7 +374,8 @@ class Function {
             const auto parent = kind(ts_node_parent(n));
             if (parent != "assignment_pattern" && parent != "object_assignment_pattern")
                 throw SourceError::unsupported;
-        } else if (!type_node(type) && !(signature ? header : body).contains(type))
+        } else if (!type_node(type) && !(signature ? header : body).contains(type) &&
+                   !checked_compound(n, compound))
             throw SourceError::unsupported;
         if (type.starts_with("jsx_")) validate_jsx(n, source);
         if (!signature && type == "type_identifier") return "(sym " + text(n, source) + ")";
@@ -375,7 +404,7 @@ class Function {
                 kind(child) != "get" && kind(child) != "set") throw SourceError::unsupported;
             if (type == "statement_block" && kind(child) == "statement_block")
                 throw SourceError::unsupported;
-            if (ts_node_is_named(child)) parts += " " + render(child, signature, annotation);
+            if (ts_node_is_named(child)) parts += " " + render(child, signature, compound);
             else parts += " (t " + text(child, source) + ")";
         }
         // Node's LITERAL_TYPES does not contain TypeScript's 'number'.
@@ -536,7 +565,8 @@ void declaration(Definitions& out, TSNode node, std::string_view source, std::st
         TypeScriptClass decl{text(name, source), {}, out.items.size(), 0};
         children(node, [&](TSNode child) {
             if (ts_node_eq(child, name) || ts_node_eq(child, body)) return;
-            if (kind(child) == "type_parameters") validate_type(child);
+            if (kind(child) == "type_parameters")
+                validate_type(child, compound_constraints(child, source));
             else if (kind(child) == "class_heritage") decl.bases = script_bases(child, source);
             else throw SourceError::unsupported;
         });

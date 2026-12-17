@@ -508,3 +508,20 @@ UTF-8 署名原文、正規化署名・本文、構造ハッシュ、Anchor、Fi
 旧 find の 5 検索も照合する。拒否 25 例に 128、512 重の括弧を加え、正常な
 ファイルと混在させて --tree、--files、--bases、--resolve-method で終了値 1 と
 空の標準出力を確認する。TSX 無効時は受理 29 例と拒否 24 例、深さ 2 例を使う。
+
+## 3w の再現
+
+3m と同じ構成で Node 実測値を比較する。Node 不在では dag.constraints を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --constraints --print > "$root/constraints.actual"
+diff -u native/dag/__tests__/constraints.golden "$root/constraints.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(constraints|compounds|heritage)(_oracle)?$'
+```
+
+受理 32 例・34 定義。署名原文の UTF-8 バイト列、UTF-16 位置、正規化署名・本文、
+構造ハッシュ、Anchor、File、Repo と旧 find 5 検索を比較する。heritage と
+compounds で以前拒否していた 3 例は原文と旧 ID の一致を確認する。拒否 31 例に
+関数とクラスの 128、512 重の括弧 4 例を加え、正常ファイルと混在させて --tree、
+--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
+TSX 無効時は受理 31 例と拒否 30 例、深さ 4 例を検査する。

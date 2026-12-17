@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests','compounds'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds','constraints'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -54,7 +54,7 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
       rawSignatures.set(key,shapes.map(line => line.split('\t')[4]));
       const prior = patterns ? key.split('_')[0] : promoted[key];
       if (patterns ? key.includes('_') : prior) {
-        const old = JSON.parse(read(prior+'.golden').split('[legacy]\n')[1]);
+        const old = JSON.parse(read(prior+'.golden').split('[legacy]\n')[1].split('\n[bases]')[0]);
         assert.deepEqual(ids,(Array.isArray(old) ? old : old.rejected).find(r => r[0] === path)[2]);
       }
     } else if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
@@ -89,8 +89,16 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns === 'compounds') {
+if (patterns === 'compounds' || patterns === 'constraints') {
   const variants = new Set(results.keys());
+  if (patterns === 'constraints') {
+    // Class constraints are not part of the extracted method signature.
+    for (const key of ['classReverse','classSimple','classAnd']) {
+      assert.deepEqual(rawSignatures.get(key),rawSignatures.get('compounds_class'));
+      assert.deepEqual(results.get(key),results.get('compounds_class'));
+      variants.delete(key);
+    }
+  }
   for (const key of ['crlf','comments','lines','andLines']) {
     const reference = key === 'andLines' ? 'intersection' : 'base';
     assert.notDeepEqual(rawSignatures.get(key),rawSignatures.get(reference));

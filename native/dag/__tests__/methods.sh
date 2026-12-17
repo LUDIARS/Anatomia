@@ -18,6 +18,10 @@ else
 fi
 while IFS='|' read -r policy path code; do
   if [[ $path == */* ]]; then mkdir -p "$(dirname "$path")"; fi
+  if [[ $suite == heritage && $path == constraint.ts ]]; then
+    grep -Fxq "heritage_constraint|$path|$code" "$tests/constraints.data"
+    continue
+  fi
   if [[ $policy == parameters ]]; then
     # dag.parameters compares the promoted case with its original Node IDs.
     case $suite in

@@ -16,6 +16,14 @@ if [[ $suite == objects ]]; then
     printf 'reject|depth-%s.ts|function bad(%s){return x;}\n' "$depth" "$pattern" >>"$temp/cases"
   done
 fi
+if [[ $suite == constraints ]]; then
+  for depth in 128 512; do
+    bound='A | B'
+    for ((i=0; i<depth; i++)); do bound="($bound)"; done
+    printf 'reject|depth-%s.ts|function bad<T extends %s>(x:T){return x;}\n' "$depth" "$bound" >>"$temp/cases"
+    printf 'reject|class-depth-%s.ts|class C<T extends %s> {}\n' "$depth" "$bound" >>"$temp/cases"
+  done
+fi
 if [[ $suite == compounds ]]; then
   for depth in 128 512; do
     annotation='A | B'
@@ -38,6 +46,10 @@ while IFS='|' read -r key path code; do
       grep -Fxq "${suite}_${path%.ts}|$path|$code" "$tests/rests.data"
       continue ;;
   esac
+  if [[ $suite == compounds && ( $path == constraint.ts || $path == class.ts ) ]]; then
+    grep -Fxq "compounds_${path%.ts}|$path|$code" "$tests/constraints.data"
+    continue
+  fi
   if [[ $suite == parameters && $path == array.ts ]]; then
     # Keep 3p's historical input and ID intact. dag.arrays checks this case.
     grep -Fxq "previous|$path|$code" "$tests/arrays.data"
@@ -80,7 +92,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
