@@ -101,9 +101,18 @@ string quote(string_view s,bool validated_utf8=false) {
 
 const string failure = R"({"isError":true,"content":[{"type":"text","text":"Scene inspection unavailable"}]})";
 
-string inspect(SceneSource& source) {
+string inspect(SceneSource& source,bool status) {
     auto current = read_current_scene(source);
     if (!current) return failure;
+    if (status) {
+        // Never derive "current" from projection metadata alone. The synthetic
+        // adapter cannot distinguish absence from failed reads.
+        const auto& g=current->generation;
+        const auto result=R"({"projectId":)"+quote(g.project)+
+            R"(,"knowledgeHead":)"+quote(g.head)+R"(,"sourceRevision":)"+quote(g.source_revision)+
+            R"(,"rebuildRequired":false,"sceneProjection":"current","staleReasons":[]})";
+        return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
+    }
     // Only the checked, owned manifest and independently replayed scenes.
     string manifest;
     for (const auto& file : current->snapshot.files)
@@ -286,14 +295,15 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
         return success(R"({"isError":true,"content":[{"type":"text","text":"Cached verification unavailable"}]})");
     }
     if (method == "tools/list" && params->only({}))
-        return success(R"schema({"tools":[{"name":"anatomia.scenes","description":"Read the revision-validated canonical scene manifest without mutating the repository.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}}]})schema");
+        return success(R"schema({"tools":[{"name":"anatomia.scenes","description":"Read the revision-validated canonical scene manifest without mutating the repository.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}},{"name":"anatomia.knowledge.status","description":"Read the validated demo knowledge head and source revision. Incomplete or stale inputs are rejected.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}}]})schema");
     if (method != "tools/call") return error(key,-32601,"Method not found");
-    if (!params->only({"name","arguments"}) || params->token_of("name") != "anatomia.scenes")
+    const bool status=params->token_of("name")=="anatomia.knowledge.status";
+    if (!params->only({"name","arguments"}) || (!status && params->token_of("name") != "anatomia.scenes"))
         return error(key,-32602,"Unsupported tool or parameters");
     const auto* args = params->get("arguments");
     if (args && (!args->only({"project"}) || (args->get("project") && args->token_of("project") != "demo")))
         return success(failure);
-    return success(inspect(*source));
+    return success(inspect(*source,status));
 }
 
 

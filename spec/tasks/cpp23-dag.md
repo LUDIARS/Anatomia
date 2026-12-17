@@ -1398,3 +1398,28 @@ node.sh の第3引数 --print で map_anchor.golden を再生成可能。構成�
 各2要求、失効3件と再起動を確認。要求中の登録簿差替えには別リンクの
 poll ラッパーを使用。旧 writer の保存先も直接読み、応答と全ファイルの
 ハッシュを照合する。直接照合は同じ応答のため別件には数えない。
+
+### 3bw knowledge.status の比較と再現
+
+545f20d に差分を適用。既存のビルド済み dist と SDK があるルートで、
+作業領域内の空の専用ディレクトリを TMPDIR に絶対パスで指定する。
+開始時の空き32 MiB 以上を確認する同梱 run.sh を逐次実行する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+hash、scene_read、scene_replay、scene_mcp と既存の合成起動用コードを
+各構成で直接コンパイルする。全体の再ビルドは対象外。各回の使い捨て
+ディレクトリだけ終了時に片付ける。Node が PATH にない mcp.sh では
+旧 SDK の4世代分を明示・省略の両方で比較。投影不全、欠落、旧世代、
+ログ切断、未対応イベント、未確認 head、版不一致の各2要求、引数3件を
+拒否し、途中競合の拒否と再試行を確認。既存 scenes 試験も同時に実行。
+
+別途 Node SDK で同じ4世代を再生成し、保存済み golden と標準入出力を照合。
+mcp-fixture.mjs の --print-status で再採取できる。recovery-fixture.mjs は
+合成の同じディスク上で Node、C++、部分投影拒否、試験側での原状復元、
+C++、新しい Node の順で照合。正規ログと投影の原文を比較する。
+この再照合を別の互換件数には含めない。

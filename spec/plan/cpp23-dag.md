@@ -2262,3 +2262,27 @@ context、where、domains.suggest、knowledge.status、knowledge.migration.plan�
 projects.add。CLI は限定5・未接続19を維持。実環境では対象登録簿、ルート、
 現行世代の全区画への正規の閲覧権限が必要。発行・同期・認可、共有キャッシュの
 復旧、正式 Revisor 提出は未済。作業ツリーを許す analyze と厳格な verify は不変。
+
+### 3bw 正規ログと投影の状態照会
+
+- src/adapters/mcp.ts の anatomia.knowledge.status と
+  src/knowledge/application/service.ts の status を既存の合成 demo 用
+  scenes サーバーに限定して移植。固定した project の明示・省略を許す。
+  保存された正規ログと投影を読む既存 --snapshot と合成 --fixture で検証。
+- read_current_scene の1回の成功から projectId、knowledgeHead、
+  sourceRevision を取得。前後の正規側観測、取引再生、世代の一致、
+  投影の全件照合が揃った場合に限り sceneProjection=current、
+  rebuildRequired=false、staleReasons=[] を返す。別読みによる世代混在を避ける。
+- 旧版の stale / missing 成功応答には未対応。SceneSource の欠測から
+  ENOENT と取得失敗を区別できず、旧版の部分投影の判定も信用できない。
+  不完全・異世代・未対応時は isError とし、直前の成功を再利用しない。
+  合成の固定 head と revision は本番の正規取得、同期、認可を証明しない。
+  分析や厳格 verify の入力、復旧の許可判定には転用しない。
+
+MCP 部分移植12件は projects.list、projects.analyze、verify、find、callers、
+callees、impact、scenes、map.domains、map.functions、map.function、
+knowledge.status。未接続5件は context、where、domains.suggest、
+knowledge.migration.plan、projects.add。CLI は限定5・未接続19を維持。
+実環境では正規ログと投影の閲覧権限、独立した head と source revision、
+対応する解析証拠、同時読み取り時の世代保証が必要。一般イベント、
+本番復旧、正式 Revisor 提出も未済。

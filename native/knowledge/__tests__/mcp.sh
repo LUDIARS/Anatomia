@@ -43,3 +43,26 @@ reply=$(printf '%s\n' "$call" | "$exe" --fixture full)
 reply=$(printf '%09000d\n' 0 | "$exe" --fixture full)
 [[ $reply == *'"code":-32700'* ]]
 echo 'conflict and retry, code evidence, project, arguments, protocol, malformed input and size checks passed'
+
+mapfile -t statuses < "${0%/*}/status.golden"
+[[ ${#statuses[@]} == 4 ]]
+status_call=${call/anatomia.scenes/anatomia.knowledge.status}
+status_selected=${selected/anatomia.scenes/anatomia.knowledge.status}
+i=0
+for fixture in full clear replace restore; do
+  request "$fixture" "$status_call" "$status_selected"
+  want='{"jsonrpc":"2.0","id":"r","result":'"${statuses[i]}"'}'
+  [[ ${rows[1]} == "$want" && ${rows[2]} == "$want" ]]
+  i=$((i+1))
+done
+request conflict "$status_call" "$status_selected"
+[[ ${rows[1]} == "$failure" && ${rows[2]} == "$want" ]]
+for fixture in partial missing old truncated unsupported unverified mismatch; do
+  request "$fixture" "$status_call" "$status_selected"
+  [[ ${rows[1]} == "$failure" && ${rows[2]} == "$failure" ]]
+done
+request full "${status_call/demo/unknown}" "${status_call/project/path}" "${status_call/\"demo\"/1}" \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+[[ ${rows[1]} == "$failure" && ${rows[2]} == "$failure" && ${rows[3]} == "$failure" ]]
+[[ ${rows[4]} == *'"name":"anatomia.knowledge.status"'* ]]
+echo 'status: 4 exact SDK results explicit + selected, 7 invalid snapshots x 2, 3 bad arguments, conflict and retry'

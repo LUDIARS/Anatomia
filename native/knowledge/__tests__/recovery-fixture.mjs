@@ -11,6 +11,7 @@ import {withSceneFixture} from './scene-fixture.mjs';
 
 const client = () => new Client({name:'recovery',version:'1'});
 const query = c => c.callTool({name:'anatomia.scenes',arguments:{project:'demo'}});
+const status = c => c.callTool({name:'anatomia.knowledge.status',arguments:{project:'demo'}});
 async function legacy(project) {
   const registry = new ProjectRegistry();
   registry.add({...project,name:'demo',languages:['typescript']});
@@ -20,12 +21,13 @@ async function legacy(project) {
   try {
     await server.server.connect(b);
     await c.connect(a);
-    return await query(c);
+    return [await query(c),await status(c)];
   } finally { await c.close(); await server.server.close(); }
 }
 
 await withSceneFixture(['/one','/two'],async ({project,paths,result,original,read,log,shorten})=>{
-  const before = await legacy(project);
+  const [before,expected] = await legacy(project);
+  assert(!expected.isError && JSON.parse(expected.content[0].text).sceneProjection==="current");
   assert(!before.isError);
   const c = client();
   try {
@@ -33,19 +35,22 @@ await withSceneFixture(['/one','/two'],async ({project,paths,result,original,rea
       args:['--snapshot',result.knowledgeHead,await computeSceneSourceRevision(project)],
       env:{PATH:'/nonexistent'}}));
     assert.deepEqual(await query(c),before);
+    assert.deepEqual(await status(c),expected);
     assert.deepEqual(await read(),original);
     const partial = await shorten(false);
     const failed = await query(c);
     assert(failed.isError);
+    assert((await status(c)).isError);
     assert.deepEqual(failed.content,[{type:'text',text:'Scene inspection unavailable'}]);
     assert.deepEqual(await read(),partial);
     // Restore the injected damage in the disposable fixture, before switching back.
     const [,bytes] = original.files.find(([path])=>path==='scene-manifest.json');
     await writeFile(paths.manifestPath,bytes);
     assert.deepEqual(await query(c),before);
+    assert.deepEqual(await status(c),expected);
   } finally { await c.close(); }
-  assert.deepEqual(await legacy(project),before);
+  assert.deepEqual(await legacy(project),[before,expected]);
   assert.deepEqual(await read(),original);
   assert.equal(await readFile(paths.knowledgeLogPath,'utf8'),log);
-  console.log('same disk snapshot: Node -> native -> partial rejected -> fixture restored -> native -> fresh Node server matched');
+  console.log('scenes + status, same disk snapshot: Node -> native -> partial rejected -> fixture restored -> native -> fresh Node server matched');
 });
