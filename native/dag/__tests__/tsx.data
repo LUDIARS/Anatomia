@@ -22,7 +22,7 @@ reject|spread.tsx|function bad(x:Props){return <Panel {...x}/>;}
 attributes|attr.tsx|function bad(){return <p title="demo"/>;}
 reject|ns.tsx|function bad(){return <svg:path/>;}
 imports|import.tsx|import X from "x"; function bad(){return <X/>;}
-reject|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}
+parameters|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}
 reject|expr.tsx|function good(){} function bad(x:boolean){return x ? <a/> : <b/>;}
 reject|direct.tsx|export default <div/>;
 reject|generic.tsx|function bad(){return <Box<number>/>;}

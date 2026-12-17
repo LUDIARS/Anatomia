@@ -10,7 +10,7 @@ reject|computed.ts|class C { [name](){return 1;} }
 reject|decorator.ts|@dec class C {same(){return true;}}
 heritage|extends.ts|class C extends Base {same(){return true;}}
 heritage|type.ts|class C<T> {same(x:T){return x;}}
-reject|pattern.ts|const a=({x})=>{return x;};
+parameters|pattern.ts|const a=({x})=>{return x;};
 reject|default.ts|const a=(x=2)=>{return x;};
 reject|optional.ts|class C { same(x?:number){return x;} }
 moved|nested.ts|const a=x=>(y=>{return y;});

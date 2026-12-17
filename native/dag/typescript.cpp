@@ -186,13 +186,28 @@ class Function {
         // With a bare arrow, normalize.ts searches descendant formal lists
         // before falling back to the single identifier, even inside its body.
         if (!ts_node_is_null(parameter_list)) {
+            std::set<std::string> bound;
             children(parameter_list, [&](TSNode param) {
                 if (kind(param) != "required_parameter" || !ts_node_is_null(field(param, "value")))
                     throw SourceError::unsupported;
-                auto id = field(param, "pattern");
-                if (kind(id) != "identifier" ||
-                    !params.emplace(text(id, source), "$p" + std::to_string(params.size())).second)
-                    throw SourceError::unsupported;
+                auto pattern = field(param, "pattern");
+                if (kind(pattern) == "object_pattern") {
+                    // Node's findBoundIdentifierNode only binds direct identifiers.
+                    // Shorthand names keep their spelling and consume no $p index.
+                    unsigned count = 0;
+                    children(pattern, [&](TSNode item) {
+                        if (kind(item) != "shorthand_property_identifier_pattern" ||
+                            !bound.insert(text(item, source)).second)
+                            throw SourceError::unsupported;
+                        ++count;
+                    });
+                    if (count == 0) throw SourceError::unsupported;
+                    return;
+                }
+                if (kind(pattern) != "identifier") throw SourceError::unsupported;
+                auto name = text(pattern, source);
+                if (!bound.insert(name).second) throw SourceError::unsupported;
+                params.emplace(name, "$p" + std::to_string(params.size()));
             });
         } else {
             single = field(fn, "parameter");
@@ -229,6 +244,12 @@ class Function {
                 throw SourceError::unsupported;
         } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
             return "(string_fragment)";
+        } else if (type == "object_pattern") {
+            auto parent = ts_node_parent(n);
+            if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
+                throw SourceError::unsupported;
+        } else if (type == "shorthand_property_identifier_pattern") {
+            if (kind(ts_node_parent(n)) != "object_pattern") throw SourceError::unsupported;
         } else if (!type_node(type) && !(signature ? header : body).contains(type))
             throw SourceError::unsupported;
         if (type.starts_with("jsx_")) validate_jsx(n, source);

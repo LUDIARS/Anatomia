@@ -18,6 +18,16 @@ else
 fi
 while IFS='|' read -r policy path code; do
   if [[ $path == */* ]]; then mkdir -p "$(dirname "$path")"; fi
+  if [[ $policy == parameters ]]; then
+    # dag.parameters compares the promoted case with its original Node IDs.
+    case $suite in
+      methods) key=arrow ;;
+      nested|tsx) key=$suite ;;
+      *) exit 1 ;;
+    esac
+    grep -Fxq "$key|$path|$code" "$tests/parameters.data"
+    continue
+  fi
   if [[ $policy == attributes ]]; then
     # dag.attributes compares this case with its original Node Anchor.
     grep -Fxq "attr|$path|$code" "$tests/attributes.data"

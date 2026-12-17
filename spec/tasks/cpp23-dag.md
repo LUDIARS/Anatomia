@@ -19,7 +19,8 @@
 - [x] 3m. 固定済み TSX 文法で .tsx と .jsx の限定抽出、正規化と集約を照合する。
 - [x] 3n. 静的 import 宣言の受理範囲と定義・Anchor・File・Repo への影響を照合する。
 - [x] 3o. TSX の直接の文字列属性を同一パスで比較し、定義・正規化・Anchor・集約を照合する。
-- [ ] 3p. 文字参照、文字列式、複合型、引数、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
+- [x] 3p. 複数行の引数と必須引数の平坦なオブジェクト分割を比較する。
+- [ ] 3q. 分割の別名・入れ子、他の引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -383,3 +384,22 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(attributes|imports|tsx)(_oracle
   未対応 12 例は正常な別ファイルと合わせ、両入口と --bases、--resolve-method の
   全てで終了値 1、標準出力なしを確認する。3m の残り 10 拒否と 3n の回帰も続ける。
   TSX 無効時は追加の 2 試験を登録しない。
+
+## 3p の再現
+
+3m と同じ構成で実行し、3i の TSX 無効構成でも .ts の事例を再確認する。
+
+```sh
+node native/dag/__tests__/imports.mjs --parameters --print > "$root/parameters.actual"
+diff -u native/dag/__tests__/parameters.golden "$root/parameters.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(parameters|methods|nested|tsx)(_oracle)?$'
+```
+
+- dag.parameters_oracle は旧 Node の出力と旧 CLI find 5 検索を確認する。
+  以前の pattern.ts（アロー）、destructure.ts（入れ子のコールバック）、
+  destructure.tsx は各段階に保存した旧 ID 列とも比較する。
+- dag.parameters は 22 例・24 定義の位置、署名、本文、構造ハッシュ、Anchor、
+  File／Repo を照合する。署名原文だけは表の区切りを壊さないようにテスト用の
+  methods_test --hex-signature で UTF-8 バイト列を十六進表示する。
+  16 拒否は正常ファイルと混在させ、--tree、--files、--bases、--resolve-method
+  で終了値 1 と空の標準出力を検査する。TSX 無効時は受理 20 例と拒否 14 例。

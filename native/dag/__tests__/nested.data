@@ -16,7 +16,7 @@ heritage|extends.ts|class A extends Base {run(x:number){return items.map(y=>{ret
 heritage|generic.ts|class C<T> extends Base<T> { same<U>(a:U):U {return a;} }
 heritage|generic-call.ts|function valid(){} function outer(){return use<number>(x=>{return x;});}
 heritage|generic-fn.ts|function host(){function inner<T>(x:T){return x;}return 0;}
-reject|destructure.ts|function outer(){return use(({x})=>{return x;});}
+parameters|destructure.ts|function outer(){return use(({x})=>{return x;});}
 reject|default.ts|function outer(){function inner(x=1){return x;}return inner();}
 reject|optional.ts|function outer(){return use((x?:number)=>{return x;});}
 reject|rest.ts|function host(){return use((...args)=>{return 0;});}

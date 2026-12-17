@@ -25,7 +25,9 @@ while IFS='|' read -r key path code; do
   else
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
-    PATH=/nonexistent "$2" "$path" <"$path" >"$temp/shapes"
+    args=("$path")
+    if [[ $suite == parameters ]]; then args+=(--hex-signature); fi
+    PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
     diff -u "$temp/tree" "$temp/explicit"

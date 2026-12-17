@@ -13,10 +13,14 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
+const parameters = process.argv.includes('--parameters');
 const attributes = process.argv.includes('--attributes');
-const suite = attributes ? 'attributes' : 'imports';
-const queries = attributes ? {attr:['bad','title'],callback:['View','<anonymous>']} :
+const suite = parameters ? 'parameters' : attributes ? 'attributes' : 'imports';
+const queries = parameters ? {lines:['pick'],crlf:['pick'],nested:['outer','<anonymous>'],tsx:['bad']} :
+  attributes ? {attr:['bad','title'],callback:['View','<anonymous>']} :
   {alias:['run','use','original'],tsx:['bad','X']};
+const promoted = {arrow:'methods',nested:'nested',tsx:'tsx'};
+const rawSignatures = new Map();
 const previous = JSON.parse(read('tsx.golden').split('[legacy]\n')[1]).rejected;
 const results = new Map(), rejected = [];
 let golden = '';
@@ -29,7 +33,8 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     const ids = extractFunctions(tree,code,path).map(f => {
       const body = normalize(f.bodyAst);
       const id = assignAnchorId(f,body,path);
-      shapes.push([path,f.sourceRange.start.line,f.name,f.sourceRange.start.column,f.signature,
+      shapes.push([path,f.sourceRange.start.line,f.name,f.sourceRange.start.column,
+        parameters ? Buffer.from(f.signature).toString('hex') : f.signature,
         f.signatureShape,body,f.structuralHash,id].join('\t'));
       return id;
     });
@@ -38,7 +43,13 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
       continue;
     }
     assert.equal(tree.rootNode.hasError,false,key);
-    if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
+    if (parameters) {
+      rawSignatures.set(key,shapes.map(line => line.split('\t')[4]));
+      if (promoted[key]) {
+        const old = JSON.parse(read(promoted[key]+'.golden').split('[legacy]\n')[1]);
+        assert.deepEqual(ids,old.rejected.find(r => r[0] === path)[2]);
+      }
+    } else if (key === 'tsx' || key === 'attr') assert.deepEqual(ids,previous.find(r => r[0] === path)[2]);
   } finally { tree.delete(); }
 
   // A fresh root per variant keeps paths identical without reusing cached analysis.
@@ -70,7 +81,17 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (attributes) {
+if (parameters) {
+  for (const [a,b] of [['base','lines'],['lines','crlf'],['base','comments'],
+      ['base','rename'],['plain','plainlines']]) {
+    assert.notDeepEqual(rawSignatures.get(a),rawSignatures.get(b),b);
+    assert.deepEqual(results.get(a),results.get(b),b);
+  }
+  for (const key of ['order','property','annotation','trailing','patterncomma','callcomma','callorder'])
+    for (const i of [0,1,2]) assert.notDeepEqual(results.get(key)[i],results.get('base')[i],key);
+  assert.equal(results.get('nested')[0].length,2);
+  assert.equal(results.get('chain')[0].length,2);
+} else if (attributes) {
   for (const key of ['value','name','unicode','spaces','line','slash'])
     assert.deepEqual(results.get(key),results.get('attr'),key);
   for (const [a,b] of [['single','attr'],['empty','attr'],['empty_single','empty'],
