@@ -28,3 +28,7 @@ node native/mcp/__tests__/projects.mjs
 node native/mcp/__tests__/roots.mjs "$build/anatomia_verify_mcp"
 PATH=/usr/bin:/bin python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp" --offline
 python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp"
+c++ -std=c++23 -Wall -Wextra -Wpedantic -Werror $flags native/mcp/__tests__/snapshot.cpp \
+  -L "$build" -lanatomia_source -lanatomia_runtime -lanatomia_cpp -lanatomia_dag -lcrypto -o "$build/snapshot"
+node native/mcp/__tests__/snapshots.mjs "$build/snapshot"
+python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp" --matrix "$build/probe"

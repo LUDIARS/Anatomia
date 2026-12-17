@@ -44,6 +44,7 @@ def server(args,env,cwd):
             status=p.wait(timeout=15)
             err=p.stderr.read()
             assert status==0 and not p.stdout.read() and (env!=native_env or not err),err
+            if 'SNAPSHOT_EDIT' in env: assert err=='restored\n',err
 
 def analyze(p):
     return send(p,'tools/call',{'name':'anatomia.projects.analyze','arguments':{'project':'sample'}},2)
@@ -83,6 +84,63 @@ def refuse(args):
     r=subprocess.run(args,cwd=work,env=native_env,input=b'',capture_output=True,timeout=10)
     assert r.returncode==2 and not r.stdout and r.stderr==b'Isolated Git snapshot unavailable\n',r
 
+def compare_trees():
+    # Each row uses a new Node process so an old in-memory context cannot
+    # explain which path was read. Only the private synthetic repo is staged.
+    alt=source.with_name('renamed.cpp')
+    initial=source.read_text()
+    edited=initial+'int count() { return 42; }\n'
+    project=dict(id='sample',name='Sample',rootPath=str(repo),addedAt='2026-01-02T03:04:05.000Z')
+    registry.write_text(json.dumps(dict(version=1,selected='sample',projects=[project]),indent=2)+'\n')
+    (home/'projects.json').write_bytes(registry.read_bytes())
+    def update(path,body):
+        other=alt if path==source else source
+        if other.exists(): other.rename(path)
+        path.write_text(body)
+    table=[]
+    for label,staged,worktree in [
+        ('base',(source,initial),(source,initial)),
+        ('worktree-only',(source,initial),(source,edited)),
+        ('index-only',(source,edited),(source,initial)),
+        ('both-edited',(source,edited),(source,edited)),
+        ('rename-worktree',(source,initial),(alt,initial)),
+        ('rename-index',(alt,initial),(source,initial)),
+        ('rename-both',(alt,initial),(alt,initial)),
+        ('restored',(source,initial),(source,initial))]:
+        update(*staged)
+        git('add','-A','--','src')
+        update(*worktree)
+        index=repo/'.git/index'
+        prior=digest(index)
+        fp,expected=read_node()
+        assert digest(index)==prior
+        actual=json.loads(expected[0]['content'][0]['text'])
+        snap=json.loads((home/'cache/sample/snapshot.json').read_text())
+        path,body=worktree
+        assert actual['functions']==(1 if body==initial else 2)
+        assert fp==hashlib.sha256((str(path)+'\0'+digest(path)+'\n').encode()).hexdigest()[:32]
+        item=dict(case=label,file=path.name,functions=actual['functions'],merkle=snap['merkleHash'])
+        table.append(item)
+        if printing: continue
+        args=acquire(fp)
+        if staged!=worktree: refuse(args)
+        else:
+            with server(args,native_env,work) as p:
+                assert [analyze(p),analyze(p)]==expected
+        print(label,actual['functions'],'matched' if staged==worktree else 'rejected')
+    assert len({row['merkle'] for row in table})==3
+    result=''.join(json.dumps(r,separators=(',',':'))+'\n' for r in table)
+    if printing: sys.stdout.write(result)
+    else:
+        assert result==(here/'trees.golden').read_text()
+        for mode,path in [('worktree',source),('index',repo/'.git/index')]:
+            before=digest(path)
+            with server([sys.argv[3],*args[1:]],{**native_env,'SNAPSHOT_EDIT':mode},work) as p:
+                for _ in range(2):
+                    assert analyze(p)=={'isError':True,'content':[{'type':'text','text':'Project analysis unavailable'}]}
+            assert before==digest(path)
+        print('8 Node tree/index cases, 4 matched, 4 refused, 2 mid-read edits restored and invalidated')
+
 with TemporaryDirectory() as tmp:
     temp=Path(tmp)
     home=temp/'home'
@@ -100,6 +158,9 @@ with TemporaryDirectory() as tmp:
     git('init','-q','--object-format=sha1')
     git('add','--','src','spec')
     rows=[]
+    if "--matrix" in sys.argv[2:]:
+        compare_trees()
+        sys.exit(0)
     previous=None
     for phase in range(5):
         if phase in (0,3):

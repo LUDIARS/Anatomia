@@ -1142,3 +1142,17 @@ done
   既定 JSON 変更、明示設定への更新、明示 JSON 変更の 5 段階。毎回初回と再読込を比較。
   途中変更 4 回、旧引数の再使用 4 回、指紋不一致 8 回を拒否する。2 ルートではさらに
   manager.fingerprint の実値を使い、片側欠落と別ルート値の取り違えを拒否する。
+
+### 3bh 保存版と作業ツリー・index の再現
+
+- 3bg に加え履歴 33b49130b613f963fac9d3cd7b55e8c3f1668a1a を含む Git clone が必要。
+  snapshots.mjs は cache.ts の blob 0e813c4e6fbe1c341355dd4d1484057e7893af8c を確認し、
+  既存 TypeScript でメモリ上に変換し、相対 import の解決先を既存 dist に指定する。
+  `node native/mcp/__tests__/snapshots.mjs --print | cmp - native/mcp/__tests__/snapshots.golden`。
+  指紋と時刻のみ比較用に置換する。実バイト列は置換前に C++ 検査へ渡す。
+- `python3 native/mcp/__tests__/reacquire.py --print --matrix | cmp - native/mcp/__tests__/trees.golden`。
+  Node の実 stdio をケースごとに起動し、指紋から参照した実パスと内容を検査する。
+- 3bc の run.sh を normal、address、undefined で実行する。snapshot.cpp は別リンクで
+  実保存と再計算を比較。during.cpp の SNAPSHOT_EDIT は合成 Git 専用の検査用
+  プログラムにだけ存在する。変更した 1 バイトの復元を SHA-256 で確認し、
+  通常の MCP 実行ファイルに故障注入を含めない。
