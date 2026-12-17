@@ -1,6 +1,7 @@
 #pragma once
 #include "../cache/git_verify.hpp"
 #include <map>
+#include <span>
 #include <vector>
 #include "../knowledge/scene_mcp.hpp"
 
@@ -17,6 +18,8 @@ struct Pins {
     // working paths and their SHA-256 digests, never stage IDs.
     bool worktree=false;
 };
+
+[[nodiscard]] std::optional<std::string> project_cli(const Pins& pins,std::span<char*> args);
 
 // The callback only sees the pinned bytes. A dirty session never rebinds.
 [[nodiscard]] knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs);

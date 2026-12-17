@@ -7,7 +7,8 @@
 
 namespace anatomia::mcp {
 struct Registry {
-    std::string selected, bound, response, leaf;
+    std::string selected, bound, response, leaf, list_text;
+    bool has_spec=false,auto_spec=false;
     bool explicit_ontology=false,stamp_spec=false;
     std::string ontology="spec/domains";
     std::vector<std::string> roots;
@@ -60,6 +61,7 @@ inline std::optional<Registry> parse_registry(std::string_view bytes,const std::
             (leaf=="anatomia" && id=="default" && name=="default")) return {};
         // Registry.update can append fields after addedAt. Keep wire order.
         std::set<string> seen;
+        bool automatic=false;
         string suffix,ontology="spec/domains";
         while (in.take(',')) {
             string k,v;
@@ -83,7 +85,7 @@ inline std::optional<Registry> parse_registry(std::string_view bytes,const std::
                 suffix+="[\""+v+"\"]";
             } else if (k=="specDirsAuto") {
                 in.space();
-                if (in.rest.starts_with("true")) {in.rest.remove_prefix(4);suffix+="true";}
+                if (in.rest.starts_with("true")) {in.rest.remove_prefix(4);suffix+="true";automatic=true;}
                 else if (in.rest.starts_with("false")) {in.rest.remove_prefix(5);suffix+="false";}
                 else return {};
             } else {
@@ -100,13 +102,16 @@ inline std::optional<Registry> parse_registry(std::string_view bytes,const std::
         if (!in.take('}') || !seen.contains("addedAt") ||
             (seen.contains("specDirsAuto") && !seen.contains("specDirs"))) return {};
         if (requested.empty() ? leaf=="repo" : id==requested) {
+            out.has_spec=seen.contains("specDirs");
+            out.auto_spec=automatic;
             out.bound=id;
             out.leaf=leaf;
             out.ontology=ontology;
             out.explicit_ontology=seen.contains("ontologyDir");
             out.stamp_spec=seen.contains("specDirs") || seen.contains("knowledgeWriteRoot");
         }
-        if (!out.roots.empty()) out.response+=',';
+        if (!out.roots.empty()) {out.response+=',';out.list_text+='\n';}
+        out.list_text+=(id==out.selected?"* ":"  ")+id+"\t"+name+"\t"+path;
         out.roots.push_back(leaf);
         out.response+="{\"id\":\""+id+"\",\"name\":\""+name+"\",\"rootPath\":\""+path+
                       "\""+suffix+"}";

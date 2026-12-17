@@ -669,6 +669,67 @@ struct Session {
 };
 }
 
+// Only called with JSON produced by parse_registry: no empty containers,
+// escaped quotes, or backslashes can occur in its validated output.
+static string pretty_registry(string_view compact) {
+    string out;
+    unsigned indent=0;
+    bool quoted=false;
+    auto line=[&]{ out+='\n'; out.append(indent,' '); };
+    for (const char c:compact) {
+        if (c=='"') quoted=!quoted;
+        if (quoted) {out+=c;continue;}
+        if (c=='}' || c==']') {indent-=2;line();}
+        out+=c;
+        if (c=='{' || c=='[') {indent+=2;line();}
+        if (c==',') line();
+        if (c==':') out+=' ';
+    }
+    return out;
+}
+
+std::optional<string> project_cli(const Pins& pins,std::span<char*> args) {
+    if (pins.worktree || pins.project.empty() || pins.registry_sha256.empty() || args.empty()) return {};
+    const string_view action=args.front();
+    if (action!="list" && action!="spec") return {};
+    bool json=false,explicit_id=false;
+    for (const string_view arg:args.subspan(1)) {
+        if (arg=="--json" || arg=="-j") {
+            if (json) return {};
+            json=true;
+        } else {
+            if (action!="spec" || explicit_id || arg!=pins.project) return {};
+            explicit_id=true;
+        }
+    }
+    try {
+        Session session({pins});
+        if (!session.registry || !session.current()) return {};
+        const auto& reg=*session.registry;
+        string out;
+        if (action=="list") {
+            out=json ? pretty_registry(reg.response) : reg.list_text;
+        } else {
+            // The pinned ontology is always under <root>/spec. Requiring
+            // explicit saved dirs avoids Node's discovery/persistence branch.
+            if (!reg.has_spec || (!explicit_id && reg.selected!=reg.bound)) return {};
+            const auto dir=session.projects.at(reg.bound).root+"/spec";
+            const string source=reg.auto_spec ? "auto" : "configured";
+            if (json) {
+                out=pretty_registry("{\"project\":\""+reg.bound+"\",\"source\":\""+source+
+                                    "\",\"dirs\":[\""+dir+"\"]}");
+            } else {
+                out="spec source for \""+reg.bound+"\": "+source+"\n  "+dir;
+                if (reg.auto_spec) out+="\n  spec: auto-detected -> "+dir;
+                out+="\n  (set: anatomia project spec <id> --set <dir> [--set <dir>...] / clear: --clear)";
+            }
+        }
+        if (!session.current()) return {};
+        return out;
+    } catch (Invalid) {return {};}
+      catch (const std::filesystem::filesystem_error&) {return {};}
+}
+
 knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs) {
     try {
         auto session=std::make_shared<Session>(inputs);

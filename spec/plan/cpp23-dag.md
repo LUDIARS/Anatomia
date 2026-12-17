@@ -2157,3 +2157,33 @@ basename の .jsonl、最大1 MiB、4096行、改行前4096バイト、各128グ
 末尾改行のない入力を含め全体を拒否する。監視と再読照合で変更を検出した場合も
 終了2、標準出力なし。親ディレクトリ内の別の書込みでも保守的に失効し得る。
 設定自体がない場合は旧版どおり案内と終了1。共有キャッシュの同期や書込みはない。
+
+### 3bs 登録簿からの project list / project spec
+
+063f05d の3brから project コマンドを部分対応へ移す。同じ登録簿 v1 で、
+分析の前に対象 ID と仕様の所在を照合できる2操作を選んだ。旧版の
+src/adapters/cli.ts（parseProjectArgs、runProject、formatSpecConfigNote）と
+src/project/manager.ts（ensureSpecConfig）、config-paths.ts に従う。
+
+3bq の隔離実行ファイルで単一プロジェクトの --isolated-git 引数に続ける。
+登録簿・index・blob・作業ファイル・カードの前像を既存 Session で固定し、
+応答生成前後に再照合する。単体の登録簿だけを読む別経路は追加しない。
+
+- -- project list は既存 MCP projects.list と同じ許可済み登録簿の全項目を
+  保存順で表示。表示名が同じでも選択印は selected の ID で決まる。
+- -- project spec [id] は、固定した ID と一致する指定だけを許す。省略時は
+  selected が同じ場合に限定。既存の所属定義を開く際に実在を確認済みの
+  <root>/spec が唯一の保存先である場合に、保存済み specDirsAuto から
+  configured / auto を表示する。auto は保存済みの由来を表す。
+- 両方ともテキストと --json / -j。失敗時は終了2、標準出力なし。
+  旧版の未設定時の探索は registry.update と save を伴い得るため拒否する。
+  複数仕様ディレクトリ、外部パス、--set、--clear、追加・削除、
+  project analyze は未対応。旧版の案内行は互換のため残す。
+  作業ツリーを使うのは従来の analyze のみ。verify の条件は変えない。
+
+台帳更新。CLI 限定5件は project、find、callers、callees、cache-stats。
+未接続19件は verify、context、where、review、spec-review、domain-review、
+pr-review、export-graph、web、integral、domains、trace、screens、scenes、
+entrypoints、knowledge、links、plan、map。MCP は3br の限定8・未接続9のまま。
+運用には登録簿全体の閲覧許可、対象の正規世代・設定・Git・カードの読取権限と
+正規の失効・再取得手順が必要。実環境の権限発行・配備や Revisor 提出は含まない。

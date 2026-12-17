@@ -1318,3 +1318,17 @@ ctest --test-dir "$TMPDIR/build" -R '^cache\.stats$' --output-on-failure で検�
 cache-stats --log mixed.jsonl --json。通常・ASan・UBSan は同梱 build.sh に
 空の専用ビルド先と normal、address、undefined のうち一つを渡す。
 各試験は専用ディレクトリを新規作成し原本を変更・削除しない。
+
+### 3bs project 表示の再現
+
+作業領域内に専用の既存ディレクトリを作成し、TMPDIR にその絶対パスを設定。
+旧版ビルド済みのルートで python3 native/mcp/__tests__/project_cli.py --node "$TMPDIR"
+を実行。--print で固定値を出力できる。旧 bin/anatomia.mjs と同じ合成登録簿で
+2つの同名項目、選択先、明示 ID、設定なし・手動・保存済み自動の3状態を比較。
+一時ルートだけを置換し、標準出力の末尾改行・JSON 字下げ・終了値も比較する。
+
+同梱 test.sh はルートから bash test.sh <固定ビルド親> <構成> の形で実行。
+vendor と release、address、undefined の既存の静的ライブラリを使用し、
+6翻訳単位を再コンパイルして逐次リンクする。各構成の開始前に39 MiB の
+空きを確認。Node を PATH から外し、本体で表示と拒否を検査し、別リンクした
+poll ラッパーで読取り途中の登録簿差替え・復元を検査する。

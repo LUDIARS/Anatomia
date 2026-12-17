@@ -69,6 +69,15 @@ int main(int argc,char** argv) {
             std::string arg=argv[i];
             if (arg=="--") {
                 if (inputs.size()!=1 || pins.registry_sha256.empty() || pins.blobs.empty()) return 2;
+                if (i+1<argc && std::string_view(argv[i+1])=="project") {
+                    const auto result=anatomia::mcp::project_cli(pins,{argv+i+2,argv+argc});
+                    if (!result) {
+                        std::cerr<<"Project metadata unavailable\n";
+                        return 2;
+                    }
+                    std::cout<<*result<<'\n';
+                    return std::cout.flush() ? 0 : 2;
+                }
                 symbols=parse_symbols(argc-i-1,argv+i+1,pins.project);
                 if (!symbols) return 2;
                 break;
