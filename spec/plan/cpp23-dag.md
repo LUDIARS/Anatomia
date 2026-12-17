@@ -1152,3 +1152,28 @@ C++ は前者を content_mismatch、後者を inventory_mismatch として拒否
 期待値を独立に作れない場合は読み取りを認めない。永続的な信頼点の追加や形式変更は保留。
 複数世代の実アダプター、並行更新時の一貫した取得、C++ 側のログ再生と投影生成、
 Kuzu・Web cache、MCP 実経路、旧 Node への切替復旧は今回の対象外。切替不可。
+
+## 3ak 単一世代の scene 正本再生
+
+3aj の Reference を合成 project demo について C++ で生成する。入力は独立に確定した
+Generation と正規ログのバイト列だけ。head の信頼点は呼出側にある。ログ自体から
+最新 head を宣言させると、末尾を丸ごと落とした古い正規の接頭辞を検出できない。
+現行ソースと定義集合の指紋の取得も呼出側に残す。
+
+- log.ts、scene/sync.ts の初回 code-sync 取引 1 件に限定。canonical JSON、LF 終端、
+  previousHead=null、schema・generator・projection 各 1、scene-definition:demo の
+  replace-derived-set 1 操作だけを扱う。analysisSnapshotId、sourceRevisions.code、
+  取引 ID、transactionHash を除いたペイロードの SHA-256、外部 head を照合する。
+- 合成経路は / と英小文字 1〜32 字。ui/page.ts の 1 行目、route-id、空の関連集合、
+  0〜2 ページ、2 ページでは昇順で先頭から末尾への遷移のみ。8192 バイト以内の
+  閉じた形を照合し、未知フィールドや別イベントは読み飛ばさない。一般 JSON への
+  対応やログ形式の変更は含まない。
+- ノード ID、所有者、リビジョン、derivedOwner 付加前の指紋、辺と遷移の一致を確認。
+  scene/projection.ts と同じ manifest、辺 JSONL、各 Markdown の内容をメモリ内で
+  組み立て、writer 順のパス・実体 ID・ハッシュを返す。入力投影は一切使わない。
+  失敗時は Reference を返さない。空のログは空集合を明示した取引とは区別する。
+
+次は同期側で正本と現行ソースの整合した世代を取得し、同一世代で再生、投影の
+一括取得、世代再確認、check_scene_snapshot の順で結ぶ。更新競合や再生不能時は
+完全版として返さない。複数取引の連鎖と所有集合の置換、実際の取得同期、MCP、
+キャッシュと旧経路復旧は未実装または未検証。切替不可。

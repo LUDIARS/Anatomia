@@ -747,3 +747,23 @@ shorten(true) の直後に同じ project を再読する。各回とも現在の
 拒否または正本から検証済みの完全版への再構築を要求する。1 件だけを完全版として返したら
 失敗。inspect は旧版の反例確認用、reference はテスト側の照合専用。visit の終了時に
 一時 root を削除する。実際の MCP 切替、再起動と旧経路への復旧は別試験とする。
+
+## 3ak 単一世代の scene 正本再生
+
+3aj と同じ隔離ビルドで再生と判定を両方実行。旧 Node ビルドは golden 再生成時だけ必要。
+
+```sh
+cmake --build "$root/scene"
+ctest --test-dir "$root/scene" -V -R '^knowledge\.scene_(read|replay)$'
+node native/knowledge/__tests__/replay-fixture.mjs --print > "$root/logs.actual"
+cmp native/knowledge/__tests__/replay.inc "$root/logs.actual"
+node native/knowledge/__tests__/scene-fixture.mjs
+```
+
+replay.inc は合成ログ、scenes.inc は旧 Node による独立の期待値と投影。
+正常 2 世代を別々に、さらに空集合を各 2 回再生し、全項目と 3aj の判定を確認。
+full の真の接頭辞全 2731 個、途中破損、世代違い、ハッシュ再計算済みの upsert-node と
+ノード指紋不一致を拒否。3 取引から中間を除くと旧 Node は連鎖切れを検出する。
+C++ は完全な 3 取引も中抜けも単一取引の対象外として拒否するため、多世代の
+連鎖検証成功には数えない。MCP 結合時は withSceneFixture の log を入力にし、
+保存投影を期待値の供給元にせず、3aj の短縮試験を実経路で再実行する。

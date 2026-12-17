@@ -6,7 +6,7 @@ add_library(anatomia_dag STATIC dag/hash.cpp dag/merkle.cpp dag/normalize.cpp da
 target_compile_features(anatomia_dag PUBLIC cxx_std_23)
 target_link_libraries(anatomia_dag PRIVATE OpenSSL::Crypto)
 
-add_library(anatomia_scene_read STATIC knowledge/scene_read.cpp)
+add_library(anatomia_scene_read STATIC knowledge/scene_read.cpp knowledge/scene_replay.cpp)
 target_link_libraries(anatomia_scene_read PUBLIC anatomia_dag)
 
 include(CTest)
@@ -26,6 +26,9 @@ if(BUILD_TESTING)
   add_executable(scene_read_test knowledge/__tests__/scene_read.cpp)
   target_link_libraries(scene_read_test PRIVATE anatomia_scene_read)
   add_test(NAME knowledge.scene_read COMMAND scene_read_test)
+  add_executable(scene_replay_test knowledge/__tests__/scene_replay.cpp)
+  target_link_libraries(scene_replay_test PRIVATE anatomia_scene_read)
+  add_test(NAME knowledge.scene_replay COMMAND scene_replay_test)
   set(tests "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__")
   add_executable(anchor_probe "${tests}/probe.cpp")
   target_link_libraries(anchor_probe PRIVATE anatomia_dag)
@@ -49,6 +52,8 @@ if(BUILD_TESTING)
   find_program(NODE_EXECUTABLE node REQUIRED)
   add_test(NAME knowledge.scene_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/scene-fixture.mjs")
+  add_test(NAME knowledge.scene_replay_oracle COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/knowledge/__tests__/replay-fixture.mjs")
   add_test(NAME dag.oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/golden.mjs")
   add_test(NAME dag.normalize_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/normalize.mjs")
   add_test(NAME dag.signature_oracle COMMAND "${NODE_EXECUTABLE}" "${tests}/signature.mjs")
