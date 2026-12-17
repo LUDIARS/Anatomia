@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');

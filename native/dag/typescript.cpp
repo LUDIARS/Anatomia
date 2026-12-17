@@ -184,6 +184,25 @@ class Function {
 
     // Preserve literal spelling in signatures. Never evaluate an initializer.
     TSNode binding_name(TSNode item, bool shorthand = false) const {
+        if (kind(item) == "rest_pattern") {
+            // The grammar also parses trailing commas and non-final rests.
+            // Check the next concrete token, including unnamed punctuation.
+            const auto parent = kind(ts_node_parent(item));
+            if (parent != "array_pattern" && parent != "object_pattern")
+                throw SourceError::unsupported;
+            auto next = ts_node_next_sibling(item);
+            while (!ts_node_is_null(next) && skipped(next)) next = ts_node_next_sibling(next);
+            if (kind(next) != (parent == "array_pattern" ? "]" : "}"))
+                throw SourceError::unsupported;
+            TSNode name{};
+            children(item, [&](TSNode child) {
+                if (!ts_node_is_null(name) || kind(child) != "identifier")
+                    throw SourceError::unsupported;
+                name = child;
+            });
+            if (ts_node_is_null(name)) throw SourceError::unsupported;
+            return name;
+        }
         if (kind(item) == (shorthand ? "object_assignment_pattern" : "assignment_pattern")) {
             const auto value = field(item, "right");
             const auto type = kind(value);
@@ -300,9 +319,10 @@ class Function {
             if (!root && !nested) throw SourceError::unsupported;
         } else if (type == "object_assignment_pattern" || type == "pair_pattern") {
             if (kind(ts_node_parent(n)) != "object_pattern") throw SourceError::unsupported;
-        } else if (type == "assignment_pattern") {
+        } else if (type == "rest_pattern" || type == "assignment_pattern") {
             const auto parent = kind(ts_node_parent(n));
-            if (parent != "array_pattern" && parent != "pair_pattern") throw SourceError::unsupported;
+            if (parent != "array_pattern" && parent != (type == "rest_pattern" ? "object_pattern" : "pair_pattern"))
+                throw SourceError::unsupported;
         } else if (type == "shorthand_property_identifier_pattern") {
             const auto parent = kind(ts_node_parent(n));
             if (parent != "object_pattern" && parent != "object_assignment_pattern")

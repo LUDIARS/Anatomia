@@ -477,3 +477,17 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.defaults(_oracle)?$'
 
 受理 20 例・21 定義、拒否 24 例。署名原文、正規化、ID、両集約を照合し、
 拒否例は正常ファイルと混在させて 4 入口で終了値 1 と空の標準出力を確認する。
+
+## 3u の再現
+
+3m の構成で新旧を照合する。Node 不在では dag.defaults と dag.rests を実行する。
+
+```sh
+node native/dag/__tests__/imports.mjs --rests --print > "$root/rests.actual"
+diff -u native/dag/__tests__/rests.golden "$root/rests.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(defaults|rests)(_oracle)?$'
+```
+
+受理 21 例・22 定義、拒否 28 例。既定値との併用、オブジェクト深さ 2 と 3、
+空き要素、コメント、残余の後ろにある区切り、異常構文を含む。旧 Node が
+ID を生成した場合も未対応のものは拒否し、旧版の観測値を legacy に残す。

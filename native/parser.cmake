@@ -78,6 +78,9 @@ if(ANATOMIA_TYPESCRIPT)
       add_test(NAME dag.defaults COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> defaults)
+      add_test(NAME dag.rests COMMAND /bin/bash
+        "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
+        $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> rests)
       add_test(NAME dag.arrays COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> arrays)
