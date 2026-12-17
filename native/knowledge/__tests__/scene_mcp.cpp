@@ -228,11 +228,16 @@ int main(int argc, char** argv) {
         serve_scene_mcp(plan,std::cin,std::cout);
         return 0;
     }
-    if (argc == 4 && std::string_view(argv[1]) == "--snapshot" &&
+    if (argc >= 4 && std::string_view(argv[1]) == "--snapshot" &&
         (argv[2] == full_ref.generation.head || argv[2] == clear_ref.generation.head) && argv[3] == full_ref.generation.source_revision) {
         SnapshotFixture snapshot;
         if (!snapshot.start()) return 2;
         snapshot.pinned_head=argv[2];
+        if (argc>4) {
+            if (argc>10 || std::string_view(argv[4])!="--") return 2;
+            std::vector<std::string_view> args(argv+5,argv+argc);
+            return knowledge_status_cli(snapshot,args,std::cout);
+        }
         serve_scene_mcp(snapshot,std::cin,std::cout);
         return 0;
     }

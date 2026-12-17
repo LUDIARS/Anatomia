@@ -104,43 +104,63 @@ string quote(string_view s,bool validated_utf8=false) {
 
 const string failure = R"({"isError":true,"content":[{"type":"text","text":"Scene inspection unavailable"}]})";
 
-string inspect(SceneSource& source,bool status) {
+struct CheckedScene {
+    SceneInspection inspection;
+    std::map<string,string> notes;
+};
+
+std::optional<CheckedScene> checked_scene(SceneSource& source) {
     auto* annotated=dynamic_cast<AnnotatedSource*>(&source);
     auto files=annotated ? annotated->annotations() : std::optional<AnnotationFiles>{AnnotationFiles{}};
-    if (!files) return failure;
+    if (!files) return {};
     auto notes=annotations::parse(*files);
-    if (!notes) return failure;
+    if (!notes) return {};
     auto inspection=inspect_scene(source);
-    if (annotated && annotated->annotations()!=files) return failure;
-    if (!notes->empty() && (!inspection || !std::holds_alternative<CurrentScene>(*inspection))) return failure;
-    if (!inspection) return failure;
-    if (const auto* absent=std::get_if<MissingManifest>(&*inspection)) {
-        if (!status) return failure;
-        const auto result=R"({"projectId":)"+quote(absent->project)+
-            R"(,"knowledgeHead":)"+quote(absent->head)+
-            R"(,"sourceRevision":null,"rebuildRequired":true,"sceneProjection":"missing","staleReasons":["manifest-missing"]})";
-        return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
+    if (!inspection || (annotated && annotated->annotations()!=files)) return {};
+    if (const auto* current=std::get_if<CurrentScene>(&*inspection)) {
+        if (current->canonical_scenes.size()!=current->scene_ids.size()) return {};
+        for (const auto& [id,json]:*notes)
+            if (std::ranges::find(current->scene_ids,id)==current->scene_ids.end()) return {};
+    } else if (!notes->empty()) return {};
+    return CheckedScene{std::move(*inspection),std::move(*notes)};
+}
+
+struct Status {
+    string project,head,revision,state,reason;
+
+    string json(bool pretty) const {
+        const string sep=pretty?",\n  ":",";
+        const string colon=pretty?": ":":";
+        string reasons="[]";
+        if (!reason.empty()) reasons=pretty?"[\n    "+quote(reason)+"\n  ]":"["+quote(reason)+"]";
+        return string(pretty?"{\n  ":"{")+quote("projectId")+colon+quote(project)+
+            sep+quote("knowledgeHead")+colon+quote(head)+
+            sep+quote("sourceRevision")+colon+(revision.empty()?"null":quote(revision))+
+            sep+quote("rebuildRequired")+colon+(reason.empty()?"false":"true")+
+            sep+quote("sceneProjection")+colon+quote(state)+
+            sep+quote("staleReasons")+colon+reasons+(pretty?"\n}":"}");
     }
-    if (const auto* stale=std::get_if<StaleManifest>(&*inspection)) {
-        if (!status) return failure;
-        const auto result=R"({"projectId":)"+quote(stale->project)+
-            R"(,"knowledgeHead":)"+quote(stale->head)+R"(,"sourceRevision":)"+quote(stale->source_revision)+
-            R"(,"rebuildRequired":true,"sceneProjection":"stale","staleReasons":["knowledge-head-mismatch"]})";
-        return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
-    }
-    const auto current=std::get_if<CurrentScene>(&*inspection);
-    if (!current) return failure;
-    if (current->canonical_scenes.size()!=current->scene_ids.size()) return failure;
-    for (const auto& [id,json]:*notes)
-        if (std::ranges::find(current->scene_ids,id)==current->scene_ids.end()) return failure;
+};
+
+Status describe(const SceneInspection& inspection) {
+    if (const auto* m=std::get_if<MissingManifest>(&inspection))
+        return {m->project,m->head,{},"missing","manifest-missing"};
+    if (const auto* s=std::get_if<StaleManifest>(&inspection))
+        return {s->project,s->head,s->source_revision,"stale","knowledge-head-mismatch"};
+    const auto& g=std::get<CurrentScene>(inspection).generation;
+    return {g.project,g.head,g.source_revision,"current",{}};
+}
+
+string inspect(SceneSource& source,bool status) {
+    auto checked=checked_scene(source);
+    if (!checked) return failure;
     if (status) {
-        // Never derive "current" from projection metadata alone.
-        const auto& g=current->generation;
-        const auto result=R"({"projectId":)"+quote(g.project)+
-            R"(,"knowledgeHead":)"+quote(g.head)+R"(,"sourceRevision":)"+quote(g.source_revision)+
-            R"(,"rebuildRequired":false,"sceneProjection":"current","staleReasons":[]})";
+        auto result=describe(checked->inspection).json(false);
         return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
     }
+    auto* current=std::get_if<CurrentScene>(&checked->inspection);
+    if (!current) return failure;
+    const auto& notes=checked->notes;
     // Only the checked, owned manifest and independently replayed scenes.
     string manifest;
     for (const auto& file : current->snapshot.files)
@@ -150,11 +170,11 @@ string inspect(SceneSource& source,bool status) {
     string scenes;
     std::size_t index=0;
     for (auto& page : current->canonical_scenes) {
-        const auto note=notes->find(current->scene_ids[index++]);
+        const auto note=notes.find(current->scene_ids[index++]);
         if (!page.ends_with('}')) return failure;
         if (!scenes.empty()) scenes += ',';
         page.pop_back();
-        scenes += page + R"(,"annotation":)" + (note==notes->end() ? "null" : note->second) + "}";
+        scenes += page + R"(,"annotation":)" + (note==notes.end() ? "null" : note->second) + "}";
     }
     const auto result = R"({"manifest":)" + manifest + R"(,"scenes":[)" + scenes +
                         R"(],"observations":[],"stale":false,"staleReasons":[]})";
@@ -377,6 +397,29 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
         line.clear();
     }
 }
+}
+
+int knowledge_status_cli(SceneSource& source,std::span<const std::string_view> args,std::ostream& out) {
+    if (args.size()<2 || args[0]!="knowledge" || args[1]!="status") return 2;
+    bool json=false,explicit_id=false;
+    for (std::size_t i=2;i<args.size();++i) {
+        if (!json && (args[i]=="-j" || args[i]=="--json")) json=true;
+        else if (!explicit_id && (args[i]=="-p" || args[i]=="--project")) {
+            if (++i>=args.size() || args[i]!="demo") return 2;
+            explicit_id=true;
+        } else return 2;
+    }
+    auto checked=checked_scene(source);
+    if (!checked) return 2;
+    auto status=describe(checked->inspection);
+    if (status.project!="demo") return 2;
+    if (json) out<<status.json(true);
+    else {
+        out<<"knowledge "<<status.project<<": head "<<status.head<<" / scene "<<status.state;
+        if (!status.reason.empty()) out<<" / "<<status.reason;
+    }
+    out<<'\n';
+    return status.reason.empty()?0:1;
 }
 
 void serve_scene_mcp(SceneSource& source, std::istream& in, std::ostream& out) {

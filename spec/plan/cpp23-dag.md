@@ -2380,3 +2380,26 @@ domains.suggest、projects.add。CLI は限定5・未接続19。一般の登録�
   登録簿との結合、正式な世代取得と認可、正式提出は未済。注釈の書込みや
   移行、analyze／verify の範囲に変更なし。3bz の MCP 部分13・未接続4、
   CLI 限定5・未接続19は変わらない。
+
+### 3cb knowledge status の CLI 読み取り
+
+未接続 CLI の knowledge から、正規ログ・投影の再構築要否を端末で確認する
+status だけを選択。bin/anatomia.mjs と src/adapters/cli.ts の
+parseKnowledgeArgs、runKnowledge、main を基準とする。
+
+- 合成 demo 用の既存起動引数 --snapshot <head> <source-revision> の後に
+  -- knowledge status を渡す。--project demo / -p demo または省略、
+  --json / -j に対応。世代を固定した単一対象のみ。CLI 引数から対象の
+  ルートや認可を変更できない。出力は人間向けの1行か2空白インデントの JSON。
+- MCP knowledge.status と正規ログ再生、投影検査、注釈検査および状態判定を
+  共通化。3bw の current は終了0、3bx の確認済み単独 missing と 3by の
+  直前の完全な投影 stale は診断付きで終了1。判定不能・未対応指定は
+  候補独自の終了2、標準出力なし。旧版の引数重複やエラー文までは対応しない。
+- 既存の隔離用起動口だけに接続。一般の登録簿からの権限取得、正規世代の
+  本番取得・同期・復旧は未実装。書込み、knowledge migration-plan CLI、
+  analyze、厳格 verify の変更なし。
+
+CLI 部分移植6件は project、find、callers、callees、cache-stats、knowledge。
+未接続18件は verify、context、where、review、spec-review、domain-review、
+pr-review、export-graph、web、integral、domains、trace、screens、scenes、
+entrypoints、links、plan、map。MCP は部分13・未接続4を維持。正式提出は未済。

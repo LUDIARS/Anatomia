@@ -1520,3 +1520,27 @@ status の両方で拒否する。SDK で同じディスクを Node、C++、新�
 3bw〜3bz、scene_read、scene_current も回帰対象。CTest 登録名は
 knowledge.scene_annotations_oracle。全体の CMake 再構築は行わず直接実行。
 試験後に scene_mcp.hpp の説明コメントだけを更新した。before.log と after.log は3構成の該当翻訳単位で c++ -E -P の出力ハッシュ一致を確認した記録。
+
+### 3cb knowledge status の CLI 比較と再現
+
+d0ee7d7 に差分を適用。既存 dist と SDK のあるルートで Linux 非特権ユーザー、
+inotify、C++23、OpenSSL、Python 3 を使用。作業領域内の空の専用ディレクトリを
+TMPDIR に絶対パスで指定し、各回の開始時に空き32 MiB 以上を確認する。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+旧 CLI の再採取は node native/knowledge/__tests__/knowledge-cli.mjs --print。
+一時ホームの合成登録簿と正規保存履歴を用いて bin/anatomia.mjs を直接起動する。
+current、missing、stale で無指定・長い指定・短縮指定を比較する。各構成で
+9呼出し、標準出力は6種類。終了コード、末尾改行、標準エラーも照合する。
+
+--export で準備した入力を複製し、PATH=/nonexistent の knowledge-cli.py で
+同じ9呼出しと、引数7件、世代3件、破損・権限不足・シンボリックリンク各3件の
+拒否を確認。復元後の再実行、原本との全バイト比較も行う。旧 CLI と C++ が
+同じ合成ディスクを読む試験では、登録簿・ログ・投影と旧版再読を照合する。
+3bw〜3ca、scene_read、scene_current も回帰対象。CTest 登録名は
+knowledge.status_cli_oracle。全体ビルドを避け、同じ試験を直接実行する。
