@@ -447,6 +447,59 @@ void validate_construction(TSNode node) {
         throw SourceError::unsupported;
 }
 
+// The pinned grammar uses for_in_statement for both operators. Node does
+// not add a bare loop binding to its variable_declarator map.
+void validate_for_of(TSNode node) {
+    auto block = ts_node_parent(node);
+    if (kind(block) != "statement_block") throw SourceError::unsupported;
+    if (kind(ts_node_parent(block)) == "if_statement")
+        block = ts_node_parent(ts_node_parent(block));
+    if (kind(block) != "statement_block" || kind(ts_node_parent(block)) != "function_declaration")
+        throw SourceError::unsupported;
+
+    const auto right = field(node, "right");
+    const auto body = kind(field(node, "body"));
+    if (kind(field(node, "kind")) != "const" || kind(field(node, "operator")) != "of" ||
+        kind(field(node, "left")) != "identifier" || !ts_node_is_null(field(node, "value")) ||
+        (body != "statement_block" && body != "if_statement")) throw SourceError::unsupported;
+    // Exclude anonymous tokens such as await, while allowing comments.
+    unsigned tokens = 0;
+    for (uint32_t i = 0; i < ts_node_child_count(node); ++i)
+        if (!skipped(ts_node_child(node, i))) ++tokens;
+    if (tokens != 8) throw SourceError::unsupported;
+    if (kind(right) != "identifier" && kind(right) != "member_expression" &&
+        kind(right) != "call_expression" &&
+        !(kind(right) == "binary_expression" && kind(field(right, "operator")) == "??"))
+        throw SourceError::unsupported;
+}
+
+// Keep the initializer spelling in the signature. Never resolve a name or
+// apply a default. Only the pattern is a positional parameter binding.
+void validate_parameter_default(TSNode fn, TSNode param, std::string_view source) {
+    const auto value = field(param, "value");
+    if (ts_node_is_null(value)) return;
+    auto owner = ts_node_parent(fn);
+    if (kind(owner) == "export_statement") owner = ts_node_parent(owner);
+    if (kind(fn) != "function_declaration" || kind(owner) != "program" ||
+        kind(field(param, "pattern")) != "identifier") throw SourceError::unsupported;
+    const auto annotation = field(param, "type");
+    if (!ts_node_is_null(annotation)) {
+        const auto type = only_operand(annotation);
+        if (kind(type) == "type_identifier" && kind(value) == "object" &&
+            ts_node_child_count(value) == 2) return;
+        if (kind(type) == "predefined_type" && text(type, source) == "number" &&
+            kind(value) == "identifier") return;
+    } else if (kind(value) == "number") {
+        if (text(value, source).find_first_not_of("0123456789") == std::string::npos) return;
+    } else if (kind(value) == "string") {
+        const auto fragment = only_operand(value);
+        if (kind(fragment) == "string_fragment" &&
+            text(fragment, source).find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")
+                == std::string::npos) return;
+    }
+    throw SourceError::unsupported;
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -542,8 +595,8 @@ class Function {
         if (!ts_node_is_null(parameter_list)) {
             std::set<std::string> bound;
             children(parameter_list, [&](TSNode param) {
-                if (kind(param) != "required_parameter" || !ts_node_is_null(field(param, "value")))
-                    throw SourceError::unsupported;
+                if (kind(param) != "required_parameter") throw SourceError::unsupported;
+                validate_parameter_default(fn, param, source);
                 auto pattern = field(param, "pattern");
                 if (kind(pattern) == "object_pattern") {
                     bind_object(pattern, bound, 1);
@@ -599,7 +652,15 @@ class Function {
         // Node keeps the quote tokens and the fragment node, but drops its
         // spelling. An empty literal has no fragment. Preserve the separate
         // rules for JSX attributes, including multiline attribute text.
-        if (!signature && type == "string") {
+        if (!signature && type == "for_in_statement") {
+            validate_for_of(n);
+        } else if (signature && kind(ts_node_parent(n)) == "required_parameter" &&
+                   ts_node_eq(n, field(ts_node_parent(n), "value"))) {
+            // Already checked during binding. Render children and tokens below.
+        } else if (signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string" &&
+                   kind(ts_node_parent(ts_node_parent(n))) == "required_parameter") {
+            return "(string_fragment " + text(n, source) + ")";
+        } else if (!signature && type == "string") {
             if (kind(ts_node_parent(n)) != "jsx_attribute" &&
                 (!body_value(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
                 throw SourceError::unsupported;
@@ -684,7 +745,8 @@ class Function {
         if (type == "identifier") {
             if (signature && ts_node_eq(n, single)) return "(param-name $p0)";
             auto name = text(n, source);
-            if (signature && kind(ts_node_parent(n)) == "required_parameter")
+            if (signature && kind(ts_node_parent(n)) == "required_parameter" &&
+                ts_node_eq(n, field(ts_node_parent(n), "pattern")))
                 return "(param-name " + params.at(name) + ")";
             if (!signature) {
                 if (auto it = locals.find(name); it != locals.end()) name = it->second;

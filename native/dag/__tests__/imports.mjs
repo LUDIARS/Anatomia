@@ -13,7 +13,7 @@ import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
-const patterns = ['defaults','rests','compounds','constraints','branches','strings','throws','templates','members','regexes','records','values','literals','constructors'].find(name => process.argv.includes('--'+name));
+const patterns = ['defaults','rests','compounds','constraints','branches','strings','throws','templates','members','regexes','records','values','literals','constructors','loops'].find(name => process.argv.includes('--'+name));
 const arrays = process.argv.includes('--arrays');
 const objects = process.argv.includes('--objects');
 const aliases = objects || process.argv.includes('--aliases');
@@ -89,7 +89,15 @@ for (const row of read(suite + '.data').trimEnd().split('\n')) {
     }
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
-if (patterns === 'constructors') {
+if (patterns === 'loops') {
+  for (const key of ['comments','crlf','rename']) {
+    assert.notDeepEqual(rawSignatures.get(key),rawSignatures.get('base'));
+    assert.deepEqual(results.get(key),results.get('base'),key);
+  }
+  const variants = ['base','binding','number','plain','braces','identifier','other','empty','string','word'];
+  for (const i of [0,1,2])
+    assert.equal(new Set(variants.map(key => JSON.stringify(results.get(key)[i]))).size,variants.length);
+} else if (patterns === 'constructors') {
   for (const key of ['comments','rename']) assert.deepEqual(results.get(key),results.get('base'),key);
   const variants = ['base','crlf','name','input','call','typed','order','prop'];
   for (const i of [0,1,2])

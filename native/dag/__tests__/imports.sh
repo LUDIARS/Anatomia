@@ -4,7 +4,7 @@ export PATH=/usr/bin:/bin
 tests=$(dirname "$0")
 suite=${4:-imports}
 # Under env -i Bash otherwise prints Unicode escapes as literal backslashes.
-if [[ $suite == constructors || $suite == literals || $suite == values || $suite == records || $suite == regexes || $suite == members || $suite == templates || $suite == throws ]]; then export LC_ALL=C.UTF-8; fi
+if [[ $suite == loops || $suite == constructors || $suite == literals || $suite == values || $suite == records || $suite == regexes || $suite == members || $suite == templates || $suite == throws ]]; then export LC_ALL=C.UTF-8; fi
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/root"
@@ -45,6 +45,9 @@ while IFS='|' read -r key path code; do
   if [[ $3 != ON && $path != *.ts ]]; then continue; fi
   # Match promoted fixtures byte-for-byte before using the new positive suite.
   case "$suite/$path" in
+    defaults/bad19.ts|strings/default.ts)
+      grep -Fxq "${suite}_${path%.ts}|$path|$code" "$tests/loops.data"
+      continue ;;
     parameters/default.ts|aliases/default.ts|objects/default.ts|objects/init.ts|arrays/init.ts)
       grep -Fxq "${suite}_${path%.ts}|$path|$code" "$tests/defaults.data"
       continue ;;
@@ -131,7 +134,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == constructors || $suite == literals || $suite == values || $suite == records || $suite == regexes || $suite == members || $suite == templates || $suite == throws || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == loops || $suite == constructors || $suite == literals || $suite == values || $suite == records || $suite == regexes || $suite == members || $suite == templates || $suite == throws || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"

@@ -685,3 +685,19 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(constructors|throws|values|lite
 --bases、--resolve-method で終了値 1 と空の標準出力を確認する。TSX 既定 OFF では
 受理 14 例、拒否 20 例を検査する。切り出した実宣言の既存 102、新規 6、合計 108
 ファイルを別々に --tree と逆順・重複ありの --files で旧 Node analyze と比較する。
+
+## 3ah の再現
+
+3m と同じ構成で旧 Node を比較する。Node 不在では dag.loops と固定 golden を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --loops --print > "$root/loops.actual"
+diff -u native/dag/__tests__/loops.golden "$root/loops.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(loops|defaults|strings|constructors)(_oracle)?$'
+```
+
+受理 23 例と旧 find 3 検索を照合する。defaults の bad19.ts と strings の default.ts
+は旧入力と旧 ID を保持して受理へ移す。拒否 27 例は正常ファイルと混在させて
+--tree、--files、--bases、--resolve-method の終了値 1 と空の標準出力を確認する。
+TSX 無効時は受理 21 例、拒否 26 例。既存 108、新規 17、合計 125 宣言を一つずつ
+別ファイルにし、--tree と逆順・重複ありの --files を旧 Node analyze と比較する。
