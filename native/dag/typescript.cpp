@@ -222,14 +222,22 @@ void validate_if(TSNode node) {
 
 // Only value expressions inside function bodies. In particular, rendering
 // a top-level callback registration also walks its surrounding arguments.
-bool body_literal(TSNode node) {
+bool body_value(TSNode node) {
     static const std::set<std::string_view> positions{
         "return_statement", "throw_statement", "binary_expression", "arguments", "array",
         "variable_declarator", "assignment_expression", "parenthesized_expression",
         "unary_expression", "member_expression", "arrow_function"};
     const auto container = ts_node_parent(node);
-    if (!positions.contains(kind(container)) &&
-        !(kind(container) == "pair" && ts_node_eq(field(container, "value"), node))) return false;
+    // A container alone does not imply a value. Distinguish the key, index,
+    // and branch slots before applying the common function-body boundary.
+    const auto slot = [&](std::string_view name) { return ts_node_eq(field(container, name), node); };
+    if (kind(container) == "pair") {
+        if (!slot("value")) return false;
+    } else if (kind(container) == "ternary_expression") {
+        if (!slot("consequence") && !slot("alternative")) return false;
+    } else if (kind(container) == "subscript_expression") {
+        if (!slot("index")) return false;
+    } else if (!positions.contains(kind(container))) return false;
     for (auto parent = ts_node_parent(node); !ts_node_is_null(parent);
          node = parent, parent = ts_node_parent(node)) {
         const auto type = kind(parent);
@@ -241,6 +249,45 @@ bool body_literal(TSNode node) {
     return false;
 }
 
+// Validate the expression shape before the existing renderer walks every
+// child. No branch selection, property lookup, or name resolution is done.
+void validate_value_expression(TSNode node) {
+    if (!body_value(node)) throw SourceError::unsupported;
+    const auto type = kind(node);
+    if (type == "undefined") {
+        const auto parent = ts_node_parent(node);
+        const auto op = kind(field(parent, "operator"));
+        if (kind(parent) != "binary_expression" || (op != "===" && op != "!=="))
+            throw SourceError::unsupported;
+        return;
+    }
+
+    for (auto child = node, parent = ts_node_parent(child); !ts_node_is_null(parent);
+         child = parent, parent = ts_node_parent(parent)) {
+        if (kind(parent) == "assignment_expression" && ts_node_eq(field(parent, "left"), child))
+            throw SourceError::unsupported;
+        if (kind(parent) == type) throw SourceError::unsupported;
+    }
+    if (type == "subscript_expression") {
+        static const std::set<std::string_view> receivers{
+            "identifier", "member_expression", "call_expression"};
+        static const std::set<std::string_view> indices{
+            "identifier", "number", "string", "binary_expression"};
+        if (!receivers.contains(kind(field(node, "object"))) ||
+            !indices.contains(kind(field(node, "index"))) ||
+            !ts_node_is_null(field(node, "optional_chain"))) throw SourceError::unsupported;
+        return;
+    }
+    static const std::set<std::string_view> conditions{
+        "identifier", "binary_expression", "member_expression", "call_expression"};
+    static const std::set<std::string_view> branches{
+        "identifier", "call_expression", "array", "string", "template_string",
+        "null", "number", "true", "false"};
+    if (type != "ternary_expression" || !conditions.contains(kind(field(node, "condition"))) ||
+        !branches.contains(kind(field(node, "consequence"))) ||
+        !branches.contains(kind(field(node, "alternative")))) throw SourceError::unsupported;
+}
+
 // Keep object literals separate from binding patterns and type declarations.
 // Only the four observed value positions are supported. Do not admit nested
 // objects through a call or another wrapper inside a property value.
@@ -248,13 +295,13 @@ void validate_object(TSNode node) {
     const auto position = kind(ts_node_parent(node));
     if ((position != "return_statement" && position != "arguments" &&
          position != "variable_declarator" && position != "assignment_expression") ||
-        !body_literal(node)) throw SourceError::unsupported;
+        !body_value(node)) throw SourceError::unsupported;
     for (auto parent = ts_node_parent(node); !ts_node_is_null(parent); parent = ts_node_parent(parent))
         if (kind(parent) == "object") throw SourceError::unsupported;
 
     static const std::set<std::string_view> values{
         "identifier", "member_expression", "call_expression", "binary_expression",
-        "array", "string", "null", "number", "true", "false"};
+        "array", "string", "null", "number", "true", "false", "ternary_expression"};
     // The pinned grammar accepts holes even in objects. Check separators
     // explicitly, preserving empty objects, comments and one trailing comma.
     const auto count = ts_node_child_count(node);
@@ -284,7 +331,7 @@ void validate_regex(TSNode node, std::string_view source) {
     const auto count = ts_node_child_count(node);
     if ((kind(parent) != "arguments" &&
          !(kind(parent) == "member_expression" && ts_node_eq(field(parent, "object"), node))) ||
-        !body_literal(node) || (count != 3 && count != 4) ||
+        !body_value(node) || (count != 3 && count != 4) ||
         kind(ts_node_child(node, 0)) != "/" || kind(ts_node_child(node, 1)) != "regex_pattern" ||
         kind(ts_node_child(node, 2)) != "/")
         throw SourceError::unsupported;
@@ -496,7 +543,7 @@ class Function {
         // rules for JSX attributes, including multiline attribute text.
         if (!signature && type == "string") {
             if (kind(ts_node_parent(n)) != "jsx_attribute" &&
-                (!body_literal(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
+                (!body_value(n) || text(n, source).find_first_of("\\\r\n") != std::string::npos))
                 throw SourceError::unsupported;
             const auto count = ts_node_child_count(n);
             if (count != 2 && count != 3) throw SourceError::unsupported;
@@ -504,6 +551,9 @@ class Function {
             if ((quote != "'" && quote != "\"") || kind(ts_node_child(n, count - 1)) != quote ||
                 (count == 3 && kind(ts_node_child(n, 1)) != "string_fragment"))
                 throw SourceError::unsupported;
+        } else if (!signature && (type == "ternary_expression" || type == "subscript_expression" ||
+                                  type == "undefined")) {
+            validate_value_expression(n);
         } else if (!signature && type == "object") {
             validate_object(n);
         } else if (!signature && (type == "pair" || type == "shorthand_property_identifier")) {
@@ -517,7 +567,7 @@ class Function {
         } else if (!signature && type == "template_string") {
             // Exclude tagged templates and parameter/JSX contexts. Render
             // delimiters and identifiers normally, without evaluating text.
-            if (!body_literal(n)) throw SourceError::unsupported;
+            if (!body_value(n)) throw SourceError::unsupported;
             children(n, [](TSNode part) {
                 if (kind(part) != "string_fragment" && kind(part) != "template_substitution")
                     throw SourceError::unsupported;
