@@ -1360,3 +1360,32 @@ src/core.ts の buildDomainCardTexts、src/cache/embedding.ts、src/supply/gates
 - MCP の verify-many は同じ合成関数に 2 ドメインを割り当てる。変更側の構文、他の 4 ゲートの
   前提、非対応時の isError は 3aq と同じ。実プロジェクトでの対象集合の確定、同時更新、
   生成、一般 diff、他ゲートの一般化、analyze、本番切替と復旧は別工程。
+
+### 3as　解析範囲内での単一置換と比較対象
+
+正本は spec/interface/mcp.md、spec/feature/verify-gates.md、src/adapters/mcp.ts、
+src/core.ts の analyze、runGateVerdict、diffTargetPath、sourceFromDiffInput、
+buildDomainCardTexts、src/domains/detect.ts、src/dag/hash.ts。
+
+旧 Node の analyze は収集済みのファイルを scope.paths の相対パス一致または配下で
+絞り、membership などから実装 Anchor を検出する。verify は project の解析結果を使う。
+変更関数は差分の後像と +++ のパスで決まり、重複比較には解析済みの非空ドメインを全て使う。
+対象ファイルの所属だけに比較を限定すると、他ドメインとの重複を見逃す。
+
+- 試験用 verify-target は静止した合成リポジトリで src/left.cpp と src/right.cpp の
+  完全一致 2 件を許可。各ファイル 1 関数、対応する pathPattern だけの所属を固定した。
+  旧 Node 側では同じ設定を JSON で読み、実際の analyze から取得する。src/other.cpp は
+  同名関数を持つが範囲外。空の other はカードを作らない。部分解析を全体版として保存しない。
+- C++ の resolve_replacement は呼出側から渡された範囲を照合し、差分から新たなファイルを
+  開かない。diff --git、---、+++ が同一パス、@@ -1 +1 @@、削除行と追加行が各 1、
+  末尾改行あり。差分は LF または CRLF、最大 4096 バイト。基底は LF。
+  スコープ内の相対パスが一意で、前像が全バイト一致し、後像が異なることが必要。
+  ディレクトリとファイルのシンボリックリンクを拒否。並行書き換えは扱わない。
+- 3aq の署名と本文の制限内で前後を実パーサーに通す。名前を維持し、Anchor が変わる
+  置換だけを採用する。変更後の ID にリポジトリ相対パスを使い、比較カードには変更前の
+  ID を使う。必要なカードかベクトルが 1 件でも欠けたら 3ar と同じくエラー。
+- 意図的な差として、旧 Node が判定を返す変更なし、範囲外、未知のパス、パスなしの同名、
+  前像不一致、空入力はこの経路で isError のみ。複数ファイル、追加、削除、改名、複数ハンク、
+  一般のパッチ適用も対象外。3aq と 3ar の旧試験モードへのフォールバックはない。
+  一般の ontology 解釈、実 project と scope の取得、他ゲートの一般化、完全な分析スナップ
+  ショット、並行更新、本番復旧は別工程。

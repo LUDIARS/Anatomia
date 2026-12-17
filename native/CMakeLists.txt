@@ -38,6 +38,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_cosine COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/cosine.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_target COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/target.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_executable(card_read_test cache/__tests__/card.cpp)
   target_link_libraries(card_read_test PRIVATE anatomia_card_read)
@@ -88,6 +90,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_cosine_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/cosine-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_target_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/target-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)

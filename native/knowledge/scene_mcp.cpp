@@ -9,7 +9,7 @@ using std::string;
 using std::string_view;
 
 // The fixture wire subset accepts objects, printable ASCII strings and
-// integer IDs. Reject duplicate keys and unsupported encodings at the boundary.
+// integer IDs. Only diff values also accept escaped CR and LF.
 struct Invalid {};
 void expect(bool ok) { if (!ok) throw Invalid{}; }
 
@@ -47,16 +47,23 @@ struct Parser {
         rest.remove_prefix(1);
         return true;
     }
-    string_view quoted() {
+    string_view quoted(bool diff=false) {
         expect(take('"'));
         const auto n = rest.find('"');
         expect(n != string_view::npos);
         const auto text = rest.substr(0,n);
-        for (unsigned char c : text) expect(c >= 32 && c < 127 && c != '\\');
+        for (std::size_t i=0;i<text.size();++i) {
+            const unsigned char c=text[i];
+            expect(c>=32 && c<127);
+            if (c=='\\') {
+                ++i;
+                expect(diff && i<text.size() && (text[i]=='n' || text[i]=='r'));
+            }
+        }
         rest.remove_prefix(n+1);
         return text;
     }
-    Value parse(unsigned depth = 0) {
+    Value parse(unsigned depth = 0, bool diff=false) {
         expect(depth < 8);
         Value v;
         if (take('{')) {
@@ -64,12 +71,12 @@ struct Parser {
             do {
                 auto key = quoted();
                 expect(take(':'));
-                expect(v.fields.emplace(key,parse(depth+1)).second);
+                expect(v.fields.emplace(key,parse(depth+1,key=="diff")).second);
             } while (take(','));
             expect(take('}'));
         } else if (rest.front() == '"') {
             v.kind = Value::text;
-            v.token = quoted();
+            v.token = quoted(diff);
         } else {
             v.kind = Value::integer;
             const auto n = rest.find_first_not_of("0123456789");
@@ -165,7 +172,13 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
         if (args && args->only({"diff","project"}) && args->get("diff") &&
             args->get("diff")->kind == Value::text &&
             (!args->get("project") || args->token_of("project") == "demo")) {
-            const auto verdict = verify(args->token_of("diff"));
+            string diff;
+            const auto raw=args->token_of("diff");
+            for (std::size_t i=0;i<raw.size();++i) {
+                if (raw[i]=='\\') diff+=raw[++i]=='n' ? '\n' : '\r';
+                else diff+=raw[i];
+            }
+            const auto verdict = verify(diff);
             if (verdict)
                 return success(R"({"content":[{"type":"text","text":)" + quote(*verdict) + "}]}");
         }

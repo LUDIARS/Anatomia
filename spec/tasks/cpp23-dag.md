@@ -907,3 +907,21 @@ C++ の stdio 応答を SDK と Node 不在のシェルから照合する。0.85
 85.5% の表示、同点、別ドメインの最大値、ゼロ、負値、指数表記の 9 例。
 フィールド順の変更を受理し、31 種の不正・未対応入力では結果がエラーだけになることを確認。
 旧 3aq の本文変更例は変更後のテキストに対応する埋め込みが存在しないため拒否される。
+
+### 3as　パスが確定した差分の検証
+
+3ar と同じ隔離構成。試験時だけ一時ディレクトリに 3 ファイルと 3 個の宣言型ドメインを置く。
+旧 Node の実解析と MCP から所属、6 キャッシュレコード、8 応答を固定する。
+
+```sh
+node native/cache/__tests__/target-fixture.mjs --print > "$root/target.actual"
+cmp native/cache/__tests__/target.golden "$root/target.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_target$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_target_oracle$'
+```
+
+両ファイルに同じ echo があっても相対パスで変更 Anchor を区別する。
+左の変更でも右のカードで BLOCK することを応答全文で照合。空入力だけに必要な旧版の
+ベクトルを除いた 5 件が必須。SDK はキャッシュ内容不変と再読込のスタブ呼出し 0 を検査。
+Node 不在では拒否 23 件と再読込を検査。単体試験で同一パスが二重に登録された場合と
+basename のみの一致も拒否する。

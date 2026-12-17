@@ -1,4 +1,4 @@
-#include "../source.hpp"
+#include "../target.hpp"
 #include "hex.hpp"
 
 #include <fstream>
@@ -16,6 +16,19 @@ void compare_matches(std::istream& in, const TranslationUnit& unit, std::string_
         std::string id;
         if (!(in >> id) || unit.at(index).anchors.id != id) throw std::runtime_error("hit order");
     }
+}
+
+void verify_scope() {
+    constexpr auto patch="diff --git a/a.cpp b/a.cpp\n--- a/a.cpp\n+++ b/a.cpp\n@@ -1 +1 @@\n-old\n+new\n";
+    std::vector<ScopedSource> scope{{"sub/a.cpp","old\n"}};
+    if (resolve_replacement(scope,patch)!=std::unexpected(TargetError::unknown))
+        throw std::runtime_error("basename fallback");
+    scope.push_back({"a.cpp","old\n"});
+    auto exact=resolve_replacement(scope,patch);
+    if (!exact || exact->index!=1 || exact->postimage!="new") throw std::runtime_error("target");
+    scope.push_back({"a.cpp","different\n"});
+    if (resolve_replacement(scope,patch)!=std::unexpected(TargetError::ambiguous))
+        throw std::runtime_error("ambiguous scope");
 }
 
 void verify(std::istream& in) {
@@ -63,6 +76,7 @@ int main(int argc, char** argv) {
     if (argc != 2) return 2;
     std::ifstream input(argv[1]);
     try {
+        verify_scope();
         verify(input);
     } catch (const std::exception& e) {
         std::cerr << "Unit mismatch: " << e.what() << '\n';

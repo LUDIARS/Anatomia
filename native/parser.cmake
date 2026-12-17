@@ -30,7 +30,7 @@ set_source_files_properties("${grammar}/scanner.c" PROPERTIES COMPILE_DEFINITION
     "tree_sitter_cpp_external_scanner_deserialize=anatomia_cpp_deserialize")
 add_library(anatomia_cpp STATIC "${grammar}/parser.c" "${grammar}/scanner.c" dag/scanner_adapter.c)
 target_include_directories(anatomia_cpp PRIVATE "${grammar}")
-add_library(anatomia_source STATIC dag/source.cpp dag/lookup.cpp)
+add_library(anatomia_source STATIC dag/source.cpp dag/lookup.cpp dag/target.cpp)
 target_link_libraries(anatomia_source PUBLIC anatomia_dag PRIVATE anatomia_runtime anatomia_cpp OpenSSL::Crypto)
 add_executable(anatomia_anchor dag/anchor_main.cpp)
 target_link_libraries(anatomia_anchor PRIVATE anatomia_source)
