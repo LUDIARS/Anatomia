@@ -653,3 +653,19 @@ File、Repo と旧 find 5 検索を比較する。branches、records、strings �
 旧入力と ID を保持する。拒否 16 例は正常なファイルと混在させ、--tree、--files、
 --bases、--resolve-method の終了値 1 と空の標準出力を確認する。TSX 無効時は
 受理 23 例、拒否 15 例を検査する。
+
+## 3af の再現
+
+3m の構成で旧 Node と比較する。Node 不在では dag.literals と固定 golden を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --literals --print > "$root/literals.actual"
+diff -u native/dag/__tests__/literals.golden "$root/literals.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(literals|values|compounds|constraints)(_oracle)?$'
+```
+
+受理 19 例・20 定義の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、
+File、Repo と旧 find 3 検索を照合する。拒否 26 例は正常ファイルと混在させ、
+--tree、--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
+TSX 無効時の対象は受理 17 例、拒否 25 例。実宣言の集約は既存 84、新規 18、
+合計 102 ファイルを別々に --tree と逆順・重複ありの --files で検査する。

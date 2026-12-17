@@ -359,6 +359,34 @@ TSNode only_operand(TSNode node) {
     return operand;
 }
 
+// checked_compound already requires two operands. Accept the literal only
+// on the right of a direct signature union, never via a nested type argument,
+// constraint, binding default or body annotation.
+void validate_signature_literal(TSNode literal) {
+    const auto sum = ts_node_parent(literal);
+    if (kind(sum) != "union_type") throw SourceError::unsupported;
+    const auto annotation = ts_node_parent(sum);
+    if (kind(annotation) != "type_annotation") throw SourceError::unsupported;
+    const auto owner = ts_node_parent(annotation);
+    const bool parameter = kind(owner) == "required_parameter";
+    if (parameter) {
+        const auto list = ts_node_parent(owner);
+        if (kind(list) != "formal_parameters" || kind(ts_node_parent(list)) != "function_declaration" ||
+            !ts_node_eq(field(owner, "type"), annotation)) throw SourceError::unsupported;
+    } else if (kind(owner) != "function_declaration" || !ts_node_eq(field(owner, "return_type"), annotation)) {
+        throw SourceError::unsupported;
+    }
+
+    TSNode first{};
+    children(sum, [&](TSNode part) {
+        if (ts_node_is_null(first)) first = part;
+    });
+    if (kind(first) != "type_identifier" && kind(first) != "predefined_type")
+        throw SourceError::unsupported;
+    const auto leaf = kind(only_operand(literal));
+    if (leaf != "null" && !(parameter && leaf == "undefined")) throw SourceError::unsupported;
+}
+
 void validate_throw(TSNode node, std::string_view source) {
     const auto value = only_operand(node);
     // The pinned parser accepts line breaks between throw and its operand.
@@ -603,6 +631,12 @@ class Function {
             const auto parent = kind(ts_node_parent(n));
             if (parent != "object_pattern" && parent != "object_assignment_pattern")
                 throw SourceError::unsupported;
+        } else if (signature && type == "literal_type") {
+            validate_signature_literal(n);
+        } else if (signature && (type == "null" || type == "undefined") &&
+                   kind(ts_node_parent(n)) == "literal_type") {
+            // Signature leaves retain their spelling, unlike body literals.
+            return "(" + std::string(type) + " " + text(n, source) + ")";
         } else if (signature && (type == "number" || type == "true" || type == "false" || type == "null")) {
             const auto parent = kind(ts_node_parent(n));
             if (parent != "assignment_pattern" && parent != "object_assignment_pattern")
