@@ -21,5 +21,10 @@ using CardStore = std::function<CardBytes(std::string_view key)>;
 [[nodiscard]] CardBytes card_key(const CardQuery&);
 // Only returns the original bytes of a fully checked Node file-store record.
 // Misses and unsupported records cannot stand in for a generated card.
+struct CheckedCard {
+    std::string bytes;
+    std::string embedding_text; // summary followed by each rule, joined by LF
+};
+[[nodiscard]] std::expected<CheckedCard,CardError> read_checked_card(const CardQuery&, const CardStore&);
 [[nodiscard]] CardBytes read_card(const CardQuery&, const CardStore&);
 }

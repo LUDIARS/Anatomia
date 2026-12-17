@@ -20,26 +20,30 @@ struct Record {
         rest.remove_prefix(token.size());
         return true;
     }
-    bool text(bool required = false) {
+    bool text(bool required = false, string* output = nullptr) {
         if (!take("\"")) return false;
         const auto n = rest.find('"');
         if (n == string_view::npos || (required && !n) || !plain(rest.substr(0,n))) return false;
+        if (output) {
+            if (!output->empty()) *output += '\n';
+            output->append(rest.substr(0,n));
+        }
         rest.remove_prefix(n+1);
         return true;
     }
-    bool list() {
+    bool list(string* output = nullptr) {
         if (!take("[")) return false;
         if (take("]")) return true;
-        do { if (!text()) return false; } while (take(","));
+        do { if (!text(false,output)) return false; } while (take(","));
         return take("]");
     }
 };
 
-bool matches(string_view bytes, const CardQuery& query, const string& key) {
+bool matches(string_view bytes, const CardQuery& query, const string& key, string& output) {
     Record r{bytes};
     if (!r.take(R"({"domain":")") || !r.take(query.domain) ||
-        !r.take(R"(","summary":)") || !r.text(true) ||
-        !r.take(R"(,"rules":)") || !r.list() || !r.take(R"(,"keyAnchors":[)")) return false;
+        !r.take(R"(","summary":)") || !r.text(true,&output) ||
+        !r.take(R"(,"rules":)") || !r.list(&output) || !r.take(R"(,"keyAnchors":[)")) return false;
     auto anchors = query.anchors;
     std::sort(anchors.begin(),anchors.end());
     for (std::size_t i=0; i<anchors.size(); ++i) {
@@ -76,14 +80,21 @@ CardBytes card_key(const CardQuery& q) {
     return *key;
 }
 
-CardBytes read_card(const CardQuery& query, const CardStore& store) {
+std::expected<CheckedCard,CardError> read_checked_card(const CardQuery& query, const CardStore& store) {
     auto key = card_key(query);
     if (!key) return std::unexpected(key.error());
     if (!store) return std::unexpected(CardError::miss);
     auto bytes = store(*key);
     if (!bytes) return std::unexpected(bytes.error());
-    if (bytes->size()>65536 || !matches(*bytes,query,*key))
+    string output;
+    if (bytes->size()>65536 || !matches(*bytes,query,*key,output))
         return std::unexpected(CardError::unsupported_record);
-    return bytes;
+    return CheckedCard{std::move(*bytes),std::move(output)};
+}
+
+CardBytes read_card(const CardQuery& query, const CardStore& store) {
+    auto checked = read_checked_card(query,store);
+    if (!checked) return std::unexpected(checked.error());
+    return std::move(checked->bytes);
 }
 }

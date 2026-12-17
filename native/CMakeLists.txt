@@ -26,6 +26,13 @@ if(ANATOMIA_TS_ROOT)
   include(parser.cmake)
 endif()
 if(BUILD_TESTING)
+  if(TARGET anatomia_typescript)
+    add_executable(verify_mcp_fixture knowledge/scene_mcp.cpp cache/__tests__/verify_mcp.cpp)
+    target_link_libraries(verify_mcp_fixture PRIVATE anatomia_scene_read anatomia_card_read
+      anatomia_typescript anatomia_source)
+    add_test(NAME cache.verify_mcp COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify.sh" $<TARGET_FILE:verify_mcp_fixture>)
+  endif()
   add_executable(card_read_test cache/__tests__/card.cpp)
   target_link_libraries(card_read_test PRIVATE anatomia_card_read)
   add_executable(card_read_probe cache/__tests__/probe.cpp)
@@ -70,6 +77,10 @@ if(BUILD_TESTING)
     return()
   endif()
   find_program(NODE_EXECUTABLE node REQUIRED)
+  if(TARGET verify_mcp_fixture)
+    add_test(NAME cache.verify_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+  endif()
   add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)
   add_test(NAME knowledge.scene_recovery_oracle COMMAND "${NODE_EXECUTABLE}"

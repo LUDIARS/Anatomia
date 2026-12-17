@@ -1,8 +1,14 @@
 #pragma once
 #include "scene_replay.hpp"
 #include <iosfwd>
+#include <functional>
 
 namespace anatomia::knowledge {
 // Isolated MCP stdio subset for the synthetic demo project, no overlays.
 void serve_scene_mcp(SceneSource&, std::istream&, std::ostream&);
+
+// A dedicated fixture session. The verifier returns validated verdict JSON
+// or no value on a cache miss, unsupported input, or invalid evidence.
+using CachedVerify = std::function<std::optional<std::string>(std::string_view)>;
+void serve_verify_mcp(const CachedVerify&, std::istream&, std::ostream&);
 }

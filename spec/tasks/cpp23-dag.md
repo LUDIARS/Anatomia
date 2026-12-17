@@ -868,3 +868,24 @@ knowledge.scene_recovery_oracle は旧 Node の同期結果で固定した demo 
 C++ 接続中に試験側で manifest を短縮し、部分出力なしのエラーを確認。試験側で元の
 バイト列に戻して再取得し、終了時に全投影と正規ログの不変を照合する。復帰は
 同一スナップショットの読み直しまで。自動修復、本番切替、一般イベントは検証外。
+
+## 3aq MCP verify のキャッシュヒット
+
+既存の C++ と TypeScript の固定文法を有効にした隔離ビルドを使う。TSX は不要。
+verify.golden の先頭 4 行は旧 Node の合成ファイルストアのファイル名と内容、
+残り 3 行は SDK から得た応答。C++ は応答 golden を読まない。
+
+```sh
+cmake --build "$root/scene" --target verify_mcp_fixture
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_mcp$'
+node native/cache/__tests__/verify-fixture.mjs --print > "$root/verify.actual"
+cmp native/cache/__tests__/verify.golden "$root/verify.actual"
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_oracle$'
+```
+
+旧 Node のローカルスタブは初回の 3 入力で LLM 1 回、埋め込み 2 バッチ。
+再利用時はどちらも 0 回。C++ 側はモデル呼び出し先を持たない。
+実 SDK で Node → C++ → Node を比較し、カードと各ベクトルの削除・破損で拒否を確認。
+試験側がファイルを復元して再取得し、内容の不変を照合する。
+Node 不在試験は 3 判定、繰り返しと復帰、空ストア、4 ファイルの欠落・不正、
+カード本文差し替え、未知の署名、一般式、構文誤り、別 project の拒否を確認する。

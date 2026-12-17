@@ -1308,3 +1308,29 @@ hex Anchor 1〜4096 個、空でない summary、64 KiB 以下。対応外、破
 ファイル取得用 probe は静止した一時ディレクトリ専用。保存形式、更新処理は変更しない。
 日本語を含む一般の JSON、検出結果の供給、C++ の verify 全ゲート、miss 時の再生成、
 embedding・phase・解析キャッシュ、実運用での並行取得と切替復旧は残件。
+
+## 3aq 合成カードと埋め込みが揃った MCP verify
+
+対象は src/adapters/mcp.ts の anatomia.verify。3ao の stdio を使う別のテストセッションで
+verify だけを公開する。3ap の state-machine 1 件、unit.ts の pick 1 件の合成環境に限定。
+入力を実行しない。旧 Node はパスのない diff に C++ 文法と位置 <diff> を使う。
+そのため合成プロジェクトの TypeScript 関数と検査対象の C++ 関数を別々に実構文解析する。
+
+- unit.ts の Anchor から 3ap のキーを算出。モデル stub、プロンプト版 2 の既存 JSON を
+  read_checked_card で検査し、合成カード自体の SHA-256 も照合。summary と rules を
+  LF で連結してカード側の埋め込みテキストを作る。
+- 変更は英小文字の単一関数 int NAME(int x){return x;} または戻り値が 7 の同形だけ。
+  改行、コメント、複数関数、一般式、unified diff は対象外。固定済み文法で構文と
+  Anchor を検査し、名前、空白、署名原文を連結して変更側のテキストを作る。
+- src/cache/embedding.ts の通り各テキストの SHA-256 hex、モデル embed、版 1 を
+  NUL で区切り SHA-256 hex を計算する。両方のファイルが必要。合成スタブの
+  [1,0,0] と [0,1,0] だけを認め、同じ軸なら余弦類似度 1、異なる軸なら 0。
+  duplication の 0.85 以上は BLOCK。新しいベクトルの生成や保存は行わない。
+- 規則と仕様リンクがなく、呼び出し・共有状態・兄弟規約からの逸脱もない入力なので
+  rule_conformance、coupling_delta、convention_drift は通過、spec_linkage は孤立警告。
+  この前提でのみ 5 項目の順序、失敗 Anchor、提案文、判定を組み立てる。BLOCK による
+  pass:false は正規の判定。キャッシュ不足・不正・範囲外は isError:true で判定を返さない。
+
+3ap の静止した一時ディレクトリに限定。MCP の要求からキャッシュの場所やモデルは選べない。
+生成機能、一般のカード・ベクトル、一般の検証ゲート、analyze の移植、実プロジェクトの
+取得と並行更新、本番切替・復旧は未完。scenes は引き続き 3an の完全性判定を通す。
