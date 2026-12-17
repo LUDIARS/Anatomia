@@ -1,4 +1,5 @@
 #include "parse_tree.hpp"
+#include <set>
 
 extern "C" const TSLanguage* tree_sitter_cpp();
 
@@ -65,7 +66,7 @@ normalize_definition(TSNode definition, std::string_view source) {
 }
 
 std::expected<TranslationUnit, SourceError>
-parse(std::string_view source, std::string_view location, bool single) {
+parse(std::string_view source, std::string_view location, bool single, bool verify=false) {
     auto tree = detail::parse_tree(source, location, tree_sitter_cpp());
     if (!tree) return std::unexpected(tree.error());
     const auto root = ts_tree_root_node(tree->get());
@@ -73,6 +74,9 @@ parse(std::string_view source, std::string_view location, bool single) {
     auto ok = collect(root, 1, definitions);
     if (!ok) return std::unexpected(ok.error());
     if (single && definitions.size() > 1) return std::unexpected(SourceError::multiple);
+    if (verify && (definitions.empty() || definitions.size()>4 ||
+        definitions.size()!=ts_node_child_count(root))) return std::unexpected(SourceError::unsupported);
+    std::set<std::string> names;
     TranslationUnit functions;
     functions.reserve(definitions.size());
     for (const auto definition : definitions) {
@@ -80,7 +84,25 @@ parse(std::string_view source, std::string_view location, bool single) {
         if (!result) return std::unexpected(result.error());
         auto ids = make_anchors(result->body, result->signature, location);
         if (!ids) return std::unexpected(SourceError::digest);
-        functions.push_back({std::move(*result), std::move(*ids), ts_node_start_point(definition).row});
+        const auto body=ts_node_child_by_field_name(definition,"body",4);
+        const auto start=ts_node_start_byte(definition);
+        auto sig=source.substr(start,ts_node_start_byte(body)-start);
+        while (!sig.empty() && std::string_view(" \r\n\t").contains(sig.back())) sig.remove_suffix(1);
+        if (verify) {
+            if (!ts_node_eq(ts_node_parent(definition),root) || result->name!=result->qualified_name ||
+                result->name.contains("::") ||
+                !names.insert(result->name).second) return std::unexpected(SourceError::unsupported);
+            // The isolated gate has no resolution for external state. Known
+            // local/parameter identifiers are emitted as $vN or $pN.
+            std::string_view normalized=result->body;
+            while (normalized.contains("(id ")) {
+                normalized.remove_prefix(normalized.find("(id ")+4);
+                if (!normalized.starts_with("$v") && !normalized.starts_with("$p"))
+                    return std::unexpected(SourceError::unsupported);
+            }
+        }
+        functions.push_back({std::move(*result),std::move(*ids),ts_node_start_point(definition).row,
+                             std::string(sig)});
     }
     return functions;
 }
@@ -89,6 +111,16 @@ parse(std::string_view source, std::string_view location, bool single) {
 std::expected<TranslationUnit, SourceError>
 anchor_unit(std::string_view source, std::string_view location) {
     return parse(source, location, false);
+}
+
+std::expected<TranslationUnit, SourceError>
+anchor_verify_unit(std::string_view source,std::string_view location) {
+    // No annotations, macros, string contents or non-ASCII indexing here.
+    for (unsigned char c:source)
+        if ((c<32 && c!='\n' && c!='\t') || c>126 ||
+            std::string_view("#/\\\"'$").contains(c))
+            return std::unexpected(SourceError::unsupported);
+    return parse(source,location,false,true);
 }
 
 std::expected<SourceAnchor, SourceError>

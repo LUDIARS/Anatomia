@@ -20,17 +20,21 @@ struct LineDelta {
     bool mixed=false;
     std::string before, after; // contiguous hunk images, not the omitted gaps
 };
+enum class DiffFormat { compact, git_index };
 struct CheckedHunks {
     std::size_t index;
+    std::string after_file;
     std::vector<LineDelta> deltas;
     std::vector<HunkLine> postimage; // context and additions only, excluding gaps
 };
 [[nodiscard]] std::expected<CheckedHunks,TargetError>
-resolve_hunks(std::span<const ScopedSource> scope, std::string_view patch);
+resolve_hunks(std::span<const ScopedSource> scope, std::string_view patch,
+               DiffFormat format=DiffFormat::compact);
 
 // All sections must name distinct, unambiguous entries in the same scope.
 [[nodiscard]] std::expected<std::vector<CheckedHunks>,TargetError>
-resolve_change(std::span<const ScopedSource> scope, std::string_view patch);
+resolve_change(std::span<const ScopedSource> scope, std::string_view patch,
+               DiffFormat format=DiffFormat::compact);
 
 [[nodiscard]] std::expected<Replacement,TargetError>
 resolve_replacement(std::span<const ScopedSource> scope, std::string_view patch);

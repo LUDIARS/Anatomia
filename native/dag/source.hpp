@@ -14,6 +14,7 @@ struct SourceAnchor {
     NormalizedFunction normalized;
     Anchors anchors;
     std::uint32_t start_line;
+    std::string signature_text{}; // Node extractSignature, distinct from normalized.signature
 };
 
 using TranslationUnit = std::vector<SourceAnchor>;
@@ -22,6 +23,10 @@ using TranslationUnit = std::vector<SourceAnchor>;
 // errors invalidate the whole result, never return a plausible partial index.
 [[nodiscard]] std::expected<TranslationUnit, SourceError>
 anchor_unit(std::string_view source, std::string_view location);
+
+// Strict, complete and independent free definitions for the read-only gate.
+[[nodiscard]] std::expected<TranslationUnit, SourceError>
+anchor_verify_unit(std::string_view source, std::string_view location);
 
 enum class Lookup { find, qualified };
 [[nodiscard]] std::expected<std::vector<std::size_t>, SourceError>

@@ -28,12 +28,14 @@ if(ANATOMIA_TYPESCRIPT AND NOT ANATOMIA_TS_ROOT)
 endif()
 if(ANATOMIA_TS_ROOT)
   include(parser.cmake)
+  add_library(anatomia_git_verify STATIC cache/git_verify.cpp)
+  target_link_libraries(anatomia_git_verify PUBLIC anatomia_card_read anatomia_source)
 endif()
 if(BUILD_TESTING)
   if(TARGET anatomia_typescript)
     add_executable(verify_mcp_fixture knowledge/scene_mcp.cpp cache/__tests__/verify_mcp.cpp)
     target_link_libraries(verify_mcp_fixture PRIVATE anatomia_scene_read anatomia_card_read
-      anatomia_typescript anatomia_source)
+      anatomia_typescript anatomia_git_verify)
     add_test(NAME cache.verify_mcp COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/verify.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_cosine COMMAND /bin/bash
@@ -52,6 +54,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/mixed.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_multi COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/multi.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_git COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/git.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
@@ -122,6 +126,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/hunks-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture> mixed)
     add_test(NAME cache.verify_multi_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/multi-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_git_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/git-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_all_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/all-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()

@@ -2,7 +2,7 @@
 #include "../../knowledge/scene_mcp.hpp"
 #include "../../dag/typescript.hpp"
 #include "../../dag/target.hpp"
-#include "../duplication.hpp"
+#include "../git_verify.hpp"
 #include "../membership.hpp"
 #include <cstdlib>
 #include <set>
@@ -31,84 +31,6 @@ cache::CardBytes read_regular(const string& path) {
     return bytes;
 }
 
-// Sort raw strings before JSON escaping, as in core.ts mergeVerdicts.
-// Accepted names, domains and messages are ASCII.
-struct Issues {
-    std::set<string> ids, suggestions;
-    void add(const dag::TranslationUnit& functions,const string& message) {
-        for (const auto& fn:functions) ids.insert(fn.anchors.id);
-        suggestions.insert(message);
-    }
-    string json() const {
-        string result=R"("anchors":[)";
-        bool first=true;
-        for (const auto& id:ids) {
-            if (!first) result+=',';
-            first=false;
-            result+='"'+id+'"';
-        }
-        result+=R"(],"suggestion":)";
-        if (suggestions.empty()) return result+"null";
-        result+='"';
-        first=true;
-        for (const auto& message:suggestions) {
-            if (!first) result+="\\n";
-            first=false;
-            for (char ch:message) {
-                if (ch=='\n') result+="\\n";
-                else {
-                    if (ch=='"' || ch=='\\') result+='\\';
-                    result+=ch;
-                }
-            }
-        }
-        return result+'"';
-    }
-};
-
-struct Verdict {
-    Issues duplication, linkage, overall;
-    std::size_t files=0;
-
-    void include(const dag::TranslationUnit& functions,const cache::Match& match,bool test_file) {
-        ++files;
-        string advice;
-        if (match.blocked()) {
-            const string warning="New code is "+std::to_string(std::lround(match.similarity*100))+
-                "% similar to existing domain \""+match.domain+
-                "\" (threshold 85%). Extend the existing domain instead of reimplementing it.";
-            duplication.add(functions,warning);
-            advice="[BLOCK duplication] "+warning;
-        }
-        if (!test_file) {
-            std::vector<string> labels;
-            for (const auto& fn:functions)
-                labels.push_back("  - "+fn.normalized.name+" [anchor="+fn.anchors.id+"]");
-            std::ranges::sort(labels);
-            string orphan="Orphan code (no spec link). Link to a spec clause via @implements SPEC-xxx or add a spec clause:";
-            for (const auto& label:labels) orphan+="\n"+label;
-            linkage.add(functions,orphan);
-            if (!advice.empty()) advice+="\n\n";
-            advice+="[warn spec_linkage] "+orphan;
-        }
-        if (!advice.empty()) overall.add(functions,advice);
-    }
-
-    string json() const {
-        const auto boolean=[](bool value)->string {return value?"true":"false";};
-        const bool unique=duplication.ids.empty(),linked=linkage.ids.empty();
-        // Single-file verification honors severity. Node's multi-file merge
-        // instead requires every merged gate to pass, even a warning gate.
-        return R"({"pass":)"+boolean(unique && (files==1 || linked))+
-            R"(,"gates":[{"gate":"rule_conformance","pass":true,"anchors":[],"suggestion":null},)"+
-            R"({"gate":"duplication","pass":)"+boolean(unique)+","+duplication.json()+
-            R"(},{"gate":"spec_linkage","pass":)"+boolean(linked)+","+linkage.json()+
-            R"(},{"gate":"coupling_delta","pass":true,"anchors":[],"suggestion":null},)"+
-            R"({"gate":"convention_drift","pass":true,"anchors":[],"suggestion":null}],)"+
-            overall.json()+"}";
-    }
-};
-
 auto snippet(string_view diff, string_view path) -> std::optional<dag::SourceAnchor> {
     if (diff.size()>128) return {};
     auto fn=dag::anchor_source(diff,path);
@@ -122,31 +44,9 @@ auto snippet(string_view diff, string_view path) -> std::optional<dag::SourceAnc
     return std::move(*fn);
 }
 
-bool accumulate(Verdict& result,dag::TranslationUnit functions, std::span<const cache::CardQuery> domains,
-                             const cache::CardStore& store, string path={}) {
-    if (functions.empty()) return {};
-    std::ranges::sort(functions,{},[](const auto& fn){return fn.anchors.id;});
-    string text;
-    for (const auto& fn:functions) {
-        const auto& name=fn.normalized.name;
-        if (!text.empty()) text+='\n';
-        text+=name+" int "+name+"(int x)";
-    }
-    auto match=cache::duplication(text,domains,"embed",store);
-    if (!match) return {};
-    // isTestFilePath on the accepted ASCII, slash-separated .cpp paths.
-    for (char& c:path) if (c>='A' && c<='Z') c+='a'-'A';
-    const auto file=path.substr(path.rfind('/')+1);
-    const bool test_file=("/"+path).contains("/__tests__/") || file.contains(".test.") || file.contains(".spec.");
-    result.include(functions,*match,test_file);
-    return true;
-}
-
 std::optional<string> verify(dag::TranslationUnit functions,std::span<const cache::CardQuery> domains,
                              const cache::CardStore& store) {
-    Verdict result;
-    if (!accumulate(result,std::move(functions),domains,store)) return {};
-    return result.json();
+    return cache::evaluate({{"",std::move(functions)}},domains,"embed",store);
 }
 
 bool directory(const char* path) {
@@ -281,17 +181,23 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
     if (!defs || defs->empty()) return {};
     std::set<string> seen;
     std::vector<dag::ScopedSource> scope;
+    const bool indexed=patch.contains("\nindex ");
     std::vector<Functions> base;
     for (const auto& path:paths) {
         if (!cache::safe_relative(path) || !path.ends_with(".cpp") ||
             !seen.insert(path).second || repo_directory(fs::path(path).parent_path())!=Dir::valid) return {};
         auto bytes=read_regular("repo/"+path);
         if (!bytes || !bytes->ends_with('\n')) return {};
-        auto functions=complete_functions(*bytes,path);
-        if (!functions) return {};
-        base.push_back(std::move(*functions));
+        if (!indexed) {
+            auto functions=complete_functions(*bytes,path);
+            if (!functions) return {};
+            base.push_back(std::move(*functions));
+        }
         scope.push_back({path,std::move(*bytes)});
     }
+    const auto store=[](string_view key){return read_regular("cache/"+string(key)+".json");};
+    if (indexed)
+        return cache::verify_git(scope,patch,*defs,fs::absolute("repo").generic_string(),"stub","embed",store);
     const auto targets=dag::resolve_change(scope,patch);
     if (!targets) return {};
     const auto root=fs::absolute("repo").generic_string();
@@ -311,10 +217,10 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
         if (!card.anchors.empty()) cards.push_back(std::move(card));
     }
     // Validate every old row and membership before querying any cache.
-    std::vector<dag::TranslationUnit> changes;
+    std::vector<cache::FileChange> changes;
     for (const auto& target:*targets) {
         const auto index=target.index;
-        auto& changed=changes.emplace_back();
+        auto& changed=changes.emplace_back(paths[index],dag::TranslationUnit{}).functions;
         for (const auto& delta:target.deltas) {
             const auto before=complete_functions(delta.before,paths[index]);
             auto after=complete_functions(delta.after,paths[index]);
@@ -345,13 +251,7 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
         }
         if (changed.empty()) return {};
     }
-    Verdict result;
-    const auto store=[](string_view key){return read_regular("cache/"+string(key)+".json");};
-    for (std::size_t i=0;i<changes.size();++i) {
-        const auto index=(*targets)[i].index;
-        if (!accumulate(result,std::move(changes[i]),cards,store,paths[index])) return {};
-    }
-    return result.json();
+    return cache::evaluate(std::move(changes),cards,"embed",store);
 }
 }
 
