@@ -459,7 +459,8 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
     if (!checked) return 2;
     const auto* scene=std::get_if<CurrentScene>(&checked->inspection);
     if (!scene || scene->generation.project!="demo") return 2;
-    if (scene->direct_counts.size()!=scene->scene_ids.size()) return 2;
+    if (scene->direct_counts.size()!=scene->scene_ids.size() ||
+        scene->source_lines.size()!=scene->scene_ids.size()) return 2;
     string result;
     if (json) {
         const auto compact=scene_json(*checked);
@@ -473,7 +474,7 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
         for (std::size_t i=0;i<scene->scene_ids.size();++i) {
             const auto count=std::to_string(scene->direct_counts[i]);
             result+="\n  [page] "+scene->scene_ids[i]+"  direct "+count+" / reached "+count+
-                    "  domains: -  source: ui/page.ts:1";
+                    "  domains: -  source: ui/page.ts:"+std::to_string(scene->source_lines[i]);
         }
     }
     out<<result<<'\n';

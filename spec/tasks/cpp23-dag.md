@@ -1661,3 +1661,18 @@ files-cli.golden に照合する。CTest 名は knowledge.files_cli_oracle。
 bash export.sh "$TMPDIR/golden" で未使用の場所に合成入力を1回生成する。
 続いて bash run.sh normal "$TMPDIR/golden" を実行し、address、undefined
 でも同じ入力を使う。開始時に各24 MiB 以上の空きが必要。
+
+### 3cj 複数行の比較
+
+direct-cli.mjs --lines で旧版の6入力を lines.inc と lines-cli.golden に照合する。
+CTest 名は knowledge.lines_cli_oracle。lines-cli.py は既存の単一行の ID と
+順序を比較し、Node なしで通常表示と JSON 計12件を検査する。全30組の異なる
+履歴、3ファイルの改行変更6種、コード範囲6種、直接到達辺3種、manifest 両端と
+Markdown の各位置を検査する。破損18種は両表示で拒否し、復元後も照合する。
+
+294e2bd に同梱差分を適用し、3ci と同じ環境で TMPDIR を作業領域内の専用
+絶対パスに設定する。リポジトリ直下から bash build.sh を実行する。
+bash export.sh "$TMPDIR/golden" で合成入力を準備し、bash run.sh normal
+"$TMPDIR/golden" "$TMPDIR/golden/lines-cli" を実行。address、undefined も
+同様に逐次実行する。各開始時の空き条件は24 MiB。今回の実行では3ciの
+既存5種の原本を読み取り、新しい lines-cli だけを別の専用領域に用意した。

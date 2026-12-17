@@ -34,9 +34,12 @@ const heads=new Set();
 const fingerprints=new Set();
 const named=process.argv.at(-1)==='--names';
 const unicode=process.argv.at(-1)==='--unicode';
-const files=process.argv.at(-1)==='--files';
-const stem=files?'files':unicode?'unicode':named?'named':'direct';
-const cases=files
+const lines=process.argv.at(-1)==='--lines';
+const files=lines || process.argv.at(-1)==='--files';
+const stem=lines?'lines':files?'files':unicode?'unicode':named?'named':'direct';
+const cases=lines
+  ? {lf:'bpa',crlf:'bpa',fixed:'bpa',shifted:'bpa',reverse:'apb',duplicate:'pap'}
+  : files
   ? {pair:'pa',reverse:'ap',duplicate:'pap',secondary:'ba',triple:'bpa'}
   : unicode
   ? {pair:'jr',reverse:'rj',duplicate:'jrj',methods:'spa',collision:'jt',accents:'efw',
@@ -58,12 +61,19 @@ try {
     languages:['typescript'],addedAt:'2026-01-02T03:04:05.000Z'}]});
   await writeFile(join(home,'projects.json'),registry);
   {
-    const extras=files ? [
+    const nl=name==='crlf'?'\r\n':'\n';
+    const offset=name==='shifted'?10:1;
+    const block=(fname,body,skip)=>nl.repeat(skip)+
+      ['function '+fname+'() {','  return '+body+';','}',''].join(nl);
+    const extras=lines ? [
+      ['ui/panel.ts',block('load','2+1',2)],
+      ['ui/actions.ts',block('save','3',0)]
+    ] : files ? [
       ['ui/panel.ts','function load(){return 2+1;}\n'],
       ['ui/actions.ts','function save(){return 3;}\n']
     ] : [];
     for(const [path,data] of extras) await writeFile(join(root,path),data);
-    const source=files ? 'function load(){return 2;}\n' : unicode
+    const source=lines ? block('load','2',offset) : files ? 'function load(){return 2;}\n' : unicode
       ? 'function 表示(){return 1;} function 読込(){return 2;} class Panel { show(){return 3;} 保存(){return 4;} } namespace App { export function load(){return 5;} } function ｌｏａｄ(){return 6;} function café(){return 7;} function cafe\u0301(){return 8;} class 画面 { 表示(){return 9;} }\n'
       : named
       ? 'function load(){return 1;} function load_item2(){return 2;} function loadItem(){return 3;} function Load(){return 4;} function load(){return 3+1;}\n'
@@ -101,10 +111,11 @@ try {
     const inputs=[...order].map(k=>byName.get(k));
     const ids=[...new Set(inputs.map(s=>s.symbolId))].sort();
     const knowledgeState = replayKnowledgeLog(log);
+    const span=lines && name!=='fixed' ? [offset+1,offset+3] : [1,1];
     const definition = {
       ...resolveSceneIdentity({projectId:'demo',routeId:'/one',sourceIdentity:'ui/page.ts'}),
       referenceKeys:['/one'],label:'/one',kind:'page',origin:'route',sourceRevision,
-      sourceAnchor:{path:'ui/page.ts',startLine:1,endLine:1,detector:'test',reason:'route'},
+      sourceAnchor:{path:'ui/page.ts',startLine:span[0],endLine:span[1],detector:'test',reason:'route'},
       aliases:[],tombstone:false,entryAnchorIds:inputs.map(s=>s.anchorId),containsRefs:[],transitionRefs:[],
     };
     const graph = await deriveCanonicalSceneGraph({projectId:'demo',sourceRevision,
@@ -128,6 +139,13 @@ try {
         ids.slice().sort((a,b)=>a.localeCompare(b)));
       for(const s of inputs) {
         assert.equal(state.nodes.get(s.symbolId).revision.sourcePath,s.sourcePath);
+        if(lines) {
+          const start=({'ui/page.ts':offset,'ui/panel.ts':2,'ui/actions.ts':0})[s.sourcePath];
+          assert.deepEqual([s.startLine,s.endLine],[start,start+2]);
+          assert.deepEqual(state.nodes.get(s.symbolId).revision.sourceRange,{startLine:start,endLine:start+2});
+          const edge=[...state.edges.values()].find(e=>e.kind==='scene-activates-code' && e.to===s.symbolId);
+          assert.equal(edge.evidence.sourceAnchor,s.sourcePath+':'+start);
+        }
         assert.equal(state.nodes.get(s.symbolId).revision.contentFingerprint,'anchor:'+s.anchorId);
       }
     }
@@ -147,8 +165,8 @@ try {
     fingerprints.add(graph.definitionFingerprint);
     const q=JSON.stringify;
     pins+='{'+[state.head,sourceRevision,source].map(q).join(',')+',{'+
-      inputs.map(s=>'{'+q(s.qualifiedName)+','+q(s.anchorId)+(files?','+q(s.sourcePath):'')+'}').join(',')+'}'+
-      (files?',{'+extras.map(item=>'{'+item.map(q).join(',')+'}').join(',')+'}':'')+'},\n';
+      inputs.map(s=>'{'+q(s.qualifiedName)+','+q(s.anchorId)+(files?','+q(s.sourcePath):'')+(lines?','+s.startLine+','+s.endLine:'')+'}').join(',')+'}'+
+      (files?',{'+extras.map(item=>'{'+item.map(q).join(',')+'}').join(',')+'}':'')+(lines?','+span.join(','):'')+'},\n';
     const before=await capture(root);
     const pin=['--code-snapshot',result.knowledgeHead,sourceRevision,'--'];
     if(process.argv[2]==='--export') await cp(root,join(process.argv[3],name),{recursive:true});
@@ -165,13 +183,14 @@ try {
       assert.equal(expected.stderr,'');
       if(flags.includes('-j')) {
         const view=JSON.parse(expected.stdout);
-        if(files) assert.equal(view.scenes[0].sourceAnchor.path,'ui/page.ts');
+        if(files) assert.deepEqual(view.scenes[0].sourceAnchor,definition.sourceAnchor);
         assert.equal(view.stale,false);
         assert.equal(view.manifest.knowledgeHead,result.knowledgeHead);
         assert.equal(view.scenes.length,1);
         assert.deepEqual(view.scenes[0].entryCodeSymbolIds,ids);
         assert.deepEqual(view.scenes[0].reachedCodeSymbolIds,ids);
       } else assert(expected.stdout.includes(`direct ${ids.length} / reached ${ids.length}`));
+      if(lines && !flags.includes('-j')) assert(expected.stdout.endsWith('source: ui/page.ts:'+span[0]+'\n'));
       if(!process.argv[2].startsWith('--')) assert.deepEqual(run(process.argv[2],[...pin,...args]),expected);
       rows.push({name,pin,args,expected});
     }

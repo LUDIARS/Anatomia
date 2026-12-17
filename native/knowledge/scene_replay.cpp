@@ -38,11 +38,12 @@ struct Cursor {
     }
 };
 
-struct DirectEntry { string id,path; };
+struct DirectEntry { string id,path; unsigned start; };
 
 struct Page {
     string id, label, scene, transition;
     std::vector<DirectEntry> entries;
+    unsigned source_line=1;
 };
 
 // Decode only the BMP forms used below. Overlong and surrogate encodings
@@ -121,11 +122,13 @@ bool record_less(string_view a,string_view b) {
         [order](char x,char y){return order.find(x)<order.find(y);});
 }
 
-void code_node(Cursor& c,const string& id,const string& name,const string& anchor,const string& path,const string& revision) {
+void code_node(Cursor& c,const string& id,const CodeEvidence::Input& item,const string& revision) {
+    const auto& [name,anchor,path,start,end]=item;
     c.take(R"({"data":{"derivedOwner":"scene-definition:demo","language":"typescript","qualifiedName":")" +
            name + R"(","signature":")" + name + R"(","signatureShape":")" + name +
            R"("},"id":")" + id + R"(","kind":"code-symbol","revision":{"contentFingerprint":"anchor:)" +
-           anchor + R"(","sourcePath":")" + path + R"(","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
+           anchor + R"(","sourcePath":")" + path + R"(","sourceRange":{"endLine":)" + std::to_string(end) +
+           R"(,"startLine":)" + std::to_string(start) + R"(},"sourceRevision":")" +
            revision + R"("}},)");
 }
 
@@ -136,30 +139,35 @@ std::vector<DirectEntry> direct_entries(Cursor& c, const CodeEvidence& code, con
     require(code.source_revision==revision && code.additional.size()<=2);
     std::map<string,CodeEvidence::Input,decltype(&record_less)> unique(record_less);
     std::map<string,string> anchors;
-    auto add=[&](const string& name,const string& anchor,const string& path) {
+    auto add=[&](const CodeEvidence::Input& item) {
+        const auto& [name,anchor,path,start,end]=item;
+        require(start<=end && end<65536);
         require(anchor.size()==16 && anchor.find_first_not_of("0123456789abcdef")==string::npos);
         const auto id=symbol_id(name,path);
         const auto [old,fresh]=anchors.emplace(anchor,id);
         require(fresh || old->second==id);
-        const auto [it,added]=unique.emplace(id,CodeEvidence::Input{name,anchor,path});
+        const auto [it,added]=unique.emplace(id,item);
         if (!added) {
             require(it->second.name==name && it->second.path==path);
             require(code.complete_direct_set || it->second.anchor==anchor);
-            it->second.anchor=std::max(it->second.anchor,anchor);
+            if (it->second.anchor==anchor) require(it->second==item);
+            else if (it->second.anchor<anchor) it->second=item;
         }
     };
-    add(code.name,code.anchor,code.path);
-    for (const auto& item:code.additional) add(item.name,item.anchor,item.path);
+    add({code.name,code.anchor,code.path,code.start,code.end});
+    for (const auto& item:code.additional) add(item);
     std::vector<DirectEntry> ids;
     for (const auto& [id,item]:unique) {
-        code_node(c,id,item.name,item.anchor,item.path,revision);
-        ids.push_back({id,item.path});
+        code_node(c,id,item,revision);
+        ids.push_back({id,item.path,item.start});
     }
     std::ranges::sort(ids,{},&DirectEntry::id);
     return ids;
 }
 
-Page page(Cursor& c, const string& revision, const std::vector<DirectEntry>& entries) {
+Page page(Cursor& c, const string& revision, const std::vector<DirectEntry>& entries,
+          unsigned first=1,unsigned last=1) {
+    require(first>0 && first<=last && last<=65536);
     c.take(R"({"aliases":[],"data":)");
     const string prefix = R"({"activeDomainIds":[],"aliases":[],"containedSceneIds":[],)";
     c.take(prefix);
@@ -173,6 +181,7 @@ Page page(Cursor& c, const string& revision, const std::vector<DirectEntry>& ent
     c.take(R"("elements":[],"entryCodeSymbolIds":[)" + item + R"(],"id":")");
     Page p;
     p.entries = entries;
+    p.source_line=first;
     p.id = c.before("\"");
     c.take(R"(","identityBasis":"route-id","kind":"page","label":")");
     p.label = c.before("\"");
@@ -182,7 +191,8 @@ Page page(Cursor& c, const string& revision, const std::vector<DirectEntry>& ent
     require(p.id == id, ReplayError::inconsistent_graph);
     c.take(R"(","nativeIdentity":")" + p.label +
            R"(","origin":"route","reachedCodeSymbolIds":[)" + item + R"(],"referenceKeys":[")" + p.label +
-           R"("],"relatedSpecClauseIds":[],"sourceAnchor":{"detector":"test","endLine":1,"path":"ui/page.ts","reason":"route","startLine":1},"sourceRevision":")" +
+           R"("],"relatedSpecClauseIds":[],"sourceAnchor":{"detector":"test","endLine":)" + std::to_string(last) +
+           R"(,"path":"ui/page.ts","reason":"route","startLine":)" + std::to_string(first) + R"(},"sourceRevision":")" +
            revision + R"(","tombstone":false,"transitionSceneIds":[)");
     if (c.rest.starts_with('"')) {
         c.take("\"");
@@ -203,9 +213,9 @@ string membership(const Page& p, const string& separator) {
     auto records=p.entries;
     std::ranges::sort(records,record_less,&DirectEntry::id);
     auto links = [&](const string& kind) {
-        for (const auto& [id,path]:records) {
+        for (const auto& [id,path,start]:records) {
             const string evidence=kind=="scene-activates-code" ?
-                R"(,"reachability":"direct","sourceAnchor":")" + path + R"(:0")" : "";
+                R"(,"reachability":"direct","sourceAnchor":")" + path + ":" + std::to_string(start) + R"(")" : "";
             if (!result.empty()) result+=separator;
             result+=R"({"evidence":{"derivedOwner":"scene-definition:demo")" + evidence +
                     R"(},"from":")" + p.id + R"(","id":")" + kind + ":" + p.id + "->" + id +
@@ -239,7 +249,7 @@ string markdown(const Page& p, const Generation& g) {
            "x-anatomia:\n  kind: scene\n  id: \"" + p.id + "\"\n  generated: true\n"
            "  source-revision: \"" + g.source_revision + "\"\n  source-fingerprint: \"" +
            g.definition_fingerprint + "\"\n  generator-schema: 1\n---\n\n# " + p.label +
-           "\n\nDefinition origin: route; identity: route-id.\nSource: ui/page.ts:1 (route)\n\n"
+           "\n\nDefinition origin: route; identity: route-id.\nSource: ui/page.ts:" + std::to_string(p.source_line) + " (route)\n\n"
            "## Entry CodeSymbols\n\n- " + (list.empty() ? "(none)" : list) + "\n\n## Reached CodeSymbols (non-entry)\n\n- (none)\n\n"
            "## Elements\n\n- (none)\n\n## Transitions\n\n- " +
            (p.transition.empty() ? "(none)" : p.transition) +
@@ -297,7 +307,7 @@ Replacement transaction(string_view bytes, const CodeEvidence* code, const strin
     std::vector<Page> pages;
     if (code) {
         const auto entries = direct_entries(c,*code,revision);
-        pages.push_back(page(c,revision,entries));
+        pages.push_back(page(c,revision,entries,code->scene_start,code->scene_end));
     } else if (!c.rest.starts_with(']')) {
         pages.push_back(page(c,revision,{}));
         if (c.rest.starts_with(',')) {
@@ -428,9 +438,10 @@ std::expected<SceneInspection, ReadError> inspect_scene(SceneSource& source) try
     if (*after != *before) return std::unexpected(ReadError::stale);
     if (lagging) return StaleManifest{generation.project,generation.head,ref.generation.source_revision};
     if (missing) return MissingManifest{generation.project,generation.head};
-    CurrentScene result{std::move(generation),std::move(snapshot),{},ref.scene_ids,{}};
+    CurrentScene result{std::move(generation),std::move(snapshot),{},ref.scene_ids,{},{}};
     for (const auto& page : tip.pages) {
         result.canonical_scenes.push_back(page.scene);
+        result.source_lines.push_back(page.source_line);
         result.direct_counts.push_back(static_cast<unsigned>(page.entries.size()));
     }
     return result;

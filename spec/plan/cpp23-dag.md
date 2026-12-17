@@ -2544,3 +2544,21 @@ src/adapters/cli.ts の runScenes と正規ライターの出力を基準にす�
   合成ルートの固定3ファイルに限り、引数や投影内のパスを開かない。
   任意のファイル集合、複数行、間接到達、実運用上の登録・認可は対象外。
   analyze と verify への入力や権限は変更しない。
+
+### 3cj 固定3ファイルの複数行の直接入口
+
+- 3ci の demo で load 2件と save 1件の引数・本文の意味を保ち、関数本体を
+  複数行に分けた。旧 Node で LF、CRLF、定義位置だけを固定、先頭の空行追加、
+  入口の逆順、同じ入口の反復を比較した。コードは解析だけに使用する。
+- src/knowledge/code-symbol.ts の startLine と endLine は0起点。直接到達辺の
+  sourceAnchor は各関数のパスと開始行。これとは別にシーン定義の sourceAnchor
+  は入力どおりに保持され、登録済み scenes の通常表示と生成 Markdown は
+  定義の開始行、JSON は両端を表示する。今回の定義は1起点で1〜1、2〜4、
+  11〜13の3通り。関数の開始行から定義の行を推定しない。
+- LF と CRLF ではシンボル ID、表示順と行番号が一致する。原文の相違により
+  sourceRevision と knowledgeHead は異なる。6組でソース版3、head 6。
+  入口を重複指定すると3ciと同じく同一 ID は1件になる。
+- 固定した各コード範囲・定義範囲から正規ログ、辺、manifest と Markdown を
+  照合し、検査後の位置を表示する。対象は ui/page.ts、ui/panel.ts、
+  ui/actions.ts の既存合成セットのみ。任意のファイル集合、間接到達、
+  一般の構文解析と実環境の同期・認可は対象外。analyze と verify は不変。

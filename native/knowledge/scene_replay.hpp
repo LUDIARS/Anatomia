@@ -9,19 +9,22 @@
 namespace anatomia::knowledge {
 enum class ReplayError { unsupported, invalid_digest, inconsistent_graph, digest_failed };
 
-// Independent analysis of direct entries on the first line of each pinned TS source.
+// Independent analysis of direct entries in the pinned TS sources.
 // Supply one per transaction for code-bearing chains. No inferred anchors.
 struct CodeEvidence {
     std::string source_revision, name, anchor;
     struct Input {
         std::string name,anchor;
         std::string path="ui/page.ts";
+        unsigned start{},end{}; // zero-based code range
         bool operator==(const Input&) const = default;
     };
     std::vector<Input> additional{};
     // Only an independently pinned complete set can resolve same-ID ties.
     bool complete_direct_set{};
     std::string path="ui/page.ts";
+    unsigned start{},end{};
+    unsigned scene_start=1,scene_end=1; // one-based definition range
     bool operator==(const CodeEvidence&) const = default;
 };
 
@@ -59,7 +62,7 @@ struct CurrentScene {
     Snapshot snapshot;
     std::vector<std::string> canonical_scenes,scene_ids;
     // Verified by replay: reached equals direct for these route pages.
-    std::vector<unsigned> direct_counts;
+    std::vector<unsigned> direct_counts,source_lines;
 };
 
 struct MissingManifest { std::string project,head; };

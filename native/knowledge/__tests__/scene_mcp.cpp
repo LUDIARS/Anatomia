@@ -200,12 +200,14 @@ struct CodeFixture final : SceneSource {
                 std::string head,revision,source;
                 std::vector<CodeEvidence::Input> inputs;
                 std::map<std::string,std::string> extra{};
+                unsigned scene_start=1,scene_end=1;
             };
             static const DirectPin cases[]={
 #include "direct.inc"
 #include "named.inc"
 #include "unicode.inc"
 #include "files.inc"
+#include "lines.inc"
             };
             for (const auto& item:cases) {
                 if (item.head!=head || item.revision!=revision || item.inputs.empty()) continue;
@@ -213,7 +215,8 @@ struct CodeFixture final : SceneSource {
                 pin.committed_head=head;
                 pin.source_revision=revision;
                 pin.evidence={{item.revision,first.name,first.anchor,
-                               {item.inputs.begin()+1,item.inputs.end()},true,first.path}};
+                               {item.inputs.begin()+1,item.inputs.end()},true,first.path,
+                               first.start,first.end,item.scene_start,item.scene_end}};
                 extra_sources=item.extra;
                 for (const auto& input:item.inputs)
                     if (input.path!="ui/page.ts" && !extra_sources.contains(input.path)) return false;
