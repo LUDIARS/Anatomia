@@ -182,6 +182,31 @@ class Function {
         children(n, [&](TSNode child) { collect(child, depth + 1); });
     }
 
+    // Count only object patterns, not AST wrappers. Node keeps destructured
+    // names verbatim, so they participate in collision checks but not $p indices.
+    void bind_object(TSNode pattern, std::set<std::string>& bound, unsigned depth) const {
+        if (depth > 2) throw SourceError::depth;
+        bool empty = true;
+        children(pattern, [&](TSNode item) {
+            empty = false;
+            auto binding = item;
+            if (kind(item) == "pair_pattern") {
+                if (kind(field(item, "key")) != "property_identifier")
+                    throw SourceError::unsupported;
+                binding = field(item, "value");
+                if (kind(binding) == "object_pattern") {
+                    bind_object(binding, bound, depth + 1);
+                    return;
+                }
+                if (kind(binding) != "identifier") throw SourceError::unsupported;
+            } else if (kind(item) != "shorthand_property_identifier_pattern") {
+                throw SourceError::unsupported;
+            }
+            if (!bound.insert(text(binding, source)).second) throw SourceError::unsupported;
+        });
+        if (empty) throw SourceError::unsupported;
+    }
+
     void bind_parameters(TSNode fn) {
         // With a bare arrow, normalize.ts searches descendant formal lists
         // before falling back to the single identifier, even inside its body.
@@ -192,25 +217,7 @@ class Function {
                     throw SourceError::unsupported;
                 auto pattern = field(param, "pattern");
                 if (kind(pattern) == "object_pattern") {
-                    // Node's findBoundIdentifierNode only binds direct identifiers.
-                    // Shorthands and aliases keep their spelling and consume no
-                    // $p index. Only the local name participates in collision checks.
-                    unsigned count = 0;
-                    children(pattern, [&](TSNode item) {
-                        auto binding = item;
-                        if (kind(item) == "pair_pattern") {
-                            binding = field(item, "value");
-                            if (kind(field(item, "key")) != "property_identifier" ||
-                                kind(binding) != "identifier")
-                                throw SourceError::unsupported;
-                        } else if (kind(item) != "shorthand_property_identifier_pattern") {
-                            throw SourceError::unsupported;
-                        }
-                        if (!bound.insert(text(binding, source)).second)
-                            throw SourceError::unsupported;
-                        ++count;
-                    });
-                    if (count == 0) throw SourceError::unsupported;
+                    bind_object(pattern, bound, 1);
                     return;
                 }
                 if (kind(pattern) != "identifier") throw SourceError::unsupported;
@@ -255,8 +262,9 @@ class Function {
             return "(string_fragment)";
         } else if (type == "object_pattern") {
             auto parent = ts_node_parent(n);
-            if (kind(parent) != "required_parameter" || !ts_node_eq(field(parent, "pattern"), n))
-                throw SourceError::unsupported;
+            const bool root = kind(parent) == "required_parameter" && ts_node_eq(field(parent, "pattern"), n);
+            const bool nested = kind(parent) == "pair_pattern" && ts_node_eq(field(parent, "value"), n);
+            if (!root && !nested) throw SourceError::unsupported;
         } else if (type == "shorthand_property_identifier_pattern" || type == "pair_pattern") {
             if (kind(ts_node_parent(n)) != "object_pattern") throw SourceError::unsupported;
         } else if (!type_node(type) && !(signature ? header : body).contains(type))

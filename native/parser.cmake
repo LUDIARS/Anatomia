@@ -75,6 +75,9 @@ if(ANATOMIA_TYPESCRIPT)
     if(BUILD_TESTING)
       add_executable(methods_test dag/__tests__/methods.cpp)
       target_link_libraries(methods_test PRIVATE anatomia_typescript)
+      add_test(NAME dag.objects COMMAND /bin/bash
+        "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
+        $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> objects)
       add_test(NAME dag.aliases COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> aliases)

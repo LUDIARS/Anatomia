@@ -21,7 +21,7 @@ tsx|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}
 jsx|panel.jsx|export function Panel({title,\n count}, extra){return <p>{title}{count}{extra}</p>;}
 chain|unit.ts|function first({x},\n b){return b;}\r\nfunction second({x}){return x;}
 aliases|alias.ts|function bad({x:a}){return a;}
-reject|deep.ts|function bad({x:{y}}){return y;}
+objects|deep.ts|function bad({x:{y}}){return y;}
 reject|array.ts|function bad([x,y]){return x;}
 reject|default.ts|function bad({x=1}){return x;}
 reject|init.ts|function bad({x}=p){return x;}

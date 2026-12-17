@@ -21,7 +21,8 @@
 - [x] 3o. TSX の直接の文字列属性を同一パスで比較し、定義・正規化・Anchor・集約を照合する。
 - [x] 3p. 複数行の引数と必須引数の平坦なオブジェクト分割を比較する。
 - [x] 3q. 平坦な分割引数の識別子キーと別名を比較し、署名原文と集約への影響を確認する。
-- [ ] 3r. 分割の入れ子・配列、既定値、残余引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
+- [x] 3r. 入れ子のオブジェクト分割を深さ 2 まで比較し、深さ超過と不正入力を拒否する。
+- [ ] 3s. 深さ 3 以上、配列、既定値、残余引数、文字参照、文字列式、複合型、制御構文、モジュール解決、他言語、運用と配布を個別に判定する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -423,3 +424,23 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(aliases|parameters)(_oracle)?$'
   照合する。拒否 18 例は正常ファイルと混在させ、両入口と --bases、
   --resolve-method で終了値 1 と空の標準出力を確認する。
   TSX 無効時は受理 21 例と拒否 16 例を検査する。
+
+## 3r の再現
+
+3m と同じ構成と、3i の TSX 無効構成で回帰を確認する。
+
+```sh
+node native/dag/__tests__/imports.mjs --objects --print > "$root/objects.actual"
+diff -u native/dag/__tests__/objects.golden "$root/objects.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(objects|aliases|parameters)(_oracle)?$'
+```
+
+- dag.objects_oracle は旧 Node から 22 例・24 定義の位置、UTF-8 署名原文、
+  正規化した署名と本文、構造ハッシュ、Anchor、File、Repo を比較する。
+  旧 find 5 検索と、3p の deep.ts、3q の deep.ts と nested.jsx に保存した
+  旧 ID 列を確認する。以前の golden は保持し、この 3 例を受理側へ移す。
+- dag.objects は --tree と同じパスを重複指定した --files を照合する。
+  旧版の挙動を記録した拒否 22 例に加え、ネイティブ専用の深さ 4、32、128、512
+  の 4 例を生成する。すべて正常ファイルと混在させ、両入口と --bases、
+  --resolve-method で終了値 1 と空の標準出力を確認する。
+  TSX 無効時は受理 20 例、拒否 20 例と深さ 4 例を検査する。

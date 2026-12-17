@@ -7,8 +7,27 @@ temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/root"
 cd "$temp/root"
+cp "$tests/$suite.data" "$temp/cases"
+if [[ $suite == objects ]]; then
+  # Test the pattern limit independently of the general AST depth guard.
+  for depth in 4 32 128 512; do
+    pattern="{x}"
+    for ((i=1; i<depth; i++)); do pattern="{key:$pattern}"; done
+    printf 'reject|depth-%s.ts|function bad(%s){return x;}\n' "$depth" "$pattern" >>"$temp/cases"
+  done
+fi
 while IFS='|' read -r key path code; do
   if [[ $3 != ON && $path != *.ts ]]; then continue; fi
+  if [[ $key == objects ]]; then
+    case "$suite/$path" in
+      parameters/deep.ts) variant=previous ;;
+      aliases/deep.ts) variant=previousAlias ;;
+      aliases/nested.jsx) variant=callback ;;
+      *) exit 1 ;;
+    esac
+    grep -Fxq "$variant|$path|$code" "$tests/objects.data"
+    continue
+  fi
   if [[ $key == aliases ]]; then
     # Promoted cases are checked by dag.aliases against the original IDs.
     case $path in
@@ -36,7 +55,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"
@@ -46,4 +65,4 @@ while IFS='|' read -r key path code; do
     echo "matched $key"
   fi
   rm "$path"
-done <"$tests/$suite.data"
+done <"$temp/cases"
