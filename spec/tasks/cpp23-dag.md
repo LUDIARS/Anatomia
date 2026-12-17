@@ -806,3 +806,22 @@ ui/page.ts の view の戻り値を 1、2、2+1 と変更し、旧 Node の anal
 同じ Anchor での版更新、構造変更での Anchor 更新、同一の所属辺を検査する。
 独立した合成ログで旧 Node の domain-owns-code が初回だけの登録で保持されることも調べる。
 旧版投影、履歴の欠落、証拠の過不足、名前・Anchor・revision の不一致を C++ が拒否する。
+
+## 3an 正規側からの世代選択と読み取り中の更新
+
+3am と同じ隔離ビルドで実行する。Node 比較にはビルド済み dist を使う。
+
+```sh
+ctest --test-dir "$root/scene" -V -R '^knowledge\.scene_'
+ctest --test-dir "$root/with-node" -V -R '^knowledge\.scene_current_oracle$'
+```
+
+- knowledge.scene_current は 3ak〜3am の合成 golden から 4 つの完全版を受理。
+  同じ source revision で初期グラフに戻る連鎖とソース変更を伴う連鎖で、計 11 箇所の
+  更新と 2 件の投影公開遅延を拒否する。所有一覧と各ファイルの組合せでバイトが変わる
+  14 通りは拒否。所属辺だけが旧版由来でも全バイト同一なら受理する。
+  未確定 8 通りで artifact の呼出しが一度もないことも検査する。
+- knowledge.scene_current_oracle は一時プロジェクトで旧 Node の同期結果を C++ 子プロセスに
+  渡す。取得済みの全ファイルが正しい状態で終了観測を待ち、旧 Node が 3 回の同期で
+  空集合、別の経路、元の経路へ更新する。旧版が stale になり、新規の読み直しが
+  restore_ref と一致することを確認する。標準入出力による待ち合わせは試験専用。

@@ -80,7 +80,7 @@ export async function withSceneFixture(routes, visit) {
       } else await writeFile(paths.manifestPath,content);
       return read();
     };
-    return await visit({project,paths,graph,log,reference,original,shorten,inspect,read});
+    return await visit({project,paths,graph,result,log,reference,original,shorten,inspect,read});
   } finally { await rm(root,{recursive:true,force:true}); }
 }
 

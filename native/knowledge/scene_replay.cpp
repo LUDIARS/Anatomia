@@ -208,14 +208,8 @@ Replacement transaction(string_view bytes, const CodeEvidence* code, const strin
     require(hash(payload_start + suffix) == head, ReplayError::invalid_digest);
     return {head, fingerprint, relation, revision, std::move(pages)};
 }
-}
 
-std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g,
-                                                       std::span<const CodeEvidence> evidence) try {
-    require(g.project == "demo" && g.schema == 1 && g.generator == 1 && g.projection == 1);
-    digest(g.head);
-    digest(g.source_revision);
-    digest(g.definition_fingerprint);
+Replacement replay_chain(string_view bytes, std::span<const CodeEvidence> evidence) {
     constexpr std::size_t line_limit = 8192, transaction_limit = 256;
     require(bytes.size() <= line_limit * transaction_limit && bytes.ends_with('\n'));
     std::set<string> seen;
@@ -231,10 +225,56 @@ std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const 
         bytes.remove_prefix(n+1);
     }
     require(evidence.empty() || seen.size() == evidence.size());
+    return current;
+}
+}
+
+std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g,
+                                                       std::span<const CodeEvidence> evidence) try {
+    require(g.project == "demo" && g.schema == 1 && g.generator == 1 && g.projection == 1);
+    digest(g.head);
+    digest(g.source_revision);
+    digest(g.definition_fingerprint);
+    const auto current = replay_chain(bytes,evidence);
     require(current.revision == g.source_revision && current.head == g.head && current.fingerprint == g.definition_fingerprint,
             ReplayError::invalid_digest);
     return project(g,current.pages,current.relation);
 } catch (ReplayError error) {
     return std::unexpected(error);
+}
+
+std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) try {
+    const auto before = source.observe();
+    if (!before || before->project != "demo") return std::unexpected(ReadError::unverified);
+    digest(before->committed_head);
+    digest(before->source_revision);
+    const auto tip = replay_chain(before->log,before->evidence);
+    if (tip.head != before->committed_head || tip.revision != before->source_revision)
+        return std::unexpected(ReadError::stale);
+
+    // The supported writer fixes all three schemas to 1. Only the verified
+    // chain defines the generation, file inventory and expected contents.
+    Generation generation{before->project,tip.head,tip.revision,tip.fingerprint,1,1,1};
+    const auto ref = project(generation,tip.pages,tip.relation);
+    auto manifest = source.artifact("manifest.json");
+    if (!manifest) return std::unexpected(ReadError::incomplete);
+    Snapshot snapshot{std::move(*manifest),{}};
+    for (const auto& entry : ref.entries) {
+        auto bytes = source.artifact(entry.path);
+        if (!bytes) return std::unexpected(ReadError::incomplete);
+        snapshot.files.push_back({entry.path,std::move(*bytes)});
+    }
+    const auto checked = check_scene_snapshot(ref,generation,snapshot);
+    if (!checked) return std::unexpected(checked.error());
+
+    // Equality with the verified first sample covers all log bytes and
+    // evidence, including changes that leave the source revision untouched.
+    const auto after = source.observe();
+    if (!after) return std::unexpected(ReadError::unverified);
+    if (*after != *before) return std::unexpected(ReadError::stale);
+    return CurrentScene{std::move(generation),std::move(snapshot)};
+} catch (ReplayError error) {
+    return std::unexpected(error == ReplayError::digest_failed ?
+                           ReadError::digest_failed : ReadError::unverified);
 }
 }
