@@ -7,7 +7,7 @@ int main(int argc,char** argv) {
     std::vector<anatomia::mcp::Pins> inputs;
     const std::string_view mode=argv[1];
     if (mode=="--isolated-worktree") {
-        // One registered project, no index, patch or embedding provider.
+        // One registered project, no staged preimage, patch or embedding provider.
         inputs.push_back({{},argv[3],{},{},argv[2],argv[4],argv[5],true});
         for (int i=6;i<argc;++i) {
             std::string arg=argv[i];

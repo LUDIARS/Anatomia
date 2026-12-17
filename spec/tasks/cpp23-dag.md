@@ -1268,3 +1268,13 @@ P95 は昇順 20 番目。前後の /proc/PID/io の rchar 差は要求本文等
 SDK 10応答と CLI find count --json を照合。Node 不在で isolated.py に
 通常の MCP と poll ラッパーのパスを渡す。通常・ASan・UBSan 各回で
 10応答、引数拒否10、失効2、対象外3と既存回帰を確認。
+
+### 3bo 未ステージ編集と未追跡ソース
+旧版ビルド済み環境で python3 native/mcp/__tests__/reacquire.py --check --approved
+を実行。--print --approved で固定6応答を再生成可能。--print --matrix と
+trees.golden も比較。既存8状態16応答は単一ソース、初期 commit なしで、
+trees.golden と reacquire.golden の組合せ。追加3状態は実 commit を作成し、
+Node v7 の実指紋も各回独立に検算。合成 repo と一時 HOME のみを使用する。
+固定済み文法のルートを第1引数として bash native/mcp/__tests__/run.sh
+<vendor> <normal|address|undefined> --worktree-only を各構成で実行。
+Node 不在で isolated.py、再取得5状態、既存8状態と追加3状態を通す。

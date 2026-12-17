@@ -112,7 +112,7 @@ struct Session {
     }
     // Only the trusted local "git init" fixture. No checkout, filters,
     // revisions, user config, shell, optional locks or replacement objects.
-    void check_git(const Fd& dir,const char* operation,const char* arg,const char* last,
+    bool check_git(const Fd& dir,const char* operation,const char* arg,const char* last,
                    string_view expected) const {
         int ends[2];
         require(pipe2(ends,O_CLOEXEC)==0);
@@ -150,8 +150,10 @@ struct Session {
             int status=0;
             pid_t done;
             do {done=waitpid(pid,&status,0);} while (done<0 && errno==EINTR);
-            require(done==pid && WIFEXITED(status) && WEXITSTATUS(status)==0 &&
-                    match && expected.empty());
+            require(done==pid && WIFEXITED(status) && match && expected.empty());
+            if (string_view(operation)=="check-ignore" && WEXITSTATUS(status)==1) return false;
+            require(WEXITSTATUS(status)==0);
+            return true;
         }
     }
     // Preserve the local SHA-1 fixture boundary. The Git trailer protects
@@ -342,8 +344,7 @@ struct Session {
         require(errno==ENOENT);
         return true;
     }
-    void check_stage(const Fd& dir,const Fd& git,const Pins& pins,const string& leaf) {
-        const auto admin=leaf+"/.git/";
+    void local_config(const Fd& git,const string& admin) {
         require(read(git,"config",admin+"config")==
                 "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n"
                 "\tbare = false\n\tlogallrefupdates = true\n");
@@ -354,6 +355,76 @@ struct Session {
             struct stat info{};
             require(fstatat(git.fd,name,&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
         }
+    }
+    // Validate the complete inventory before loading any approved source.
+    // Only ignore classification can consult the index, never analysis bytes.
+    void inventory(const Pins& pins,const string& leaf,const Fd& root) {
+        const auto git=child(root.fd,".git");
+        watch(git);
+        const auto admin=leaf+"/.git/";
+        local_config(git,admin);
+        const auto info=child(git.fd,"info");
+        watch(info);
+        bool rules=false;
+        if (!missing(info,"exclude")) {
+            const auto text=read(info,"exclude",admin+"info/exclude");
+            for (std::size_t i=0;i<text.size();++i)
+                if ((!i || text[i-1]=='\n') && text[i]!='#' && text[i]!='\n') rules=true;
+        }
+        unsigned budget=256;
+        std::size_t found=0;
+        auto scan=[&](auto&& self,const Fd& dir,const string& prefix,unsigned depth)->void {
+            require(depth<=16);
+            watch(dir);
+            if (depth && !missing(dir,".git")) {
+                // Check only the marker. Never resolve its target.
+                const auto marker=child(dir.fd,".git");
+                struct stat st{};
+                require(fstat(marker.fd,&st)==0);
+                if (S_ISDIR(st.st_mode)) return;
+                const auto text=read(dir,".git",leaf+"/"+prefix+".git");
+                require(text.starts_with("gitdir: ") && text.contains("/worktrees/") &&
+                        text.ends_with('\n') && text.find('\n')==text.size()-1);
+                return;
+            }
+            auto names=entries(dir);
+            if (!depth) require(names.erase(".git")==1);
+            if (names.erase(".gitignore")) {
+                (void)read(dir,".gitignore",leaf+"/"+prefix+".gitignore");
+                rules=true;
+            }
+            for (const auto& name:names) {
+                const auto path=prefix+name;
+                require(budget>0 && cache::safe_relative(path) && !path.starts_with('-'));
+                --budget;
+                const auto item=child(dir.fd,name);
+                struct stat st{};
+                require(fstat(item.fd,&st)==0);
+                if (S_ISDIR(st.st_mode)) {
+                    if (name!="node_modules" && name!="dist" && name!=".anatomia")
+                        self(self,item,path+"/",depth+1);
+                    continue;
+                }
+                require(S_ISREG(st.st_mode));
+                if (rules) {
+                    if (!pinned.contains(admin+"index")) {
+                        require(missing(git,"index.lock"));
+                        const auto index=read(git,"index",admin+"index");
+                        require(index.size()>=32 && index.starts_with("DIRC"));
+                        checked_trailer(index);
+                    }
+                    if (check_git(root,"check-ignore","-q",path.c_str(),{})) continue;
+                }
+                require(pins.blobs.contains(path));
+                ++found;
+            }
+        };
+        scan(scan,root,"",0);
+        require(found==pins.blobs.size());
+    }
+    void check_stage(const Fd& dir,const Fd& git,const Pins& pins,const string& leaf) {
+        const auto admin=leaf+"/.git/";
+        local_config(git,admin);
         const auto objects=child(git.fd,"objects");
         watch(objects);
         const bool packed=check_pack(dir,objects,admin);
@@ -384,13 +455,14 @@ struct Session {
                 expected.insert(rest.substr(0,rest.find('/')));
             }
         if (prefix.empty()) expected.insert(".git");
-        require(entries(dir)==expected);
+        if (!worktree) require(entries(dir)==expected);
+        else if (prefix.empty()) inventory(pins,leaf,dir);
         for (const auto& name:expected) {
             if (name==".git") {
                 require(prefix.empty());
                 const auto git=child(dir.fd,name);
                 watch(git);
-                if (worktree) continue; // watch metadata changes, never read the index
+                if (worktree) continue; // inventory already checked the ignore inputs
                 struct stat lock{};
                 require(fstatat(git.fd,"index.lock",&lock,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
                 const auto index=read(git,"index",leaf+"/.git/index");

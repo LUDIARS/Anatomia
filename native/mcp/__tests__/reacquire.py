@@ -221,6 +221,87 @@ def compare_trees():
             assert before==digest(path)
         print('8 Node tree/index cases, 4 matched, 4 refused, 2 mid-read edits restored and invalidated')
 
+def approved():
+    project=dict(id='sample',name='Sample',rootPath=str(repo),addedAt='2026-01-02T03:04:05.000Z')
+    registry.write_text(json.dumps(dict(version=1,selected='sample',projects=[project]),indent=2)+'\n')
+    (home/'projects.json').write_bytes(registry.read_bytes())
+    git('-c','user.name=fixture','-c','user.email=test@example.invalid','-c','core.hooksPath=/dev/null','commit','-qm','base')
+    source.write_text(source.read_text()+'int count() { return 42; }\n')
+    git('add','--','src')
+    source.write_text(source.read_text()+'int third() { return 3; }\n')
+    assert len({git('show','HEAD:src/cache/a.cpp'),git('show',':src/cache/a.cpp'),source.read_text()})==3
+    new=source.with_name('new.cpp')
+    ignored=source.with_name('ignored.cpp')
+    rules=repo/'.gitignore'
+    oracle=here/'approved.golden'
+    cases=[] if printing else [json.loads(s) for s in oracle.read_text().splitlines()]
+    def pin(path):
+        return digest(path)+':'+str(path.relative_to(repo))
+    for n in range(3):
+        if n==1:
+            new.write_text('int extra() { return 4; }\n')
+        if n==2:
+            rules.write_text('/src/cache/ignored.cpp\n/src/cache/skip/\n/src/cache/a.cpp\n')
+            git('-c','core.hooksPath=/dev/null','worktree','add','-q','--detach','src/linked','HEAD')
+            for path in [ignored,source.parent/'skip/b.cpp',repo/'src/dist/b.cpp',
+                         repo/'node_modules/b.cpp',repo/'src/.anatomia/b.cpp']:
+                path.parent.mkdir(exist_ok=True)
+                path.write_text('int excluded() { return 9; }\n')
+            assert git('ls-files','--others','--exclude-standard','--','src/cache')=='src/cache/new.cpp\n'
+        paths=[source,new] if n else [source]
+        fp=hashlib.sha256(''.join(str(f)+'\0'+digest(f)+'\n' for f in paths).encode()).hexdigest()[:32]
+        before=digest(repo/'.git/index')
+        if not offline:
+            actual,response=read_node()
+            assert actual==fp,(actual,fp)
+            assert json.loads(response[0]['content'][0]['text'])==dict(project='sample',files=len(paths),
+                functions=len(paths)+2,cacheHit=False)
+            if printing: print(json.dumps(response,separators=(',',':')))
+            else: assert response==cases[n]
+        else:
+            args=[command,'--isolated-worktree',digest(registry),'stub','sample',fp,pin(ontology),*map(pin,paths)]
+            if not n: refuse(acquire(fp))
+            else: refuse(args[:-1])
+            with server(args,native_env,work) as p:
+                assert [analyze(p),analyze(p)]==cases[n]
+                for name,params in [('verify',dict(project='sample',diff=json.loads(data[10]))),
+                                    ('projects.analyze',dict(project='unknown'))]:
+                    assert send(p,'tools/call',dict(name='anatomia.'+name,arguments=params),3).get('isError') is True
+        assert before==digest(repo/'.git/index')
+    if not offline: return
+    for path in [ignored,repo/'src/dist/b.cpp',repo/'src/linked/src/cache/a.cpp']:
+        refuse([*args,pin(path)])
+    for path in [new,rules,repo/'src/linked/.git']:
+        with server(args,native_env,work) as p:
+            assert analyze(p)==cases[-1][0]
+            saved=path.read_bytes()
+            path.write_bytes(saved+b' ')
+            path.write_bytes(saved)
+            for _ in range(2):
+                assert analyze(p)==dict(isError=True,content=[dict(type='text',text='Project analysis unavailable')])
+    with server(args,native_env,work) as p:
+        assert analyze(p)==cases[-1][0]
+    # Keep the digest and fingerprint valid so each rejection exercises selection.
+    saved=rules.read_bytes()
+    rules.write_text('/src/cache/new.cpp\n/src/cache/ignored.cpp\n/src/cache/skip/\n')
+    refuse(args)
+    rules.write_bytes(saved)
+    index=repo/'.git/index'
+    for path in [index,rules,new]:
+        mode=path.stat().st_mode
+        path.chmod(0)
+        try: refuse(args)
+        finally: path.chmod(mode)
+    new.write_text('int extra() { return 5; }\n')
+    refuse(args)
+    refuse([*args[:-1],pin(new)])
+    args[5]=hashlib.sha256(''.join(str(f)+'\0'+digest(f)+'\n' for f in paths).encode()).hexdigest()[:32]
+    refuse(args)
+    with server([*args[:-1],pin(new)],native_env,work) as p:
+        assert [analyze(p),analyze(p)]==cases[-1]
+    print('selection: ignored with valid pins, three denied reads, stale fingerprint or digest refused, fresh pair accepted')
+    print('approved: distinct HEAD/index/worktree, new, ignored, tracked override, generated, linked; 6 replies, 3 restorations, reacquisition')
+
 with TemporaryDirectory() as tmp:
     temp=Path(tmp)
     home=temp/'home'
@@ -238,6 +319,9 @@ with TemporaryDirectory() as tmp:
     git('init','-q','--object-format=sha1')
     git('add','--','src','spec')
     rows=[]
+    if "--approved" in sys.argv[2:]:
+        approved()
+        sys.exit(0)
     if "--matrix" in sys.argv[2:] or "--worktree" in sys.argv[2:]:
         compare_trees()
         sys.exit(0)

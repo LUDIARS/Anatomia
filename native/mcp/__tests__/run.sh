@@ -22,6 +22,7 @@ c++ -std=c++23 $flags -Wl,--wrap=poll native/mcp/__tests__/during.cpp \
   -L "$build" -lanatomia_git_verify -lanatomia_scene_read -lanatomia_card_read \
   -lanatomia_source -lanatomia_runtime -lanatomia_cpp -lanatomia_dag -lcrypto -o "$build/probe"
 python3 native/mcp/__tests__/isolated.py "$build/anatomia_verify_mcp" "$build/probe"
+PATH=/usr/bin:/bin python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp" --offline --approved
 if [[ ${3:-} == --worktree-only ]]; then
   PATH=/usr/bin:/bin python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp" --offline
   PATH=/usr/bin:/bin python3 native/mcp/__tests__/reacquire.py "$build/anatomia_verify_mcp" --offline --worktree "$build/probe"
