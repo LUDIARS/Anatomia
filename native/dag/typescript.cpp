@@ -265,9 +265,10 @@ void validate_throw(TSNode node, std::string_view source) {
         kind(args) != "arguments" || !ts_node_is_null(field(value, "type_arguments")))
         throw SourceError::unsupported;
 
-    // Only a single string or left-associated string concatenation. The
-    // renderer still checks each string and preserves any trailing comma.
+    // A template must be the entire message. Its fragments and substitutions
+    // are validated during rendering. Concatenation remains quote-only.
     auto message = only_operand(args);
+    if (kind(message) == "template_string") return;
     while (kind(message) == "binary_expression") {
         if (kind(field(message, "operator")) != "+" || kind(field(message, "right")) != "string")
             throw SourceError::unsupported;
@@ -437,7 +438,19 @@ class Function {
             if ((quote != "'" && quote != "\"") || kind(ts_node_child(n, count - 1)) != quote ||
                 (count == 3 && kind(ts_node_child(n, 1)) != "string_fragment"))
                 throw SourceError::unsupported;
-        } else if (!signature && type == "string_fragment" && kind(ts_node_parent(n)) == "string") {
+        } else if (!signature && type == "template_string") {
+            // Exclude tagged templates and parameter/JSX contexts. Render
+            // delimiters and identifiers normally, without evaluating text.
+            if (!body_string(n)) throw SourceError::unsupported;
+            children(n, [](TSNode part) {
+                if (kind(part) != "string_fragment" && kind(part) != "template_substitution")
+                    throw SourceError::unsupported;
+            });
+        } else if (!signature && type == "template_substitution") {
+            if (kind(ts_node_parent(n)) != "template_string" || kind(only_operand(n)) != "identifier")
+                throw SourceError::unsupported;
+        } else if (!signature && type == "string_fragment" &&
+                   (kind(ts_node_parent(n)) == "string" || kind(ts_node_parent(n)) == "template_string")) {
             return "(string_fragment)";
         } else if (!signature && type == "throw_statement") {
             validate_throw(n, source);

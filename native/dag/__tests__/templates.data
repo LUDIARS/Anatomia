@@ -1,0 +1,36 @@
+strings_template|template.ts|function bad(x){return `hello ${x}`;}
+strings_plainTemplate|plainTemplate.ts|function bad(){return `hello`;}
+strings_mixed|mixed.ts|function bad(x){if(x)return "yes";else return `x`;}
+throws_template|template.ts|function bad(x){throw new Error(`bad ${x}`);}
+base|unit.ts|function pick(x,y){throw new Error(`bad ${x}`);}
+comments|unit.ts|function pick(x,y){throw new Error(`別の😀 ${ /* note */ x }`);}
+crlf|unit.ts|function pick(x,y){\r\n throw new Error(`a\r\nb${\r\nx}`);\r\n}
+second|unit.ts|function pick(x,y){throw new Error(`bad ${y}`);}
+free|unit.ts|function pick(x,y){throw new Error(`bad ${other}`);}
+pair|unit.ts|function pick(x,y){throw new Error(`${x} ${y}`);}
+reverse|unit.ts|function pick(x,y){throw new Error(`${y} ${x}`);}
+adjacent|unit.ts|function pick(x,y){throw new Error(`${x}${y}`);}
+tail|unit.ts|function pick(x,y){throw new Error(`${x}!`);}
+plain|unit.ts|function pick(x,y){throw new Error(`bad`);}
+empty|unit.ts|function pick(x,y){throw new Error(``);}
+quote|unit.ts|function pick(x,y){throw new Error("bad");}
+local|unit.ts|function pick(x,y){const a=x;return `${a}`;}
+rename|unit.ts|function pick(x,y){const b=x;return `${b}`;}
+callback|cb.ts|function bad(x){return use(x,y=>{return `${x}-${y}`;});}
+call|call.ts|function send(x){if(x)log(`ok ${x}`);}
+view|view.tsx|function View(x:Props){if(!x)throw new Error(`bad ${x}`);return <p/>;}
+jsx|ui.jsx|function View(x){return use(`${x}`);}
+reject|expr.ts|function bad(x){throw new Error(`bad ${x+1}`);}
+reject|nested.ts|function bad(x){return `${`${x}`}`;}
+reject|tag.ts|function bad(x){return tag`${x}`;}
+reject|call.ts|function bad(x){return `${x()}`;}
+reject|member.ts|function bad(x){return `${x.name}`;}
+reject|escape.ts|function bad(){return `a\\nb`;}
+reject|paren.ts|function bad(x){return `${(x)}`;}
+reject|broken.ts|function bad(x){return `${x`;}
+reject|missing.ts|function bad(){return `${}`;}
+reject|pattern.ts|function bad({x=`hello`}){return x;}
+reject|args.ts|function bad(x){throw new Error(`${x}`,x);}
+reject|join.ts|function bad(x){throw new Error(`${x}`+"bad");}
+reject|jsx.tsx|function Bad(x){return <p>{`${x}`}</p>;}
+reject|late.ts|function ok(x){return `${x}`;}function bad(x){return `${x[0]}`;}
