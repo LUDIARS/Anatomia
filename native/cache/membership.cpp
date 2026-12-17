@@ -19,12 +19,15 @@ bool literal(string_view text) {
     return safe_relative(text) && !text.contains('.');
 }
 
-// Recognize only the two observed anchored path forms. Never execute regex
+// Recognize only the observed anchored path forms. Never execute regex
 // supplied by a repository, or interpret metacharacters as literal filenames.
 bool pattern(MembershipFilter& f,string_view path) {
-    if (path.starts_with("(^|/)") && path.ends_with("/[^/]+$")) {
-        path.remove_prefix(5);
-        path.remove_suffix(7);
+    constexpr string_view prefix="(^|/)", direct="/[^/]+$", subtree="/(?:.*/)?[^/]+$";
+    if (path.starts_with(prefix)) {
+        path.remove_prefix(prefix.size());
+        f.recursive=path.ends_with(subtree);
+        if (!f.recursive && !path.ends_with(direct)) return false;
+        path.remove_suffix(f.recursive ? subtree.size() : direct.size());
         if (!literal(path)) return false;
         f.directory_suffix=path;
         return true;
@@ -93,11 +96,17 @@ std::optional<Membership> parse_membership(string_view json) {
     return d;
 }
 
-bool Membership::owns(string_view relative,string_view absolute,string_view name) const {
+std::optional<bool> Membership::owns(string_view relative,string_view absolute,string_view name) const {
     for (const auto& f:filters) {
         if (!f.exact_name.empty() && f.exact_name!=name) continue;
         if (!f.exact_path.empty()) {
             if (relative==f.exact_path) return true;
+        } else if (f.recursive) {
+            // The input is a validated relative file path. A complete directory
+            // component followed by any nonempty filename is sufficient.
+            const string marker="/"+f.directory_suffix+"/";
+            if (("/"+string(relative)).contains(marker)) return true;
+            if (absolute.contains(marker)) return std::nullopt;
         } else {
             auto parent=absolute.substr(0,absolute.rfind('/'));
             if (parent.ends_with("/"+f.directory_suffix)) return true;

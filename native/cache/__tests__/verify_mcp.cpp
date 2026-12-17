@@ -31,7 +31,7 @@ cache::CardBytes read_regular(const string& path) {
 
 // Inputs to the renderer are restricted to validated names, hex IDs,
 // ASCII literals and pre-escaped suggestions.
-string verdict(const string& name, const string& anchor, const cache::Match& match) {
+string verdict(const string& name, const string& anchor, const cache::Match& match, bool test_file) {
     const bool duplicate=match.blocked();
     const string pass = duplicate ? "false" : "true";
     const string ids = "[\"" + anchor + "\"]";
@@ -39,18 +39,25 @@ string verdict(const string& name, const string& anchor, const cache::Match& mat
                           name + " [anchor=" + anchor + "]";
     const string warning = "New code is " + std::to_string(std::lround(match.similarity*100)) +
         R"(% similar to existing domain \")" + match.domain + R"(\" (threshold 85%). Extend the existing domain instead of reimplementing it.)";
-    const auto advice = (duplicate ? "[BLOCK duplication] " + warning + "\\n\\n" : "") +
-                        "[warn spec_linkage] " + orphan;
+    string advice;
+    if (duplicate) advice="[BLOCK duplication] "+warning;
+    if (!test_file) {
+        if (duplicate) advice+="\\n\\n";
+        advice+="[warn spec_linkage] "+orphan;
+    }
+    const string linkage=test_file ? R"({"gate":"spec_linkage","pass":true,"anchors":[],"suggestion":null})" :
+        R"({"gate":"spec_linkage","pass":false,"anchors":)" + ids + R"(,"suggestion":")" + orphan + R"("})";
     // This context has no rules or spec links. An isolated return expression
     // adds no coupling or shared state, and has no sibling style conflict.
     return R"({"pass":)" + pass +
         R"(,"gates":[{"gate":"rule_conformance","pass":true,"anchors":[],"suggestion":null},)" +
         R"({"gate":"duplication","pass":)" + pass + R"(,"anchors":)" + (duplicate ? ids : "[]") +
         R"(,"suggestion":)" + (duplicate ? "\"" + warning + "\"" : "null") +
-        R"(},{"gate":"spec_linkage","pass":false,"anchors":)" + ids + R"(,"suggestion":")" + orphan +
-        R"("},{"gate":"coupling_delta","pass":true,"anchors":[],"suggestion":null},)" +
+        "}," + linkage + R"(,{"gate":"coupling_delta","pass":true,"anchors":[],"suggestion":null},)" +
         R"({"gate":"convention_drift","pass":true,"anchors":[],"suggestion":null}],"anchors":)" +
-        ids + R"(,"suggestion":")" + advice + "\"}";
+        (advice.empty() ? "[]" : ids) + R"(,"suggestion":)" +
+        (advice.empty() ? "null" : "\"" + advice + "\"") + "}";
+
 }
 
 auto snippet(string_view diff, string_view path) -> std::optional<dag::SourceAnchor> {
@@ -67,11 +74,15 @@ auto snippet(string_view diff, string_view path) -> std::optional<dag::SourceAnc
 }
 
 std::optional<string> verify(const dag::SourceAnchor& fn, std::span<const cache::CardQuery> domains,
-                             const cache::CardStore& store) {
+                             const cache::CardStore& store, string path={}) {
     const auto& name=fn.normalized.name;
     auto match=cache::duplication(name+" int "+name+"(int x)",domains,"embed",store);
     if (!match) return {};
-    return verdict(name,fn.anchors.id,*match);
+    // isTestFilePath on the accepted ASCII, slash-separated .cpp paths.
+    for (char& c:path) if (c>='A' && c<='Z') c+='a'-'A';
+    const auto file=path.substr(path.rfind('/')+1);
+    const bool test_file=("/"+path).contains("/__tests__/") || file.contains(".test.") || file.contains(".spec.");
+    return verdict(name,fn.anchors.id,*match,test_file);
 }
 
 bool directory(const char* path) {
@@ -178,14 +189,16 @@ std::optional<string> configured_verify(string_view patch, const std::optional<s
     for (const auto& def:*defs) {
         cache::CardQuery card{def.domain,{},"stub"};
         for (std::size_t i=0;i<paths.size();++i) {
-            if (!def.owns(paths[i],root+"/"+paths[i],base[i].normalized.name)) continue;
+            const auto owns=def.owns(paths[i],root+"/"+paths[i],base[i].normalized.name);
+            if (!owns) return {};
+            if (!*owns) continue;
             card.anchors.push_back(base[i].anchors.id);
             if (i==index) assigned=true;
         }
         if (!card.anchors.empty()) cards.push_back(std::move(card));
     }
     if (!assigned) return {};
-    return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");});
+    return verify(*fn,cards,[](string_view key){return read_regular("cache/"+string(key)+".json");},paths[index]);
 }
 }
 

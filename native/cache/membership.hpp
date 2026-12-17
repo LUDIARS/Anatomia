@@ -7,11 +7,13 @@
 namespace anatomia::cache {
 struct MembershipFilter {
     std::string directory_suffix, exact_path, exact_name;
+    bool recursive=false;
 };
 struct Membership {
     std::string domain;
     std::vector<MembershipFilter> filters;
-    bool owns(std::string_view relative, std::string_view absolute, std::string_view name) const;
+    // No decision if a recursive match depends on the checkout location.
+    std::optional<bool> owns(std::string_view relative, std::string_view absolute, std::string_view name) const;
 };
 
 // Only declarative membership domains, never policies or executable plugins.

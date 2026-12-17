@@ -943,3 +943,20 @@ ctest --test-dir "$root/with-node" -V -R '^cache\.verify_membership_oracle$'
 指定順を反転し、応答全文 15 件、意図的拒否 20 件、キャッシュ不変、再読込のスタブ呼出し
 0 を照合。Node 不在では不正設定、シンボリックリンク、前像不一致、複数置換などを含む
 41 件の拒否を検査。20 件はこの 41 件に含む。
+
+### 3au　階層指定の比較
+
+3at の隔離構成。既存の supply-verify 定義から実際の 1 式を取り出し、合成の宣言型
+定義で多重所属を加える。旧 Node の analyze と MCP で所属、応答、キャッシュを固定する。
+
+```sh
+node native/cache/__tests__/subtree-fixture.mjs --print > "$root/subtree.actual"
+cmp native/cache/__tests__/subtree.golden "$root/subtree.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_subtree$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_subtree_oracle$'
+```
+
+直下、入れ子、別の親の下の同じ成分、512 バイトの 4 件を応答全文で照合。
+前後の類似名、大文字、上位ディレクトリ、指定外の 5 件を拒否する。
+さらに未知の接尾辞 6 種、129 フィルタ、513 バイト、絶対パスだけの一致を拒否し、
+合計 14 件。128 フィルタでの受理、キャッシュ内容不変、再読込時のスタブ呼出し 0 を確認する。

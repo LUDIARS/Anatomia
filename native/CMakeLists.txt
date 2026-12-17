@@ -42,6 +42,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/target.sh" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_membership COMMAND /bin/bash
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/membership.sh" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_subtree COMMAND /bin/bash
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/subtree.sh" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_executable(card_read_test cache/__tests__/card.cpp)
   target_link_libraries(card_read_test PRIVATE anatomia_card_read)
@@ -96,6 +98,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/target-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
     add_test(NAME cache.verify_membership_oracle COMMAND "${NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/membership-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
+    add_test(NAME cache.verify_subtree_oracle COMMAND "${NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/subtree-fixture.mjs" $<TARGET_FILE:verify_mcp_fixture>)
   endif()
   add_test(NAME cache.card_oracle COMMAND "${NODE_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/cache/__tests__/card-fixture.mjs" $<TARGET_FILE:card_read_probe>)
