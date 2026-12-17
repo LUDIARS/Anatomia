@@ -1071,3 +1071,17 @@ done
 - during.cpp は別の検査用プログラムだけにリンクし、実判定計算後の最終 poll
   直前に監視下のファイルを一時作成して削除する。注入の実行、判定全体の破棄、
   同じセッションの再利用拒否を検証。通常の実行ファイルに故障注入機能はない。
+
+### 3bc projects.analyze の再現
+
+- 3bb の依存とビルド済み旧版 dist を使い、リポジトリ直下で
+  `node native/mcp/__tests__/analyze.mjs --print | cmp - native/mcp/__tests__/analyze.golden`
+  を実行する。旧版の ProjectManager は .anatomia を生成するので、Git write-tree が
+  一致する別コピーを用い、外部プロバイダーなしで AnatomiaServer を呼ぶ。
+- `bash native/mcp/__tests__/run.sh "$ANATOMIA_TS_ROOT" normal` を実行し、
+  address、undefined でも繰り返す。SDK で旧版と C++ stdio の応答を全文比較。
+  1 ファイル 1 関数、2 ファイル 2 関数、3 ファイル 4 関数それぞれで
+  初回 false、再読込 true。verify 先行時は true が続く。計 8 応答を固定する。
+- isolated.py は不正引数 4 種、3 ファイル目の不正・未対応 4 種、途中変更、
+  入力欠落、復元後の再利用拒否を確認する。新たに固定した 3 ファイル 3 関数は
+  初回 false となり、旧カードでの verify は失敗する。部分件数を返さない。

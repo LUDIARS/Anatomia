@@ -28,6 +28,13 @@ def send(p,method,params,i=None):
         assert reply['id']==i
         return reply['result']
 
+analysis_error={'isError':True,'content':[{'type':'text','text':'Project analysis unavailable'}]}
+analysis=[json.loads(line) for line in Path(__file__).with_name('analyze.golden').read_text().splitlines()]
+
+def analyze(p,arguments=None):
+    return send(p,'tools/call',{'name':'anatomia.projects.analyze',
+                                'arguments':{} if arguments is None else arguments},4)
+
 def verify(p,i):
     return send(p,'tools/call',{'name':'anatomia.verify','arguments':{'diff':patches[i]}},2)
 
@@ -40,7 +47,7 @@ def session(exe=binary,opts=None):
             'clientInfo':{'name':'probe','version':'1'}},1)
         assert hello['serverInfo']['name']=='anatomia-isolated-git'
         send(p,'notifications/initialized',{})
-        assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==['anatomia.verify']
+        assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==['anatomia.verify','anatomia.projects.analyze']
         yield p
     finally:
         p.stdin.close()
@@ -86,6 +93,17 @@ with TemporaryDirectory() as tmp:
         for i,expected in enumerate(results): assert verify(p,i)==expected
         for i in range(9,len(patches)): assert verify(p,i)==error
         assert verify(p,8)==results[8]
+        assert analyze(p)==analysis[5]
+    with session() as p:
+        for bad in [{'project':'unknown'},{'project':''},{'project':1},{'path':'src/cache/a.cpp'}]:
+            assert analyze(p,bad)==analysis_error
+        assert analyze(p)==analysis[4]
+        assert verify(p,0)==results[0]
+        assert analyze(p,{'project':'demo'})==analysis[5]
+    with session(probe) as p:
+        assert analyze(p)==analysis_error
+        assert analyze(p)==analysis_error
+        assert verify(p,0)==error
     assert all(sha(p)==expected for p,expected in originals.items())
     print('9 exact verdicts, 21 rejected, 1 reread, inputs unchanged')
     refuse([])
@@ -123,14 +141,20 @@ with TemporaryDirectory() as tmp:
     for i in (2,3):
         opts=args.copy()
         opts[i]='other'
-        with session(opts=opts) as p: assert verify(p,0)==error
+        with session(opts=opts) as p:
+            assert verify(p,0)==error
+            assert analyze(p)==analysis[4]
+            assert analyze(p)==analysis[5]
     for file in [victim,domain,index,next(cache.iterdir())]:
         before=file.read_bytes()
         with session() as p:
             assert verify(p,0)==results[0]
+            assert analyze(p)==analysis[5]
             file.write_bytes(before+b' ')
+            assert analyze(p)==analysis_error
             assert verify(p,0)==error
             file.write_bytes(before)
+            assert analyze(p)==analysis_error
             assert verify(p,0)==error
     with session() as p:
         victim.write_bytes(victim.read_bytes()+b' ')
@@ -148,4 +172,25 @@ with TemporaryDirectory() as tmp:
         assert verify(p,0)==error
     with session() as p: assert verify(p,8)==results[8]
     assert all(sha(p)==expected for p,expected in originals.items())
+    # A different, consistently staged generation must not inherit the old
+    # in-memory hit or return partial counts for an unparseable third file.
+    def restage(body):
+        victim.write_text(body)
+        git('add','--','src')
+        new=git('ls-files','--stage','-z').decode().split('\0')[:-1]
+        return ['--isolated-git',sha(index),'stub','embed',
+                *(row.split()[1]+':'+row.split('\t')[1] for row in new)]
+    for bad in ['int broken( {\n','int unsupported(int v){return unknown(v); }\n',
+                'int declaration(int v);\n','int a(){return 1;}\nint a(){return 2;}\n']:
+        with session(opts=restage(bad)) as p:
+            assert analyze(p)==analysis_error
+            assert analyze(p)==analysis_error
+            assert verify(p,0)==error
+    with session(opts=restage('int edited(int value){return value + 19;}\n')) as p:
+        summary=json.loads(analyze(p)['content'][0]['text'])
+        assert summary=={'project':'demo','files':3,'functions':3,'cacheHit':False}
+        assert verify(p,0)==error
+        victim.unlink()
+        assert analyze(p)==analysis_error
+    print('projects.analyze: cold/warm, verify sharing, 4 bad arguments, 4 unsupported trees, drift, mid-analysis rejection and new generation')
     print('2 model misses, 6 live drift scenarios, 1 separate mid-verdict probe, restart OK')

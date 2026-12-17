@@ -127,38 +127,57 @@ std::optional<string> evaluate(std::vector<FileChange> changes,std::span<const C
 std::optional<string> verify_git(std::span<const dag::ScopedSource> scope,string_view patch,
                                  std::span<const Membership> definitions,const string& root,
                                  const string& model,string_view embed_model,const CardStore& store) {
+    auto context=ProjectAnalysis::build(scope,definitions,root,model);
+    if (!context) return {};
+    return context->verify(patch,embed_model,store);
+}
+
+std::optional<ProjectAnalysis> ProjectAnalysis::build(
+        std::span<const dag::ScopedSource> scope,std::span<const Membership> definitions,
+        const string& root,const string& model) {
     if (scope.empty() || scope.size()>64 || definitions.empty() || definitions.size()>64) return {};
-    const auto targets=dag::resolve_change(scope,patch,dag::DiffFormat::git_index);
-    if (!targets) return {};
     std::set<string> paths,domains;
-    std::vector<dag::TranslationUnit> base;
+    ProjectAnalysis analysis;
     for (const auto& file:scope) {
         if (!safe_relative(file.path) || !paths.insert(file.path).second ||
             !file.path.ends_with(".cpp") || !file.bytes.ends_with('\n') ||
             file.bytes.size()>65536 || std::ranges::count(file.bytes,'\n')>32) return {};
         auto unit=dag::anchor_verify_unit(file.bytes,file.path);
         if (!unit) return {};
-        base.push_back(std::move(*unit));
+        analysis.base.push_back(std::move(*unit));
     }
-    std::set<string> assigned;
-    std::vector<CardQuery> cards;
+
     for (const auto& def:definitions) {
         if (!domains.insert(def.domain).second) return {};
         CardQuery card{def.domain,{},model};
         for (std::size_t i=0;i<scope.size();++i) {
             const auto& path=scope[i].path;
-            for (const auto& fn:base[i]) {
+            for (const auto& fn:analysis.base[i]) {
                 const auto owns=def.owns(path,root+"/"+path,fn.normalized.name);
                 if (!owns) return {};
                 if (*owns) {
-                    assigned.insert(fn.anchors.id);
+                    analysis.assigned.insert(fn.anchors.id);
                     card.anchors.push_back(fn.anchors.id);
                 }
             }
         }
-        if (!card.anchors.empty()) cards.push_back(std::move(card));
+        if (!card.anchors.empty()) analysis.cards.push_back(std::move(card));
     }
 
+    analysis.scope.assign(scope.begin(),scope.end());
+    return analysis;
+}
+
+std::size_t ProjectAnalysis::functions() const {
+    std::size_t count=0;
+    for (const auto& unit:base) count+=unit.size();
+    return count;
+}
+
+std::optional<string> ProjectAnalysis::verify(
+        string_view patch,string_view embed_model,const CardStore& store) const {
+    const auto targets=dag::resolve_change(scope,patch,dag::DiffFormat::git_index);
+    if (!targets) return {};
     std::vector<FileChange> changes;
     for (const auto& target:*targets) {
         const auto& path=scope[target.index].path;

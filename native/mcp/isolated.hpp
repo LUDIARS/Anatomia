@@ -12,5 +12,9 @@ struct Pins {
 
 // The callback only sees the pinned bytes. A dirty session never rebinds.
 using Verify = std::function<std::optional<std::string>(std::string_view)>;
-[[nodiscard]] Verify isolated_session(Pins pins);
+struct Operations {
+    Verify verify;
+    std::function<std::optional<std::string>()> analyze;
+};
+[[nodiscard]] Operations isolated_session(Pins pins);
 }

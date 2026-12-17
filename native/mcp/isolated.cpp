@@ -60,6 +60,7 @@ struct Session {
     std::vector<cache::Membership> definitions;
     string root;
     bool dirty=false;
+    std::optional<cache::ProjectAnalysis> analysis;
 
     // Watches are armed before enumeration. No event is consumed: overflow,
     // replacement, unlink, write, or even a change followed by restoration
@@ -135,7 +136,8 @@ struct Session {
                 pins.blobs.size()<=128);
         for (const auto& [path,id]:pins.blobs) {
             require(cache::safe_relative(path) && id.size()==40 &&
-                    !path.contains("/.git/") &&
+                    !path.contains("/.git/") && !path.contains("/dist/") &&
+                    !path.contains("/node_modules/") && !path.contains("/.anatomia/") &&
                     ((path.starts_with("src/") && path.ends_with(".cpp")) ||
                      (path.starts_with("spec/domains/") && path.ends_with(".json") &&
                       path.rfind('/')==12 && !path.ends_with("/builtins.json"))));
@@ -172,29 +174,42 @@ struct Session {
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;
     }
-    std::optional<string> verify(string_view patch) {
+    // Both operations run against one fenced generation. Publish a new
+    // analysis only after successful completion and the final identity check.
+    std::optional<string> request(std::optional<string_view> patch) {
         if (dirty) return {};
         dirty=true;
         try {
             if (!current()) return {};
-            auto verdict=cache::verify_git(scope,patch,definitions,root,pins.model,pins.embedding,
-                [&](string_view key)->cache::CardBytes {
+            std::optional<cache::ProjectAnalysis> pending;
+            if (!analysis) pending=cache::ProjectAnalysis::build(scope,definitions,root,pins.model);
+            const auto& context=analysis ? analysis : pending;
+            std::optional<string> response;
+            if (context && patch) {
+                response=context->verify(*patch,pins.embedding,[&](string_view key)->cache::CardBytes {
                     auto it=records.find(string(key));
                     if (it==records.end()) return std::unexpected(cache::CardError::miss);
                     return it->second;
                 });
+            } else if (context) {
+                response=R"({"project":"demo","files":)"+std::to_string(context->files())+
+                    R"(,"functions":)"+std::to_string(context->functions())+
+                    R"(,"cacheHit":)"+(analysis?"true":"false")+"}";
+            }
             if (!current()) return {};
+            if (response && pending) analysis=std::move(pending);
             dirty=false;
-            return verdict;
+            return response;
         } catch (Invalid) {return {};}
     }
 };
 }
 
-Verify isolated_session(Pins pins) {
+Operations isolated_session(Pins pins) {
     try {
         auto session=std::make_shared<Session>(std::move(pins));
-        return [session](string_view diff){return session->verify(diff);};
+        return {[session](string_view diff){return session->request(diff);},
+                [session](){return session->request(std::nullopt);}};
     } catch (Invalid) {return {};}
       catch (const std::filesystem::filesystem_error&) {return {};}
 }

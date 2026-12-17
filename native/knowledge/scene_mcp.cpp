@@ -127,7 +127,7 @@ string error(const string& id, int code, string_view message) {
 }
 
 enum class State { initial, negotiated, ready };
-string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify, bool isolated_git) {
+string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify, const CachedAnalysis& analyze) {
     Parser parser{line};
     const auto request = parser.parse();
     expect(parser.rest.find_first_not_of(" \r\t") == string_view::npos);
@@ -158,17 +158,30 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             info->token_of("version").empty() || info->get("name")->kind != Value::text ||
             info->get("version")->kind != Value::text) return error(key,-32602,"Unsupported initialization");
         state = State::negotiated;
-        if (isolated_git)
+        if (analyze)
             return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-isolated-git","version":"0.1.0"}})");
         return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-scene-fixture","version":"0.1.0"}})");
     }
     if (state != State::ready) return error(key,-32002,"Not initialized");
     if (method == "ping") return success("{}");
     if (verify) {
-        if (method == "tools/list" && params->only({}))
-            return success(R"({"tools":[{"name":"anatomia.verify","description":"Verify a supported synthetic C++ snippet using cached evidence only.","inputSchema":{"type":"object","properties":{"diff":{"type":"string"},"project":{"type":"string"}},"required":["diff"],"additionalProperties":false}}]})");
+        if (method == "tools/list" && params->only({})) {
+            string tools=R"({"tools":[{"name":"anatomia.verify","description":"Verify a supported synthetic C++ snippet using cached evidence only.","inputSchema":{"type":"object","properties":{"diff":{"type":"string"},"project":{"type":"string"}},"required":["diff"],"additionalProperties":false}})";
+            if (analyze) tools+=R"schema(,{"name":"anatomia.projects.analyze","description":"Analyze a project (cache-aware) and report file/function counts.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}})schema";
+            return success(tools+"]}");
+        }
         if (method != "tools/call") return error(key,-32601,"Method not found");
-        if (!params->only({"name","arguments"}) || params->token_of("name") != "anatomia.verify")
+        if (!params->only({"name","arguments"})) return error(key,-32602,"Unsupported parameters");
+        if (analyze && params->token_of("name")=="anatomia.projects.analyze") {
+            const auto* args=params->get("arguments");
+            if (!args || (args->only({"project"}) &&
+                (!args->get("project") || args->token_of("project")=="demo"))) {
+                const auto result=analyze();
+                if (result) return success(R"({"content":[{"type":"text","text":)"+quote(*result)+"}]}");
+            }
+            return success(R"({"isError":true,"content":[{"type":"text","text":"Project analysis unavailable"}]})");
+        }
+        if (params->token_of("name") != "anatomia.verify")
             return error(key,-32602,"Unsupported tool or parameters");
         const auto* args = params->get("arguments");
         if (args && args->only({"diff","project"}) && args->get("diff") &&
@@ -198,7 +211,7 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
 }
 
 
-void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, std::ostream& out, bool isolated_git) {
+void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, std::ostream& out, const CachedAnalysis& analyze) {
     State state = State::initial;
     string line;
     char c;
@@ -212,7 +225,7 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
             continue;
         }
         try {
-            auto response = dispatch(line,state,source,verify,isolated_git);
+            auto response = dispatch(line,state,source,verify,analyze);
             if (!response.empty()) out << response << std::endl;
         } catch (Invalid) {
             out << error("null",-32700,"Invalid or unsupported JSON") << std::endl;
@@ -223,10 +236,10 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
 }
 
 void serve_scene_mcp(SceneSource& source, std::istream& in, std::ostream& out) {
-    serve(&source,{},in,out,false);
+    serve(&source,{},in,out,{});
 }
 
-void serve_verify_mcp(const CachedVerify& verify, std::istream& in, std::ostream& out, bool isolated_git) {
-    if (verify) serve(nullptr,verify,in,out,isolated_git);
+void serve_verify_mcp(const CachedVerify& verify, std::istream& in, std::ostream& out, const CachedAnalysis& analyze) {
+    if (verify) serve(nullptr,verify,in,out,analyze);
 }
 }

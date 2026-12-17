@@ -10,10 +10,10 @@ int main(int argc,char** argv) {
         if (arg.size()<42 || arg[40]!=':' ||
             !pins.blobs.emplace(arg.substr(41),arg.substr(0,40)).second) return 2;
     }
-    auto verify=anatomia::mcp::isolated_session(std::move(pins));
-    if (!verify) {
+    auto session=anatomia::mcp::isolated_session(std::move(pins));
+    if (!session.verify || !session.analyze) {
         std::cerr<<"Isolated Git snapshot unavailable\n";
         return 2;
     }
-    anatomia::knowledge::serve_verify_mcp(verify,std::cin,std::cout,true);
+    anatomia::knowledge::serve_verify_mcp(session.verify,std::cin,std::cout,session.analyze);
 }

@@ -1,0 +1,8 @@
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":1,\"functions\":1,\"cacheHit\":false}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":1,\"functions\":1,\"cacheHit\":true}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":2,\"functions\":2,\"cacheHit\":false}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":2,\"functions\":2,\"cacheHit\":true}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":3,\"functions\":4,\"cacheHit\":false}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":3,\"functions\":4,\"cacheHit\":true}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":3,\"functions\":4,\"cacheHit\":true}"}]}
+{"content":[{"type":"text","text":"{\"project\":\"demo\",\"files\":3,\"functions\":4,\"cacheHit\":true}"}]}
