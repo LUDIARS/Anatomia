@@ -309,8 +309,11 @@ std::expected<SceneInspection, ReadError> inspect_scene(SceneSource& source) try
     if (*after != *before) return std::unexpected(ReadError::stale);
     if (lagging) return StaleManifest{generation.project,generation.head,ref.generation.source_revision};
     if (missing) return MissingManifest{generation.project,generation.head};
-    CurrentScene result{std::move(generation),std::move(snapshot),{},ref.scene_ids};
-    for (const auto& page : tip.pages) result.canonical_scenes.push_back(page.scene);
+    CurrentScene result{std::move(generation),std::move(snapshot),{},ref.scene_ids,{}};
+    for (const auto& page : tip.pages) {
+        result.canonical_scenes.push_back(page.scene);
+        result.direct_counts.push_back(page.entry.empty() ? 0U : 1U);
+    }
     return result;
 } catch (ReplayError error) {
     return std::unexpected(error == ReplayError::digest_failed ?

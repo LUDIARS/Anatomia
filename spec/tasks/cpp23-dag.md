@@ -1587,3 +1587,18 @@ TMPDIR は作業領域内の専用ディレクトリを絶対パスで指定し�
 32 MiB 以上の空きを確保する。Node は /usr/bin と /bin 以外の PATH に置く。
 リポジトリ直下から同梱 run.sh を normal、address、undefined の順に
 bash で1回ずつ実行する。容量のため関連コードだけ直接コンパイルする。
+
+### 3ce コード付きシーンの表示試験
+
+- code-cli.mjs が隔離登録簿と旧ライターで初版、リテラル変更、式変更の
+  3世代を作る。診断ログは入力外に置き、同一 CodeSymbol と Anchor の
+  維持・変更、各世代の text と JSON の終了値、標準出力と標準エラー、
+  登録簿と入力原本を照合する。CTest 名は knowledge.code_cli_oracle。
+- code-cli.py は PATH=/nonexistent で6件を照合する。世代6、引数4、
+  6ファイルの切断・権限・リンク18、余分なソース1、異世代の単一ファイル
+  混入5を拒否し、復元後に再照合する。
+- bc247c8 に差分を適用し、3cd の環境で TMPDIR を専用の絶対パスにする。
+  リポジトリ直下で bash build.sh を実行する。CMake と CTest は PATH または
+  ../buildtools/cmake/data/bin から取得し、既定の全ターゲットを逐次ビルドする。
+  続いて bash run.sh normal、bash run.sh address、bash run.sh undefined の順で
+  関連箇所を検査する。外部文法を有効にする構成は別枠。

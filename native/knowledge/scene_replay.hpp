@@ -49,6 +49,8 @@ struct CurrentScene {
     Generation generation;
     Snapshot snapshot;
     std::vector<std::string> canonical_scenes,scene_ids;
+    // Verified by replay: reached equals direct for these route pages.
+    std::vector<unsigned> direct_counts;
 };
 
 struct MissingManifest { std::string project,head; };

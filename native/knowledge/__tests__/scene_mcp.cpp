@@ -3,6 +3,7 @@
 #include "../migration_plan.hpp"
 #include <sys/inotify.h>
 #include <poll.h>
+#include <set>
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -171,6 +172,58 @@ struct SnapshotFixture final : AnnotatedSource {
     }
 };
 
+// Only the three independently captured Node revisions in revision.inc.
+// Never infer evidence from the projection or evaluate the TypeScript input.
+struct CodeFixture final : SceneSource {
+    int watcher=inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
+    ~CodeFixture() override { if (watcher>=0) close(watcher); }
+    SceneAuthority pin;
+    std::string source;
+    static constexpr auto generated="spec/data/generated/anatomia/";
+    bool start(std::string_view head,std::string_view revision) try {
+        pin.project="demo";
+        for (auto [ref,code,bytes]:{
+            std::tuple{&base_ref,&base_code,&base_source},
+            std::tuple{&literal_ref,&literal_code,&literal_source},
+            std::tuple{&edit_ref,&edit_code,&edit_source}}) {
+            pin.evidence.push_back(*code);
+            if (ref->generation.head!=head || code->source_revision!=revision) continue;
+            pin.committed_head=head;
+            pin.source_revision=revision;
+            source=*bytes;
+            break;
+        }
+        if (source.empty()) return false;
+        constexpr auto mask=IN_ATTRIB|IN_CREATE|IN_DELETE|IN_DELETE_SELF|IN_MODIFY|
+            IN_MOVE|IN_MOVE_SELF|IN_DONT_FOLLOW|IN_ONLYDIR;
+        for (auto path:{".","ui","spec","spec/data","spec/data/domain-map","spec/data/generated",
+                        "spec/data/generated/anatomia","spec/data/generated/anatomia/scenes"})
+            if (inotify_add_watch(watcher,path,mask)<0) return false;
+        std::set<std::string> allowed{"ui","ui/page.ts","spec","spec/data","spec/data/domain-map",
+            "spec/data/domain-map/demo.knowledge.jsonl","spec/data/generated","spec/data/generated/anatomia",
+            "spec/data/generated/anatomia/scenes",std::string(generated)+"manifest.json"};
+        for (const auto& file:base_snapshot.files) allowed.insert(generated+file.path);
+        for (const auto& file:std::filesystem::recursive_directory_iterator(".")) {
+            if (!allowed.erase(file.path().lexically_relative(".").string())) return false;
+            const auto status=file.symlink_status();
+            if (!std::filesystem::is_directory(status) &&
+                (!std::filesystem::is_regular_file(status) || file.hard_link_count()!=1)) return false;
+        }
+        return allowed.empty();
+    } catch (const std::filesystem::filesystem_error&) { return false; }
+    std::optional<SceneAuthority> observe() override {
+        if (SnapshotFixture::read("ui/page.ts")!=source) return {};
+        auto log=SnapshotFixture::read("spec/data/domain-map/demo.knowledge.jsonl");
+        pollfd state{watcher,POLLIN,0};
+        if (!log || poll(&state,1,0)!=0) return {};
+        pin.log=std::move(*log);
+        return pin;
+    }
+    std::optional<std::string> artifact(std::string_view path) override {
+        return SnapshotFixture::read(generated+std::string(path));
+    }
+};
+
 // Private synthetic tree, rooted at the demo project. A new session is
 // required after any observed inventory or canonical input change.
 struct PlanFixture final : PlanSource {
@@ -222,6 +275,13 @@ struct PlanFixture final : PlanSource {
 }
 
 int main(int argc, char** argv) {
+    if (argc>=2 && std::string_view(argv[1])=="--code-snapshot") {
+        if (argc<6 || argc>9 || std::string_view(argv[4])!="--") return 2;
+        CodeFixture snapshot;
+        if (!snapshot.start(argv[2],argv[3])) return 2;
+        std::vector<std::string_view> args(argv+5,argv+argc);
+        return scenes_cli(snapshot,args,std::cout);
+    }
     if (argc>=2 && std::string_view(argv[1])=="--plan") {
         PlanFixture plan;
         if (!plan.start()) return 2;

@@ -2442,3 +2442,23 @@ screens、entrypoints、links、plan、map。MCP は部分13・未接続4を維�
   一般登録簿からの取得、実運用の認可・同期・復旧、正式審査は未済。
   analyze／verify の境界は不変。3cc の CLI 部分7・未接続17と MCP 部分13・
   未接続4は変わらない。独立コマンド plan は今回の対象外。
+
+### 3ce 直接エントリを持つ登録済みシーンの CLI 表示
+
+合格条件は、既存の3世代で登録済み demo の scenes --project demo と
+scenes -j -p demo が旧 CLI とバイト一致し、世代・ファイル不一致を
+出力前に拒否し、復元後の結果と入力原本を保ち、3cc と 3cd が回帰しないこと。
+src/adapters/cli.ts の runScenes と正規ライターの出力を基準にする。
+
+- replay::page が検証した直接エントリの数を CurrentScene に保持する。
+  この文法では page の entry と reached は同一の空集合または1要素であり、
+  所属エッジも再生時に検査する。CLI ではその数を表示し、JSON では
+  既存の再生済みページと検証済み manifest を使う。投影から件数を推測しない。
+- 隔離用 scene_mcp_fixture --code-snapshot HEAD REVISION -- scenes -p demo は
+  合成ルートを作業ディレクトリにする。既存 revision.inc の3組だけを許し、
+  ui/page.ts の実バイトと固定原文、取引ごとの独立した CodeEvidence、
+  正規ログ全体、所有台帳と全投影を照合する。inotify で対象ディレクトリを
+  監視し、閉じる時点までの変更で失効させる。不一致は終了2、標準出力なし。
+- この合成経路では注釈や追加ソースも拒否する。一般の登録簿・権限取得、
+  未知ソースからの証拠生成、複数エントリや間接到達、実環境の同期は未済。
+  読み取り専用で、analyze／verify の認可と前像は不変。3cd の台帳件数を維持。

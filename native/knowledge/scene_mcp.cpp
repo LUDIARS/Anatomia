@@ -459,11 +459,7 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
     if (!checked) return 2;
     const auto* scene=std::get_if<CurrentScene>(&checked->inspection);
     if (!scene || scene->generation.project!="demo") return 2;
-    // replay::page verifies kind, source range, empty domain list and equal
-    // direct/reached entries. This CLI slice supports only route-only pages.
-    for (const auto& page:scene->canonical_scenes)
-        if (!page.starts_with(R"({"activeDomainIds":[],"aliases":[],"containedSceneIds":[],"elements":[],"entryCodeSymbolIds":[],)"))
-            return 2;
+    if (scene->direct_counts.size()!=scene->scene_ids.size()) return 2;
     string result;
     if (json) {
         const auto compact=scene_json(*checked);
@@ -474,8 +470,11 @@ int scenes_cli(SceneSource& source,std::span<const std::string_view> args,std::o
         const auto& g=scene->generation;
         result="シーン: "+std::to_string(scene->scene_ids.size())+" canonical scenes — head "+g.head+
                "\nsource "+g.source_revision+" / schema "+std::to_string(g.projection);
-        for (const auto& id:scene->scene_ids)
-            result+="\n  [page] "+id+"  direct 0 / reached 0  domains: -  source: ui/page.ts:1";
+        for (std::size_t i=0;i<scene->scene_ids.size();++i) {
+            const auto count=std::to_string(scene->direct_counts[i]);
+            result+="\n  [page] "+scene->scene_ids[i]+"  direct "+count+" / reached "+count+
+                    "  domains: -  source: ui/page.ts:1";
+        }
     }
     out<<result<<'\n';
     return 0;
