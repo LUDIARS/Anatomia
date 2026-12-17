@@ -1,4 +1,7 @@
 #include "../scene_replay.hpp"
+#ifdef TEST_TS_REVISIONS
+#include "../../dag/typescript.hpp"
+#endif
 #include <cstdlib>
 #include <iostream>
 
@@ -7,6 +10,7 @@ using namespace anatomia::knowledge;
 #include "scenes.inc"
 #include "replay.inc"
 #include "chain.inc"
+#include "revision.inc"
 
 void check(bool ok, int line) {
     if (!ok) {
@@ -16,9 +20,10 @@ void check(bool ok, int line) {
 }
 #define CHECK(expr) check(bool(expr), __LINE__)
 
-void compare(const std::string& log, const Reference& golden, const Snapshot& snapshot) {
+void compare(const std::string& log, const Reference& golden, const Snapshot& snapshot,
+             std::span<const CodeEvidence> evidence = {}) {
     for (int pass = 0; pass < 2; ++pass) {
-        const auto ref = replay_scene_log(log, golden.generation);
+        const auto ref = replay_scene_log(log, golden.generation,evidence);
         CHECK(ref && ref->replay_verified && ref->generation == golden.generation);
         CHECK(ref->scene_ids == golden.scene_ids && ref->entries.size() == golden.entries.size());
         for (std::size_t i = 0; i < golden.entries.size(); ++i) {
@@ -28,6 +33,60 @@ void compare(const std::string& log, const Reference& golden, const Snapshot& sn
         }
         CHECK(check_scene_snapshot(*ref, golden.generation, snapshot));
     }
+}
+
+CodeEvidence analyzed(const std::string& source, const CodeEvidence& golden) {
+#ifdef TEST_TS_REVISIONS
+    const auto file = anatomia::dag::typescript_definitions(source,"ui/page.ts");
+    CHECK(file && file->size() == 1);
+    const auto& f = file->front().anchor;
+    CHECK(f.normalized.name == golden.name && f.anchors.id == golden.anchor);
+    return {golden.source_revision,f.normalized.name,f.anchors.id};
+#else
+    (void)source;
+    return golden;
+#endif
+}
+
+void revisions() {
+    std::vector<CodeEvidence> evidence{analyzed(base_source,base_code)};
+    compare(base_line,base_ref,base_snapshot,evidence);
+    evidence.push_back(analyzed(literal_source,literal_code));
+    const auto interim = base_line + literal_line;
+    compare(interim,literal_ref,literal_snapshot,evidence);
+    const auto log = interim + edit_line;
+    const auto& g = edit_ref.generation;
+    CHECK(!replay_scene_log(log,g,evidence));
+    evidence.push_back(analyzed(edit_source,edit_code));
+    compare(log,edit_ref,edit_snapshot,evidence);
+    CHECK(base_code.anchor == literal_code.anchor && literal_code.anchor != edit_code.anchor);
+    CHECK(base_code.source_revision != literal_code.source_revision &&
+          literal_code.source_revision != edit_code.source_revision);
+    // Exact same two membership edges across all three revisions.
+    CHECK(base_ref.entries.front().path == "scene-edges.jsonl");
+    CHECK(base_ref.entries.front().content_hash == literal_ref.entries.front().content_hash);
+    CHECK(base_ref.entries.front().content_hash == edit_ref.entries.front().content_hash);
+    const auto current = replay_scene_log(log,g,evidence);
+    CHECK(current && !check_scene_snapshot(*current,g,base_snapshot));
+    CHECK(!check_scene_snapshot(*current,g,literal_snapshot));
+    CHECK(!check_scene_snapshot(base_ref,g,base_snapshot));
+    auto mixed = g;
+    mixed.source_revision = literal_code.source_revision;
+    CHECK(!replay_scene_log(log,mixed,evidence));
+    CHECK(!replay_scene_log(log,g));
+    CHECK(!replay_scene_log(interim,literal_ref.generation,evidence));
+    CHECK(!replay_scene_log(base_line+edit_line,g,evidence));
+    auto wrong = evidence;
+    wrong.back().anchor = base_code.anchor;
+    CHECK(!replay_scene_log(log,g,wrong));
+    wrong = evidence;
+    wrong.front().source_revision = g.source_revision;
+    CHECK(!replay_scene_log(log,g,wrong));
+    wrong = evidence;
+    wrong[1].name = "other";
+    CHECK(!replay_scene_log(log,g,wrong));
+    std::cout << "3 source revisions x2 matched; stable membership; anchors "
+              << base_code.anchor << " -> " << literal_code.anchor << " -> " << edit_code.anchor << '\n';
 }
 
 void chain() {
@@ -79,6 +138,7 @@ void chain() {
 }
 
 int main() {
+    revisions();
     chain();
     compare(full_log,full_ref,full);
     compare(later_log,later_ref,later);

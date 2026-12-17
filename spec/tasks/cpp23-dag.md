@@ -788,3 +788,21 @@ chain.inc に固定。各時点を 2 回再生し、ID、全ファイルのハ�
 同一 ID の再利用を検査する。C++ は第 1 行完了から最終 LF 直前までの接頭辞 6321 通り、
 途中のハッシュ改変、空行、異世代、未対応イベント混入も拒否する。3ak の別シナリオ
 tx:middle と tx:end は scene 同期の取引 ID 規則外なので引き続き拒否する。
+
+## 3am source revision をまたぐ scene 再生
+
+3al の隔離ビルドで knowledge.scene_replay を実行する。TypeScript 有効時は実文法で
+3 版のソースから名前と Anchor を算出する。無効時は固定した独立の証拠で再生のみ行う。
+
+```sh
+node native/knowledge/__tests__/revision-fixture.mjs --print > "$root/revision.actual"
+cmp native/knowledge/__tests__/revision.inc "$root/revision.actual"
+ctest --test-dir "$root/with-node" -V -R '^knowledge\.scene_'
+```
+
+一時ディレクトリ内で rootPath を . に固定する。旧 Node の指紋にパス表記が含まれるため。
+ui/page.ts の view の戻り値を 1、2、2+1 と変更し、旧 Node の analyze、scene 同期、読取を
+通す。コードは実行しない。各版で正規ログ、全投影とハッシュを照合し、旧投影の失効、
+同じ Anchor での版更新、構造変更での Anchor 更新、同一の所属辺を検査する。
+独立した合成ログで旧 Node の domain-owns-code が初回だけの登録で保持されることも調べる。
+旧版投影、履歴の欠落、証拠の過不足、名前・Anchor・revision の不一致を C++ が拒否する。

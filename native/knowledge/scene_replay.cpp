@@ -37,17 +37,37 @@ struct Cursor {
 };
 
 struct Page {
-    string id, label, scene, transition;
+    string id, label, scene, transition, entry;
 };
 
-Page page(Cursor& c, const Generation& g) {
+// Mirror the graph node used by deriveCanonicalSceneGraph. For this
+// subset its signature and shape are the unqualified function name.
+string code_node(Cursor& c, const CodeEvidence& code, const string& revision) {
+    const auto& name = code.name;
+    require(code.source_revision == revision && !name.empty() && name.size() <= 32 &&
+            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == string::npos &&
+            code.anchor.size() == 16 &&
+            code.anchor.find_first_not_of("0123456789abcdef") == string::npos);
+    const auto id = "code:demo/typescript-" + hex("typescript").substr(0,12) + "/" +
+                    name + "-ui-page.ts-" + hex(name + "\nui/page.ts").substr(0,12);
+    c.take(R"({"data":{"derivedOwner":"scene-definition:demo","language":"typescript","qualifiedName":")" +
+           name + R"(","signature":")" + name + R"(","signatureShape":")" + name +
+           R"("},"id":")" + id + R"(","kind":"code-symbol","revision":{"contentFingerprint":"anchor:)" +
+           code.anchor + R"(","sourcePath":"ui/page.ts","sourceRange":{"endLine":0,"startLine":0},"sourceRevision":")" +
+           revision + R"("}},)");
+    return id;
+}
+
+Page page(Cursor& c, const string& revision, const string& entry) {
     c.take(R"({"aliases":[],"data":)");
     const string prefix = R"({"activeDomainIds":[],"aliases":[],"containedSceneIds":[],)";
     c.take(prefix);
     c.take(R"("derivedOwner":"scene-definition:demo",)");
     const auto start = c.rest;
-    c.take(R"("elements":[],"entryCodeSymbolIds":[],"id":")");
+    const string item = entry.empty() ? "" : "\"" + entry + "\"";
+    c.take(R"("elements":[],"entryCodeSymbolIds":[)" + item + R"(],"id":")");
     Page p;
+    p.entry = entry;
     p.id = c.before("\"");
     c.take(R"(","identityBasis":"route-id","kind":"page","label":")");
     p.label = c.before("\"");
@@ -56,9 +76,9 @@ Page page(Cursor& c, const Generation& g) {
     const auto id = "scene:demo/route-id-" + p.label.substr(1) + "-" + hex("route-id:" + p.label).substr(0,12);
     require(p.id == id, ReplayError::inconsistent_graph);
     c.take(R"(","nativeIdentity":")" + p.label +
-           R"(","origin":"route","reachedCodeSymbolIds":[],"referenceKeys":[")" + p.label +
+           R"(","origin":"route","reachedCodeSymbolIds":[)" + item + R"(],"referenceKeys":[")" + p.label +
            R"("],"relatedSpecClauseIds":[],"sourceAnchor":{"detector":"test","endLine":1,"path":"ui/page.ts","reason":"route","startLine":1},"sourceRevision":")" +
-           g.source_revision + R"(","tombstone":false,"transitionSceneIds":[)");
+           revision + R"(","tombstone":false,"transitionSceneIds":[)");
     if (c.rest.starts_with('"')) {
         c.take("\"");
         p.transition = c.before("\"");
@@ -69,8 +89,18 @@ Page page(Cursor& c, const Generation& g) {
     // The writer fingerprints data before adding derivedOwner.
     p.scene = prefix + string(start.substr(0, start.size() - c.rest.size()));
     c.take(R"(,"id":")" + id + R"(","kind":"scene","revision":{"contentFingerprint":")" +
-           hash(p.scene) + R"(","sourcePath":"ui/page.ts","sourceRevision":")" + g.source_revision + R"("}})");
+           hash(p.scene) + R"(","sourcePath":"ui/page.ts","sourceRevision":")" + revision + R"("}})");
     return p;
+}
+
+string membership(const Page& p, const string& separator) {
+    auto link = [&](const string& kind, const string& evidence) {
+        return R"({"evidence":{"derivedOwner":"scene-definition:demo")" + evidence +
+               R"(},"from":")" + p.id + R"(","id":")" + kind + ":" + p.id + "->" + p.entry +
+               R"(","kind":")" + kind + R"(","to":")" + p.entry + R"("})";
+    };
+    return link("scene-activates-code",R"(,"reachability":"direct","sourceAnchor":"ui/page.ts:0")") +
+           separator + link("scene-has-entry","");
 }
 
 string edge(const std::vector<Page>& pages) {
@@ -91,7 +121,7 @@ string markdown(const Page& p, const Generation& g) {
            "  source-revision: \"" + g.source_revision + "\"\n  source-fingerprint: \"" +
            g.definition_fingerprint + "\"\n  generator-schema: 1\n---\n\n# " + p.label +
            "\n\nDefinition origin: route; identity: route-id.\nSource: ui/page.ts:1 (route)\n\n"
-           "## Entry CodeSymbols\n\n- (none)\n\n## Reached CodeSymbols (non-entry)\n\n- (none)\n\n"
+           "## Entry CodeSymbols\n\n- " + (p.entry.empty() ? "(none)" : p.entry) + "\n\n## Reached CodeSymbols (non-entry)\n\n- (none)\n\n"
            "## Elements\n\n- (none)\n\n## Transitions\n\n- " +
            (p.transition.empty() ? "(none)" : p.transition) +
            "\n\n## Active Domains\n\n- (none)\n\n## Related SpecClauses\n\n- (none)\n\n"
@@ -125,12 +155,19 @@ void digest(string_view value) {
 }
 
 struct Replacement {
-    string head, fingerprint, relation;
+    string head, fingerprint, relation, revision;
     std::vector<Page> pages;
 };
 
-Replacement transaction(string_view bytes, const Generation& g, const string& previous,
+Replacement transaction(string_view bytes, const CodeEvidence* code, const string& previous,
                         std::set<string>& seen) {
+    // Read ahead to validate every node against this line, then consume
+    // the same field in canonical order when checking the entire envelope.
+    constexpr string_view key = R"("sourceRevisions":{"code":")";
+    const auto pos = bytes.rfind(key);
+    require(pos != string_view::npos);
+    const string revision(bytes.substr(pos+key.size(),71));
+    digest(revision);
     Cursor c{bytes};
     c.take(R"({"analysisSnapshotId":"scene:)");
     const string fingerprint(c.before("\""));
@@ -139,18 +176,24 @@ Replacement transaction(string_view bytes, const Generation& g, const string& pr
     const auto edges = c.before(R"(],"nodes":[)");
     c.take(R"(],"nodes":[)");
     std::vector<Page> pages;
-    if (!c.rest.starts_with(']')) {
-        pages.push_back(page(c,g));
+    if (code) {
+        const auto entry = code_node(c,*code,revision);
+        pages.push_back(page(c,revision,entry));
+    } else if (!c.rest.starts_with(']')) {
+        pages.push_back(page(c,revision,{}));
         if (c.rest.starts_with(',')) {
             c.take(",");
-            pages.push_back(page(c,g));
+            pages.push_back(page(c,revision,{}));
         }
     }
-    const auto relation = edge(pages);
-    require(edges == relation, ReplayError::inconsistent_graph);
+    auto relation = edge(pages);
+    if (code) {
+        require(edges == membership(pages.front(),","), ReplayError::inconsistent_graph);
+        relation = membership(pages.front(),"\n");
+    } else require(edges == relation, ReplayError::inconsistent_graph);
     c.take(R"(],"op":"replace-derived-set","owner":"scene-definition:demo"}],"origin":"code-sync","previousHead":)" + previous + ","
            R"("provenance":{"approval":{"kind":"automatic","reviewRef":null},"generatorSchema":1,"proposalIds":[]},)"
-           R"("schemaVersion":1,"sourceRevisions":{"code":")" + g.source_revision + R"(","spec":null,"trace":null})");
+           R"("schemaVersion":1,"sourceRevisions":{"code":")" + revision + R"(","spec":null,"trace":null})");
     const string payload_start(bytes.substr(0, bytes.size()-c.rest.size()));
     c.take(R"(,"transactionHash":")");
     const string head(c.before("\""));
@@ -163,11 +206,12 @@ Replacement transaction(string_view bytes, const Generation& g, const string& pr
     const auto tx = hex(R"({"fingerprint":")" + fingerprint + R"(","head":)" + previous + "}").substr(0,24);
     require(id == tx);
     require(hash(payload_start + suffix) == head, ReplayError::invalid_digest);
-    return {head, fingerprint, relation, std::move(pages)};
+    return {head, fingerprint, relation, revision, std::move(pages)};
 }
 }
 
-std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g) try {
+std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const Generation& g,
+                                                       std::span<const CodeEvidence> evidence) try {
     require(g.project == "demo" && g.schema == 1 && g.generator == 1 && g.projection == 1);
     digest(g.head);
     digest(g.source_revision);
@@ -181,10 +225,13 @@ std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const 
         require(n != string_view::npos && n != 0 && seen.size() < transaction_limit);
         const string previous = seen.empty() ? "null" : "\"" + current.head + "\"";
         // One owner and a full replacement per transaction. No old edges survive.
-        current = transaction(bytes.substr(0,n),g,previous,seen);
+        require(evidence.empty() || seen.size() < evidence.size());
+        const auto* code = evidence.empty() ? nullptr : &evidence[seen.size()];
+        current = transaction(bytes.substr(0,n),code,previous,seen);
         bytes.remove_prefix(n+1);
     }
-    require(current.head == g.head && current.fingerprint == g.definition_fingerprint,
+    require(evidence.empty() || seen.size() == evidence.size());
+    require(current.revision == g.source_revision && current.head == g.head && current.fingerprint == g.definition_fingerprint,
             ReplayError::invalid_digest);
     return project(g,current.pages,current.relation);
 } catch (ReplayError error) {

@@ -1201,3 +1201,28 @@ MCP への結合前に、同期側で現在の head、現行ソースと定義�
 同じログの再生と投影の一括取得後に世代を再確認し、check_scene_snapshot に渡す。
 競合時には一式を破棄して再取得する。検証に通ったバイト列だけを応答とキャッシュに渡す。
 この取得同期、実 MCP 経路、キャッシュ再利用と旧版復旧は今回の実装外。切替不可。
+
+## 3am source revision をまたぐ scene 再生
+
+3al の各行の sourceRevisions.code をその取引内のノードと照合する。最後の行では
+外から固定した head、定義指紋、source revision の全ての一致を要求する。
+過去行の revision も正規形・取引ハッシュの検証対象。新しい永続形式は設けない。
+
+既存の scene 全置換に加え、同じ操作で直接の entry を 1 個持つ 1 ページを扱う。
+合成範囲は demo、ui/page.ts、0 行目に収まる TypeScript 関数、英小文字 1〜32 字の名前、
+署名・署名形が名前に等しい graph node、scene-activates-code と scene-has-entry 各 1 本。
+既存 node の sourceAnchor は 0、合成 route 定義の startLine は 1 のまま。
+code-symbol の ID は identity.ts に従い language と署名形・相対パスから組み立てる。
+scene/derive.ts が graph.allNodes() の結果を describeCodeSymbol に渡す経路を使う。
+構文解析直後の functions にある詳細な signatureShape と混同すると別 ID になる。
+
+CodeEvidence は各版の独立した解析から渡す一時情報。コードを含む場合、全行に対応する
+revision、名前、Anchor が順序どおり必要。コードなしの従来形との混在、証拠の過不足、
+所属辺の不整合、古い Anchor、一般イベントは拒否。後続版で本文の構造が変われば
+contentFingerprint が更新されても CodeSymbol と両辺は安定する。リテラル値だけの変更は
+Anchor が同じでも source revision が変わり、旧版投影を最新として返せない。
+
+最新 head の独立した選択、履歴ごとの信頼できる解析結果の供給、同時更新時の再取得は
+未実装。MCP 接続前には最新世代と同じソースから得た証拠でログを再生し、取得後の
+世代再確認と 3aj の判定を通した投影だけを返す。domain-owns-code の手動承認ログは
+旧 Node の独立した対照試験に限る。一般イベント、キャッシュ、復旧、切替は未完。
