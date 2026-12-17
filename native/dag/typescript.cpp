@@ -77,40 +77,62 @@ struct Definitions {
 
 class Function {
     std::string_view source;
-    std::map<std::string, std::string> bindings;
-    unsigned params = 0, locals = 0;
+    std::map<std::string, std::string> params, locals;
+    TSNode single{}, parameter_list{}, body_node{};
 
-    TSNode single{};
-    TSNode body_node{};
+    void bind_local(TSNode decl) {
+        auto id = field(decl, "name");
+        if (kind(id) != "identifier") throw SourceError::unsupported;
+        locals.try_emplace(text(id, source), "$v" + std::to_string(locals.size()));
+    }
 
-    // Bind before emitting, as in normalize.ts. Ambiguous rebinding and
-    // destructuring are outside this flat function-body contract.
+    // Node builds one flat local map per extracted body, including nested
+    // declarations. It registers lexical siblings before their initializers.
     void collect(TSNode n, unsigned depth) {
         if (depth > 128) throw SourceError::depth;
-        if (skipped(n)) return;
         const auto type = kind(n);
-        if (type == "required_parameter" || type == "variable_declarator") {
-            const bool param = type == "required_parameter";
-            auto id = field(n, param ? "pattern" : "name");
-            if (kind(id) != "identifier" || (param && !ts_node_is_null(field(n, "value"))))
+        if (type == "formal_parameters" && ts_node_is_null(parameter_list)) parameter_list = n;
+        if (type == "lexical_declaration") {
+            children(n, [&](TSNode child) {
+                if (kind(child) == "variable_declarator") bind_local(child);
+            });
+        } else if (type == "variable_declarator") bind_local(n);
+        children(n, [&](TSNode child) { collect(child, depth + 1); });
+    }
+
+    void bind_parameters(TSNode fn) {
+        // With a bare arrow, normalize.ts searches descendant formal lists
+        // before falling back to the single identifier, even inside its body.
+        if (!ts_node_is_null(parameter_list)) {
+            children(parameter_list, [&](TSNode param) {
+                if (kind(param) != "required_parameter" || !ts_node_is_null(field(param, "value")))
+                    throw SourceError::unsupported;
+                auto id = field(param, "pattern");
+                if (kind(id) != "identifier" ||
+                    !params.emplace(text(id, source), "$p" + std::to_string(params.size())).second)
+                    throw SourceError::unsupported;
+            });
+        } else {
+            single = field(fn, "parameter");
+            if (kind(fn) != "arrow_function" || kind(single) != "identifier")
                 throw SourceError::unsupported;
-            auto label = param ? "$p" + std::to_string(params++) : "$v" + std::to_string(locals++);
-            if (!bindings.emplace(text(id, source), label).second) throw SourceError::unsupported;
+            params.emplace(text(single, source), "$p0");
         }
-        const auto count = ts_node_named_child_count(n);
-        for (uint32_t i = 0; i < count; ++i) collect(ts_node_named_child(n, i), depth + 1);
     }
 
     std::string render(TSNode n, bool signature) const {
         static const std::set<std::string_view> header{
             "function_declaration", "identifier", "formal_parameters", "required_parameter",
-            "type_annotation", "predefined_type", "method_definition", "arrow_function",
+            "type_annotation", "predefined_type", "method_definition", "arrow_function", "function_expression",
             "property_identifier", "private_property_identifier", "accessibility_modifier"};
         static const std::set<std::string_view> body{
             "statement_block", "return_statement", "lexical_declaration", "variable_declarator",
             "identifier", "binary_expression", "parenthesized_expression", "unary_expression",
             "true", "false", "null", "number", "this", "member_expression",
-            "property_identifier", "expression_statement", "assignment_expression"};
+            "property_identifier", "expression_statement", "assignment_expression",
+            "function_declaration", "arrow_function", "function_expression", "formal_parameters",
+            "required_parameter", "type_annotation", "predefined_type", "variable_declaration",
+            "call_expression", "arguments", "array"};
         const auto type = kind(n);
         if (!(signature ? header : body).contains(type)) throw SourceError::unsupported;
         if (type == "accessibility_modifier" && kind(ts_node_parent(n)) != "method_definition")
@@ -119,10 +141,11 @@ class Function {
             if (signature && ts_node_eq(n, single)) return "(param-name $p0)";
             auto name = text(n, source);
             if (signature && kind(ts_node_parent(n)) == "required_parameter")
-                return "(param-name " + bindings.at(name) + ")";
+                return "(param-name " + params.at(name) + ")";
             if (!signature) {
-                const auto it = bindings.find(name);
-                return "(id " + (it == bindings.end() ? name : it->second) + ")";
+                if (auto it = locals.find(name); it != locals.end()) name = it->second;
+                else if (auto p = params.find(name); p != params.end()) name = p->second;
+                return "(id " + name + ")";
             }
         }
         if (!signature && (type == "true" || type == "false" || type == "null" || type == "this"))
@@ -153,19 +176,16 @@ public:
                 const std::string& scope, std::string name) {
         body_node = field(fn, "body");
         if (ts_node_is_null(body_node)) throw SourceError::unsupported;
-        single = field(fn, "parameter");
-        if (!ts_node_is_null(single)) {
-            if (kind(fn) != "arrow_function" || kind(single) != "identifier")
-                throw SourceError::unsupported;
-            bindings.emplace(text(single, source), "$p0");
-        }
+        parameter_list = field(fn, "parameters");
         collect(fn, 1);
+        bind_parameters(fn);
         auto signature = "(sig (scope " + scope + ") " + render(fn, true) + ")";
         auto body = render(body_node, false);
         // extract.ts only takes block bodies. Validate expression bodies too:
         // silently skipping an expression containing a nested function loses IDs.
         if (kind(body_node) != "statement_block") {
             if (kind(fn) != "arrow_function") throw SourceError::unsupported;
+            visit(out, body_node, path, scope);
             return;
         }
         auto ids = make_anchors(body, signature, path);
@@ -174,6 +194,35 @@ public:
                                       scope.empty() ? name : scope + "::" + name};
         out.add({std::move(normalized), std::move(*ids), ts_node_start_point(fn).row},
                 fn, body_node, source);
+        // emit parent first. Only declaration and method ancestors extend scope.
+        const auto nested_scope = kind(fn) == "function_declaration" || kind(fn) == "method_definition"
+            ? out.items.back().anchor.normalized.qualified_name : scope;
+        visit(out, body_node, path, nested_scope);
+    }
+
+    void callbacks(Definitions& out, TSNode statement, std::string_view path) {
+        if (ts_node_named_child_count(statement) != 1 ||
+            kind(ts_node_named_child(statement, 0)) != "call_expression") throw SourceError::unsupported;
+        collect(statement, 1);
+        render(statement, false); // reject unsupported surrounding syntax too
+        visit(out, statement, path, {});
+    }
+
+private:
+    void visit(Definitions& out, TSNode node, std::string_view path, const std::string& scope) {
+        auto type = kind(node);
+        if (type == "function_declaration" || type == "function_expression" || type == "arrow_function") {
+            auto name = field(node, "name");
+            auto parent = ts_node_parent(node);
+            if (ts_node_is_null(name) && kind(parent) == "variable_declarator")
+                name = field(parent, "name");
+            if (!ts_node_is_null(name) && kind(name) != "identifier") throw SourceError::unsupported;
+            if (ts_node_is_null(name) && type == "function_declaration") throw SourceError::unsupported;
+            Function(source).append(out, node, path, scope,
+                                    ts_node_is_null(name) ? "<anonymous>" : text(name, source));
+            return;
+        }
+        children(node, [&](TSNode child) { visit(out, child, path, scope); });
     }
 };
 
@@ -218,15 +267,23 @@ void declaration(Definitions& out, TSNode node, std::string_view source, std::st
         });
         const auto scope = text(name, source);
         children(body, [&](TSNode member) { class_member(out, member, source, path, scope); });
+    } else if (kind(node) == "expression_statement") {
+        Function(source).callbacks(out, node, path);
     } else if (kind(node) == "lexical_declaration" || kind(node) == "variable_declaration") {
         children(node, [&](TSNode binding) {
             auto name = field(binding, "name");
             auto value = field(binding, "value");
             if (kind(binding) != "variable_declarator" || kind(name) != "identifier" ||
-                kind(value) != "arrow_function") throw SourceError::unsupported;
+                (kind(value) != "arrow_function" && kind(value) != "function_expression"))
+                throw SourceError::unsupported;
             children(binding, [&](TSNode child) {
                 if (!ts_node_eq(child, name) && !ts_node_eq(child, value)) throw SourceError::unsupported;
             });
+            const auto explicit_name = field(value, "name");
+            if (!ts_node_is_null(explicit_name)) {
+                if (kind(explicit_name) != "identifier") throw SourceError::unsupported;
+                name = explicit_name;
+            }
             Function(source).append(out, value, path, {}, text(name, source));
         });
     } else {

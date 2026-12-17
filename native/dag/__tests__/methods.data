@@ -13,11 +13,11 @@ reject|type.ts|class C<T> {same(x:T){return x;}}
 reject|pattern.ts|const a=({x})=>{return x;};
 reject|default.ts|const a=(x=2)=>{return x;};
 reject|optional.ts|class C { same(x?:number){return x;} }
-reject|nested.ts|const a=x=>(y=>{return y;});
-reject|callback.ts|[1].map(x=>{return x;});
+moved|nested.ts|const a=x=>(y=>{return y;});
+moved|callback.ts|[1].map(x=>{return x;});
 reject|object.ts|const a={same(){return 1;}};
-reject|method.ts|class C {same(){} broken(){return call();}}
-reject|expression.ts|const a=function(){return true;};
+moved|method.ts|class C {same(){} broken(){return call();}}
+moved|expression.ts|const a=function(){return true;};
 reject|generator.ts|class C {*gen(){}}
 reject|signature.ts|class C { same(x:number):number; same(x:number){return x;} }
 reject|syntax.ts|class Broken {good(){} bad(}

@@ -1,0 +1,28 @@
+ok|a.ts|export function outer(x:number){function same(y:number){let z=x+y;return z;} return same(x);}
+ok|b.ts|class A {run(x:number){return items.map(y=>{return x+y;});}} class B {run(x:number){return items.map(y=>{return x+y;});}}
+ok|c.ts|const fn = x=>{const a=(y:number)=>{function same(){return y;}return y;};return a(x);};
+ok|d.ts|function outer(x:number){return use(function handler(y:number){function same(){return x;}return y;});}
+ok|e.ts|class 名前 { /* 😃 */ run(){function same(){function same(){return 1;}return same();}return same();} }
+ok|f.ts|dispatch(x=>{return x;}, /* 😃 */ y=>{return y;}, z=>z+1);
+ok|g.ts|function run(x:number){const a=1;function same(x:number){const a=2;return x+a;}return a;}
+ok|h.ts|export const alias=function handler(t:boolean){return !t;}; const other=function(t:boolean){return !t;};
+ok|i.ts|function wrap(){const f=()=>{let a=1;return a;}, g=()=>{let b=2;return b;};return g();}
+ok|j.ts|// 前置き\r\nclass A { run(){\r\n  return use((x:number)=>{function same(){return x;}return same();});\r\n} }
+ok|k.ts|function host(){function same(x:number){return x;}function same(y:number){return y;}return 0;}
+ok|l.ts|function host(){function same(y:number){return y;}function same(x:number){return x;}return 0;}
+ok|m.ts|function wrap(){return [1,2].map(x=>x+1);}
+ok|n.ts|const outer=(x:number)=>{return use(t=>{return use(u=>{return t+u;});});};
+reject|extends.ts|class A extends Base {run(x:number){return items.map(y=>{return x+y;});}}
+reject|generic.ts|class C<T> extends Base<T> { same<U>(a:U):U {return a;} }
+reject|generic-call.ts|function valid(){} function outer(){return use<number>(x=>{return x;});}
+reject|generic-fn.ts|function host(){function inner<T>(x:T){return x;}return 0;}
+reject|destructure.ts|function outer(){return use(({x})=>{return x;});}
+reject|default.ts|function outer(){function inner(x=1){return x;}return inner();}
+reject|optional.ts|function outer(){return use((x?:number)=>{return x;});}
+reject|rest.ts|function host(){return use((...args)=>{return 0;});}
+reject|local-class.ts|function host(){class C {same(){return true;}}return 0;}
+reject|callback-object.ts|dispatch({same(){return true;}});
+reject|statements.ts|function ok(){} function outer(){if(true){function same(){}}}
+reject|syntax.ts|function host(){function ok(){} return use(x=>{return x;);}
+reject|object.ts|const f=x=>({method(){return x;}});
+reject|generator.ts|function host(){function* inner(){}}

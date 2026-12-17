@@ -12,11 +12,24 @@ import {normalize} from '../../../dist/dag/normalize.js';
 import {assignAnchorId} from '../../../dist/dag/hash.js';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+const nested = process.argv.includes('--nested');
+const suite = nested ? 'nested' : 'methods';
+const rows = read(suite + '.data').trimEnd().split('\n');
+const moved = new Map();
+if (nested) {
+  const old = JSON.parse(read('methods.golden').split('[legacy]\n')[1]);
+  for (const row of read('methods.data').trimEnd().split('\n')) {
+    if (!row.startsWith('moved|')) continue;
+    const path = row.split('|')[1];
+    moved.set(path, old.rejected.find(entry => entry[0] === path)[2]);
+    rows.push(row.replace('moved|','ok|'));
+  }
+}
 const cli = fileURLToPath(new URL('../../../bin/anatomia.mjs', import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'anatomia-methods-'));
 try {
   const shapes = [], rejected = [], rawSignatures = [];
-  for (const row of read('methods.data').trimEnd().split('\n')) {
+  for (const row of rows) {
     const [policy, path, raw] = row.split('|');
     const code = raw.replaceAll('\\r','\r').replaceAll('\\n','\n');
     const tree = await parse(code, 'typescript');
@@ -34,23 +47,41 @@ try {
       });
       if (policy === 'ok') {
         assert.equal(tree.rootNode.hasError, false);
+        if (moved.has(path)) assert.deepEqual(ids, moved.get(path));
         writeFileSync(join(root, path), code);
       } else rejected.push([path, tree.rootNode.hasError, ids]);
     } finally { tree.delete(); }
   }
   const {files} = await analyze(root, {quiet:true, scope:{domains:false}});
   files.sort((a,b) => Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)));
-  assert.equal(files.length, 8);
-  const [a,b,c,d,e,f,g,h] = files.map(file => file.functions);
-  assert.equal(new Set(a.map(fn => fn.id)).size, 3);
-  assert.notEqual(b[1].id,b[2].id);
-  assert.equal(c[0].id,c[1].id);
-  assert.deepEqual(d.map(fn => fn.name), ['<anonymous>', '<anonymous>']);
-  assert.equal(d[0].id,d[1].id);
-  assert.equal(e.length,0);
-  assert.equal(f[0].sourceRange.start.line,1);
-  assert.equal(g[0].id,g[1].id);
-  assert.deepEqual(g.map(fn => fn.structuralHash).reverse(),h.map(fn => fn.structuralHash));
+  if (nested) {
+    assert.equal(files.length, 18);
+    const byPath = path => files.find(file => relative(root,file.path) === path).functions;
+    const names = path => byPath(path).map(f => f.name);
+    assert.deepEqual(names('a.ts'), ['outer','same']);
+    assert.deepEqual(names('d.ts'), ['outer','handler','same']);
+    assert.deepEqual(names('f.ts'), ['<anonymous>','<anonymous>']);
+    assert.deepEqual(names('m.ts'), ['wrap']);
+    assert.deepEqual(names('nested.ts'), ['<anonymous>']);
+    assert.notEqual(byPath('b.ts')[1].id, byPath('b.ts')[3].id);
+    assert.equal(byPath('f.ts')[0].id, byPath('f.ts')[1].id);
+    assert.equal(byPath('k.ts')[1].id, byPath('k.ts')[2].id);
+    assert.notEqual(byPath('k.ts')[0].structuralHash, byPath('l.ts')[0].structuralHash);
+    assert.equal(byPath('k.ts')[1].structuralHash, byPath('l.ts')[1].structuralHash);
+    rawSignatures.sort((a,b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
+  } else {
+    assert.equal(files.length, 8);
+    const [a,b,c,d,e,f,g,h] = files.map(file => file.functions);
+    assert.equal(new Set(a.map(fn => fn.id)).size, 3);
+    assert.notEqual(b[1].id,b[2].id);
+    assert.equal(c[0].id,c[1].id);
+    assert.deepEqual(d.map(fn => fn.name), ['<anonymous>', '<anonymous>']);
+    assert.equal(d[0].id,d[1].id);
+    assert.equal(e.length,0);
+    assert.equal(f[0].sourceRange.start.line,1);
+    assert.equal(g[0].id,g[1].id);
+    assert.deepEqual(g.map(fn => fn.structuralHash).reverse(),h.map(fn => fn.structuralHash));
+  }
   let report = '';
   for (const file of files) {
     report += 'file ' + JSON.stringify(relative(root,file.path)) + ' ' + file.hash + '\n';
@@ -59,7 +90,9 @@ try {
   }
   report += 'repo ' + buildRepoNode(files).hash + '\n';
   const finds = {};
-  for (const name of ['same','value','alpha','<anonymous>','ignored']) {
+  const queries = nested ? ['same','handler','<anonymous>','outer'] :
+    ['same','value','alpha','<anonymous>','ignored'];
+  for (const name of queries) {
     const hits = JSON.parse(execFileSync(process.execPath,
       [cli,'find',name,'--repo',root,'--json'],{cwd:root,encoding:'utf8'})).hits;
     finds[name] = hits.map(hit => [relative(root,hit.filePath),hit.startLine,hit.name,hit.signature,hit.anchor]);
@@ -71,6 +104,6 @@ try {
   const golden = '[report]\n' + report + '[shapes]\n' + shapes.join('\n') +
     '\n[legacy]\n' + JSON.stringify({finds,rejected}, null, 2) + '\n';
   console.error('shapes',shapes.length,'unsupported',rejected.length);
-  if (process.argv[2] === '--print') process.stdout.write(golden);
-  else assert.equal(golden, read('methods.golden'));
+  if (process.argv.includes('--print')) process.stdout.write(golden);
+  else assert.equal(golden, read(suite + '.golden'));
 } finally { rmSync(root,{recursive:true,force:true}); }

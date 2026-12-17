@@ -12,7 +12,7 @@ struct TypeScriptDefinition {
 [[nodiscard]] std::expected<std::vector<TypeScriptDefinition>, SourceError>
 typescript_definitions(std::string_view source, std::string_view location);
 
-// One TypeScript source. Named functions, class methods and simple arrows.
+// One TypeScript source. Functions, methods, nested definitions and callbacks.
 // Never return a partial translation unit.
 [[nodiscard]] std::expected<TranslationUnit, SourceError>
 typescript_unit(std::string_view source, std::string_view location);
