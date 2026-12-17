@@ -1180,3 +1180,29 @@ done
 一致 4 件・不一致 4 件、起動拒否 11 件、別リンクでの途中変更・復元 2 件、
 ヒット後の変更と復元、再起動後の再取得を確認する。試験では対象外のファイルと
 リンク先も一時領域だけに生成する。
+
+### 3bj 厳格 verify の再現と復旧
+
+3bi の手順と同じ非 root の隔離環境と固定文法を使う。Git は /usr/bin/git
+（実測 2.56.1）。作業ツリー候補だけを意味する起動フラグと混同しないこと。
+試験スクリプトの --worktree-only は既存の厳格試験も最初に実行し、
+旧 Node の途中変更試験には進まない。下の先頭の比較だけは旧 Node dist と
+既存の依存を必要とする。合成プロバイダーのみで通常応答を再取得する。
+
+```bash
+set -eo pipefail
+node native/cache/__tests__/git-fixture.mjs --print | cmp - native/cache/__tests__/git.golden
+for mode in normal address undefined; do
+  bash native/mcp/__tests__/run.sh "$ANATOMIA_TS_ROOT" "$mode" --worktree-only
+done
+```
+
+実 index の末尾破損、二種のフラグ、ソースまたは所属だけを別世代にした index、
+blob と Git 設定の欠落・破損を合わせて起動拒否 9 件。正しい判定後に blob、
+Git 設定、所属、登録簿、index を各々移動して戻す 5 件、別 ID 等 3 件、
+別リンクした試験用プロセスで再要求の最終検査直前に objects を戻す 1 件を確認。
+失効後は前の結果を配信せず停止し、登録簿と全前像を独立に照合し直した
+新プロセスで golden と一致することを確認する。自動的に別モードや前の世代へ
+変更しない。前候補への復帰試験では保存済み 4f36a52 を別の隔離ビルドで使う。
+共有状態の巻戻しは不要。提出前には正規 Revisor 上で対象基点の再確認と
+差分審査、同じ回帰を行う。候補のローカル再現のみでは正式提出を意味しない。

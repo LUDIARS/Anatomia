@@ -39,8 +39,8 @@ def verify(p,i):
     return send(p,'tools/call',{'name':'anatomia.verify','arguments':{'diff':patches[i]}},2)
 
 @contextmanager
-def session(exe=binary,opts=None):
-    p=subprocess.Popen([exe,*(args if opts is None else opts)],cwd=root,env=env,
+def session(exe=binary,opts=None,warm=False):
+    p=subprocess.Popen([exe,*(args if opts is None else opts)],cwd=root,env=({**env,'WARM_VERIFY':'1'} if warm else env),
         stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try:
         hello=send(p,'initialize',{'protocolVersion':'2025-11-25','capabilities':{},
@@ -149,6 +149,64 @@ with TemporaryDirectory() as tmp:
         registry.write_text(raw.replace('Alpha Team','changed'))
         registry.write_text(raw)
         assert listing(p)==unavailable and analyze(p)==analysis_error and verify(p,0)==error
+    # The registered path must bind all three sources of evidence at once.
+    # Avoid relying on a mismatch of the caller-provided SHA-256 alone.
+    strict=[*registered()[:5],'--project='+bound,*pins]
+    gitdir=repo/'.git'
+    oid=next(pin[:40] for pin in pins if pin.endswith(':src/cache/a.cpp'))
+    obj=gitdir/'objects'/oid[:2]/oid[2:]
+    assert git('cat-file','blob',oid)==(src/'a.cpp').read_bytes()
+    baseline=denied
+    saved_index=index.read_bytes()
+    def fresh_index():
+        return [strict[0],sha(index),*strict[2:]]
+    index.write_bytes(saved_index[:-1]+bytes([saved_index[-1]^1]))
+    refuse(fresh_index())
+    index.write_bytes(saved_index)
+    for flag in ['--assume-unchanged','--skip-worktree']:
+        git('update-index',flag,'src/cache/a.cpp')
+        refuse(fresh_index())
+        index.write_bytes(saved_index)
+    for file in (src/'a.cpp',domain):
+        before_file=file.read_bytes()
+        file.write_bytes(before_file+b' ')
+        git('add','--',str(file.relative_to(repo)))
+        file.write_bytes(before_file)
+        # The old OID still exists and matches disk, but no longer the stage.
+        refuse(fresh_index())
+        index.write_bytes(saved_index)
+    for file in [obj,gitdir/'config']:
+        held=root/'preserved'
+        file.rename(held)
+        refuse(strict)
+        file.write_bytes(b'not a loose object or a supported config')
+        refuse(strict)
+        file.unlink()
+        held.rename(file)
+    assert denied-baseline==9
+    denied=baseline
+    for target in [obj,gitdir/'config',domain,registry,index]:
+        with session(opts=strict) as p:
+            assert verify(p,0)==results[0]
+            target.rename(root/'preserved')
+            (root/'preserved').rename(target)
+            assert verify(p,0)==error and verify(p,8)==error and analyze(p)==analysis_error
+    with session(opts=strict) as p:
+        assert verify(p,0)==results[0]
+        def by_id(name):
+            return send(p,'tools/call',{'name':'anatomia.verify',
+                        'arguments':{'diff':patches[0],'project':name}},7)
+        for wrong in ['alpha-team','unknown','Alpha Team']:
+            assert by_id(wrong)==error
+        assert by_id(bound)==results[0]
+    with session(probe,strict,warm=True) as p:
+        assert verify(p,0)==results[0]
+        assert verify(p,0)==error and verify(p,8)==error and analyze(p)==analysis_error
+    with session(opts=strict) as p:
+        assert verify(p,0)==results[0]
+    assert sha(index)==digest and registry.read_text()==raw
+    assert all(sha(p)==expected for p,expected in originals.items())
+    print('registered verify: 9 preimage refusals, 5 restored inputs invalidated, 3 wrong IDs, warm mid-verdict invalidation, cold restart OK')
     # A second full Git index with the same relative source path but fewer files.
     second_src=other/'src/cache'
     second_src.mkdir(parents=True)

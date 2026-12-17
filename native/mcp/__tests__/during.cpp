@@ -22,6 +22,14 @@ extern "C" int __wrap_poll(pollfd* fds,nfds_t n,int timeout) {
         }
         return __real_poll(fds,n,timeout);
     }
+    if (std::getenv("WARM_VERIFY")) {
+        if (checks==5) {
+            const char* target="repo/.git/objects";
+            if (rename(target,"held-objects") || rename("held-objects",target)) _exit(96);
+            if (write(2,"injected\n",9)!=9) _exit(97);
+        }
+        return __real_poll(fds,n,timeout);
+    }
     if (checks==3) {
         if (const char* mode=std::getenv("SNAPSHOT_EDIT")) {
             // Probe only. The test supplies a private, disposable Git tree.

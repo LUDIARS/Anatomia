@@ -7,11 +7,14 @@
 #include <linux/openat2.h>
 #include <memory>
 #include <poll.h>
+#include <openssl/evp.h>
+#include <cstring>
 #include <set>
 #include <sys/inotify.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 namespace anatomia::mcp {
 namespace {
@@ -22,7 +25,8 @@ void require(bool ok) { if (!ok) throw Invalid{}; }
 struct Fd {
     int fd;
     explicit Fd(int value):fd(value) {require(fd>=0);}
-    ~Fd(){close(fd);}
+    void reset(){if (fd>=0) close(fd); fd=-1;}
+    ~Fd(){reset();}
     Fd(const Fd&)=delete;
     string proc() const {return "/proc/self/fd/"+std::to_string(fd);}
 };
@@ -103,6 +107,77 @@ struct Session {
         require(digest && pinned.emplace(path,std::pair{prior,*digest}).second);
         return bytes;
     }
+    // Only the trusted local "git init" fixture. No checkout, filters,
+    // revisions, user config, shell, optional locks or replacement objects.
+    void check_git(const Fd& dir,const char* operation,const char* arg,const char* last,
+                   string_view expected) const {
+        int ends[2];
+        require(pipe2(ends,O_CLOEXEC)==0);
+        Fd reader(ends[0]);
+        {
+            Fd writer(ends[1]);
+            const auto pid=fork();
+            require(pid>=0);
+            if (!pid) {
+                if (fchdir(dir.fd) || dup2(writer.fd,1)<0 || dup2(writer.fd,2)<0) _exit(126);
+                close(0);
+                const char* env[]={"GIT_CONFIG_NOSYSTEM=1","GIT_CONFIG_GLOBAL=/dev/null",
+                    "GIT_OPTIONAL_LOCKS=0","GIT_NO_REPLACE_OBJECTS=1","GIT_ALLOW_PROTOCOL=",
+                    "GIT_NO_LAZY_FETCH=1","LC_ALL=C",nullptr};
+                execle("/usr/bin/git","git","--git-dir=.git","--work-tree=.",
+                       "-c","core.fsmonitor=false",operation,arg,last,nullptr,env);
+                _exit(127);
+            }
+            writer.reset();
+            bool match=true;
+            char buffer[4096];
+            for (;;) {
+                const auto n=::read(reader.fd,buffer,sizeof buffer);
+                if (n<0 && errno==EINTR) continue;
+                if (!n) break;
+                if (n<0 || !expected.starts_with(string_view(buffer,n))) {
+                    match=false;
+                    reader.reset();
+                    break;
+                }
+                expected.remove_prefix(n);
+            }
+            int status=0;
+            pid_t done;
+            do {done=waitpid(pid,&status,0);} while (done<0 && errno==EINTR);
+            require(done==pid && WIFEXITED(status) && WEXITSTATUS(status)==0 &&
+                    match && expected.empty());
+        }
+    }
+    void check_stage(const Fd& dir,const Fd& git,const Pins& pins,const string& leaf) {
+        const auto admin=leaf+"/.git/";
+        require(read(git,"config",admin+"config")==
+                "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n"
+                "\tbare = false\n\tlogallrefupdates = true\n");
+        const auto head=read(git,"HEAD",admin+"HEAD");
+        require(head.starts_with("ref: refs/heads/") && head.ends_with('\n') &&
+                cache::safe_relative(head.substr(5,head.size()-6)));
+        for (const char* name:{"commondir","config.worktree","shallow"}) {
+            struct stat info{};
+            require(fstatat(git.fd,name,&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
+        }
+        const auto objects=child(git.fd,"objects");
+        watch(objects);
+        require(entries(child(objects.fd,"info")).empty() &&
+                entries(child(objects.fd,"pack")).empty());
+        string stage;
+        for (const auto& [path,oid]:pins.blobs) {
+            stage+="H 100644 "+oid+" 0\t"+path;
+            stage.push_back('\0');
+            const auto prefix=oid.substr(0,2),suffix=oid.substr(2);
+            const auto name=admin+"objects/"+prefix+"/"+suffix;
+            if (pinned.contains(name)) continue;
+            const auto fanout=child(objects.fd,prefix);
+            watch(fanout);
+            (void)read(fanout,suffix,name);
+        }
+        check_git(dir,"ls-files","--stage","-vz",stage);
+    }
     void load(const Pins& pins,Project& project,const Fd& dir,const string& prefix,unsigned depth) {
         const auto& leaf=project.leaf;
         require(depth<=16);
@@ -122,8 +197,15 @@ struct Session {
                 if (worktree) continue; // watch metadata changes, never read the index
                 struct stat lock{};
                 require(fstatat(git.fd,"index.lock",&lock,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
-                auto digest=dag::sha256_hex(read(git,"index",leaf+"/.git/index"));
-                require(digest && *digest==pins.index_sha256);
+                const auto index=read(git,"index",leaf+"/.git/index");
+                require(index.size()>=32 && index.starts_with("DIRC") &&
+                        pinned.at(leaf+"/.git/index").second==pins.index_sha256);
+                unsigned char checksum[EVP_MAX_MD_SIZE];
+                std::size_t n=0;
+                const auto end=index.size()-20;
+                require(EVP_Q_digest(nullptr,"SHA1",nullptr,index.data(),end,checksum,&n)==1 &&
+                        n==20 && std::memcmp(checksum,index.data()+end,n)==0);
+                check_stage(dir,git,pins,leaf);
                 continue;
             }
             const auto path=prefix+name;
@@ -133,7 +215,12 @@ struct Session {
             }
             auto bytes=read(dir,name,leaf+"/"+path);
             if (worktree) require(pinned.at(leaf+"/"+path).second==pins.blobs.at(path));
-            else require(dag::staged_blob(bytes,pins.blobs.at(path)));
+            else {
+                const auto& oid=pins.blobs.at(path);
+                require(dag::staged_blob(bytes,oid));
+                const auto root=child(AT_FDCWD,leaf);
+                check_git(root,"cat-file","blob",oid.c_str(),bytes);
+            }
             if (path.ends_with(".cpp")) project.scope.push_back({path,std::move(bytes)});
             else {
                 auto def=cache::parse_membership(bytes);
@@ -208,7 +295,8 @@ struct Session {
     void load_project(const Fd& cwd,const Pins& pins,Project& project,
                       const std::optional<Registry>& config) {
         for (const auto& [path,id]:pins.blobs) {
-            require(cache::safe_relative(path) && id.size()==(worktree?64u:40u) &&
+            require(id.find_first_not_of("0123456789abcdef")==string::npos &&
+                    cache::safe_relative(path) && id.size()==(worktree?64u:40u) &&
                     !path.contains("/.git/") && !path.contains("/dist/") &&
                     !path.contains("/node_modules/") && !path.contains("/.anatomia/") &&
                     ((path.starts_with("src/") && path.ends_with(".cpp")) ||
