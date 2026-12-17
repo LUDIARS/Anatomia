@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -78,7 +78,7 @@ try {
     });
     assert.equal(digest(index),sha);
     fixed.push({id,config:effectiveConfigDirs(project),knowledge:resolveKnowledgeWriteRoot(project)});
-    stages.push({id,sha,pins,index});
+    stages.push({id,sha,pins,index,fp:await manager.fingerprint(id)});
     if(printing) continue;
     const cpp=client();
     try {
@@ -98,10 +98,20 @@ try {
   if(!printing){
     const [east,west]=stages;
     const cpp=client();
+    const launch=['--isolated-git',east.sha,'stub','embed','--registry='+before,
+      '--project=east','--fingerprint='+east.fp,...east.pins,
+      '--project=west',west.sha,'--fingerprint='+west.fp,...west.pins];
+    assert.notEqual(east.fp,west.fp);
+    for(const bad of [launch.filter(arg=>arg!=='--fingerprint='+west.fp),
+        launch.map(arg=>arg==='--fingerprint='+east.fp?'--fingerprint='+west.fp:arg)]){
+      const denied=spawnSync(process.argv[2],bad,{cwd:home,env:{PATH:'/nonexistent'},encoding:'utf8'});
+      assert.equal(denied.status,2);
+      assert.equal(denied.stdout,'');
+      assert.equal(denied.stderr,'Isolated Git snapshot unavailable\n');
+    }
     try {
-      await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:home,env:{PATH:'/nonexistent'},
-        args:['--isolated-git',east.sha,'stub','embed','--registry='+before,'--project=east',...east.pins,
-          '--project=west',west.sha,...west.pins]}));
+      await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:home,env:{PATH:'/nonexistent'},args:launch}));
+      console.log('2 real manager fingerprints matched, partial and wrong-root pins rejected');
       const saved=await list(cpp);
       assert.deepEqual(saved,replies[0]);
       assert((await call(cpp,{project:'Same'})).isError);

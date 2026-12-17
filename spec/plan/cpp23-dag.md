@@ -1745,3 +1745,37 @@ MCP の cacheHit は処理前後の管理器全体の hits を比較するため
   通常の未知 ID やカード不足は別 ID のキャッシュを壊さない。設定変更後の
   再開には再固定が必要。最新世代の取得・同期、送信完了までの排他、実サービスの
   プロジェクト切替・書き込みは未接続。起動引数は正式な配備契約を定めない。
+
+### 3bg 現行の取得者・正本・失効と隔離再取得
+
+調査基点は GitHub LUDIARS/Anatomia main と一致した 620406f9594abff511be297022c77a56921372cf。
+次の呼出しのうち実行したのは一時領域の MCP 分析だけ。Web の更新命令はコード照合のみ。
+
+|入口と命令|取得者・正本・更新条件|
+|---|---|
+|`node bin/anatomia-mcp.mjs` → `tools/call` の `anatomia.projects.analyze` または `anatomia.verify`|src/adapters/mcp.ts の main が ProjectManager.load を実行。src/project/store.ts の明示 home、ANATOMIA_HOME、既存 cwd/.anatomia/projects.json、ユーザー home の順で登録簿を解決する。空なら cwd を登録するため、試験では明示 home に合成 v1 を事前配置する。実行中の外部編集を再読込する命令は確認できない。|
+|src/project/manager.ts の analyzeProject、getContext|要求ごとに ID を解決し ensureSpecConfig 後に作業ツリーと有効設定を computeFingerprint で読む。Git index が正本ではなく、追跡外の非除外ファイルも含む。ID と fingerprint が一致したメモリ内の解析を再利用。異なる場合は解析して全量だけを cache.put で公開する。partial は公開しない。|
+|src/project/cache.ts の getIfFresh、put、readSnapshot|メモリ上の AnalysisContext が解析結果。home/cache/ID/snapshot.json は破棄可能な要約。spec/data/project-cache.md の表は版 3、現物と実測は版 7。readSnapshot は版を検査する。summary の stale 許容とバックグラウンド再検査は projects.analyze のヒット判定には使わない。|
+|`node bin/anatomia.mjs project analyze <id> --json`|src/adapters/cli.ts の project analyze は全量なら syncEntryPointGraph も試す。これは個別の派生グラフ更新。CLI verify には MCP で共有するカードの再利用を仮定しない。src/cache/resolve.ts の backend は Redis、ファイル、メモリの優先順。カード一致と解析ヒットは独立。|
+|`POST /api/projects/:id/analyze`、`GET /api/analyze-jobs`|src/adapters/web/routes/projects.ts の AnalysisQueue が当該 Web 管理器の cache.invalidate 後に再解析する。202 は受付。別プロセスの MCP が同時に切り替わる証拠はない。|
+|`POST /api/projects/:id/prepare-web-cache`、`GET /api/prepare-jobs`|同 web-cache.ts の PrepareQueue は manager.fingerprint と入口設定版を別途ハッシュし、古い scene を拒否して派生ビューを構築する。|
+|`anatomia.knowledge.status`、`anatomia.scenes`、`node bin/anatomia.mjs scenes --project <id> --json`|src/knowledge/application/service.ts、scene/project-reader.ts と reader.ts。正規ログの再生 head、data を除いた指紋と承認済みリンクから作る source revision、投影 schema を照合する。status が返す版は manifest 記載値であり、missing なら null、stale 理由を併読する。|
+|`POST /api/projects/:id/scenes/sync`|src/adapters/web/routes/screens.ts、knowledge/application/scene-application.ts と scene/sync.ts。expectedHead と明示確認 confirmSync が必要な書込経路。現在の source revision と head を検査する。分析キャッシュを配信する命令ではない。|
+
+spec/interface/mcp.md と実装の tool 登録、Web・CLI の経路を照合した。Augur ブリッジは
+テスト提案、src/dynamic/protocol.ts はトレース用。登録簿・Git index・所属設定・カード・
+正規ログを一つの最新世代として払い出し、読者全体の切替を保証する発行者・命令は
+調査基点に見当たらない。外部の運用主体の有無は未確認。正式切替には、どの取得元が
+作業ツリーと staged 内容の差を扱い、どの時点まで一貫性を保証するかの合意が必要。
+既存の隔離試験に運用判断は不要。新しい常駐サービス、永続形式、MCP 命令は導入しない。
+
+**移植範囲**。3bf の各グループで blob 群の直前に任意の `--fingerprint=<32桁小文字hex>` を
+指定できる。明示 ID が必要で、複数ルートでは全件指定または全件省略。隔離の追加照合用。
+src/project/fingerprint.ts の hashStamps を、全件固定した ASCII の C++ と JSON に限定して
+再現する。絶対パスの昇順で、パス、NUL、内容の SHA-256 小文字 hex、LF を連結し、
+SHA-256 の先頭 32 桁を取る。重複する設定パスは一度だけ。既定では .cpp、明示した
+ontologyDir ではその JSON、specDirs または knowledgeWriteRoot が spec ならその配下の
+JSON も対象。旧版の size/mtime メモは用いず固定バイト列から計算する。
+既定の所属 JSON のみの編集では旧版指紋が変わらない実例を確認した。指紋の一致だけで
+受理せず、従来の Git・設定・カード全体の検査を維持する。Node の保存済み件数は
+C++ の解析に転用しない。ホット切替や並列化を行わず失効後はプロセスを起動し直す。

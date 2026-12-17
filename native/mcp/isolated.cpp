@@ -160,24 +160,27 @@ struct Session {
         for (const auto& pins:inputs) {
             require(pins.registry_sha256==first.registry_sha256 && pins.model==model &&
                     pins.embedding==embedding && pins.index_sha256.size()==64 &&
+                    pins.fingerprint.empty()==first.fingerprint.empty() &&
+                    (pins.fingerprint.empty() || !pins.project.empty()) &&
                     !pins.blobs.empty() && pins.blobs.size()<=128 &&
                     (inputs.size()==1 || !pins.project.empty()));
             Project project;
             string id="demo";
+            std::optional<Registry> entry;
             if (!bytes.empty()) {
-                auto entry=parse_registry(bytes,cwd_name,pins.project);
+                entry=parse_registry(bytes,cwd_name,pins.project);
                 require(bool(entry));
                 id=entry->bound;
                 project.leaf=entry->leaf;
                 project.ontology=entry->ontology;
                 if (!registry) {
-                    registry=std::move(entry);
+                    registry=entry;
                     for (const auto& leaf:registry->roots) watch(child(cwd.fd,leaf));
                 }
             }
             require(!projects.contains(id));
             project.root=cwd_name+"/"+project.leaf;
-            load_project(cwd,pins,project);
+            load_project(cwd,pins,project,entry);
             projects.emplace(id,std::move(project));
         }
         auto cache_dir=child(cwd.fd,"cache");
@@ -189,7 +192,8 @@ struct Session {
         require(!records.empty() && current());
     }
 
-    void load_project(const Fd& cwd,const Pins& pins,Project& project) {
+    void load_project(const Fd& cwd,const Pins& pins,Project& project,
+                      const std::optional<Registry>& config) {
         for (const auto& [path,id]:pins.blobs) {
             require(cache::safe_relative(path) && id.size()==40 &&
                     !path.contains("/.git/") && !path.contains("/dist/") &&
@@ -201,6 +205,26 @@ struct Session {
         }
         load(pins,project,child(cwd.fd,project.leaf),"",0);
         require(!project.scope.empty() && !project.definitions.empty());
+        if (!pins.fingerprint.empty()) {
+            // src/project/fingerprint.ts, restricted to our complete .cpp/JSON
+            // inventory. One pass over unique sorted ASCII paths also deduplicates
+            // overlapping config roots. Never trust a size/mtime memo here.
+            require(bool(config));
+            string stamps;
+            for (const auto& item:pins.blobs) {
+                const auto& path=item.first;
+                if (!path.ends_with(".cpp") && !config->stamp_spec &&
+                    !(config->explicit_ontology && path.starts_with(project.ontology+"/"))) continue;
+                const auto file=pinned.find(project.leaf+"/"+path);
+                require(file!=pinned.end());
+                stamps+=project.root+"/"+path;
+                stamps.push_back('\0');
+                stamps+=file->second.second;
+                stamps.push_back('\n');
+            }
+            const auto hash=dag::sha256_hex(stamps);
+            require(hash && hash->substr(0,32)==pins.fingerprint);
+        }
     }
 
     bool current() const {

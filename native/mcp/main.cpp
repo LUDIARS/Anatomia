@@ -3,8 +3,8 @@
 #include <iostream>
 
 int main(int argc,char** argv) {
-    if (argc<7 || argc>1045 || std::string_view(argv[1])!="--isolated-git") return 2;
-    std::vector<anatomia::mcp::Pins> inputs{{argv[2],argv[3],argv[4],{}, {}, {}}};
+    if (argc<7 || argc>1053 || std::string_view(argv[1])!="--isolated-git") return 2;
+    std::vector<anatomia::mcp::Pins> inputs{{argv[2],argv[3],argv[4],{}, {}, {}, {}}};
     for (int i=5;i<argc;++i) {
         auto& pins=inputs.back();
         std::string arg=argv[i];
@@ -22,7 +22,14 @@ int main(int argc,char** argv) {
         if (arg.starts_with("--project=")) {
             if (pins.project.empty() || pins.blobs.empty() || inputs.size()>=8 ||
                 arg.size()==10 || ++i>=argc) return 2;
-            inputs.push_back({argv[i],pins.model,pins.embedding,{},pins.registry_sha256,arg.substr(10)});
+            inputs.push_back({argv[i],pins.model,pins.embedding,{},pins.registry_sha256,arg.substr(10),{}});
+            continue;
+        }
+        if (arg.starts_with("--fingerprint=")) {
+            if (pins.project.empty() || !pins.blobs.empty() || !pins.fingerprint.empty()) return 2;
+            pins.fingerprint=arg.substr(14);
+            if (pins.fingerprint.size()!=32 ||
+                pins.fingerprint.find_first_not_of("0123456789abcdef")!=std::string::npos) return 2;
             continue;
         }
         if (arg.size()<42 || arg[40]!=':' ||

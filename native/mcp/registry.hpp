@@ -8,6 +8,7 @@
 namespace anatomia::mcp {
 struct Registry {
     std::string selected, bound, response, leaf;
+    bool explicit_ontology=false,stamp_spec=false;
     std::string ontology="spec/domains";
     std::vector<std::string> roots;
 };
@@ -102,6 +103,8 @@ inline std::optional<Registry> parse_registry(std::string_view bytes,const std::
             out.bound=id;
             out.leaf=leaf;
             out.ontology=ontology;
+            out.explicit_ontology=seen.contains("ontologyDir");
+            out.stamp_spec=seen.contains("specDirs") || seen.contains("knowledgeWriteRoot");
         }
         if (!out.roots.empty()) out.response+=',';
         out.roots.push_back(leaf);

@@ -1127,3 +1127,18 @@ done
   stdin に届くまで待つ。入力は消費しない。isolated.py は応答 ID 81、82、83 と
   A、B、A の順と各件数を検査する。待機中の設定変更・復元では全要求を拒否する。
   非選択側のソース変更・復元も別に検査する。通常バイナリに同期用の機能を入れない。
+
+### 3bg ローカル取得から失効・再取得まで
+
+- 3bf と同じ準備後に `python3 native/mcp/__tests__/reacquire.py --print | cmp - native/mcp/__tests__/reacquire.golden`。
+  旧版の実 entry point を ANATOMIA_LLM_BACKEND=stub、専用 ANATOMIA_HOME、合成 Git
+  で起動し、projects.analyze の text 応答を固定する。資格情報・外部モデルは使用しない。
+- 3bc の run.sh を normal、address、undefined で繰り返す。実 MCP が書いた版 7 の
+  projectId と fingerprint を試験側で確認し、同じ絶対パスで C++ が独立計算する。
+  旧版のログと .anatomia 生成物は試験側で厳密な入力集合から分離する。
+  Node のない PATH でも実 Git と固定 golden で同じ手順を独立に通す。
+- 取得者は試験の acquire 関数。レジストリと index の SHA-256 を `git ls-files --stage -z`
+  の前後で比較し、stage 0 と対応する全パスを既存の隔離入口に渡す。初回、関数追加、
+  既定 JSON 変更、明示設定への更新、明示 JSON 変更の 5 段階。毎回初回と再読込を比較。
+  途中変更 4 回、旧引数の再使用 4 回、指紋不一致 8 回を拒否する。2 ルートではさらに
+  manager.fingerprint の実値を使い、片側欠落と別ルート値の取り違えを拒否する。
