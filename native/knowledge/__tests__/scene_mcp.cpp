@@ -2,6 +2,10 @@
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
 
 namespace {
 using namespace anatomia::knowledge;
@@ -17,9 +21,27 @@ struct Fixture final : SceneSource {
     Snapshot files = full;
     bool conflict = false;
     unsigned observations = 0;
+    bool absent=false,returned=false;
+    std::expected<std::string,ManifestError> scene_manifest() override {
+        if (!absent) return SceneSource::scene_manifest();
+        if (returned) absent=false;
+        return std::unexpected(ManifestError::absent);
+    }
 
     bool select(std::string_view name) {
         if (name == "full") return true;
+        if (name.starts_with("absent")) {
+            absent=true;
+            if (name=="absent") return true;
+            if (name=="absent-return") returned=true;
+            else if (name=="absent-conflict") conflict=true;
+            else if (name=="absent-damaged") files.ownership_manifest+="x";
+            else if (name=="absent-page") files.files.pop_back();
+            else if (name=="absent-log") authority.log.pop_back();
+            else if (name=="absent-change") files.files.back().bytes+="x";
+            else return false;
+            return true;
+        }
         if (name == "clear" || name == "replace" || name == "restore" || name == "old") {
             authority.log += clear_line;
             authority.committed_head = clear_ref.generation.head;
@@ -61,6 +83,18 @@ struct Fixture final : SceneSource {
 // Private, quiescent, Node-created fixture only. Pin the known full sync
 // result at launch and read the actual files afresh on every request.
 struct SnapshotFixture final : SceneSource {
+    std::expected<std::string,ManifestError> scene_manifest() override {
+        // Resolve the fixed leaf relative to an already opened fixture directory.
+        const int dir=open("data/generated/anatomia",O_DIRECTORY|O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
+        if (dir<0) return std::unexpected(ManifestError::unavailable);
+        struct stat st{};
+        const int rc=fstatat(dir,"scene-manifest.json",&st,AT_SYMLINK_NOFOLLOW);
+        const int error=errno;
+        close(dir);
+        if (rc!=0) return std::unexpected(error==ENOENT ? ManifestError::absent : ManifestError::unavailable);
+        if (!S_ISREG(st.st_mode)) return std::unexpected(ManifestError::unavailable);
+        return SceneSource::scene_manifest();
+    }
     static std::optional<std::string> read(const std::string& path) {
         std::error_code ec;
         if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path,ec))) return {};

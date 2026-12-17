@@ -4,6 +4,7 @@
 #include <string_view>
 #include <span>
 #include <optional>
+#include <variant>
 
 namespace anatomia::knowledge {
 enum class ReplayError { unsupported, invalid_digest, inconsistent_graph, digest_failed };
@@ -31,7 +32,14 @@ struct SceneAuthority {
     bool operator==(const SceneAuthority&) const = default;
 };
 
+enum class ManifestError { unavailable, absent };
 struct SceneSource {
+    // Only a confirmed absent leaf in an accessible directory may report absent.
+    virtual std::expected<std::string,ManifestError> scene_manifest() {
+        auto bytes=artifact("scene-manifest.json");
+        if (!bytes) return std::unexpected(ManifestError::unavailable);
+        return std::move(*bytes);
+    }
     virtual ~SceneSource() = default;
     virtual std::optional<SceneAuthority> observe() = 0;
     virtual std::optional<std::string> artifact(std::string_view relative_path) = 0;
@@ -42,6 +50,10 @@ struct CurrentScene {
     Snapshot snapshot;
     std::vector<std::string> canonical_scenes;
 };
+
+struct MissingManifest { std::string project,head; };
+using SceneInspection = std::variant<CurrentScene,MissingManifest>;
+[[nodiscard]] std::expected<SceneInspection, ReadError> inspect_scene(SceneSource&);
 
 // Single attempt. A successful result owns the checked bytes as of the
 // closing observation. On conflict discard all bytes before another attempt.

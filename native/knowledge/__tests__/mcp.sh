@@ -66,3 +66,13 @@ request full "${status_call/demo/unknown}" "${status_call/project/path}" "${stat
 [[ ${rows[1]} == "$failure" && ${rows[2]} == "$failure" && ${rows[3]} == "$failure" ]]
 [[ ${rows[4]} == *'"name":"anatomia.knowledge.status"'* ]]
 echo 'status: 4 exact SDK results explicit + selected, 7 invalid snapshots x 2, 3 bad arguments, conflict and retry'
+
+read -r missing < "${0%/*}/missing.golden"
+request absent "$status_call" "$status_selected" "$call"
+want='{"jsonrpc":"2.0","id":"r","result":'"$missing"'}'
+[[ ${rows[1]} == "$want" && ${rows[2]} == "$want" && ${rows[3]} == "$failure" ]]
+for fixture in absent-damaged absent-page absent-log absent-change absent-conflict absent-return; do
+  request "$fixture" "$status_call"
+  [[ ${rows[1]} == "$failure" ]]
+done
+echo 'missing: exact SDK result explicit + selected, scenes refused, 6 additional faults refused'

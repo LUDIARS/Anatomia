@@ -63,8 +63,8 @@ std::expected<std::string, ReadError> ownership_bytes(const Reference& ref) {
 }
 }
 
-std::expected<void, ReadError> check_scene_snapshot(
-    const Reference& ref, const Generation& current, const Snapshot& snapshot) {
+static std::expected<void, ReadError> check_inventory(
+    const Reference& ref, const Generation& current, const Snapshot& snapshot, bool missing) {
     if (!ref.replay_verified) return std::unexpected(ReadError::unverified);
     if (current.schema != 1 || current.generator != 1 || current.projection != 1)
         return std::unexpected(ReadError::unsupported_schema);
@@ -75,6 +75,8 @@ std::expected<void, ReadError> check_scene_snapshot(
 
     std::map<string_view, string_view> remaining;
     for (const auto& e : ref.entries) remaining.emplace(e.path, e.content_hash);
+    if (missing && remaining.erase("scene-manifest.json")!=1)
+        return std::unexpected(ReadError::invalid_reference);
     for (const auto& file : snapshot.files) {
         const auto found = remaining.find(file.path);
         if (found == remaining.end()) return std::unexpected(ReadError::incomplete);
@@ -85,5 +87,14 @@ std::expected<void, ReadError> check_scene_snapshot(
     }
     if (!remaining.empty()) return std::unexpected(ReadError::incomplete);
     return {};
+}
+
+std::expected<void, ReadError> check_scene_snapshot(
+    const Reference& ref,const Generation& current,const Snapshot& snapshot) {
+    return check_inventory(ref,current,snapshot,false);
+}
+
+bool only_scene_manifest_absent(const Reference& ref,const Generation& current,const Snapshot& snapshot) {
+    return check_inventory(ref,current,snapshot,true).has_value();
 }
 }

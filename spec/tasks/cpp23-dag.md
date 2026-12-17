@@ -1423,3 +1423,29 @@ mcp-fixture.mjs の --print-status で再採取できる。recovery-fixture.mjs 
 合成の同じディスク上で Node、C++、部分投影拒否、試験側での原状復元、
 C++、新しい Node の順で照合。正規ログと投影の原文を比較する。
 この再照合を別の互換件数には含めない。
+
+### 3bx status 単独欠測の再現
+
+bac0537 に差分を適用し、既存 dist と SDK のあるリポジトリ直下で実行する。
+TMPDIR は作業領域内の空の専用ディレクトリを絶対パスで指定する。
+Linux の非特権ユーザーで chmod 000 の試験用ファイルが EACCES になること、
+各回開始前の空き32 MiB 以上が必要。過去のオブジェクトを流用せず
+SceneSource の変更に合わせて関連する翻訳単位を再コンパイルする。
+
+```sh
+for mode in normal address undefined; do
+  bash run.sh "$mode" || exit 1
+done
+```
+
+旧 SDK の再採取は native/knowledge/__tests__/recovery-fixture.mjs の
+--print-missing で行う。Node 不在の mcp.sh で明示 ID・省略の両要求を
+比較する。同じ応答を2種類の入力で検査。scenes 拒否に加え、所有台帳破損、
+別区画欠落、ログ切断、別区画破損、世代競合、対象名の再出現を検査。
+3bw の回帰、scene_read、scene_current も実行する。
+
+実ファイル比較は別途 Node SDK で合成した一時領域だけを使用する。
+対象を退避し旧 Node の欠測応答を固定。C++ で正常、欠測、復元、権限拒否、
+部分破損、復元を同じプロセスで検査する。退避と権限変更は試験側で戻し、
+旧 Node の新規サーバーで再読込。ログと投影の原文を比較する。
+本番データ、共有キャッシュ、正式提出は対象外。

@@ -2286,3 +2286,24 @@ knowledge.migration.plan、projects.add。CLI は限定5・未接続19を維持�
 実環境では正規ログと投影の閲覧権限、独立した head と source revision、
 対応する解析証拠、同時読み取り時の世代保証が必要。一般イベント、
 本番復旧、正式 Revisor 提出も未済。
+
+### 3bx 検証済み履歴に対する scene-manifest 単独欠測
+
+3bw の knowledge.status を合成 demo の単独欠測まで拡張した。
+src/knowledge/application/service.ts の status は ENOENT なら missing を
+返す。旧 SDK と保存データで再現したのは、正規ログを保持したまま
+data/generated/anatomia/scene-manifest.json だけを退避した場合。
+
+- SceneSource の既定は取得不能。テスト用 --snapshot では固定ディレクトリを
+  開いた後の対象名に対する fstatat の ENOENT だけを明示的欠測とする。
+  権限不足、ディレクトリの欠落、リンク、読み取り失敗はこの扱いにしない。
+- 正規ログ再生、head とソース版の照合、所有台帳と残る全区画の検査、
+  対象名の再確認、前後の正規側観測一致を要求。欠測の診断型は project と
+  head だけを持つ。status は sourceRevision=null、rebuildRequired=true、
+  sceneProjection=missing、staleReasons=["manifest-missing"] を返す。
+  読み取り失敗時に直前の current を流用しない。scenes と read_current_scene
+  は単独欠測でも拒否。完全版の検査条件は維持する。
+- stale 応答、複数欠落、正規ログなし、未知の世代は引き続き拒否。
+  既存の隔離された静止ディスク試験が対象。観測間に変更後復元されたことの
+  検出や本番同期は保証しない。認可・復旧・厳格 verify の証拠に転用しない。
+  analyze と verify の境界、3bw の機能数と未接続項目は不変。

@@ -243,7 +243,7 @@ std::expected<Reference, ReplayError> replay_scene_log(string_view bytes, const 
     return std::unexpected(error);
 }
 
-std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) try {
+std::expected<SceneInspection, ReadError> inspect_scene(SceneSource& source) try {
     const auto before = source.observe();
     if (!before || before->project != "demo") return std::unexpected(ReadError::unverified);
     digest(before->committed_head);
@@ -258,25 +258,48 @@ std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) t
     const auto ref = project(generation,tip.pages,tip.relation);
     auto manifest = source.artifact("manifest.json");
     if (!manifest) return std::unexpected(ReadError::incomplete);
+    bool missing=false;
     Snapshot snapshot{std::move(*manifest),{}};
     for (const auto& entry : ref.entries) {
+        if (entry.path=="scene-manifest.json") {
+            auto scene=source.scene_manifest();
+            if (scene) snapshot.files.push_back({entry.path,std::move(*scene)});
+            else if (scene.error()==ManifestError::absent) missing=true;
+            else return std::unexpected(ReadError::incomplete);
+            continue;
+        }
         auto bytes = source.artifact(entry.path);
         if (!bytes) return std::unexpected(ReadError::incomplete);
         snapshot.files.push_back({entry.path,std::move(*bytes)});
     }
-    const auto checked = check_scene_snapshot(ref,generation,snapshot);
-    if (!checked) return std::unexpected(checked.error());
+    if (missing) {
+        if (!only_scene_manifest_absent(ref,generation,snapshot))
+            return std::unexpected(ReadError::incomplete);
+        auto again=source.scene_manifest();
+        if (again || again.error()!=ManifestError::absent) return std::unexpected(ReadError::stale);
+    } else {
+        const auto checked = check_scene_snapshot(ref,generation,snapshot);
+        if (!checked) return std::unexpected(checked.error());
+    }
 
     // Equality with the verified first sample covers all log bytes and
     // evidence, including changes that leave the source revision untouched.
     const auto after = source.observe();
     if (!after) return std::unexpected(ReadError::unverified);
     if (*after != *before) return std::unexpected(ReadError::stale);
+    if (missing) return MissingManifest{generation.project,generation.head};
     CurrentScene result{std::move(generation),std::move(snapshot),{}};
     for (const auto& page : tip.pages) result.canonical_scenes.push_back(page.scene);
     return result;
 } catch (ReplayError error) {
     return std::unexpected(error == ReplayError::digest_failed ?
                            ReadError::digest_failed : ReadError::unverified);
+}
+
+std::expected<CurrentScene, ReadError> read_current_scene(SceneSource& source) {
+    auto result=inspect_scene(source);
+    if (!result) return std::unexpected(result.error());
+    if (auto scene=std::get_if<CurrentScene>(&*result)) return std::move(*scene);
+    return std::unexpected(ReadError::incomplete);
 }
 }

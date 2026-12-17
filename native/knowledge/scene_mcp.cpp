@@ -102,11 +102,19 @@ string quote(string_view s,bool validated_utf8=false) {
 const string failure = R"({"isError":true,"content":[{"type":"text","text":"Scene inspection unavailable"}]})";
 
 string inspect(SceneSource& source,bool status) {
-    auto current = read_current_scene(source);
+    auto inspection=inspect_scene(source);
+    if (!inspection) return failure;
+    if (const auto* absent=std::get_if<MissingManifest>(&*inspection)) {
+        if (!status) return failure;
+        const auto result=R"({"projectId":)"+quote(absent->project)+
+            R"(,"knowledgeHead":)"+quote(absent->head)+
+            R"(,"sourceRevision":null,"rebuildRequired":true,"sceneProjection":"missing","staleReasons":["manifest-missing"]})";
+        return R"({"content":[{"type":"text","text":)"+quote(result)+"}]}";
+    }
+    const auto current=std::get_if<CurrentScene>(&*inspection);
     if (!current) return failure;
     if (status) {
-        // Never derive "current" from projection metadata alone. The synthetic
-        // adapter cannot distinguish absence from failed reads.
+        // Never derive "current" from projection metadata alone.
         const auto& g=current->generation;
         const auto result=R"({"projectId":)"+quote(g.project)+
             R"(,"knowledgeHead":)"+quote(g.head)+R"(,"sourceRevision":)"+quote(g.source_revision)+
