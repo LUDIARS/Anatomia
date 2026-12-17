@@ -4,7 +4,7 @@ export PATH=/usr/bin:/bin
 tests=$(dirname "$0")
 suite=${4:-imports}
 # Under env -i Bash otherwise prints Unicode escapes as literal backslashes.
-if [[ $suite == templates || $suite == throws ]]; then export LC_ALL=C.UTF-8; fi
+if [[ $suite == members || $suite == templates || $suite == throws ]]; then export LC_ALL=C.UTF-8; fi
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/root"
@@ -56,6 +56,7 @@ while IFS='|' read -r key path code; do
       continue ;;
   esac
   case "$suite/$path" in
+    templates/member.ts) promoted=templates_member ;;
     strings/template.ts) promoted=strings_template ;;
     strings/plainTemplate.ts) promoted=strings_plainTemplate ;;
     strings/mixed.ts) promoted=strings_mixed ;;
@@ -71,6 +72,7 @@ while IFS='|' read -r key path code; do
   if [[ -n $promoted ]]; then
     target=strings
     case $promoted in
+      templates_member) target=members ;;
       strings_template|strings_plainTemplate|strings_mixed|throws_template) target=templates ;;
       branches_throw|branches_inner|strings_nested) target=throws ;;
     esac
@@ -123,7 +125,7 @@ while IFS='|' read -r key path code; do
     awk -v key="[$key]" '/^\[/{copy=($0==key);next}copy' "$tests/$suite.golden" >"$temp/expected"
     test -s "$temp/expected"
     args=("$path")
-    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == templates || $suite == throws || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
+    if [[ $suite == parameters || $suite == aliases || $suite == objects || $suite == defaults || $suite == rests || $suite == members || $suite == templates || $suite == throws || $suite == strings || $suite == branches || $suite == constraints || $suite == compounds || $suite == arrays ]]; then args+=(--hex-signature); fi
     PATH=/nonexistent "$2" "${args[@]}" <"$path" >"$temp/shapes"
     PATH=/nonexistent "$1" --tree >"$temp/tree"
     PATH=/nonexistent "$1" --files "./$path" "$path" >"$temp/explicit"

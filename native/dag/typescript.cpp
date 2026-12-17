@@ -135,20 +135,23 @@ void unique_push(std::vector<std::string>& values, const std::string& value) {
     if (std::ranges::find(values, value) == values.end()) values.push_back(value);
 }
 
+// Validate the entire path before rendering. A call, subscript or optional
+// link anywhere in the chain is not an identifier-rooted dotted name.
+void validate_dotted_name(TSNode part, unsigned max_links) {
+    for (unsigned depth = 0; kind(part) == "member_expression"; ++depth) {
+        if (depth >= max_links) throw SourceError::depth;
+        if (kind(field(part, "property")) != "property_identifier" ||
+            !ts_node_is_null(field(part, "optional_chain"))) throw SourceError::unsupported;
+        part = field(part, "object");
+    }
+    if (kind(part) != "identifier") throw SourceError::unsupported;
+}
+
 std::string base_name(TSNode base, std::string_view source) {
     if (kind(base) == "identifier") return text(base, source);
     if (kind(base) == "member_expression") {
-        auto property = field(base, "property");
-        if (kind(property) != "property_identifier") throw SourceError::unsupported;
-        auto part = base;
-        for (unsigned depth = 0; kind(part) == "member_expression"; ++depth) {
-            if (depth >= 128) throw SourceError::depth;
-            if (kind(field(part, "property")) != "property_identifier" ||
-                !ts_node_is_null(field(part, "optional_chain"))) throw SourceError::unsupported;
-            part = field(part, "object");
-        }
-        if (kind(part) != "identifier") throw SourceError::unsupported;
-        return text(property, source);
+        validate_dotted_name(base, 128);
+        return text(field(base, "property"), source);
     }
     validate_type(base);
     if (kind(base) == "generic_type") base = field(base, "name");
@@ -447,8 +450,10 @@ class Function {
                     throw SourceError::unsupported;
             });
         } else if (!signature && type == "template_substitution") {
-            if (kind(ts_node_parent(n)) != "template_string" || kind(only_operand(n)) != "identifier")
-                throw SourceError::unsupported;
+            if (kind(ts_node_parent(n)) != "template_string") throw SourceError::unsupported;
+            // Keep the full member tree for Node normalization, including
+            // each dot and property node, up to the observed four links.
+            validate_dotted_name(only_operand(n), 4);
         } else if (!signature && type == "string_fragment" &&
                    (kind(ts_node_parent(n)) == "string" || kind(ts_node_parent(n)) == "template_string")) {
             return "(string_fragment)";
