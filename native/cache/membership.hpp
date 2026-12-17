@@ -6,13 +6,14 @@
 
 namespace anatomia::cache {
 struct MembershipFilter {
-    std::string directory_suffix, exact_path, exact_name;
-    bool recursive=false;
+    enum class Form { child, subtree, exact, root_child, root_mjs, any_stem, named_stem };
+    Form form=Form::child;
+    std::string path, exact_name, first, second;
 };
 struct Membership {
     std::string domain;
     std::vector<MembershipFilter> filters;
-    // No decision if a recursive match depends on the checkout location.
+    // No decision if a match depends on the checkout location.
     std::optional<bool> owns(std::string_view relative, std::string_view absolute, std::string_view name) const;
 };
 

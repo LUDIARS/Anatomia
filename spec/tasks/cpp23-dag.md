@@ -960,3 +960,24 @@ ctest --test-dir "$root/with-node" -V -R '^cache\.verify_subtree_oracle$'
 前後の類似名、大文字、上位ディレクトリ、指定外の 5 件を拒否する。
 さらに未知の接尾辞 6 種、129 フィルタ、513 バイト、絶対パスだけの一致を拒否し、
 合計 14 件。128 フィルタでの受理、キャッシュ内容不変、再読込時のスタブ呼出し 0 を確認する。
+
+### 3av　全 10 定義の検証
+
+3at の構成で旧 Node の matchesFilter と実際の analyze および MCP verify を使用する。
+
+```sh
+node native/cache/__tests__/domains-fixture.mjs --print > "$root/domains.actual"
+cmp native/cache/__tests__/domains.golden "$root/domains.actual"
+node native/cache/__tests__/all-fixture.mjs --print > "$root/all.actual"
+cmp native/cache/__tests__/all.golden "$root/all.actual"
+ctest --test-dir "$root/scene" -V -R '^cache\.verify_(domains|all)$'
+ctest --test-dir "$root/with-node" -V -R '^cache\.verify_(domains|all)_oracle$'
+```
+
+domains.golden は全定義の JSON と 472 パスの旧版ビット列。各式に少なくとも 1 件の
+正例を要求し、式単独 43,424 判定と定義ごとの OR 4,720 判定を照合する。類似名、入れ子、
+先頭一致、拡張子前の空文字、任意 1 文字の境界を含む。未知式等 15 件は拒否する。
+all.golden は合成 C++ 13 ファイルの相対パス、旧版の所属と MCP 応答、21 キャッシュレコード。
+SDK は設定ファイル原文を使う。Node 不在では同じ定義を JSON から復元する。
+全 10 ドメインを非空にし、11 件の応答を全文照合する。未所属 2 件と定義内の壊れた
+選択肢は判定不能にする。再読込ではスタブ呼出し 0 とキャッシュの内容不変を要求する。

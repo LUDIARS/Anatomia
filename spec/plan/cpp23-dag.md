@@ -1440,3 +1440,28 @@ src/plugins/loader.ts、src/domains/detect.ts、src/domains/predicate.ts。
   src/supply/verify.ts と同様に anchors は空、suggestion は null。
 - 所属が重なっても変更先は相対パスで一意に決め、事前の全非空カードを比較する。
   スコープの展開、任意の正規表現、外部プラグイン、一般 diff、運用切替は対象外。
+
+### 3av　既存ドメイン定義全体の所属照合
+
+固定基点 620406f の spec/domains/*.domain.json は 10 定義 92 式。3au で扱えた
+直下 80 式と部分木 1 式に次の 11 式を加える。supply-verify の 17 式のうち今回の
+追加は 5 式。判定の正本は src/domains/predicate.ts の matchesFilter。
+
+| 構文と意味 | 件数 | 対象 |
+|---|---:|---|
+| ルートからの固定ファイル名。エスケープしたピリオドを復元 | 4 | scripts/qs-lock/verify.ts、scripts/measure-result-cache.mjs、vitest.config.ts、vitest.setup.ts |
+| ルートからのディレクトリ直下、空でないファイル名 | 2 | docs/manual、eval/lib/__tests__ |
+| 同じ直下指定にリテラルの .mjs を要求。拡張子の前は 1 文字以上 | 2 | eval、eval/lib |
+| 末尾の mjs の前に任意の 1 文字。直前は固定名、二者択一、または 1 成分 | 3 | scripts/retune、scripts/measure または scripts/self-analyze、bin/[^/]+ |
+
+ルート指定はリポジトリ相対パスの先頭から照合し、vendor などの前置を許さない。
+末尾 3 式のピリオドは実物でエスケープされていない。既存の ASCII パス制限内では
+1 文字を消費するため scripts/measureXmjs も scripts/measure/mjs も一致する。
+旧 Node の実測に合わせて末尾 4 文字を先に除き、残った成分を照合する。無制限な正規表現の
+コンパイルや実行、スクリプトの実行は行わない。
+
+パスは 3at と同じ安全な相対形で最大 512 バイト。式は最大 544 バイト。選択は空でない
+リテラル 2 個に限定する。構文不明、重複定義、空の選択肢、不正なエスケープなどは
+定義単位で拒否する。3au と同様、絶対パスだけに依存する所属には判定不能を返す。
+全 10 定義の読み込みと所属判定が対象。MCP が扱う変更は引き続き 3as の単一 C++ 置換。
+.ts と .mjs のパス照合は、これらの言語の変更を MCP で検証できることを意味しない。
