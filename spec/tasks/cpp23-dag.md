@@ -1239,3 +1239,26 @@ git -c pack.writeReverseIndex=true repack -ad を実行する。全 4 blob の l
 判定中の変更、失効後の再起動を確認。起動拒否には pack の 70000 バイト目以降の
 変更、上限超過の疎ファイル、重複した一覧、検査値を再計算した不正な索引を含める。
 旧 Node から取得済みの git.golden を使用し、試験中は Node を起動しない。
+
+### 3bm MIDX と再読の計測
+
+3bk の 3 構成で isolated.py を実行する。実 Git で一世代前の単一 pack と
+現在の 2 pack の MIDX を生成し、正常 9 判定、差分拒否 21 件、起動拒否 9 件、
+2 種の移動復元、再利用時の判定途中の移動復元、旧世代への変更と復元、
+再起動を確認する。incorrect object offset は OOFF 変更後に末尾検査値を
+再計算した負例を独立に Git で検査した診断。試験は非ゼロ終了を要求する。
+
+他の試験を停止した状態で、証跡の measure.sh を適用済み clone の直下から実行。
+
+```bash
+bash "$evidence/measure.sh" "$core_builds"
+```
+
+Node 不在、既存 release コア、MCP は -O2 -DNDEBUG。履歴だけに含めるバイト数を
+196608、2097152、8388608 に変えて通常 MIDX と 2 pack を生成する。
+各操作ごとにプロセスを起動し、初期化後の初回と追加 2 回を除く 21 回の
+stdio 往復を Python perf_counter_ns で測る。verify は 3 ファイルの既存例 8、
+analyze は同一登録 ID の 3 ファイル・4 関数。毎回応答を検査する。
+P95 は昇順 20 番目。前後の /proc/PID/io の rchar 差は要求本文等も含む論理読取量。
+圧縮 pack 合計の 2 倍以上であることを各要求で確認。物理ディスク帯域や
+コールド起動時間の測定ではない。MEASURE 行に初回を含む全 24 件を残す。

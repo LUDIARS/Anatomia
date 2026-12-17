@@ -260,7 +260,43 @@ struct Session {
             }
         }
     }
-    bool check_pack(const Fd& objects,const string& admin) {
+    // Only the ordinary v1 SHA-1 writer layout. Check the small, fixed
+    // directory and the entire path list before Git can resolve any names.
+    // Git itself verifies object offsets against the loaded pack indexes.
+    void check_midx(const Fd& dir,const Fd& pack,const string& admin,
+                    const std::set<string>& bases) {
+        const auto data=read(pack,"multi-pack-index",admin+"objects/pack/multi-pack-index",side_limit);
+        checked_trailer(data);
+        require(data.size()>=72+1024+20 && data.compare(0,8,"MIDX\1\1\4\0",8)==0);
+        const auto word=[&](std::size_t pos) {
+            std::size_t value=0;
+            for (unsigned i=0;i<4;++i)
+                value=value*256+static_cast<unsigned char>(data.at(pos+i));
+            return value;
+        };
+        require(word(8)==bases.size());
+        string names;
+        for (const auto& base:bases) {
+            names+=base+".idx";
+            names.push_back('\0');
+        }
+        while (names.size()%4) names.push_back('\0');
+        const auto fanout=72+names.size();
+        require(fanout+1024<=data.size()-20 && data.compare(72,names.size(),names)==0);
+        const auto count=word(fanout+1020);
+        require(count && count<=(data.size()-20-fanout-1024)/28 &&
+                fanout+1024+28*count==data.size()-20);
+        const auto chunk=[&](std::size_t pos,const char* tag,std::size_t offset) {
+            require(data.compare(pos,4,tag,4)==0 && word(pos+4)==0 && word(pos+8)==offset);
+        };
+        chunk(12,"PNAM",72);
+        chunk(24,"OIDF",fanout);
+        chunk(36,"OIDL",fanout+1024);
+        chunk(48,"OOFF",fanout+1024+20*count);
+        chunk(60,"\0\0\0\0",data.size()-20);
+        check_git(dir,"multi-pack-index","verify","--no-progress",{});
+    }
+    bool check_pack(const Fd& dir,const Fd& objects,const string& admin) {
         const auto info=child(objects.fd,"info");
         const auto pack=child(objects.fd,"pack");
         const auto metadata=entries(info),files=entries(pack);
@@ -279,6 +315,8 @@ struct Session {
             allowed.insert(base+".idx");
             if (files.contains(base+".rev")) allowed.insert(base+".rev");
         }
+        const bool midx=files.contains("multi-pack-index");
+        if (midx) allowed.insert("multi-pack-index");
         require(files==allowed && !bases.empty());
         if (!metadata.empty()) {
             require(metadata==std::set<string>{"packs"});
@@ -294,6 +332,7 @@ struct Session {
         }
         for (const auto& base:bases)
             check_one_pack(pack,admin,base,files.contains(base+".rev"));
+        if (midx) check_midx(dir,pack,admin,bases);
         return true;
     }
     static bool missing(const Fd& dir,const string& name) {
@@ -316,7 +355,7 @@ struct Session {
         }
         const auto objects=child(git.fd,"objects");
         watch(objects);
-        const bool packed=check_pack(objects,admin);
+        const bool packed=check_pack(dir,objects,admin);
         string stage;
         for (const auto& [path,oid]:pins.blobs) {
             stage+="H 100644 "+oid+" 0\t"+path;

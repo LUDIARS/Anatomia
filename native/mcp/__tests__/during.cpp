@@ -24,7 +24,8 @@ extern "C" int __wrap_poll(pollfd* fds,nfds_t n,int timeout) {
     }
     if (std::getenv("WARM_VERIFY")) {
         if (checks==5) {
-            const char* target="repo/.git/objects";
+            const char* midx="repo/.git/objects/pack/multi-pack-index";
+            const char* target=access(midx,F_OK)==0 ? midx : "repo/.git/objects";
             if (rename(target,"held-objects") || rename("held-objects",target)) _exit(96);
             if (write(2,"injected\n",9)!=9) _exit(97);
         }

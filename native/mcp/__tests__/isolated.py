@@ -4,7 +4,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import contextmanager
 
-binary,probe=map(lambda p: str(Path(p).resolve()),sys.argv[1:])
+binary,probe=map(lambda p: str(Path(p).resolve()),sys.argv[1:3])
+measure=len(sys.argv)==4
+history_size=int(sys.argv[3]) if measure else 196608
+assert history_size in (196608,2097152,8388608)
 data=(Path(__file__).resolve().parents[2]/'cache/__tests__/git.golden').read_text().splitlines()
 patches=[json.loads(s) for s in data[10:19]+data[28:49]]
 results=[json.loads(s) for s in data[19:28]]
@@ -307,13 +310,16 @@ with TemporaryDirectory() as tmp:
     with session(opts=[*fresh_index()[:-len(pins)],*now]) as p:
         assert verify(p,0)==results[0]
     denied=start
+    midx=packs/'multi-pack-index'
+    git('multi-pack-index','write')
+    midx.rename(root/'older-index')
     # A large incompressible blob belongs only to history. The stage remains
     # exactly four authorized entries, split across two actual Git packs.
     def commit():
         git('-c','user.name=Fixture','-c','user.email=test@example.invalid',
             '-c','core.hooksPath=/dev/null','-c','gc.auto=0','commit','-qm','packed history')
     history=repo/'history.bin'
-    history.write_bytes(hashlib.shake_256(b'fixed local history').digest(196608))
+    history.write_bytes(hashlib.shake_256(b'fixed local history').digest(history_size))
     git('add','--','history.bin')
     commit()
     history.unlink()
@@ -395,6 +401,97 @@ with TemporaryDirectory() as tmp:
         assert verify(p,8)==results[8]
     print('two packs:',pack.stat().st_size,second.stat().st_size,
           'bytes, 4 blobs, 9 exact verdicts, 21 rejected, 16 startup refusals, 3 changes, warm invalidation and restart')
+    # Use Git's own non-incremental writer and verifier on two actual packs.
+    git('multi-pack-index','write')
+    assert git('multi-pack-index','verify','--no-progress')==b''
+    raw_midx=midx.read_bytes()
+    if measure:
+        from time import perf_counter_ns
+        from statistics import median
+        pack_bytes=sum(f.stat().st_size for f in packs.glob('*.pack'))
+        for op in ['analyze','verify']:
+            with session(opts=multi) as p:
+                def rchar():
+                    return int(Path(f'/proc/{p.pid}/io').read_text().splitlines()[0].split()[1])
+                samples=[]
+                for turn in range(24):
+                    start_read=rchar()
+                    t=perf_counter_ns()
+                    output=analyze(p) if op=='analyze' else verify(p,8)
+                    elapsed=perf_counter_ns()-t
+                    amount=rchar()-start_read
+                    if op=='analyze':
+                        response=json.loads(output['content'][0]['text'])
+                        assert response==dict(project=bound,files=3,functions=4,cacheHit=turn>0)
+                    else:
+                        assert output==results[8]
+                    assert amount>=2*pack_bytes
+                    samples.append((elapsed,amount))
+                warm=sorted(t for t,_ in samples[3:])
+                print('MEASURE',json.dumps(dict(op=op,pack_bytes=pack_bytes,
+                    cold_ms=samples[0][0]/1e6,warm_median_ms=median(warm)/1e6,
+                    warm_p95_ms=warm[19]/1e6,rchar_median=median(n for _,n in samples[3:]),
+                    samples_ns_rchar=samples)))
+        sys.exit(0)
+    with session(opts=multi) as p:
+        for i,expected in enumerate(results):
+            assert verify(p,i)==expected
+        for i in range(9,len(patches)):
+            assert verify(p,i)==error
+        assert verify(p,0)==results[0]
+    assert midx.read_bytes()==raw_midx and all(sha(f)==value for f,value in before.items())
+    start=denied
+    midx.rename(root/'valid-index')
+    midx.symlink_to(root/'valid-index')
+    refuse(multi)
+    midx.unlink()
+    off=int.from_bytes(raw_midx[52:60],'big')
+    for pos in [4,12,72,off+7]:
+        body=bytearray(raw_midx[:-20])
+        body[pos]^=1
+        midx.write_bytes(body+hashlib.sha1(body).digest())
+        if pos==off+7:
+            # Layout and checksum are still valid. This rejection must
+            # depend on the actual Git verifier and cannot fall back.
+            try:
+                git('multi-pack-index','verify','--no-progress')
+            except subprocess.CalledProcessError as exc:
+                assert exc.returncode!=0
+            else:
+                raise AssertionError('Git accepted the changed offset')
+        refuse(multi)
+    for bad in [raw_midx[:-1],raw_midx[:-1]+bytes([raw_midx[-1]^1]),
+                (root/'older-index').read_bytes()]:
+        midx.write_bytes(bad)
+        refuse(multi)
+    midx.unlink()
+    (root/'valid-index').rename(midx)
+    chain=packs/'multi-pack-index.d'
+    chain.mkdir()
+    refuse(multi)
+    chain.rmdir()
+    assert denied-start==9
+    denied=start
+    for target in [midx,second]:
+        with session(opts=multi) as p:
+            assert verify(p,8)==results[8]
+            target.rename(root/'held-file')
+            (root/'held-file').rename(target)
+            assert verify(p,8)==error and analyze(p)==analysis_error
+    with session(probe,multi,warm=True) as p:
+        assert verify(p,0)==results[0] and verify(p,0)==error and verify(p,8)==error
+    with session(opts=multi) as p:
+        assert verify(p,0)==results[0]
+        # A new generation of the MIDX cannot replace a bound one.
+        midx.write_bytes((root/'older-index').read_bytes())
+        assert verify(p,0)==error
+        midx.write_bytes(raw_midx)
+        assert verify(p,0)==error
+    with session(opts=multi) as p:
+        assert verify(p,8)==results[8]
+    assert midx.read_bytes()==raw_midx
+    midx.rename(root/'final-index')
+    print('MIDX: 9 exact verdicts, 21 rejected, 9 startup refusals, 2 restores, warm mid-read invalidation, generation change, restart OK')
     git('-c','pack.writeReverseIndex=true','repack','-ad')
     single,=packs.glob('*.pack')
     assert single.stat().st_size>65536 and check_objects()==1
