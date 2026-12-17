@@ -497,7 +497,9 @@ struct Session {
     }
     // ProjectManager.cache.dirFor(id)/domain-locator, in an isolated home.
     // No repository walk, card lookup, recovery or generation publication.
-    string catalog;
+    string catalog,generation_id;
+    detail::Catalog metadata;
+    std::map<string,string> shards;
     Session(string_view registry_digest,string_view project):cwd_name(std::filesystem::current_path().string()) {
         require(!project.empty() && registry_digest.size()==64);
         Fd home(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
@@ -519,7 +521,8 @@ struct Session {
         const auto generation=child(locator.fd,*id);
         watch(generation);
         catalog=read(generation,"catalog.json",base+*id+"/catalog.json");
-        require(detail::catalog_v1(catalog,project) && current());
+        generation_id=*id;
+        require(detail::catalog_v1(catalog,project,metadata) && current());
     }
 
     explicit Session(const std::vector<Pins>& inputs):cwd_name(std::filesystem::current_path().string()) {
@@ -644,6 +647,35 @@ struct Session {
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;
     }
+    std::optional<string> functions(knowledge::FunctionQuery q) {
+        if (dirty || !registry) return {};
+        const detail::Domain* selected=nullptr;
+        for (const auto& d:metadata.domains) {
+            if (d.id!=q.domain || (!q.layer.empty() && d.layer!=q.layer)) continue;
+            if (selected) return {};
+            selected=&d;
+        }
+        if (!selected) return {};
+        dirty=true;
+        try {
+            if (!current()) return {};
+            const auto& key=selected->shard;
+            auto it=shards.find(key);
+            if (it==shards.end()) {
+                const auto cache=child(AT_FDCWD,"cache");
+                const auto owner=child(cache.fd,registry->bound);
+                const auto locator=child(owner.fd,"domain-locator");
+                const auto dir=child(locator.fd,generation_id);
+                auto path="cache/"+registry->bound+"/domain-locator/"+generation_id+"/"+key;
+                it=shards.emplace(key,read(dir,key,path)).first;
+            }
+            auto result=detail::function_page(metadata,*selected,it->second,q);
+            if (!result || !current()) return {};
+            dirty=false;
+            return result;
+        } catch (Invalid) {return {};}
+          catch (const std::filesystem::filesystem_error&) {return {};}
+    }
     std::optional<string> pinned_response(const string& response) {
         if (dirty || !registry) return {};
         dirty=true;
@@ -765,6 +797,10 @@ knowledge::ProjectBinding catalog_session(string_view digest,string_view id) {
         projects.domains=[session](string_view requested)->std::optional<string> {
             if (requested!=session->registry->bound) return {};
             return session->pinned_response(session->catalog);
+        };
+        projects.functions=[session](string_view requested,knowledge::FunctionQuery q)->std::optional<string> {
+            if (requested!=session->registry->bound) return {};
+            return session->functions(q);
         };
         return projects;
     } catch (Invalid) {return {};}

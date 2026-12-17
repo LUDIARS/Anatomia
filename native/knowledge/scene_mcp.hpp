@@ -18,12 +18,17 @@ struct FindQuery {
     std::string_view operation;
     SymbolOutput output=SymbolOutput::compact;
 };
+struct FunctionQuery {
+    std::string_view domain,layer,name;
+    std::size_t limit=50,offset=0;
+};
 struct ProjectBinding {
     std::string selected="demo";
     std::function<std::optional<std::string>(std::string_view,std::optional<std::string_view>)> request;
     CachedAnalysis list;
     std::function<std::optional<std::string>(std::string_view)> domains;
     std::function<std::optional<std::string>(std::string_view,FindQuery)> find;
+    std::function<std::optional<std::string>(std::string_view,FunctionQuery)> functions;
 };
 void serve_catalog_mcp(std::istream&, std::ostream&, const ProjectBinding&);
 void serve_verify_mcp(const CachedVerify&, std::istream&, std::ostream&, const ProjectBinding& projects={});

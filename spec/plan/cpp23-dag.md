@@ -2216,3 +2216,27 @@ context、where、domains.suggest、knowledge.status、knowledge.migration.plan�
 projects.add。CLI は3bs の限定5・未接続19を維持。実環境には登録簿・対象
 ルートと既存の準備済み世代への正規の閲覧権限が必要。発行者・認可・同期、
 共有キャッシュ復旧、一般構文と正式提出は未解決。
+
+### 3bu 準備済みドメイン内の関数一覧
+
+- 3bt と同じ --isolated-map で anatomia.map.functions を公開。
+  src/adapters/mcp.ts の入力と src/web-cache/domain-locator-store.ts の
+  listPreparedFunctions に対応。登録 ID と固定世代の中で domainId を照合し、
+  同名なら layer が必要。カタログで検証したファイル名だけを開く。
+- 指定された1区画の全行を検査し、保存順で name の部分一致を適用後に
+  offset（既定0）と limit（既定50、最大200）で切り出す。合計と続きの
+  有無を返す。0件と判定できる場合だけ空配列を許す。行のパスは表示用。
+  初読時に固定した区画も以後の要求前後の照合に含め、変更時は再起動が必要。
+- 旧版より狭い範囲は各区画64 KiB、既存の簡易 MCP 入力（ASCII・整数15桁以内）、
+  writer の項目順、16桁の小文字16進 Anchor、安全な相対パスに限ること。
+  .git、.anatomia、node_modules、dist を含む経路は拒否。名前検索時に
+  非 ASCII の関数名が混在する場合も拒否。行数と形式の一致だけでは索引の
+  網羅性もソースの最新性も示せないため freshness は unchecked 固定。
+  作業ツリーを許す analyze と厳格な verify は分離したまま。証拠転用なし。
+
+台帳の MCP 部分移植10件は projects.list、projects.analyze、verify、find、
+callers、callees、impact、scenes、map.domains、map.functions。未接続7件は
+map.function、context、where、domains.suggest、knowledge.status、
+knowledge.migration.plan、projects.add。CLI は限定5・未接続19を維持。
+実環境では登録簿・対象ルート・現行世代と該当区画の正式な読み取り権限が必要。
+正規の世代取得、認可、同期、共有キャッシュ復旧と正式 Revisor 提出は未済。

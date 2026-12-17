@@ -1349,3 +1349,28 @@ poll ラッパーで読取り途中の登録簿差替え・復元を検査する
 負例だけ poll ラッパーを別リンク。実行ファイルで旧 writer のディレクトリも
 そのまま読み、現在の2応答と全ファイルのハッシュ不変を確認する。
 この2応答は固定3応答の再照合。別の互換ケースには数えない。
+
+### 3bu map.functions の旧版比較と失効
+
+c81d7a7 に差分を適用し、作業領域内の空の専用ディレクトリを TMPDIR に
+絶対パスで指定する。同梱スクリプトをリポジトリ直下から実行する。
+
+```sh
+bash node.sh "$TMPDIR" old
+node native/mcp/__tests__/map_domains.mjs "$TMPDIR/domains"
+for mode in release address undefined; do
+  bash direct.sh ../isolated37 "$mode" "$TMPDIR/domains" "$TMPDIR/old" || exit 1
+done
+```
+
+旧版は既存 dist と SDK を使用。各保存先は未作成に限る。node.sh の第3引数
+--print で map_functions.golden を再生成できる。固定文法と既存構成別の
+静的ライブラリを含む ../isolated37 は3btと共通。空き39 MiB 以上を毎回
+確認して6翻訳単位を再コンパイル。通常は追加の最適化指定なし。各回の
+使い捨てビルドだけ終了時に片付ける。全体の新規ビルドは対象外。
+
+同一の map_domains.py で3btの回帰に加えて関数一覧9応答（非空7・空2）、
+引数拒否15件、区画拒否19件、要求中の登録簿差替え・区画編集復元・世代復元の
+失効3件と再起動を確認。登録簿差替えのみ別リンクの poll ラッパーを使う。
+旧 Node が実際に保存したディレクトリでも同一9応答と全ファイルのハッシュ
+不変を検査。再照合分は別件に数えない。

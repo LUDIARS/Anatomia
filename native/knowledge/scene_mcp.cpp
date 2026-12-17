@@ -128,6 +128,25 @@ string error(const string& id, int code, string_view message) {
 }
 
 enum class State { initial, negotiated, ready };
+std::optional<FunctionQuery> function_query(const Value& args) {
+    if (!args.only({"project","domainId","layer","name","limit","offset"})) return {};
+    for (auto key:{"domainId","layer","name"})
+        if (auto v=args.get(key);v && v->kind!=Value::text) return {};
+    FunctionQuery q{args.token_of("domainId"),args.token_of("layer"),args.token_of("name")};
+    if (q.domain.empty() || (args.get("layer") && q.layer!="business" && q.layer!="program")) return {};
+    auto number=[&](string_view key,std::size_t& out) {
+        auto v=args.get(key);
+        if (!v) return true;
+        if (v->kind!=Value::integer) return false;
+        auto end=v->token.data()+v->token.size();
+        auto [ptr,ec]=std::from_chars(v->token.data(),end,out);
+        return ptr==end && ec==std::errc{};
+    };
+    if (!number("limit",q.limit) || !q.limit || !number("offset",q.offset)) return {};
+    if (q.limit>200) q.limit=200;
+    return q;
+}
+
 string dispatch(string_view line, State& state, SceneSource* source, const CachedVerify& verify, const ProjectBinding& projects) {
     Parser parser{line};
     const auto request = parser.parse();
@@ -169,14 +188,22 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
     if (method == "ping") return success("{}");
     if (projects.domains) {
         if (method=="tools/list" && params->only({}))
-            return success(R"({"tools":[{"name":"anatomia.map.domains","description":"Read a prepared business and program domain catalog. Freshness unchecked.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}}]})");
+            return success(R"({"tools":[{"name":"anatomia.map.domains","description":"Read a prepared business and program domain catalog. Freshness unchecked.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}},{"name":"anatomia.map.functions","description":"Read one prepared domain function page. Freshness unchecked.","inputSchema":{"type":"object","properties":{"domainId":{"type":"string"},"layer":{"enum":["business","program"]},"project":{"type":"string"},"name":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1}},"required":["domainId"],"additionalProperties":false}}]})");
         if (method!="tools/call") return error(key,-32601,"Method not found");
-        if (!params->only({"name","arguments"}) || params->token_of("name")!="anatomia.map.domains")
+        const auto tool=params->token_of("name");
+        if (!params->only({"name","arguments"}) || (tool!="anatomia.map.domains" &&
+            (tool!="anatomia.map.functions" || !projects.functions)))
             return error(key,-32602,"Unsupported tool");
         const auto* args=params->get("arguments");
         const auto* project=args ? args->get("project") : nullptr;
-        if ((!args || args->only({"project"})) && (!project || project->kind==Value::text)) {
-            auto response=projects.domains(project ? project->token : string_view(projects.selected));
+        if (!project || project->kind==Value::text) {
+            auto id=project ? project->token : string_view(projects.selected);
+            std::optional<string> response;
+            if (tool=="anatomia.map.domains") {
+                if (!args || args->only({"project"})) response=projects.domains(id);
+            } else if (args) {
+                if (auto q=function_query(*args)) response=projects.functions(id,*q);
+            }
             if (response) return success(R"({"content":[{"type":"text","text":)"+quote(*response,true)+"}]}");
         }
         return success(R"({"isError":true,"content":[{"type":"text","text":"Prepared catalog unavailable"}]})");
