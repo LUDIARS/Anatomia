@@ -7,6 +7,8 @@ import {tmpdir} from 'node:os';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {ProjectRegistry} from '../../../dist/project/registry.js';
+import {saveRegistry,loadRegistry} from '../../../dist/project/store.js';
 import {ProjectManager} from '../../../dist/project/manager.js';
 import {AnatomiaServer} from '../../../dist/adapters/mcp.js';
 
@@ -86,6 +88,38 @@ try {
       if(n===3) assert.deepEqual(await verify(native),JSON.parse(data[19]));
       assert.deepEqual(await call(native,{project:'demo'}),replies[1]);
     } finally {await native.close();}
+    if(verifyFirst){
+      // Compare unmodified Node output at the actual disposable paths.
+      const r=new ProjectRegistry();
+      mkdirSync(join(root,'other'));
+      r.add({name:'Alpha Team',rootPath:join(root,'other')});
+      const current=r.add({name:'Alpha Team',rootPath:repo});
+      r.select(current.id);
+      const file=await saveRegistry(r,root);
+      const bytes=readFileSync(file);
+      const hash=createHash('sha256').update(bytes).digest('hex');
+      const loaded=new ProjectManager(await loadRegistry(root),{homeDir:root});
+      const old=new AnatomiaServer(loaded);
+      const peer=client(),cpp=client();
+      const [left,right]=InMemoryTransport.createLinkedPair();
+      const list={name:'anatomia.projects.list',arguments:{}};
+      try {
+        await old.server.connect(right);
+        await peer.connect(left);
+        await cpp.connect(new StdioClientTransport({command:process.argv[2],cwd:root,
+          args:['--isolated-git',digest,'stub','embed','--registry='+hash,...pins],env:{PATH:'/nonexistent'}}));
+        assert((await cpp.listTools()).tools.some(t=>t.name===list.name));
+        const expected=await peer.callTool(list);
+        assert(!expected.isError);
+        assert.deepEqual(await cpp.callTool(list),expected);
+        const summary=JSON.parse((await call(cpp,{})).content[0].text);
+        assert.deepEqual(summary,{project:loaded.resolveId(),files:3,functions:4,cacheHit:false});
+        assert.deepEqual(await verify(cpp),JSON.parse(data[19]));
+        assert.deepEqual(await cpp.callTool(list),expected);
+        assert.deepEqual(readFileSync(file),bytes);
+        console.log('live Node SDK list matched before/after selected analyze and verify, registry unchanged');
+      } finally {await cpp.close();await peer.close();await old.server.close();}
+    }
   }
   const golden=rows.join('\n')+'\n';
   if(process.argv[2]==='--print') process.stdout.write(golden);

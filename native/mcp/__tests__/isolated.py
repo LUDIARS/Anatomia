@@ -47,7 +47,9 @@ def session(exe=binary,opts=None):
             'clientInfo':{'name':'probe','version':'1'}},1)
         assert hello['serverInfo']['name']=='anatomia-isolated-git'
         send(p,'notifications/initialized',{})
-        assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==['anatomia.verify','anatomia.projects.analyze']
+        tools=['anatomia.verify','anatomia.projects.analyze']
+        if opts and any(v.startswith('--registry=') for v in opts): tools.append('anatomia.projects.list')
+        assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==tools
         yield p
     finally:
         p.stdin.close()
@@ -106,6 +108,75 @@ with TemporaryDirectory() as tmp:
         assert verify(p,0)==error
     assert all(sha(p)==expected for p,expected in originals.items())
     print('9 exact verdicts, 21 rejected, 1 reread, inputs unchanged')
+    registry=root/'projects.json'
+    other=root/'other'
+    other.mkdir()
+    def listing(p,options=None):
+        return send(p,'tools/call',{'name':'anatomia.projects.list','arguments':options or {}},5)
+    def registered():
+        return [*args[:4],'--registry='+sha(registry),*pins]
+    unavailable={'isError':True,'content':[{'type':'text','text':'Project registry unavailable'}]}
+    fixture=Path(__file__).with_name('projects.golden').read_text().splitlines()
+    # Relocate both absolute paths and Node's SHA-256 collision suffix.
+    suffix=hashlib.sha256(str(repo).encode()).hexdigest()[:12]
+    bound='alpha-team-'+suffix
+    for i,row in enumerate(fixture):
+        case=json.loads(row.replace('/synthetic',str(root)).replace('2287a0720027',suffix))
+        raw=case['bytes']
+        registry.write_text(raw)
+        options=registered()
+        with session(opts=options) as p:
+            assert listing(p)==case['result']
+            assert listing(p,{'path':'repo'})==unavailable
+            for wrong in ['demo','Alpha Team','alpha-team','unknown','../repo','']:
+                assert analyze(p,{'project':wrong})==analysis_error
+                assert send(p,'tools/call',{'name':'anatomia.verify',
+                    'arguments':{'diff':patches[0],'project':wrong}},6)==error
+            if not i:
+                assert analyze(p)==analysis_error and verify(p,0)==error
+            assert analyze(p,{'project':bound})==json.loads(json.dumps(analysis[4]).replace('demo',bound))
+            assert send(p,'tools/call',{'name':'anatomia.verify',
+                'arguments':{'diff':patches[0],'project':bound}},7)==results[0]
+            if i:
+                assert analyze(p)==json.loads(json.dumps(analysis[5]).replace('demo',bound))
+                assert verify(p,0)==results[0]
+            assert listing(p)==case['result']
+        assert registry.read_text()==raw
+    with session(probe,options) as p:
+        assert listing(p)==unavailable and analyze(p)==analysis_error and verify(p,0)==error
+    with session(opts=options) as p:
+        assert listing(p)==case['result']
+        registry.write_text(raw.replace('Alpha Team','changed'))
+        registry.write_text(raw)
+        assert listing(p)==unavailable and analyze(p)==analysis_error and verify(p,0)==error
+    before=denied
+    refuse(args)
+    refuse([*args[:4],'--registry='+'0'*64,*pins])
+    for bad in [raw[:-5],raw+'{}','',raw.replace('"version": 1','"version": 2'),
+                raw.replace('"version": 1','"version": 1,"version": 1'),
+                raw.replace(bound,'unknown',1),raw.replace(bound,'alpha-team'),
+                raw.replace(str(other),str(repo)),raw.replace(str(other),'/outside'),
+                raw.replace(str(other),str(root)+'/../other'),raw.replace(str(other),str(cache)),
+                raw.replace(str(other),str(root)+'/missing'),raw.replace('2026-01-02','2026-02-30'),
+                raw.replace('"name":','"specDirs":[],"name":'),raw.replace('"projects":','"items":')]:
+        registry.write_text(bad)
+        refuse(registered())
+    registry.write_text(raw)
+    other.rmdir()
+    other.symlink_to(repo)
+    refuse(options)
+    other.unlink()
+    other.mkdir()
+    registry.rename(root/'saved')
+    registry.symlink_to(root/'saved')
+    refuse(options)
+    registry.unlink()
+    refuse(options)
+    (root/'saved').unlink()
+    other.rmdir()
+    print('2 projects.list goldens, selected/explicit IDs, 6 refusals per operation,',
+          denied-before,'startup refusals, mid-list replacement and restored bytes refused')
+    denied=before
     refuse([])
     refuse(['--fixture','verify-config'])
     refuse([args[0],'0'*64,*args[2:]])

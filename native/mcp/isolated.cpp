@@ -1,4 +1,5 @@
 #include "isolated.hpp"
+#include "registry.hpp"
 #include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
@@ -59,6 +60,7 @@ struct Session {
     std::vector<dag::ScopedSource> scope;
     std::vector<cache::Membership> definitions;
     string root;
+    std::optional<Registry> registry;
     bool dirty=false;
     std::optional<cache::ProjectAnalysis> analysis;
 
@@ -145,6 +147,16 @@ struct Session {
         Fd cwd(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
         watch(cwd);
         root=(std::filesystem::current_path()/"repo").string();
+        if (!pins.registry_sha256.empty()) {
+            auto bytes=read(cwd,"projects.json","projects.json");
+            require(dag::sha256_hex(bytes)==pins.registry_sha256);
+            registry=parse_registry(bytes,std::filesystem::current_path().string());
+            require(bool(registry));
+            for (const auto& leaf:registry->roots) watch(child(cwd.fd,leaf));
+        } else {
+            struct stat info{};
+            require(fstatat(cwd.fd,"projects.json",&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
+        }
         load(child(cwd.fd,"repo"),"",0);
         require(!scope.empty() && !definitions.empty());
         auto cache_dir=child(cwd.fd,"cache");
@@ -157,6 +169,7 @@ struct Session {
     }
 
     bool current() const {
+        if (registry && root!=(std::filesystem::current_path()/"repo").string()) return false;
         // Re-resolve from the pinned working directory without following links.
         // fstat also catches changes that directory notifications alone miss.
         for (const auto& [path,identity]:pinned) {
@@ -173,6 +186,18 @@ struct Session {
         }
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;
+    }
+    std::optional<string> list() {
+        if (dirty || !registry) return {};
+        dirty=true;
+        try {
+            if (!current()) return {};
+            auto result=registry->response;
+            if (!current()) return {};
+            dirty=false;
+            return result;
+        } catch (Invalid) {return {};}
+          catch (const std::filesystem::filesystem_error&) {return {};}
     }
     // Both operations run against one fenced generation. Publish a new
     // analysis only after successful completion and the final identity check.
@@ -192,7 +217,7 @@ struct Session {
                     return it->second;
                 });
             } else if (context) {
-                response=R"({"project":"demo","files":)"+std::to_string(context->files())+
+                response="{\"project\":\""+(registry?registry->bound:string("demo"))+"\",\"files\":"+std::to_string(context->files())+
                     R"(,"functions":)"+std::to_string(context->functions())+
                     R"(,"cacheHit":)"+(analysis?"true":"false")+"}";
             }
@@ -201,6 +226,7 @@ struct Session {
             dirty=false;
             return response;
         } catch (Invalid) {return {};}
+          catch (const std::filesystem::filesystem_error&) {return {};}
     }
 };
 }
@@ -208,8 +234,12 @@ struct Session {
 Operations isolated_session(Pins pins) {
     try {
         auto session=std::make_shared<Session>(std::move(pins));
+        knowledge::ProjectBinding projects;
+        if (session->registry) {
+            projects={session->registry->bound,session->registry->selected,[session]{return session->list();}};
+        }
         return {[session](string_view diff){return session->request(diff);},
-                [session](){return session->request(std::nullopt);}};
+                [session](){return session->request(std::nullopt);},std::move(projects)};
     } catch (Invalid) {return {};}
       catch (const std::filesystem::filesystem_error&) {return {};}
 }
