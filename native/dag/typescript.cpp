@@ -203,7 +203,8 @@ void validate_if(TSNode node) {
     const auto arm = [](TSNode statement) {
         const auto type = kind(statement);
         if (type != "statement_block" && type != "return_statement" &&
-            type != "expression_statement" && type != "if_statement" && type != "throw_statement")
+            type != "expression_statement" && type != "if_statement" && type != "throw_statement" &&
+            type != "continue_statement")
             throw SourceError::unsupported;
     };
     if (kind(field(node, "condition")) != "parenthesized_expression")
@@ -500,6 +501,49 @@ void validate_parameter_default(TSNode fn, TSNode param, std::string_view source
     throw SourceError::unsupported;
 }
 
+// Only an unlabelled continue in the consequence of an if immediately
+// inside an already validated for-of block. Never cross a function boundary.
+void validate_continue(TSNode node) {
+    children(node, [](TSNode) { throw SourceError::unsupported; });
+    auto arm = node;
+    if (kind(ts_node_parent(arm)) == "statement_block") arm = ts_node_parent(arm);
+    const auto branch = ts_node_parent(arm);
+    if (kind(branch) != "if_statement" || !ts_node_eq(field(branch, "consequence"), arm))
+        throw SourceError::unsupported;
+    const auto block = ts_node_parent(branch);
+    if (kind(block) != "statement_block" || kind(ts_node_parent(block)) != "for_in_statement")
+        throw SourceError::unsupported;
+}
+
+// The operand is rendered statically like any other call. Check the nearest
+// enclosing function, not the async status of a more distant ancestor.
+void validate_await(TSNode node) {
+    const auto call = only_operand(node);
+    if (kind(call) != "call_expression") throw SourceError::unsupported;
+    for (uint32_t i = 0; i < ts_node_child_count(call); ++i)
+        if (kind(ts_node_child(call, i)) == "?.") throw SourceError::unsupported;
+    const auto parent = ts_node_parent(node);
+    const auto slot = kind(parent);
+    const auto outer = kind(ts_node_parent(parent));
+    if (!(slot == "variable_declarator" && ts_node_eq(field(parent, "value"), node) &&
+          outer == "lexical_declaration") &&
+        !(slot == "expression_statement" && outer == "statement_block") &&
+        !(slot == "arguments" && outer == "call_expression") &&
+        !(slot == "parenthesized_expression" && (outer == "if_statement" || outer == "member_expression")))
+        throw SourceError::unsupported;
+    for (auto p = parent; !ts_node_is_null(p); node = p, p = ts_node_parent(p)) {
+        const auto type = kind(p);
+        if (type == "function_declaration") {
+            if (kind(ts_node_child(p, 0)) == "async" && ts_node_eq(field(p, "body"), node)) return;
+            throw SourceError::unsupported;
+        }
+        if (type == "await_expression" || type == "arrow_function" || type == "function_expression" ||
+            type == "method_definition" || type == "jsx_expression" || type == "formal_parameters")
+            throw SourceError::unsupported;
+    }
+    throw SourceError::unsupported;
+}
+
 class Function {
     std::string_view source;
     std::map<std::string, std::string> params, locals;
@@ -652,7 +696,11 @@ class Function {
         // Node keeps the quote tokens and the fragment node, but drops its
         // spelling. An empty literal has no fragment. Preserve the separate
         // rules for JSX attributes, including multiline attribute text.
-        if (!signature && type == "for_in_statement") {
+        if (!signature && type == "await_expression") {
+            validate_await(n);
+        } else if (!signature && type == "continue_statement") {
+            validate_continue(n);
+        } else if (!signature && type == "for_in_statement") {
             validate_for_of(n);
         } else if (signature && kind(ts_node_parent(n)) == "required_parameter" &&
                    ts_node_eq(n, field(ts_node_parent(n), "value"))) {

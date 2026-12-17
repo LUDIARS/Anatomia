@@ -1076,3 +1076,37 @@ if を含む 883 宣言を個別に照合し、既存 84 と追加 18 が一致�
 ループの位置等の制限緩和と readonly_type の単純許可はそれぞれ 0 件。
 次は await の位置と非同期関数の境界、続いて continue の対象ループとラベルを
 確認する。試作の数値は許可した形に限り、正式対応数には含めない。
+
+## 3ai TypeScript の await と continue
+
+1c99e78 を基準とし、if を含む 883 宣言から切り出した同じ入力を使う。
+旧 Node に一致する増分は await 単独 12、continue 単独 9、両方で 22。
+0 起算の宣言 35 は両方が必要。先頭拒否別の内訳は await 13 と if の
+continue 9 で、単独試作の増分とは区別する。既存 125 を含む 147 宣言が
+一致し、736 宣言は拒否。元ファイル全体の対応率や切替可否は示さない。
+
+- await の最も近い関数は async function 宣言で、本文内の呼び出しを
+  静的に走査する。const / let の初期化子、ブロック内の式文、呼び出し引数、
+  括弧付きの if 条件・メンバー参照対象に限る。直接の return await、入れ子の
+  await、オペランドの直接のオプショナル呼び出し、仮引数、JSX 式、
+  関数境界を越えた async の推定を拒否する。入力を実行しない。
+- ラベルなし continue を既存の for-of ブロック直下の if の成立側に限る。
+  成立側のブロック一段も許可。ループ外、ラベル付き、無条件、関数を跨ぐ
+  continue、break、for await は拒否。通常の順序で全子を描画する。
+- unit.ts の pick はコメント・改行・引数と局所名の変更で 078c69fc303574ed を保持。
+  await を除くと d433415b5e31c8ba、呼び先 load を save にすると 29b67c667c7db5b1。
+
+### 切替前の検証状況（3ai）
+
+GitHub main 620406f の [domain-knowledge-log](../data/domain-knowledge-log.md)
+（stable identity、Kuzu と互換 projection）と [cache-measurement](../../docs/cache-measurement.md)
+を照合した。T69 の executable fixture と実測 baseline は未完了。段階 4 も未実装。
+これまでの native の projection 試験は構文木を扱う。以下は今回追加で行った
+隔離比較であり、C++ の MCP・永続化・読み取り切替は未実証。切替不可。
+
+| 項目 | 既存経路と今回の確認 | 切替前の残件 |
+|---|---|---|
+| MCP 共有キャッシュ | 既存 mcp-cache-obs.test.ts は同じ handler を二度呼ぶ。今回は別プロセスの旧 AnatomiaServer に SDK Client から同一の合成入力で anatomia.verify を送信。共有ファイルストアの card は miss → hit、別ストアは miss。LLM スタブ呼出しは 1 → 0 → 1。CLI verify は計測に使わない | C++ 比較経路を選択した実サービスで同一結果と無効化を再検証 |
+| 所属と版 | 同じパス・署名で load → save。両実装の Anchor は上記のとおり変化。旧 describeCodeSymbol の ID は不変。合成ログで最初だけ domain-owns-code を設定し、同じ ID のノード改訂後に所有辺を再読した。ソースは同じ仮想 HEAD でも bytes の SHA-256 を別に記録 | 候補由来の CodeSymbol が実際の投影・所属更新まで通ること。テスト用に明示した辺の維持だけでは自動更新を証明できない |
+| 投影の読み取り | 正規 syncCanonicalScenes と readProjectSceneInspection を使用。head・source 不一致は stale とともに内容も返り、スキーマ不一致とログ破損は拒否。2 件の scenes をメタデータ不変で 1 件に短縮すると stale=false で 1 件が返った | **未達**。欠落や世代混在を検知し、完全性を検証できなければ再構築または読取拒否。呼出側が stale を完全版として扱わないことを含め Kuzu・edge JSONL・Web cache も確認 |
+| 復旧 | 旧 Node の別 FileAnalysisDiskCache で元の bytes を再読して hit。保存した旧ログを replay し元の ID・所有辺を確認。元の scene manifest とログの復元後にも同一結果 | 候補の書込や本番切替は行っていない。実際のバックエンド切替後に旧 Node だけで元のスナップショットを再読する試験が必要 |
