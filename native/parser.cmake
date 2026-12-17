@@ -81,6 +81,9 @@ if(ANATOMIA_TYPESCRIPT)
       add_test(NAME dag.rests COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> rests)
+      add_test(NAME dag.records COMMAND /bin/bash
+        "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
+        $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> records)
       add_test(NAME dag.regexes COMMAND /bin/bash
         "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/imports.sh"
         $<TARGET_FILE:anatomia_ts_repo> $<TARGET_FILE:methods_test> $<IF:$<BOOL:${ANATOMIA_TSX}>,ON,OFF> regexes)

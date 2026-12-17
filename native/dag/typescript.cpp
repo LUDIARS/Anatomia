@@ -227,7 +227,9 @@ bool body_literal(TSNode node) {
         "return_statement", "throw_statement", "binary_expression", "arguments", "array",
         "variable_declarator", "assignment_expression", "parenthesized_expression",
         "unary_expression", "member_expression", "arrow_function"};
-    if (!positions.contains(kind(ts_node_parent(node)))) return false;
+    const auto container = ts_node_parent(node);
+    if (!positions.contains(kind(container)) &&
+        !(kind(container) == "pair" && ts_node_eq(field(container, "value"), node))) return false;
     for (auto parent = ts_node_parent(node); !ts_node_is_null(parent);
          node = parent, parent = ts_node_parent(node)) {
         const auto type = kind(parent);
@@ -237,6 +239,42 @@ bool body_literal(TSNode node) {
             return ts_node_eq(field(parent, "body"), node);
     }
     return false;
+}
+
+// Keep object literals separate from binding patterns and type declarations.
+// Only the four observed value positions are supported. Do not admit nested
+// objects through a call or another wrapper inside a property value.
+void validate_object(TSNode node) {
+    const auto position = kind(ts_node_parent(node));
+    if ((position != "return_statement" && position != "arguments" &&
+         position != "variable_declarator" && position != "assignment_expression") ||
+        !body_literal(node)) throw SourceError::unsupported;
+    for (auto parent = ts_node_parent(node); !ts_node_is_null(parent); parent = ts_node_parent(parent))
+        if (kind(parent) == "object") throw SourceError::unsupported;
+
+    static const std::set<std::string_view> values{
+        "identifier", "member_expression", "call_expression", "binary_expression",
+        "array", "string", "null", "number", "true", "false"};
+    // The pinned grammar accepts holes even in objects. Check separators
+    // explicitly, preserving empty objects, comments and one trailing comma.
+    const auto count = ts_node_child_count(node);
+    if (count < 2 || kind(ts_node_child(node, 0)) != "{" ||
+        kind(ts_node_child(node, count - 1)) != "}") throw SourceError::unsupported;
+    bool expect_item = true;
+    for (uint32_t i = 1; i < count - 1; ++i) {
+        const auto item = ts_node_child(node, i);
+        if (skipped(item)) continue;
+        if (!expect_item) {
+            if (kind(item) != ",") throw SourceError::unsupported;
+            expect_item = true;
+            continue;
+        }
+        expect_item = false;
+        if (kind(item) == "shorthand_property_identifier") continue;
+        if (kind(item) != "pair" || kind(field(item, "key")) != "property_identifier" ||
+            !values.contains(kind(field(item, "value"))))
+            throw SourceError::unsupported;
+    }
 }
 
 // Use only the pinned grammar's tokens. Never compile or match the pattern.
@@ -466,6 +504,11 @@ class Function {
             if ((quote != "'" && quote != "\"") || kind(ts_node_child(n, count - 1)) != quote ||
                 (count == 3 && kind(ts_node_child(n, 1)) != "string_fragment"))
                 throw SourceError::unsupported;
+        } else if (!signature && type == "object") {
+            validate_object(n);
+        } else if (!signature && (type == "pair" || type == "shorthand_property_identifier")) {
+            // Node emits a shorthand leaf as-is, without identifier remapping.
+            if (kind(ts_node_parent(n)) != "object") throw SourceError::unsupported;
         } else if (!signature && type == "regex") {
             validate_regex(n, source);
         } else if (!signature && (type == "regex_pattern" || type == "regex_flags")) {

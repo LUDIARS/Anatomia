@@ -1,0 +1,41 @@
+branches_object|object.ts|function bad(x){if(x)return {x};}
+base|unit.ts|function pick(x,y){return {first:x,second:y};}
+keys|unit.ts|function pick(x,y){return {a:x,b:y};}
+comments|unit.ts|function pick(x,y){return {/* 😀 */ 名前 :x, /* c */ other:y};}
+crlf|unit.ts|function pick(x,y){\r\n return {\r\n first:x,\r\n second:y\r\n };\r\n}
+order|unit.ts|function pick(x,y){return {second:y,first:x};}
+comma|unit.ts|function pick(x,y){return {first:x,second:y,};}
+empty|unit.ts|function pick(x,y){return {};}
+short|unit.ts|function pick(x,y){return {x};}
+shortOther|unit.ts|function pick(x,y){return {y};}
+explicit|unit.ts|function pick(x,y){return {x:x};}
+mixed|unit.ts|function pick(x,y){return {x,id:use(y),y};}
+string|unit.ts|function pick(x,y){return {value:"ok"};}
+stringOther|unit.ts|function pick(x,y){return {text:"changed"};}
+single|unit.ts|function pick(x,y){return {value:'ok'};}
+truth|unit.ts|function pick(x,y){return {value:true};}
+falsy|unit.ts|function pick(x,y){return {value:false};}
+local|unit.ts|function pick(x,y){const a=x;const r={item:a.name,no:null,n:2};return r;}
+rename|unit.ts|function pick(x,y){const b=x;const s={item:b.name,no:null,n:2};return s;}
+assign|unit.ts|function pick(x,y){if(x)y={id:x,n:x+1,items:[x,y]};return y;}
+args|unit.ts|function pick(x,y){return use({id:x.name,text:"ok"},y);}
+callback|cb.ts|function bad(x){return use(x,y=>{return {x,item:y};});}
+view|view.tsx|function View(x:Props){if(x)return use({title:x.name});return <p/>;}
+jsx|ui.jsx|function View(x){return use({x});}
+reject|computed.ts|function bad(x){return {[x]:1};}
+reject|dynamic.ts|function bad(x){return {x,[next()]:x};}
+reject|quoted.ts|function bad(x){return {"x":x};}
+reject|numeric.ts|function bad(x){return {1:x};}
+reject|spread.ts|function bad(x){return {...x};}
+reject|method.ts|function bad(x){return {m(){return x;}};}
+reject|getter.ts|function bad(x){return {get m(){return x;}};}
+reject|nested.ts|function bad(x){return {a:{b:x}};}
+reject|indirect.ts|function bad(x){return {a:use({b:x})};}
+reject|array.ts|function bad(x){return [{x}];}
+reject|value.ts|function bad(x){return {a:x?x:0};}
+reject|arrow.ts|function bad(x){return {a:()=>x};}
+reject|default.ts|function bad(x={a:1}){return x;}
+reject|wrong.ts|function bad(x){return {a:};}
+reject|malformed.ts|function bad(x){return {a:x,,b:x};}
+reject|jsx.tsx|function Bad(x){return <p>{use({a:x})}</p>;}
+reject|late.ts|function ok(x){return {x};}function bad(x){return {x,[x]:x};}

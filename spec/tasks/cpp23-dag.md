@@ -621,3 +621,19 @@ ctest --test-dir "$root/tsx-build" -V -R '^dag\.(regexes|members|templates|strin
 File、Repo と旧 find 5 検索を比較する。拒否 18 例は正常なファイルと混在させ、
 --tree、--files、--bases、--resolve-method で終了値 1 と空の標準出力を確認する。
 TSX 無効時は受理 15 例、拒否 17 例を検査する。
+
+## 3ad の再現
+
+3m と同じ構成で旧 Node を比較する。Node 不在では dag.records を使う。
+
+```sh
+node native/dag/__tests__/imports.mjs --records --print > "$root/records.actual"
+diff -u native/dag/__tests__/records.golden "$root/records.actual"
+ctest --test-dir "$root/tsx-build" -V -R '^dag\.(records|branches|strings)(_oracle)?$'
+```
+
+受理 24 例・25 定義の位置、署名原文、正規化署名・本文、構造ハッシュ、Anchor、
+File、Repo と旧 find 5 検索を比較する。branches の object.ts は旧入力・ID を保って
+受理に移す。拒否 17 例は正常なファイルと混在させ、--tree、--files、--bases、
+--resolve-method の終了値 1 と空の標準出力を確認する。TSX 無効時は受理 22 例、
+拒否 16 例を検査する。
