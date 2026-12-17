@@ -89,10 +89,10 @@ struct Parser {
     }
 };
 
-string quote(string_view s) {
+string quote(string_view s,bool validated_utf8=false) {
     string out = "\"";
     for (unsigned char c : s) {
-        expect(c >= 32 && c < 127);
+        expect(c >= 32 && (c < 127 || validated_utf8));
         if (c == '"' || c == '\\') out += '\\';
         out += char(c);
     }
@@ -159,12 +159,28 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             info->token_of("version").empty() || info->get("name")->kind != Value::text ||
             info->get("version")->kind != Value::text) return error(key,-32602,"Unsupported initialization");
         state = State::negotiated;
+        if (projects.domains)
+            return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-isolated-map","version":"0.1.0"}})");
         if (projects.request)
             return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-isolated-git","version":"0.1.0"}})");
         return success(R"({"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"anatomia-scene-fixture","version":"0.1.0"}})");
     }
     if (state != State::ready) return error(key,-32002,"Not initialized");
     if (method == "ping") return success("{}");
+    if (projects.domains) {
+        if (method=="tools/list" && params->only({}))
+            return success(R"({"tools":[{"name":"anatomia.map.domains","description":"Read a prepared business and program domain catalog. Freshness unchecked.","inputSchema":{"type":"object","properties":{"project":{"type":"string"}},"additionalProperties":false}}]})");
+        if (method!="tools/call") return error(key,-32601,"Method not found");
+        if (!params->only({"name","arguments"}) || params->token_of("name")!="anatomia.map.domains")
+            return error(key,-32602,"Unsupported tool");
+        const auto* args=params->get("arguments");
+        const auto* project=args ? args->get("project") : nullptr;
+        if ((!args || args->only({"project"})) && (!project || project->kind==Value::text)) {
+            auto response=projects.domains(project ? project->token : string_view(projects.selected));
+            if (response) return success(R"({"content":[{"type":"text","text":)"+quote(*response,true)+"}]}");
+        }
+        return success(R"({"isError":true,"content":[{"type":"text","text":"Prepared catalog unavailable"}]})");
+    }
     if (verify || projects.request) {
         if (method == "tools/list" && params->only({})) {
             string tools=R"({"tools":[{"name":"anatomia.verify","description":"Verify a supported synthetic C++ snippet using cached evidence only.","inputSchema":{"type":"object","properties":{"diff":{"type":"string"},"project":{"type":"string"}},"required":["diff"],"additionalProperties":false}})";
@@ -275,6 +291,10 @@ void serve(SceneSource* source, const CachedVerify& verify, std::istream& in, st
 
 void serve_scene_mcp(SceneSource& source, std::istream& in, std::ostream& out) {
     serve(&source,{},in,out,{});
+}
+
+void serve_catalog_mcp(std::istream& in,std::ostream& out,const ProjectBinding& projects) {
+    if (projects.domains) serve(nullptr,{},in,out,projects);
 }
 
 void serve_verify_mcp(const CachedVerify& verify, std::istream& in, std::ostream& out, const ProjectBinding& projects) {

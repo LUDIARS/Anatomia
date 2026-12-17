@@ -2187,3 +2187,32 @@ pr-review、export-graph、web、integral、domains、trace、screens、scenes�
 entrypoints、knowledge、links、plan、map。MCP は3br の限定8・未接続9のまま。
 運用には登録簿全体の閲覧許可、対象の正規世代・設定・Git・カードの読取権限と
 正規の失効・再取得手順が必要。実環境の権限発行・配備や Revisor 提出は含まない。
+
+### 3bt 準備済みドメイン一覧の読み取り
+
+57d328c を基点に MCP anatomia.map.domains だけを追加。機能調査の最初に
+業務層とプログラム層の名前・件数を参照できる。src/adapters/mcp.ts の
+ProjectManager.resolveId / cache.dirFor と src/web-cache/domain-locator-store.ts
+の listPreparedDomains を参照。入力は既存の登録簿と公開済みカタログだけ。
+
+- 既定 OFF の隔離実行ファイルで --isolated-map --registry=<SHA256> --project=<id>
+  を指定。隔離ホームを作業ディレクトリにする。既存の登録簿 v1 の限定形、
+  登録 ID とルート、Linux のリンクを辿らない読取り、変更監視・再読、
+  MCP 初期化と応答処理を共有する。入力の指定だけで実運用の権限は付与しない。
+- cache/<id>/domain-locator/current.json の UUID v4 が示す世代の catalog.json
+  を読む。旧 writer のコンパクトなフィールド順、v1、ID、64桁 fingerprint、
+  ISO ミリ秒時刻、非負安全整数、層と ID の組の一意性、SHA-256 由来の
+  shard 名を検査する。最大64 KiB、256項目、各文字列1024バイト。
+  同じ ID を異なる層で使える。出力は保存順のまま UTF-8 で返す。
+- project 省略時は selected が許可 ID に一致する場合だけ。無効な世代や
+  形式は起動拒否。要求前後の不一致は復元後も失効し再起動で再取得する。
+  別世代へのフォールバック、同期、再生成や書込みは行わない。
+  旧版と同じ freshness=unchecked。ソースの最新性・関数 shard の内容や
+  網羅性を保証しない。従来の analyze / verify 入口はこのモードで公開しない。
+
+台帳の MCP 限定9件は projects.list、projects.analyze、verify、find、callers、
+callees、impact、scenes、map.domains。未接続8件は map.functions、map.function、
+context、where、domains.suggest、knowledge.status、knowledge.migration.plan、
+projects.add。CLI は3bs の限定5・未接続19を維持。実環境には登録簿・対象
+ルートと既存の準備済み世代への正規の閲覧権限が必要。発行者・認可・同期、
+共有キャッシュ復旧、一般構文と正式提出は未解決。

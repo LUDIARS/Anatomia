@@ -22,7 +22,9 @@ struct ProjectBinding {
     std::string selected="demo";
     std::function<std::optional<std::string>(std::string_view,std::optional<std::string_view>)> request;
     CachedAnalysis list;
+    std::function<std::optional<std::string>(std::string_view)> domains;
     std::function<std::optional<std::string>(std::string_view,FindQuery)> find;
 };
+void serve_catalog_mcp(std::istream&, std::ostream&, const ProjectBinding&);
 void serve_verify_mcp(const CachedVerify&, std::istream&, std::ostream&, const ProjectBinding& projects={});
 }

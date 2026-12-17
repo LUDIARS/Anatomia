@@ -21,6 +21,8 @@ struct Pins {
 
 [[nodiscard]] std::optional<std::string> project_cli(const Pins& pins,std::span<char*> args);
 
+[[nodiscard]] knowledge::ProjectBinding catalog_session(std::string_view digest,std::string_view id);
+
 // The callback only sees the pinned bytes. A dirty session never rebinds.
 [[nodiscard]] knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs);
 }

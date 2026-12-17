@@ -50,6 +50,17 @@ std::optional<FindQuery> parse_symbols(int argc,char** argv,string_view bound) {
 
 
 int main(int argc,char** argv) {
+    if (argc==4 && string_view(argv[1])=="--isolated-map") {
+        const string_view registry=argv[2],project=argv[3];
+        if (!registry.starts_with("--registry=") || !project.starts_with("--project=")) return 2;
+        auto session=anatomia::mcp::catalog_session(registry.substr(11),project.substr(10));
+        if (!session.domains) {
+            std::cerr<<"Prepared catalog unavailable\n";
+            return 2;
+        }
+        anatomia::knowledge::serve_catalog_mcp(std::cin,std::cout,session);
+        return 0;
+    }
     if (argc<7 || argc>1053) return 2;
     std::vector<anatomia::mcp::Pins> inputs;
     const std::string_view mode=argv[1];

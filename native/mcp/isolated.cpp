@@ -1,5 +1,5 @@
 #include "isolated.hpp"
-#include "registry.hpp"
+#include "catalog.hpp"
 #include "find.hpp"
 #include <algorithm>
 #include <sys/resource.h>
@@ -495,6 +495,33 @@ struct Session {
             }
         }
     }
+    // ProjectManager.cache.dirFor(id)/domain-locator, in an isolated home.
+    // No repository walk, card lookup, recovery or generation publication.
+    string catalog;
+    Session(string_view registry_digest,string_view project):cwd_name(std::filesystem::current_path().string()) {
+        require(!project.empty() && registry_digest.size()==64);
+        Fd home(open(".",O_PATH|O_DIRECTORY|O_CLOEXEC));
+        watch(home);
+        const auto bytes=read(home,"projects.json","projects.json");
+        require(pinned.at("projects.json").second==registry_digest);
+        registry=parse_registry(bytes,cwd_name,project);
+        require(registry && registry->bound==project);
+        watch(child(home.fd,registry->leaf));
+        const auto cache=child(home.fd,"cache");
+        watch(cache);
+        const auto owner=child(cache.fd,registry->bound);
+        watch(owner);
+        const auto locator=child(owner.fd,"domain-locator");
+        watch(locator);
+        const auto base="cache/"+registry->bound+"/domain-locator/";
+        const auto id=detail::active_generation(read(locator,"current.json",base+"current.json",128));
+        require(id.has_value());
+        const auto generation=child(locator.fd,*id);
+        watch(generation);
+        catalog=read(generation,"catalog.json",base+*id+"/catalog.json");
+        require(detail::catalog_v1(catalog,project) && current());
+    }
+
     explicit Session(const std::vector<Pins>& inputs):cwd_name(std::filesystem::current_path().string()) {
         require(!inputs.empty() && inputs.size()<=8);
         const auto& first=inputs.front();
@@ -617,12 +644,12 @@ struct Session {
         pollfd state{events.fd,POLLIN,0};
         return poll(&state,1,0)==0;
     }
-    std::optional<string> list() {
+    std::optional<string> pinned_response(const string& response) {
         if (dirty || !registry) return {};
         dirty=true;
         try {
             if (!current()) return {};
-            auto result=registry->response;
+            auto result=response;
             if (!current()) return {};
             dirty=false;
             return result;
@@ -730,6 +757,20 @@ std::optional<string> project_cli(const Pins& pins,std::span<char*> args) {
       catch (const std::filesystem::filesystem_error&) {return {};}
 }
 
+knowledge::ProjectBinding catalog_session(string_view digest,string_view id) {
+    try {
+        auto session=std::make_shared<Session>(digest,id);
+        knowledge::ProjectBinding projects;
+        projects.selected=session->registry->selected;
+        projects.domains=[session](string_view requested)->std::optional<string> {
+            if (requested!=session->registry->bound) return {};
+            return session->pinned_response(session->catalog);
+        };
+        return projects;
+    } catch (Invalid) {return {};}
+      catch (const std::filesystem::filesystem_error&) {return {};}
+}
+
 knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs) {
     try {
         auto session=std::make_shared<Session>(inputs);
@@ -739,7 +780,7 @@ knowledge::ProjectBinding isolated_session(const std::vector<Pins>& inputs) {
             if (!session->worktree) projects.find=[session](string_view id,knowledge::FindQuery query) {
                 return session->request(id,std::nullopt,query);
             };
-            projects.list=[session]{return session->list();};
+            projects.list=[session]{return session->pinned_response(session->registry->response);};
         }
         projects.request=[session](string_view id,std::optional<string_view> patch){
             return session->request(id,patch);
