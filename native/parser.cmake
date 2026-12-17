@@ -41,6 +41,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_executable(anatomia_repo dag/repo_main.cpp)
   target_link_libraries(anatomia_repo PRIVATE anatomia_source)
   if(BUILD_TESTING)
+    set(git_fixture "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/git.sh")
+    add_test(NAME dag.git COMMAND /usr/bin/env -i "ASAN_OPTIONS=detect_leaks=1:halt_on_error=1"
+      "UBSAN_OPTIONS=halt_on_error=1" /bin/bash "${git_fixture}" $<TARGET_FILE:anatomia_repo>)
     add_test(NAME dag.repo COMMAND "${CMAKE_COMMAND}" -Dexe=$<TARGET_FILE:anatomia_repo>
       -P "${CMAKE_CURRENT_SOURCE_DIR}/dag/__tests__/repo.cmake")
   endif()

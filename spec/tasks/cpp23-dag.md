@@ -11,7 +11,8 @@
 - [x] 3e. 固定した既存文法とランタイムで C++ ソース 1 関数を Node なしで検証する。
 - [x] 3f. 1 翻訳単位の複数定義と限定名を比較する。
 - [x] 3g. 隔離した C++ 複数ファイルを抽出して File・Repo を照合する。
-- [ ] 3h. Git 除外規則と作業ツリーの判別、他言語と再配布条件を検討する。
+- [x] 3h. 合成 Git リポジトリの除外規則と linked worktree 境界を比較する。
+- [ ] 3i. 実環境への適用可否、他言語と再配布条件を別途判断する。
 - [ ] 4. 一括呼出しと隔離比較、性能測定、復旧演習を行う。
 
 ## 段階 1 の再現手順（Linux、リポジトリ直下）
@@ -219,3 +220,19 @@ repo.mjs は repo.data を一時ディレクトリで展開し、旧 find same -
 repo.cmake は同じデータで --tree、--files、d.c 変更後をそれぞれ repo.golden、
 subset.golden、changed.golden と照合する。空集合、順序違い、重複、同名、リンク、
 除外、構文、権限と部分出力なしを確認する。専用ツリー以外で --tree を実行しない。
+
+## 3h の再現
+
+3g と同じ構成で以下を実行する。テスト自身が一時領域に通常リポジトリと
+linked worktree を作成する。利用者の checkout では実行しない。
+
+```sh
+ctest --test-dir "$build" -V -R '^dag\.git(_oracle)?$'
+```
+
+dag.git_oracle は旧 find same --json の行・名前・相対パス・ID を analyze と
+照合し、buildRepoNode を含む git.golden と比較する。破損 index での旧版の
+警告とフォールバックも確認する。dag.git は Node なしで実 Git と
+native/git-tree.sh を経由し、全件・明示指定、空リポジトリ、入れ子の clone と
+worktree、submodule 型マーカー、ツリー外リンク、Git 拒否・ストリーム不正を検証する。
+非 root 時は info/exclude の権限喪失も拒否する。壊れた参照のテストは Git に渡さない。
