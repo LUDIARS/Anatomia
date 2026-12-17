@@ -14,6 +14,7 @@ using CachedAnalysis = std::function<std::optional<std::string>()>;
 struct FindQuery {
     std::string_view name,mode;
     std::size_t limit;
+    std::string_view operation;
 };
 struct ProjectBinding {
     std::string selected="demo";

@@ -1278,3 +1278,14 @@ Node v7 の実指紋も各回独立に検算。合成 repo と一時 HOME のみ
 固定済み文法のルートを第1引数として bash native/mcp/__tests__/run.sh
 <vendor> <normal|address|undefined> --worktree-only を各構成で実行。
 Node 不在で isolated.py、再取得5状態、既存8状態と追加3状態を通す。
+
+### 3bp MCP 直接呼出しと影響範囲
+
+旧 Node ビルド済み環境で node native/mcp/__tests__/graph.mjs を実行。
+--print で合成3ファイル9関数の SDK 応答を再生成できる。一時ルートだけ
+置換し、find 3、callers 12、callees 12、impact 4 の31応答を全文比較。
+3bo 同様の run.sh --worktree-only で isolated.py も実行する。引数拒否7、
+不完全グラフ6種、ソース書換え復元・照会途中の登録簿差替え復元、
+再起動、従来の分析と検証への流用拒否を確認。低容量環境では test.sh
+（証跡同梱）に既存の固定文法・コアビルドの親と release / address /
+undefined を渡し、6翻訳単位を逐次再コンパイル・再リンクした。

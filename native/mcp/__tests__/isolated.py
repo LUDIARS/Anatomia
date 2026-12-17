@@ -51,7 +51,7 @@ def session(exe=binary,opts=None,warm=False):
         assert hello['serverInfo']['name']=='anatomia-isolated-git'
         send(p,'notifications/initialized',{})
         tools=['anatomia.verify','anatomia.projects.analyze']
-        if opts and any(v.startswith('--registry=') for v in opts): tools.extend(['anatomia.projects.list','anatomia.find'])
+        if opts and any(v.startswith('--registry=') for v in opts): tools.extend(['anatomia.projects.list','anatomia.find','anatomia.callers','anatomia.callees','anatomia.impact'])
         assert [t['name'] for t in send(p,'tools/list',{},3)['tools']]==tools
         yield p
     finally:
@@ -791,3 +791,41 @@ with TemporaryDirectory() as tmp:
         with session(opts=staged()) as p:
             assert find(p,{'name':'count'})==failure and find(p,{'name':'absent'})==failure
     print('find: 10 Node replies, 10 bad arguments, cache reuse, 2 invalidations, 3 unsupported units refused atomically')
+
+    # Use a fresh source inventory, retaining only the synthetic registry and cards.
+    src.rename(root/'find-inputs')
+    src.mkdir()
+    fixture=Path(__file__).with_name('graph.golden').read_text().replace('<ROOT>',str(repo))
+    inputs,*queries=map(json.loads,fixture.splitlines())
+    for path,lines in inputs['sources'].items():
+        (src/path).write_text('\n'.join(lines)+'\n')
+    def graph(p,op,args):
+        return send(p,'tools/call',dict(name='anatomia.'+op,arguments=args),9)
+    options=staged()
+    with session(opts=options) as p:
+        for q in queries:
+            reply=graph(p,q['op'],q['args'])
+            assert reply==q['result'],(q,reply)
+        assert analyze(p)==analysis_error and verify(p,0)==error
+        for op,bad in [('callers',dict(symbol='base',project='missing')),
+                       ('callees',dict(symbol='entry',limit=0)),('callers',dict(symbol='twin',mode='prefix')),
+                       ('impact',dict(anchor='entry')),('impact',dict(anchor='f'*16,limit=1)),
+                       ('callees',dict(symbol='../entry')),('callers',dict(symbol=1))]:
+            assert graph(p,op,bad)==failure
+        assert graph(p,'impact',queries[-4]['args'])==queries[-4]['result']
+        original=(src/'b.cpp').read_bytes()
+        (src/'b.cpp').write_bytes(original+b' ')
+        (src/'b.cpp').write_bytes(original)
+        assert graph(p,'callees',dict(symbol='entry'))==failure
+        assert graph(p,'impact',queries[-4]['args'])==failure
+    with session(probe,options) as p:
+        assert graph(p,'callers',dict(symbol='base'))==failure
+    with session(opts=options) as p:
+        assert graph(p,'impact',queries[-4]['args'])==queries[-4]['result']
+    for expr in ['twin(x)','absent(x)','x(x)','base(base(x))','obj.base(x)','base(x,x)']:
+        (src/'d.cpp').write_text('int other(int x) { return '+expr+'; }\n')
+        with session(opts=staged()) as p:
+            assert graph(p,'callers',dict(symbol='base'))==failure
+            assert graph(p,'callees',dict(symbol='missing'))==failure
+            assert graph(p,'impact',queries[-4]['args'])==failure
+    print('graph: 31 Node replies, 7 argument refusals, 6 incomplete graphs rejected, 2 invalidations, restart, analysis/verify separated')

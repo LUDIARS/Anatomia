@@ -170,7 +170,12 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
             string tools=R"({"tools":[{"name":"anatomia.verify","description":"Verify a supported synthetic C++ snippet using cached evidence only.","inputSchema":{"type":"object","properties":{"diff":{"type":"string"},"project":{"type":"string"}},"required":["diff"],"additionalProperties":false}})";
             if (projects.request) tools+=R"schema(,{"name":"anatomia.projects.analyze","description":"Analyze a project (cache-aware) and report file/function counts.","inputSchema":{"type":"object","properties":{"project":{"type":"string","description":"Project id (defaults to selected)"}},"additionalProperties":false}})schema";
             if (projects.list) tools+=R"(,{"name":"anatomia.projects.list","description":"List registered projects and the currently selected project id.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}})";
-            if (projects.find) tools+=R"(,{"name":"anatomia.find","description":"Find independent C++ function definitions in a pinned project.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"project":{"type":"string"},"mode":{"enum":["exact","prefix","substring"]},"limit":{"type":"integer","minimum":1}},"required":["name"],"additionalProperties":false}})";
+            if (projects.find) tools+=R"(,{"name":"anatomia.find","description":"Find C++ function definitions in a pinned project.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"project":{"type":"string"},"mode":{"enum":["exact","prefix","substring"]},"limit":{"type":"integer","minimum":1}},"required":["name"],"additionalProperties":false}})";
+            if (projects.find) {
+                for (const string op:{"callers","callees"})
+                    tools+=R"(,{"name":"anatomia.)"+op+R"(","description":"Direct C++ )"+op+R"(","inputSchema":{"type":"object","properties":{"symbol":{"type":"string"},"project":{"type":"string"},"limit":{"type":"integer","minimum":1}},"required":["symbol"],"additionalProperties":false}})";
+                tools+=R"(,{"name":"anatomia.impact","description":"Reachable C++ anchors","inputSchema":{"type":"object","properties":{"anchor":{"type":"string"},"project":{"type":"string"}},"required":["anchor"],"additionalProperties":false}})";
+            }
             return success(tools+"]}");
         }
         if (method != "tools/call") return error(key,-32601,"Method not found");
@@ -188,12 +193,15 @@ string dispatch(string_view line, State& state, SceneSource* source, const Cache
         const auto* supplied=args ? args->get("project") : nullptr;
         const string_view id_arg=supplied ? supplied->token : string_view(projects.selected);
         const bool valid_id=(!supplied || supplied->kind==Value::text) && !id_arg.empty();
-        if (projects.find && params->token_of("name")=="anatomia.find") {
+        const auto operation=params->token_of("name");
+        const bool find=operation=="anatomia.find", impact=operation=="anatomia.impact";
+        if (projects.find && (find || impact || operation=="anatomia.callers" || operation=="anatomia.callees")) {
             const auto fail=success(R"({"isError":true,"content":[{"type":"text","text":"Symbol lookup unavailable"}]})");
-            if (!valid_id || !args || !args->only({"project","name","mode","limit"})) return fail;
-            auto name=args->get("name"),mode=args->get("mode"),limit=args->get("limit");
+            if (!valid_id || !args || !(find ? args->only({"project","name","mode","limit"}) :
+                impact ? args->only({"project","anchor"}) : args->only({"project","symbol","limit"}))) return fail;
+            auto name=args->get(find?"name":impact?"anchor":"symbol"),mode=args->get("mode"),limit=args->get("limit");
             if (!name || name->kind!=Value::text || (mode && mode->kind!=Value::text)) return fail;
-            FindQuery query{name->token,mode ? mode->token : "exact",20};
+            FindQuery query{name->token,mode ? mode->token : "exact",20,operation};
             if (limit) {
                 if (limit->kind!=Value::integer) return fail;
                 const auto end=limit->token.data()+limit->token.size();

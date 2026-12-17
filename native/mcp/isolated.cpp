@@ -646,8 +646,8 @@ struct Session {
             if (!analysis) pending=cache::ProjectAnalysis::build(project.scope,project.definitions,project.root,model);
             const auto* context=analysis ? analysis : (pending ? &*pending : nullptr);
             std::optional<string> response;
-            if (context && query) {
-                response=find_symbols(project.scope,project.root,*query);
+            if (query && !worktree) {
+                response=find_symbols(project.scope,project.definitions,project.root,*query);
             } else if (context && patch) {
                 response=context->verify(*patch,embedding,[&](string_view key)->cache::CardBytes {
                     auto it=records.find(string(key));

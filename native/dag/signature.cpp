@@ -118,7 +118,7 @@ normalize_signature(const std::vector<const AstNode*>& parts,
 }
 }
 
-std::expected<NormalizedFunction, NormalizeError> normalize_function(const DefinitionAst& input) {
+std::expected<NormalizedFunction, NormalizeError> normalize_function(const DefinitionAst& input, std::vector<std::string>* direct_calls) {
     if (input.language != "cpp" || !known_cpp_grammar(input.grammar)) {
         return std::unexpected(NormalizeError::grammar);
     }
@@ -141,7 +141,7 @@ std::expected<NormalizedFunction, NormalizeError> normalize_function(const Defin
     auto signature = normalize_signature(parts, decl, result->layers, *scope, *name,
                                          member || qualified);
     if (!signature) return std::unexpected(signature.error());
-    auto body = normalize_body({input.language, input.grammar, input.has_error, decl[1], parts.back()});
+    auto body = normalize_body({input.language, input.grammar, input.has_error, decl[1], parts.back()}, direct_calls);
     if (!body) return std::unexpected(body.error());
     const auto full = scope->empty() ? name->spelling : *scope + "::" + name->spelling;
     const auto& raw = qualified && !decl[0]->text.empty() ? decl[0]->text : name->spelling;

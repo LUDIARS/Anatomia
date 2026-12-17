@@ -37,5 +37,5 @@ struct FunctionAst {
 
 enum class NormalizeError { grammar, syntax, no_body, unsupported, depth };
 
-[[nodiscard]] std::expected<std::string, NormalizeError> normalize_body(const FunctionAst& fn);
+[[nodiscard]] std::expected<std::string, NormalizeError> normalize_body(const FunctionAst& fn, std::vector<std::string>* direct_calls = nullptr);
 }

@@ -36,6 +36,14 @@ struct LocatedUnit {
 [[nodiscard]] std::expected<LocatedUnit, SourceError>
 located_verify_unit(std::string_view source, std::string_view location);
 
+// Search-only result. Never supplied to the analysis or verify cache.
+struct GraphUnit {
+    LocatedUnit located;
+    std::vector<std::vector<std::string>> calls;
+};
+[[nodiscard]] std::expected<GraphUnit, SourceError>
+graph_unit(std::string_view source, std::string_view location);
+
 enum class Lookup { find, qualified };
 [[nodiscard]] std::expected<std::vector<std::size_t>, SourceError>
 lookup(std::span<const SourceAnchor> functions, std::string_view name, Lookup mode);

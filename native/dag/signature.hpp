@@ -31,5 +31,5 @@ struct NormalizedFunction {
 
 // Return neither component unless both are supported for this same definition.
 [[nodiscard]] std::expected<NormalizedFunction, NormalizeError>
-normalize_function(const DefinitionAst& input);
+normalize_function(const DefinitionAst& input, std::vector<std::string>* direct_calls = nullptr);
 }

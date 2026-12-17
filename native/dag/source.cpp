@@ -42,7 +42,7 @@ AstNode project(TSNode node, std::string_view source) {
 }
 
 std::expected<NormalizedFunction, SourceError>
-normalize_definition(TSNode definition, std::string_view source) {
+normalize_definition(TSNode definition, std::string_view source, std::vector<std::string>* calls) {
     const auto parent = ts_node_parent(definition);
     if (ts_node_is_null(parent)) return std::unexpected(SourceError::unsupported);
     std::vector<Ancestor> ancestors;
@@ -57,7 +57,7 @@ normalize_definition(TSNode definition, std::string_view source) {
     }
     const auto owner = project(definition, source);
     auto normalized = normalize_function({"cpp", cpp_native_sha256, false,
-                                          ts_node_type(parent), &owner, ancestors});
+                                          ts_node_type(parent), &owner, ancestors}, calls);
     if (!normalized) {
         return std::unexpected(normalized.error() == NormalizeError::depth ?
                                SourceError::depth : SourceError::unsupported);
@@ -67,7 +67,7 @@ normalize_definition(TSNode definition, std::string_view source) {
 
 std::expected<TranslationUnit, SourceError>
 parse(std::string_view source, std::string_view location, bool single, bool verify=false,
-      std::vector<std::uint32_t>* ends=nullptr) {
+      std::vector<std::uint32_t>* ends=nullptr, GraphUnit* graph=nullptr) {
     auto tree = detail::parse_tree(source, location, tree_sitter_cpp());
     if (!tree) return std::unexpected(tree.error());
     const auto root = ts_tree_root_node(tree->get());
@@ -81,7 +81,7 @@ parse(std::string_view source, std::string_view location, bool single, bool veri
     TranslationUnit functions;
     functions.reserve(definitions.size());
     for (const auto definition : definitions) {
-        auto result = normalize_definition(definition, source);
+        auto result = normalize_definition(definition, source, graph ? &graph->calls.emplace_back() : nullptr);
         if (!result) return std::unexpected(result.error());
         auto ids = make_anchors(result->body, result->signature, location);
         if (!ids) return std::unexpected(SourceError::digest);
@@ -96,7 +96,7 @@ parse(std::string_view source, std::string_view location, bool single, bool veri
             // The isolated gate has no resolution for external state. Known
             // local/parameter identifiers are emitted as $vN or $pN.
             std::string_view normalized=result->body;
-            while (normalized.contains("(id ")) {
+            while (!graph && normalized.contains("(id ")) {
                 normalized.remove_prefix(normalized.find("(id ")+4);
                 if (!normalized.starts_with("$v") && !normalized.starts_with("$p"))
                     return std::unexpected(SourceError::unsupported);
@@ -116,18 +116,27 @@ anchor_unit(std::string_view source, std::string_view location) {
 }
 
 static std::expected<TranslationUnit, SourceError>
-verified(std::string_view source,std::string_view location,std::vector<std::uint32_t>* ends) {
+verified(std::string_view source,std::string_view location,std::vector<std::uint32_t>* ends,GraphUnit* graph=nullptr) {
     // No annotations, macros, string contents or non-ASCII indexing here.
     for (unsigned char c:source)
         if ((c<32 && c!='\n' && c!='\t') || c>126 ||
             std::string_view("#/\\\"'$").contains(c))
             return std::unexpected(SourceError::unsupported);
-    return parse(source,location,false,true,ends);
+    return parse(source,location,false,true,ends,graph);
 }
 
 std::expected<TranslationUnit, SourceError>
 anchor_verify_unit(std::string_view source,std::string_view location) {
     return verified(source,location,nullptr);
+}
+
+std::expected<GraphUnit, SourceError>
+graph_unit(std::string_view source,std::string_view location) {
+    GraphUnit out;
+    auto unit=verified(source,location,&out.located.ends,&out);
+    if (!unit) return std::unexpected(unit.error());
+    out.located.functions=std::move(*unit);
+    return out;
 }
 
 std::expected<LocatedUnit, SourceError>
