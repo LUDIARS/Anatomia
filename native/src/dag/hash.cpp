@@ -1,9 +1,8 @@
 #include "hash.hpp"
 
+#include <lapilli/crypto.hpp>
+
 #include <algorithm>
-#include <array>
-#include <openssl/evp.h>
-#include <openssl/sha.h>
 #include <utility>
 
 namespace anatomia::dag {
@@ -16,23 +15,14 @@ std::string normalize_slashes(std::string path) {
     while (path.ends_with('/')) path.pop_back();
     return path;
 }
-}
+} // namespace
 
 Expected<std::string, HashError> sha256_hex(std::string_view bytes) {
-    std::array<unsigned char, SHA256_DIGEST_LENGTH> digest{};
-    std::size_t length{};
-    if (EVP_Q_digest(nullptr, "SHA256", nullptr, bytes.data(), bytes.size(),
-                     digest.data(), &length) != 1 || length != digest.size()) {
+    try {
+        return lapilli::crypto::sha256_hex(bytes);
+    } catch (const lapilli::crypto::CryptoError&) {
         return Unexpected(HashError::digest_failed);
     }
-    constexpr char hex[] = "0123456789abcdef";
-    std::string result;
-    result.reserve(2 * digest.size());
-    for (std::size_t i = 0; i < digest.size(); ++i) {
-        result += hex[digest[i] >> 4];
-        result += hex[digest[i] & 0xf];
-    }
-    return result;
 }
 
 Expected<std::string, HashError> hash_function(std::string_view bytes) {
@@ -42,8 +32,8 @@ Expected<std::string, HashError> hash_function(std::string_view bytes) {
     return result;
 }
 
-Expected<Anchors, HashError> make_anchors(
-    std::string_view normalized, std::string_view signature, std::string_view location) {
+Expected<Anchors, HashError> make_anchors(std::string_view normalized, std::string_view signature,
+                                          std::string_view location) {
     std::string input{normalized};
     input.append("|sig|").append(signature);
     auto structural = hash_function(input);
@@ -53,4 +43,4 @@ Expected<Anchors, HashError> make_anchors(
     if (!id) return Unexpected(id.error());
     return Anchors{std::move(*structural), std::move(*id)};
 }
-}
+} // namespace anatomia::dag
