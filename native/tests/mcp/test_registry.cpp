@@ -42,7 +42,7 @@ LAPILLI_TEST("registration order and ProjectManager boundary match Node") {
 
 LAPILLI_TEST("version prints only the requested value") {
     lapilli::process::Spec spec;
-    spec.argv = {ANATOMIA_MCP_EXE, "--version"};
+    spec.argv = {"./anatomia-mcp", "--version"};
     const auto result = lapilli::process::run(spec);
     LAPILLI_CHECK(result.ok());
     LAPILLI_CHECK_EQ(result.out, "0.1.0\n");

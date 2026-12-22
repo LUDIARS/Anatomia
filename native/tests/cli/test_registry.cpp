@@ -33,7 +33,7 @@ LAPILLI_TEST("25 distinct entry points, including the separately parsed code-che
 
 LAPILLI_TEST("version is a single stdout line") {
     lapilli::process::Spec spec;
-    spec.argv = {ANATOMIA_CLI_EXE, "--version"};
+    spec.argv = {"./anatomia", "--version"};
     const auto result = lapilli::process::run(spec);
     LAPILLI_CHECK(result.ok());
     LAPILLI_CHECK_EQ(result.out, "0.1.0\n");
@@ -43,7 +43,7 @@ LAPILLI_TEST("version is a single stdout line") {
 LAPILLI_TEST("missing and unknown commands use the Node diagnostic on stderr") {
     for (const std::string name : {"", "unknown", "--help"}) {
         lapilli::process::Spec spec;
-        spec.argv = {ANATOMIA_CLI_EXE};
+        spec.argv = {"./anatomia"};
         if (!name.empty()) spec.argv.push_back(name);
         const auto result = lapilli::process::run(spec);
         LAPILLI_CHECK_EQ(result.exit_code, 1);

@@ -70,7 +70,11 @@ foreach(entry IN ITEMS cli mcp)
   add_executable(${exe} src/${entry}/main.cpp)
   anatomia_configure_target(${exe})
   ludiars_cxx_enable_strict_warnings(${exe})
-  target_compile_definitions(${exe} PRIVATE ANATOMIA_APP_VERSION="${PROJECT_VERSION}")
+  # Praesidium accepts numeric defines but not quoted strings.
+  target_compile_definitions(${exe} PRIVATE
+    ANATOMIA_APP_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    ANATOMIA_APP_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+    ANATOMIA_APP_VERSION_PATCH=${PROJECT_VERSION_PATCH})
   target_link_libraries(anatomia_${entry} PRIVATE ${layers})
   target_link_libraries(${exe} PRIVATE anatomia_${entry})
 endforeach()

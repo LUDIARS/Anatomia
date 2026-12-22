@@ -8,7 +8,8 @@ int main(int argc, char** argv) {
     std::vector<std::string_view> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
     if (!args.empty() && args.front() == "--version") {
-        std::cout << ANATOMIA_APP_VERSION << '\n';
+        std::cout << ANATOMIA_APP_VERSION_MAJOR << '.' << ANATOMIA_APP_VERSION_MINOR << '.'
+                  << ANATOMIA_APP_VERSION_PATCH << '\n';
         return 0;
     }
     const auto result = anatomia::cli::run(args);

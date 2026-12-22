@@ -11,6 +11,9 @@
       "pathPattern": "(^|/)src/dag/[^/]+$"
     },
     {
+      "pathPattern": "^native/tests/dag/test_(hash|merkle)\\.cpp$"
+    },
+    {
       "pathPattern": "(^|/)src/dag/__tests__/[^/]+$"
     },
     {
