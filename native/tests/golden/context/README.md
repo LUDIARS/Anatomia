@@ -5,6 +5,23 @@
 - `market.json` は正常な4言語の混在リポ。ファイル間の呼び出し、抽象型の未解決呼び出し、参照、ドメイン規則と違反、明示リンクを含む。
 - `recovery.json` は4言語それぞれ5ファイルが構文エラーを持つ。Node 版が回復した木から関数と呼び出しを抽出した結果をそのまま保持する。
 
+## 入力の復元と独立検査
+
+解析入力38本と仕様・ドメイン定義4本は、元の相対パスに `.fixture` を付けてバイト列のまま格納する。たとえば `market/src/Cashier.cs` の実体は `market/src/Cashier.cs.fixture`。直接読む場合も言語判定・位置・Anchor ID の計算には元のパスを使う。構文エラーを持つ入力を実装の翻訳単位と混同しないよう、生成器は一時ディレクトリにのみ元のパスを復元する。
+
+次の手順でリポの外に検査用のコピーを作れる。復元先は新規ディレクトリに限る。`SHA256SUMS` は移動前の `484f873c` の42ファイルから作成した。復元時に一覧と各バイト列を照合し、専用テストでも復元先を独立に列挙してその一覧のハッシュを検証する。
+
+```sh
+repo=$PWD
+scratch=$(mktemp -d)
+node scripts/native/analysis.mjs --restore "$scratch/repo"
+(cd "$scratch/repo" && sha256sum --check "$repo/native/tests/fixtures/SHA256SUMS")
+cut -c67- native/tests/fixtures/SHA256SUMS > "$scratch/paths"
+node bin/anatomia.mjs code-check --repo "$scratch/repo" --files-from "$scratch/paths" --json --fail-on error
+```
+
+診断の比較には移動前と復元先で同じ相対パス・設定を使う。`code-check` は対象言語のファイルのみを検査する。C/C++ 入力は LLVM 19 の整形・静的検査でも元と同じ診断と終了値になることを確認する。意図した不正構文は修正しない。下記の専用テストは4言語の全入力を再解析し、各ファイルのエラー有無、欠落ノードと位置を含む全 AST 行、両リポの `analyze()` の結果を照合する。
+
 ## 格納形式
 
 UTF-8 の JSON オブジェクト1個。改行は LF。キー・配列を並べ替えない。JS で `undefined` のプロパティは省略し、`null` はそのまま残す。

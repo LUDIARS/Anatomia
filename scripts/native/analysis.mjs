@@ -1,8 +1,44 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, relative } from "node:path";
-import { analyze, langFor, ANALYZED_SOURCE_EXTS } from "../../dist/core.js";
-import { parse } from "../../dist/dag/parser.js";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, relative, resolve } from "node:path";
+
+const fixtures = "native/tests/fixtures";
+const stored = resolve(import.meta.dirname, "../..", fixtures);
+
+// The stored files are test inputs, including intentionally invalid programs.
+// Restore only the manifest's paths, under an entirely new directory. No
+// transcoding, newline conversion, or interpretation of input as JS.
+export function restoreFixtures(root) {
+  const inventory = readdirSync(stored, { recursive: true, withFileTypes: true })
+    .filter(entry => !entry.isDirectory()).map(entry => {
+      assert.ok(entry.isFile(), entry.name);
+      return relative(stored, join(entry.parentPath, entry.name)).replaceAll("\\", "/");
+    }).sort();
+  const manifest = readFileSync(join(stored, "SHA256SUMS"), "utf8");
+  const rows = manifest.trimEnd().split("\n").map(line => {
+    const match = /^([a-f0-9]{64})  native\/tests\/fixtures\/([A-Za-z0-9_/-]+\.[A-Za-z0-9_.-]+)$/.exec(line);
+    assert.ok(match, "invalid fixture manifest row: " + line);
+    return { hash: match[1], path: match[2] };
+  });
+  assert.equal(rows.length, 42);
+  assert.deepEqual(inventory, ["SHA256SUMS", ...rows.map(row => row.path + ".fixture")].sort());
+  mkdirSync(root);
+  for (const { hash, path } of rows) {
+    const bytes = readFileSync(join(stored, path + ".fixture"));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), hash, path);
+    const output = join(root, fixtures, path);
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, bytes, { flag: "wx" });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
+  assert.ok(process.argv.length === 4 && process.argv[2] === "--restore",
+    "usage: node scripts/native/analysis.mjs --restore <new-directory>");
+  restoreFixtures(resolve(process.argv[3]));
+}
 
 function astRows(tree) {
   const rows = [];
@@ -38,7 +74,23 @@ function contextJson(ctx) {
 }
 
 export async function analysis(dest) {
-  const fixtures = "native/tests/fixtures";
+  const cwd = process.cwd();
+  const output = resolve(dest);
+  const scratch = mkdtempSync(join(tmpdir(), "anatomia-inputs-"));
+  try {
+    const worktree = join(scratch, "repo");
+    restoreFixtures(worktree);
+    process.chdir(worktree);
+    await analyzeFixtures(output);
+  } finally {
+    process.chdir(cwd);
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+async function analyzeFixtures(dest) {
+  const { analyze, langFor, ANALYZED_SOURCE_EXTS } = await import("../../dist/core.js");
+  const { parse } = await import("../../dist/dag/parser.js");
   const encoded = readFileSync(join(fixtures, "market/src/Cashier.cs"));
   assert.deepEqual(encoded.subarray(0, 3), Buffer.from([0xef, 0xbb, 0xbf]), "fixture lost its UTF-8 BOM");
   const lines = encoded.toString("utf8").split("\r\n");
@@ -63,6 +115,7 @@ export async function analysis(dest) {
       const lang = langFor(file);
       const tree = await parse(source, lang);
       try {
+        assert.equal(tree.rootNode.hasError, entry.name === "recovery", file);
         if (tree.rootNode.hasError) ++errors[lang];
         const output = join(dest, "ast", entry.name, path + ".tsv");
         mkdirSync(dirname(output), { recursive: true });
