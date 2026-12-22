@@ -9,10 +9,8 @@
  * Guidelines R.11 / C.149 / ES.56 / F.43 / Type.1, clang-tidy
  * cppcoreguidelines-owning-memory, bugprone-use-after-move).
  *
- * The tree is syntactic: use-after-move follows source order within one
- * function and treats reassignment or `clear()/reset()/assign()` as
- * re-initialisation. Paths the syntax cannot order (loops, gotos) are the known
- * limit recorded in the specification.
+ * Track moves in source order within one function, accounting for exits,
+ * exclusive branches and reinitialisation. Loop back-edges and gotos remain approximate.
  *
  * SRP: ownership/lifetime findings for one parsed file.
  */
@@ -131,36 +129,24 @@ function exclusiveBranches(a: Node, b: Node): boolean {
 }
 
 const JUMPS = new Set(["return_statement", "throw_statement", "break_statement", "continue_statement", "goto_statement"]);
-const TRY = new Set(["try_statement"]);
-const EXPRESSION = new Set(["expression_statement"]);
 
 /**
- * The end of the first unconditional exit on the move's path. A return
- * expression can itself move and then use the value. Only subsequent
- * statements are unreachable. A throwing expression may reach a handler.
+ * Check for an exit between the move and this use. A return expression can
+ * itself use the moved value or throw an exception that reaches a handler.
  */
-function moveExit(call: Node): Node | null {
+function leavesBlockAfter(call: Node, use: Node): boolean {
   let statement: Node | null = call;
   while (statement) {
-    if (statement.type === "return_statement") return closest(statement, TRY) ? null : statement;
+    if (statement.type === "return_statement") {
+      return statement.endIndex <= use.startIndex && !closest(statement, new Set(["try_statement"]));
+    }
     if (statement.parent?.type === "compound_statement") break;
     statement = statement.parent;
   }
-  for (let next = statement?.nextNamedSibling; next; next = next.nextNamedSibling) {
-    if (JUMPS.has(next.type)) return next;
+  for (let next = statement?.nextNamedSibling; next && next.endIndex <= use.startIndex; next = next.nextNamedSibling) {
+    if (JUMPS.has(next.type)) return true;
   }
-  return null;
-}
-
-/** An entire `if (flag)` or `if (!flag)` test, with no other operands. */
-function flagTest(id: Node): { branch: Node; positive: boolean } | null {
-  const parent = id.parent;
-  const negated = parent?.type === "unary_expression" && parent.childForFieldName("operator")?.text === "!";
-  const value = negated ? parent : id;
-  const condition = value.parent;
-  if (condition?.type !== "condition_clause" || condition.childForFieldName("value")?.id !== value.id) return null;
-  const branch = condition.parent;
-  return branch?.type === "if_statement" ? { branch, positive: !negated } : null;
+  return false;
 }
 
 /**
@@ -168,15 +154,16 @@ function flagTest(id: Node): { branch: Node; positive: boolean } | null {
  * execute on this path, even after another loop iteration. Prove that the
  * write is unconditional and the local cannot be reset or passed by alias.
  */
-function excludedArms(call: Node, locals: readonly LocalVariable[]): Node[] {
-  const statement = closest(call, EXPRESSION);
+function exclusions(call: Node, locals: readonly LocalVariable[]): Node[] {
+  const statement = closest(call, new Set(["expression_statement"]));
   if (statement?.parent?.type !== "compound_statement") return [];
   const next = statement.nextNamedSibling;
   const write = next?.type === "expression_statement" ? next.namedChildren[0] : null;
   if (write?.type !== "assignment_expression" || write.childForFieldName("operator")?.text !== "=") return [];
   const left = write.childForFieldName("left");
   const value = write.childForFieldName("right")?.type;
-  if (left?.type !== "identifier" || (value !== "true" && value !== "false") || closest(call, TRY)) return [];
+  if (left?.type !== "identifier" || (value !== "true" && value !== "false")) return [];
+  if (closest(call, new Set(["try_statement"]))) return [];
   const flag = resolveLocal(locals, left);
   if (!flag || flag.typeText !== "bool" || flag.siblings !== 1) return [];
   if (flag.isReference || flag.isStatic || flag.isPointer || flag.isArray) return [];
@@ -186,11 +173,17 @@ function excludedArms(call: Node, locals: readonly LocalVariable[]): Node[] {
   const excluded: Node[] = [];
   for (const read of usesOf(flag, locals)) {
     if (read.id === left.id) continue;
-    const test = flagTest(read);
-    if (!test) return []; // Another write, an escaping reference, or an unknown use.
-    if (test.branch.startIndex < write.endIndex) continue;
-    const taken = test.positive === (value === "true");
-    const arm = test.branch.childForFieldName(taken ? "alternative" : "consequence");
+    // Every other reference must be a whole if (flag) or if (!flag) test.
+    const parent = read.parent;
+    const negative = parent?.type === "unary_expression" && parent.childForFieldName("operator")?.text === "!";
+    const test = negative ? parent : read;
+    const condition = test.parent;
+    if (condition?.type !== "condition_clause" || condition.childForFieldName("value")?.id !== test.id) return [];
+    const branch = condition.parent;
+    if (branch?.type !== "if_statement") return [];
+    if (branch.startIndex < write.endIndex) continue;
+    const taken = negative ? value === "false" : value === "true";
+    const arm = branch.childForFieldName(taken ? "alternative" : "consequence");
     if (arm) excluded.push(arm);
   }
   return excluded;
@@ -200,7 +193,7 @@ function excludedArms(call: Node, locals: readonly LocalVariable[]): Node[] {
  * Range variables are direct declarators, separate from ordinary local
  * declarations. They bind the loop body but not the range initializer.
  */
-function moveBinding(locals: readonly LocalVariable[], use: Node): number | undefined {
+function bindingAt(locals: readonly LocalVariable[], use: Node): number | undefined {
   const local = resolveLocal(locals, use);
   for (let parent = use.parent; parent && parent.id !== local?.scope.id; parent = parent.parent) {
     if (parent.type !== "for_range_loop") continue;
@@ -221,14 +214,13 @@ function useAfterMove(source: CheckedSource): RawFinding[] {
       if (insideNestedLambda(call, fn)) continue;
       const moved = movedName(call);
       if (!moved) continue;
-      const exit = moveExit(call);
-      const excluded = excludedArms(call, locals);
-      const binding = moveBinding(locals, moved);
+      const excluded = exclusions(call, locals);
+      const binding = bindingAt(locals, moved);
       const later = identifierUses(body, moved.text).filter(
-        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && moveBinding(locals, use) === binding,
+        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && bindingAt(locals, use) === binding,
       );
       for (const use of later) {
-        if (exit && use.startIndex >= exit.endIndex) break;
+        if (leavesBlockAfter(call, use)) break;
         if (exclusiveBranches(call, use) || excluded.some((arm) => contains(arm, use))) continue;
         if (reinitialises(use)) break;
         out.push(finding("memory/use-after-move", use, `\`${moved.text}\` is used after std::move (line ${call.startPosition.row + 1}); a moved-from value has no owner`, name));
