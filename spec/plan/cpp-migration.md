@@ -17,7 +17,7 @@ neco 2026-12-22「AnatomiaがまだTSだった。C++にする。」を受けた�
 ## いまの姿 (2026-12-22、origin/main `620406f`)
 
 - `src/` の TypeScript は 58,267 行 (`__tests__/` と `*.test.ts` を除く)、テストは 31,262 行 (vitest)。
-  移すのは 376 本・52,948 行。残りは re-export だけのもの、Kuzu、`scripts/` からだけ使うもの、どこからも届かないもの (下の判断 B・C・G)。
+  移植対象として追跡するのは 386 本・54,393 行 (既存の 376 本と、判断 C の開発用 10 本)。残りは re-export 20 本、ブラウザ用の型 4 本、Kuzu 2 本 (B)、到達不能 27 本 (G)。
   1 本ごとの扱いと担当は [`../tasks/cpp-migration/inventory.md`](../tasks/cpp-migration/inventory.md)。
 - 入口は 3 つ: CLI (`bin/anatomia.mjs`、25 サブコマンド)、MCP (`bin/anatomia-mcp.mjs`、stdio、最大 17 ツール)、
   Web (`anatomia web --port 4200`、Hono、Excubitor が常駐させる)。
@@ -61,7 +61,7 @@ neco 2026-12-22「AnatomiaがまだTSだった。C++にする。」を受けた�
    **入力は UTF-8 ではなく UTF-16LE で渡す** (下の「構文解析の入力」)。
 8. 通し方は GitHub の PR (2026-12-22、判断 E)。担当の PR は統合ブランチ `feat/cpp-native` に集め、`main` へ入れるのは利用者だけ。TS 版は段7まで消さない。
    段1〜5 の実装は、dots を司令塔にして ChatGPT のクラウドの 10 本の担当で進める (2026-12-22)。
-9. 機能は削らない。TS 版にある機能は全部移す (下の「利用者の判断が要るもの」に挙げたものだけが例外の候補)。
+9. 機能は削らない。TS 版にある機能は全部移す (下の「利用者の判断が要るもの」の決定を反映する。A は宣言型 JSON のみ、B・G は移植対象外。C の開発用 3 コマンドは既存 25 の外で扱う)。
 
 ## dots の実装の統合 (2026-12-22)
 
@@ -120,7 +120,7 @@ dots が先に進めていた `feat/cpp23-pr-review-input` (`f2381c9`、main `62
 |---|---|
 | web-tree-sitter (WASM) + tree-sitter-wasms | tree-sitter の C ランタイム + 文法の C ソース (cpp / c_sharp / typescript / tsx)。版とハッシュは下の表。clang でビルドする。追跡ファイルとしては置かない (RULE_CODE_CPP §C4.8) |
 | `RegExp` | QuickJS の libregexp (下の「正規表現」と判断 F) |
-| `String#localeCompare` (137 箇所) | ICU の照合。Praeforma `native/src/pf/text/collate.*` を写す (判断 H)。Excubitor の `js::locale_compare` は ASCII しか合わない |
+| `String#localeCompare` (137 箇所) | ICU の照合を `en-US` に固定。Praeforma `native/src/pf/text/collate.*` を写す (判断 H)。Excubitor の `js::locale_compare` は ASCII しか合わない |
 | `String#normalize` (NFKC 10・NFKD 2・NFC 2 箇所)・`toLowerCase` (73 箇所) | Praeforma `native/src/pf/text/` の `js_nfkc`・`js_lower` (Node から作った表)。NFC と NFKD は同じ作り方で足す |
 | node:zlib (`src/project/file-cache.ts:19` の gzip) | zlib。Node 版が書いた `.json.gz` を読めて、その逆もできること。圧縮後のバイト列は比べない |
 | hono / @hono/node-server | `Lapilli::net` の HTTP サーバー (Beast) |
@@ -214,8 +214,8 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 | PCRE2 (16 bit、JS 寄りの設定) | 12 | `\s` が ASCII 以外の空白 (U+FEFF、U+00A0、U+3000 など) に当たらない |
 | Boost.Regex (`wregex`、1.83) | 21 | `\uXXXX` を文字と読まない、`\p{Cc}`、`\s` |
 
-エンジンは libregexp を勧める (判断 F)。quickjs-ng の `libregexp.c`・`libunicode.c` と付属のヘッダだけを版を固定して取り、C としてビルドする
-(MIT)。候補は v0.18.0。上の比較は別の版で行ったので、固定した版で同じ比較を ctest に入れて 0 件を確かめてから決定とする。
+エンジンは QuickJS の libregexp (判断 F で決定)。quickjs-ng の `libregexp.c`・`libunicode.c` と付属のヘッダだけを版を固定して取り、C としてビルドする
+(MIT)。候補は v0.18.0。上の比較は別の版で行ったので、固定した版で同じ比較を ctest に入れて 0 件を確かめてから固定版の受け入れとする。
 時間切れの口 (`lre_check_timeout`) に上限を置く。Lapilli の依存の一覧は閉じているので、まず An 側に置く。
 
 ## 突き合わせ (parity) のやり方
@@ -251,7 +251,7 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 ### 10 本の担当
 
 段0〜5 は、段ごとではなく層ごとに 10 本へ分ける。最初に動くのは 01 と 02 の 2 本で、枠 (G0) が入ってから 10 本になる。
-始める順と関門 (G0〜G5) は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。段1 の完了条件は G2、段2〜5 の完了条件は G5 で確かめる。
+始める順と関門 (G0〜G5) は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。G2 の判定は実際の `analyze()` の成立に限る。段1 の CLI を含む完了確認は G2 後、G4 までに行う。G4 では MCP の実ハンドラを直接照合する。G5 では stdio 経由の MCP と段2〜5 の全条件を確かめる。
 
 | 担当 | 中身 | 入った便 | 残り |
 |---|---|---|---|
@@ -267,6 +267,14 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 | 10 | Web サーバー | — | 全部 |
 
 この表は、PR を統合ブランチに入れた時に dots が書き換える。
+
+### 判断 C の開発用 CLI
+
+既存 CLI 25 個とは別に `anatomia measure`、`anatomia retune`、`anatomia self-analyze` を追跡する。既存の名前、フラグ、応答、未知コマンドの文面と終了コードを保つ。G0 の仮入口は既存 CLI 25 と MCP 17 だけ。開発用に仮入口を追加しない。
+
+- 04 は inventory の判断 C の 10 本 (1,445 行) と開発用 3 コマンドの本体を持つ。04 便1のヘッダで型を共有し、便2で retune の層、便3で計測部品と 3 コマンドを仕上げる。01 は 04 便3と同じ PR で開発用の表・配線・CLI テストと実登録を担当する。
+- 02 便2で既存 3 スクリプトを Node 22 で実行して golden を作る。G3 後、G4 までに 04 便3で exe からの到達と一致を確認し、02 便3で再比較する。G5 は既存 25/25 と開発用 3/3 を別に報告する。
+- 旧スクリプトと TS、bin、npm の設定や lock は変更しない。比較は使い捨ての複製内に限り、実データに書き込まない。qs-lock は残し、eval とともに段7の扱いを維持する。段6・7、常駐切替、main への統合は今回の対象外。
 
 ## native/ の置き方
 
@@ -286,20 +294,24 @@ native/
 - 全 target に `lorica_harden_target`、依存ごと守る所は `lorica_harden_target_tree`。
 - 新しい翻訳単位は同じ PR で `praesidium.json` に登録する (今のリポには無いので段0 で新しく作る)。Praesidium の解析は 1 翻訳単位 120 秒が上限なので、大きい翻訳単位を作らない。
 - 新しいファイルは同じ PR で `spec/domains/*.domain.json` の所属と `cc.acceptance.json` のテスト対応に足す。
+- 各担当は同じ PR の `native/registration/<番号>.md` に便ごとの根拠を記載する。実登録は 01 だけが統合直前に当該 PR 内で行う。司令塔が最新の統合枝に対する最終差分と登録を照合してから入れる。共有ファイルの反映だけを 1 PR ずつ行う。登録資料だけで実登録の完了とはしない。
+- 01 便3は全件を再照合する。以後の PR も同じ手順とし、G5 では最終の統合 SHA で実ファイル・翻訳単位・テストと登録の差分を 0 件にする。本社 PC 用検査の実行可否とは分けて報告する。
 - C++ のファイルは Augur の契約に登録しない (§C3.12)。
 
 ## 利用者の判断が要るもの
 
+A・B・C・F・G・H は利用者が推奨案どおり承認済み。実装や検証の完了を表すものではない。D は今回の対象外。
+
 | # | 中身 | 勧める案 | いつまでに | 状態 |
 |---|---|---|---|---|
-| A | ontology の実行型の定義 (`ANATOMIA_PLUGIN_DIR` / `ontologyDir` の `.mjs` / `.js`。`src/domains/ontology.ts`) は C++ から読み込めない | 宣言型 (`.json`) だけにする。`.mjs` / `.js` は読まずに警告を出す。リポにコミットされた定義は今も実行していない (dataOnly)。段6 の前に、登録済みプロジェクトに実行型の定義が残っていないことを確かめる | 担当 06 の便2 まで | 未決 |
-| B | Kuzu を持ち込まない (決まったこと 6) | 持ち込まない | G1 まで | 未決 |
-| C | `scripts/` (measure・retune・self-analyze・qs-lock) と `eval/` は開発用の道具で、実行時ではない | measure・retune・self-analyze は `anatomia` のサブコマンドへ移す。qs-lock は npm のロックの検証なので Node の撤去と一緒に消す。`eval/` は段7 で決める | 段7 の着手前 | 未決 |
+| A | ontology の実行型の定義 (`ANATOMIA_PLUGIN_DIR` / `ontologyDir` の `.mjs` / `.js`。`src/domains/ontology.ts`) は C++ から読み込めない | 宣言型 (`.json`) だけにする。`.mjs` / `.js` は読まずに警告を出す。リポにコミットされた定義は今も実行していない (dataOnly)。段6 の前に、登録済みプロジェクトに実行型の定義が残っていないことを確かめる | 担当 06 の便2 まで | **決定** |
+| B | Kuzu を持ち込まない (決まったこと 6) | 持ち込まない | G1 まで | **決定** |
+| C | `scripts/` (measure・retune・self-analyze・qs-lock) と `eval/` は開発用の道具で、実行時ではない | measure・retune・self-analyze は `anatomia` のサブコマンドへ移す。qs-lock は npm のロックの検証なので Node の撤去と一緒に消す。`eval/` は段7 で決める | 段7 の着手前 | **決定** |
 | D | 動いている Anatomia (Excubitor の常駐、hooks) の切り替え | 段6 で利用者の一言の後に行う | 段6 | 未決 |
 | E | クラウドの作業を GitHub へ出す道 | GitHub の PR で進め、CLAUDE.md に例外を書く | 段0 の着手前 | **決定** (利用者 2026-12-22「GitHub の PR で進める」) |
-| F | 正規表現のエンジン | QuickJS の libregexp。依存が C のファイル 2 つ増える代わりに、利用者の式も JS と同じ文法で読める | 担当 03 の便1 まで | 未決 |
-| G | CLI・MCP・Web・`scripts/` のどこからも届かない 27 本・2,613 行 (`src/domains/organize/index.ts`、`src/dynamic/phase/`、`src/knowledge/domain/relation-*.ts` など。一覧は inventory) | 移さず、段7 で TS と一緒に消す。B の Kuzu と同じ扱い | G1 まで | 未決 |
-| H | `localeCompare` の並び。Node は PC の言語設定で順が変わる | Praeforma の T1 と同じく ICU を使い、言語を `en-US` に固定する。日本語の名前の並びが今の PC と変わりうる。Windows での ICU の入手方法は Praeforma でも未確認 | 担当 03 の便1 まで | 未決 |
+| F | 正規表現のエンジン | QuickJS の libregexp。依存が C のファイル 2 つ増える代わりに、利用者の式も JS と同じ文法で読める | 担当 03 の便1 まで | **決定** |
+| G | CLI・MCP・Web・`scripts/` のどこからも届かない 27 本・2,613 行 (`src/domains/organize/index.ts`、`src/dynamic/phase/classify.ts`、`src/knowledge/domain/relation-llm.ts` など。一覧は inventory) | 移さず、段7 で TS と一緒に消す。B の Kuzu と同じ扱い | G1 まで | **決定** |
+| H | `localeCompare` の並び。Node は PC の言語設定で順が変わる | Praeforma の T1 と同じく ICU を使い、言語を `en-US` に固定する。日本語の名前の並びが今の PC と変わりうる。Windows での ICU の入手方法は Praeforma でも未確認 | 担当 03 の便1 まで | **決定** |
 
 ## 運用の決まり
 

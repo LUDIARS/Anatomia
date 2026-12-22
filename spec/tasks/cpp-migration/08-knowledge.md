@@ -36,6 +36,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 ## 完了条件
 
+MCP は G4 までに担当の実ハンドラを直接呼び、Node 版と照合する。stdio 経由の照合は 01 便3を経て G5 で行う。
+
 - knowledge log と生成物が bit 一致し、Node 版と互いに読み書きできる。
 - 3 つのサブコマンドと 4 つのツールが golden と一致。
 - `verify` と `asan-ubsan` の ctest が全部通り、`node scripts/native/regen.mjs --check` が違い 0 件。
@@ -57,7 +59,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - `src/knowledge/scene/`: derive (390)、index (8)、inventory (194)、project-reader (65)、projection (96)、reader (90)、sync (115)、types (101)
 - `src/scenes/`: canonical (13)、derive (170)、from-screens (54)、store (65)
 
-判断待ちで移さないもの: `src/knowledge/compatibility.ts` (判断G)、`src/knowledge/domain/code-gaps.ts` (判断G)、`src/knowledge/domain/relation-approval.ts` (判断G)、`src/knowledge/domain/relation-candidates.ts` (判断G)、`src/knowledge/domain/relation-llm.ts` (判断G)、`src/knowledge/kuzu-projection.ts` (判断B)、`src/knowledge/program-domain/derive.ts` (判断G)、`src/knowledge/program-domain/projection.ts` (判断G)、`src/knowledge/program-domain/sync.ts` (判断G)、`src/knowledge/program-domain/types.ts` (判断G)、`src/knowledge/projection.ts` (判断G)、`src/knowledge/proposal-store.ts` (判断G)、`src/knowledge/quality/fixtures.ts` (判断G)、`src/knowledge/quality/metrics.ts` (判断G)、`src/knowledge/quality/types.ts` (判断G)、`src/knowledge/scene/observations.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
+移植対象外と決まったものは `src/knowledge/compatibility.ts` (判断G)、`src/knowledge/domain/code-gaps.ts` (判断G)、`src/knowledge/domain/relation-approval.ts` (判断G)、`src/knowledge/domain/relation-candidates.ts` (判断G)、`src/knowledge/domain/relation-llm.ts` (判断G)、`src/knowledge/kuzu-projection.ts` (判断B)、`src/knowledge/program-domain/derive.ts` (判断G)、`src/knowledge/program-domain/projection.ts` (判断G)、`src/knowledge/program-domain/sync.ts` (判断G)、`src/knowledge/program-domain/types.ts` (判断G)、`src/knowledge/projection.ts` (判断G)、`src/knowledge/proposal-store.ts` (判断G)、`src/knowledge/quality/fixtures.ts` (判断G)、`src/knowledge/quality/metrics.ts` (判断G)、`src/knowledge/quality/types.ts` (判断G)、`src/knowledge/scene/observations.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
 
 ## 共通の決まり (10 本とも同じ)
 
@@ -72,8 +74,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/08-*.mjs`・`native/tests/golden/08/`・`native/registration/08.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/08.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/08.md` に書く。[00 の登録と照合](./00-dots.md#各便の登録と照合) に従い、01 が同じ PR で実登録する。
 
 **写し方**
 
@@ -95,12 +97,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。
 
 **自分で決めないこと**
 
