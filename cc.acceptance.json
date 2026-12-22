@@ -100,6 +100,9 @@
     { "source": "eval/lib/run.mjs", "tests": ["eval/lib/__tests__/model-selection.test.mjs"] },
     { "source": "eval/lib/grade.mjs", "tests": ["eval/lib/__tests__/model-selection.test.mjs"] },
     { "source": "src/cache/cost-estimate.ts", "tests": ["src/cache/__tests__/cost-estimate.test.ts"] },
-    { "source": "src/providers/anthropic-llm.ts", "tests": ["src/providers/__tests__/anthropic-llm.test.ts"] }
+    { "source": "src/providers/anthropic-llm.ts", "tests": ["src/providers/__tests__/anthropic-llm.test.ts"] },
+    { "source": "scripts/native/analysis.mjs", "tests": ["scripts/native/test-regen.mjs"] },
+    { "source": "scripts/native/js.mjs", "tests": ["scripts/native/test-regen.mjs"] },
+    { "source": "scripts/native/regex-inputs.mjs", "tests": ["scripts/native/test-regen.mjs"] }
   ]
 }
