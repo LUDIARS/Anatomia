@@ -34,15 +34,17 @@ depth  type  field  named  extra  missing  startIndex  endIndex  startRow:startC
 
 Linux、Node 22、Git の履歴があるチェックアウトでリポのルートから実行する。`ref-mcp/snapshots.mjs` は v3 の読み書きも確認するため、過去の `33b49130b613f963fac9d3cd7b55e8c3f1668a1a:src/project/cache.ts` を blob の照合後に読み込む。
 
+`ref-cache/domains-fixture.mjs` は01便1の登録を含むツリーが必要。旧92規則と472パスを従来の Node 出力に照合し、追加9規則についても実在する28ファイルと112個の誤一致候補を検査する。`domains.golden` の各行のビット順は定義ファイル名順、各定義の `membership` 順。
+
 ```sh
 git submodule update --init
 npm ci
 npm run build
 node scripts/native/regen.mjs
 node scripts/native/regen.mjs --check
-node --test scripts/native/regen.test.mjs
+node --test scripts/native/test-regen.mjs
 ```
 
 `--check` は作業ツリーに書き込まず、一時領域で Node 版から再生成する。各 `ref-*` の生成器は先に生成したファイルだけを読み、チェックイン済みの期待値を入力として使わない。`.data` は元の入力。比較対象は `.golden`, `.inc`, `.sources`, `.inputs`, `.invalid` と今回の AST・context・[JS](../js/README.md) の出力。差分・不足・余分な出力・生成中の失敗は終了コードが非ゼロになる。不要になった出力は自動削除しない。
 
-最後のテストは、生成済みの AST を親子関係と原文の位置から、グラフを辺の両方向から、正規表現の捕捉を一致範囲から読み戻す。
+最後のコマンドは `npm test` とは別に明示的に実行する。Node 組み込みのテストランナーで、生成済みの AST を親子関係と原文の位置から、グラフを辺の両方向から、正規表現の捕捉を一致範囲から読み戻す。

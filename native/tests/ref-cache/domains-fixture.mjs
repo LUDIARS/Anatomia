@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync,realpathSync,statSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {matchesFilter} from '../../../dist/domains/predicate.js';
 
 const root=new URL('../../../spec/domains/',import.meta.url);
@@ -7,8 +9,17 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,92);
+assert.equal(filters.length,101,'requires the 01 frame registrations (92 original + 9 native)');
 assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,17);
+
+// Keep the original columns and inputs independently reproducible. The native
+// rules are interleaved with the older ones in three different domains.
+const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
+const original = defs.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
+const native = defs.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
+const legacy = original.flatMap(d=>d.membership);
+assert.equal(legacy.length,92);
+assert.equal(native.length,9);
 const paths=new Set([
   'scripts/measure-result-cache.mjs','scripts/qs-lock/verify.ts','vitest.setup.ts','vitest.config.ts',
   'vitestXconfig.ts','vitest.setup.tsx','scripts/qs-lock/verifyXts','scripts/qs-lock/verify.ts.bak',
@@ -20,7 +31,7 @@ const paths=new Set([
   'scripts/measureXXmjs','scripts/extra.mjs','scripts/measure.MJS','scripts/retune/mjs',
   'src/map/__tests__/fixtures/a/b/c.cpp','src/map/__tests__/fixtures/f.cpp'
 ]);
-for(const {pathPattern:p} of filters){
+for(const {pathPattern:p} of legacy){
   if(p.startsWith('(^|/)') && p.endsWith('/[^/]+$')) paths.add(p.slice(5,-7)+'/work.cpp');
 }
 for(const path of [...paths]){
@@ -28,20 +39,69 @@ for(const path of [...paths]){
   paths.add('x'+path);
   paths.add(path+'/nested.cpp');
 }
-const covered=new Set();
-const rows=[...paths].sort().map(path=>{
+function matches(path,filter) {
   const node={name:'echo',sourceRange:{filePath:'/synthetic/'+path}};
-  const bits=filters.map((filter,i)=>{
-    const hit=matchesFilter(node,filter,{repoRoot:'/synthetic'});
-    if(hit) covered.add(i);
-    return hit?'1':'0';
-  }).join('');
-  return path+' '+bits;
-});
-assert.equal(covered.size,filters.length);
-const snapshot=[...defs.map(d=>JSON.stringify(d)),...rows].join('\n')+'\n';
+  return matchesFilter(node,filter,{repoRoot:'/synthetic'});
+}
+
+function render(domains,columns) {
+  const covered=new Set();
+  const rows=[...paths].sort().map(path=>{
+    const bits=columns.map((filter,i)=>{
+      const hit=matches(path,filter);
+      if(hit) covered.add(i);
+      return hit?'1':'0';
+    }).join('');
+    return path+' '+bits;
+  });
+  assert.equal(covered.size,columns.length);
+  return [...domains.map(d=>JSON.stringify(d)),...rows].join('\n')+'\n';
+}
+
+// SHA-256 of the Node output at d9906d4, including the 10 definitions and
+// every decision for 472 paths × 92 filters. Never read a golden as input.
+assert.equal(paths.size,472);
+assert.equal(createHash('sha256').update(render(original,legacy)).digest('hex'),
+  'be278e845b21eb86b86114a4b17af669727f5e494e8a8b88a96915fbfa85cc0c');
+const nativeHits = path => native.flatMap(({filter},i)=>matches(path,filter) ? [i] : []);
+for(const path of paths) assert.deepEqual(nativeHits(path),[],path);
+
+// One group per new rule, in spec/domains order. Exercise the actual files
+// plus near misses for both anchors. regen runs this module in a scratch tree
+// with spec/ linked to the checkout, so resolve the input files from there.
+const repo=resolve(realpathSync(root),'../..');
+const examples=[
+  ['delivery-surface','native/src/cli/main.cpp','native/src/mcp/registry.cpp',
+    'native/src/cli/cmd_cache_stats.cpp','native/src/mcp/tool_projects_analyze.cpp'],
+  ['delivery-surface','native/src/cli/registry.hpp','native/src/mcp/registry.hpp'],
+  ['delivery-surface','native/tests/cli/test_registry.cpp','native/tests/mcp/test_registry.cpp',
+    'native/tests/cli/CMakeLists.txt','native/tests/mcp/CMakeLists.txt'],
+  ['platform-foundation','praesidium.json'],
+  ['platform-foundation','native/CMakeLists.txt','native/CMakePresets.json','native/.clang-format',
+    'native/.clang-tidy','native/README.md','native/registration/01.md'],
+  ['platform-foundation','native/cmake/AnatomiaTargets.cmake','native/cmake/AnatomiaTest.cmake',
+    'native/cmake/Entrypoints.cmake','native/cmake/LudiarsCxxBaseline.cmake','native/cmake/dependencies.cmake'],
+  ['platform-foundation','native/src/common/expected.hpp','native/src/common/types.hpp'],
+  ['platform-foundation','native/tests/common/test_expected.cpp','native/tests/cli/test_types.cpp'],
+  ['static-anatomy','native/tests/dag/test_hash.cpp','native/tests/dag/test_merkle.cpp'],
+];
+assert.equal(examples.length,native.length);
+for(const [i,[owner,...files]] of examples.entries()){
+  assert.equal(native[i].owner,owner);
+  assert.ok(files.length);
+  for(const path of files){
+    assert.ok(statSync(resolve(repo,path)).isFile(),path);
+    assert.deepEqual(nativeHits(path),[i],path);
+    paths.add(path);
+    for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
+      assert.deepEqual(nativeHits(other),[],other);
+      paths.add(other);
+    }
+  }
+}
+const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
   assert.equal(snapshot,readFileSync(new URL('domains.golden',import.meta.url),'utf8'));
-  console.log(defs.length,'domains',covered.size,'filters',rows.length,'paths');
+  console.log(defs.length,'domains',filters.length,'filters',paths.size,'paths');
 }

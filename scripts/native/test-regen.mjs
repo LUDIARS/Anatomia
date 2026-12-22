@@ -1,5 +1,5 @@
 // Independent readers for the shared wire formats. Run from the repository
-// root with node --test scripts/native/regen.test.mjs after generating.
+// root with node --test scripts/native/test-regen.mjs after generating.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
