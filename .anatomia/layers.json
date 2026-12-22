@@ -32,6 +32,7 @@
     { "glob": "src/entrypoints/**", "layer": "domain-logic" },
     { "glob": "src/knowledge/**", "layer": "domain-logic" },
     { "glob": "src/patterns/**", "layer": "domain-logic" },
+    { "glob": "src/code-checks/**", "layer": "domain-logic" },
     { "glob": "src/frameworks/**", "layer": "domain-logic" },
     { "glob": "src/cost/**", "layer": "domain-logic" },
 
