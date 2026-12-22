@@ -18,8 +18,10 @@
  */
 
 import type { Node } from "web-tree-sitter";
-import { localVariables, resolveLocal } from "../locals.js";
+import { localVariables, resolveLocal, usesOf, type LocalVariable } from "../locals.js";
 import {
+  closest,
+  contains,
   functionDefinitions,
   functionName,
   identifierUses,
@@ -129,20 +131,84 @@ function exclusiveBranches(a: Node, b: Node): boolean {
 }
 
 const JUMPS = new Set(["return_statement", "throw_statement", "break_statement", "continue_statement", "goto_statement"]);
+const TRY = new Set(["try_statement"]);
+const EXPRESSION = new Set(["expression_statement"]);
 
 /**
- * True when the block holding the move leaves it after the move
- * (`out = std::move(s); return true;`): source order no longer equals
- * execution order past that point, so later text is not "after the move".
+ * The end of the first unconditional exit on the move's path. A return
+ * expression can itself move and then use the value. Only subsequent
+ * statements are unreachable. A throwing expression may reach a handler.
  */
-function leavesBlockAfter(call: Node): boolean {
+function moveExit(call: Node): Node | null {
   let statement: Node | null = call;
-  while (statement && statement.parent?.type !== "compound_statement") statement = statement.parent;
-  if (!statement) return false;
-  for (let next = statement.nextNamedSibling; next; next = next.nextNamedSibling) {
-    if (JUMPS.has(next.type)) return true;
+  while (statement) {
+    if (statement.type === "return_statement") return closest(statement, TRY) ? null : statement;
+    if (statement.parent?.type === "compound_statement") break;
+    statement = statement.parent;
   }
-  return false;
+  for (let next = statement?.nextNamedSibling; next; next = next.nextNamedSibling) {
+    if (JUMPS.has(next.type)) return next;
+  }
+  return null;
+}
+
+/** An entire `if (flag)` or `if (!flag)` test, with no other operands. */
+function flagTest(id: Node): { branch: Node; positive: boolean } | null {
+  const parent = id.parent;
+  const negated = parent?.type === "unary_expression" && parent.childForFieldName("operator")?.text === "!";
+  const value = negated ? parent : id;
+  const condition = value.parent;
+  if (condition?.type !== "condition_clause" || condition.childForFieldName("value")?.id !== value.id) return null;
+  const branch = condition.parent;
+  return branch?.type === "if_statement" ? { branch, positive: !negated } : null;
+}
+
+/**
+ * After `take(std::move(x)); done = true;`, a later `if (!done)` cannot
+ * execute on this path, even after another loop iteration. Prove that the
+ * write is unconditional and the local cannot be reset or passed by alias.
+ */
+function excludedArms(call: Node, locals: readonly LocalVariable[]): Node[] {
+  const statement = closest(call, EXPRESSION);
+  if (statement?.parent?.type !== "compound_statement") return [];
+  const next = statement.nextNamedSibling;
+  const write = next?.type === "expression_statement" ? next.namedChildren[0] : null;
+  if (write?.type !== "assignment_expression" || write.childForFieldName("operator")?.text !== "=") return [];
+  const left = write.childForFieldName("left");
+  const value = write.childForFieldName("right")?.type;
+  if (left?.type !== "identifier" || (value !== "true" && value !== "false") || closest(call, TRY)) return [];
+  const flag = resolveLocal(locals, left);
+  if (!flag || flag.typeText !== "bool" || flag.siblings !== 1) return [];
+  if (flag.isReference || flag.isStatic || flag.isPointer || flag.isArray) return [];
+  const initial = flag.identifier.parent?.childForFieldName("value")?.type;
+  if (initial !== "true" && initial !== "false") return [];
+
+  const excluded: Node[] = [];
+  for (const read of usesOf(flag, locals)) {
+    if (read.id === left.id) continue;
+    const test = flagTest(read);
+    if (!test) return []; // Another write, an escaping reference, or an unknown use.
+    if (test.branch.startIndex < write.endIndex) continue;
+    const taken = test.positive === (value === "true");
+    const arm = test.branch.childForFieldName(taken ? "alternative" : "consequence");
+    if (arm) excluded.push(arm);
+  }
+  return excluded;
+}
+
+/**
+ * Range variables are direct declarators, separate from ordinary local
+ * declarations. They bind the loop body but not the range initializer.
+ */
+function moveBinding(locals: readonly LocalVariable[], use: Node): number | undefined {
+  const local = resolveLocal(locals, use);
+  for (let parent = use.parent; parent && parent.id !== local?.scope.id; parent = parent.parent) {
+    if (parent.type !== "for_range_loop") continue;
+    const id = declaredIdentifier(parent.childForFieldName("declarator"));
+    const body = parent.childForFieldName("body");
+    if (id?.text === use.text && (id.id === use.id || (body && contains(body, use)))) return id.id;
+  }
+  return local?.identifier.id;
 }
 
 function useAfterMove(source: CheckedSource): RawFinding[] {
@@ -154,13 +220,16 @@ function useAfterMove(source: CheckedSource): RawFinding[] {
     for (const call of nodesOfType(body, new Set(["call_expression"]))) {
       if (insideNestedLambda(call, fn)) continue;
       const moved = movedName(call);
-      if (!moved || leavesBlockAfter(call)) continue;
-      const binding = resolveLocal(locals, moved);
+      if (!moved) continue;
+      const exit = moveExit(call);
+      const excluded = excludedArms(call, locals);
+      const binding = moveBinding(locals, moved);
       const later = identifierUses(body, moved.text).filter(
-        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && resolveLocal(locals, use) === binding,
+        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && moveBinding(locals, use) === binding,
       );
       for (const use of later) {
-        if (exclusiveBranches(call, use)) continue;
+        if (exit && use.startIndex >= exit.endIndex) break;
+        if (exclusiveBranches(call, use) || excluded.some((arm) => contains(arm, use))) continue;
         if (reinitialises(use)) break;
         out.push(finding("memory/use-after-move", use, `\`${moved.text}\` is used after std::move (line ${call.startPosition.row + 1}); a moved-from value has no owner`, name));
         break;
