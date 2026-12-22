@@ -1,0 +1,44 @@
+base|unit.ts|function pick({point:{x:a,y},tag}:Props,z:number){return use(a,y,tag,z);}
+lines|unit.ts|function pick(\n {point: {\n  x:a,y}, tag}:Props,\n z:number\n){return use(a,y,tag,z);}
+crlf|unit.ts|function pick(\r\n\t{point: {\r\n\t x:a,y}, tag}:Props,\r\n\tz:number\r\n){return use(a,y,tag,z);}
+comments|unit.ts|function pick({point /* ok */ : {x:/* 😃 */a, // line\r\n y},tag}:Props,z:number){return use(a,y,tag,z);}
+plain|unit.ts|function pick({point:{x:a,y},tag}:Props,last:number){return use(a,y,tag,last);}
+outer|unit.ts|function pick({other:{x:a,y},tag}:Props,z:number){return use(a,y,tag,z);}
+key|unit.ts|function pick({point:{u:a,y},tag}:Props,z:number){return use(a,y,tag,z);}
+rename|unit.ts|function pick({point:{x:b,y},tag}:Props,z:number){return use(b,y,tag,z);}
+order|unit.ts|function pick({point:{y,x:a},tag}:Props,z:number){return use(a,y,tag,z);}
+outerorder|unit.ts|function pick({tag,point:{x:a,y}}:Props,z:number){return use(a,y,tag,z);}
+body|unit.ts|function pick({point:{x:a,y},tag}:Props,z:number){return use(y,a,tag,z);}
+trailing|unit.ts|function pick({point:{x:a,y,},tag}:Props,z:number){return use(a,y,tag,z);}
+flat|unit.ts|function pick({x:a,y,tag}:Props,z:number){return use(a,y,tag,z);}
+siblings|unit.ts|function pick({left:{x:a},right:{x:b}}){return use(a,b);}
+two|unit.ts|function pick(a,{p:{x}},b,{q:{y:z}},c){return use(a,x,b,z,c);}
+unicode|unit.ts|/* 😃 */ function pick({位置:{横:左,縦:上}}:組){return use(左,上);}
+method|unit.ts|class View {render({point:{x:alias}}:Props){return alias;}}
+arrow|unit.ts|const pick=({point:{x,y}}:Props)=>{return x+y;};
+previous|deep.ts|function bad({x:{y}}){return y;}
+previousAlias|deep.ts|function good(){} function bad({x:{y:a}}){return a;}
+callback|nested.jsx|function bad(){return use(({x:{y:a}})=>{return a;});}
+view|view.tsx|export function View({data:{title:label}}:Props){return <p>{label}</p>;}
+reject|third.ts|function good(){} function bad({a:{b:{c}}}){return c;}
+reject|branch.ts|function bad({a:{x},b:{y:{z}}}){return x;}
+reject|empty.ts|function bad({a:{}}){return true;}
+reject|array.ts|function bad({a:{b:[x]}}){return x;}
+reject|arrayroot.ts|function bad([{a:{b}}]){return b;}
+reject|default.ts|function bad({a:{x=1}}){return x;}
+reject|init.ts|function bad({a:{x:b=1}}){return b;}
+reject|value.ts|function bad({a:{x}=p}){return x;}
+reject|parameter.ts|function bad({a:{x}}=p){return x;}
+reject|rest.ts|function bad({a:{x,...rest}}){return x;}
+reject|computed.ts|function bad({a:{[x]:b}}){return b;}
+reject|computedparent.ts|function bad({[a]:{x}}){return x;}
+reject|string.ts|function bad({a:{"x":b}}){return b;}
+reject|numeric.ts|function bad({1:{x}}){return x;}
+reject|siblings.ts|function bad({a:{x},b:{y:x}}){return x;}
+reject|outer.ts|function bad({a:{x:y},y}){return y;}
+reject|other.ts|function bad({a:{x}},{b:{x}}){return x;}
+reject|plain.ts|function bad(y,{a:{x:y}}){return y;}
+reject|local.ts|function bad(p){const {a:{x}}=p;return x;}
+reject|broken.ts|function good(){} function bad({a:{x:\r\n}}){return x;}
+reject|optional.tsx|function bad({a:{x}}?:Props){return <p>{x}</p>;}
+reject|callback.jsx|function bad(){return use(({x:{y:{z}}})=>{return z;});}

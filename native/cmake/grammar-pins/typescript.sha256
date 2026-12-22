@@ -1,0 +1,5 @@
+c873307dab492c1ea6e6d26bf43d0ef9aaac09447d25ff017b20e590f9c6ebe2  ts/LICENSE
+83c1a70b3e1e83a939c7022dd2c2c9ec5e9106b23e72e84ce0d91eded56b27d1  ts/common/scanner.h
+e75e779b532ac33cd62032fba7be5084c69dc7c423792e2eb70f662f89fd4521  ts/typescript/src/parser.c
+f65dcf1c2ce736f83c82a7a3e398fc368d7c3923993c2ba8e7ca541ee25a4771  ts/typescript/src/scanner.c
+8e819abdeba5866bf1aaf6e7b97522241c903d94a18395c6a75ed02984270ee8  ts/typescript/src/tree_sitter/parser.h

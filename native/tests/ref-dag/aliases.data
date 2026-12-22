@@ -1,0 +1,41 @@
+base|unit.ts|function pick({x:alias,y}:Props,z:number){return use(alias,y,z);}
+lines|unit.ts|function pick(\n {x: alias,\n  y}:Props,\n z:number\n){return use(alias,y,z);}
+crlf|unit.ts|function pick(\r\n\t{x: alias,\r\n\t y}:Props,\r\n\tz:number\r\n){return use(alias,y,z);}
+comments|unit.ts|function pick({x /* key */ : /* 😃 */ alias, // line\r\n y}:Props,z:number){return use(alias,y,z);}
+order|unit.ts|function pick({y,x:alias}:Props,z:number){return use(alias,y,z);}
+key|unit.ts|function pick({other:alias,y}:Props,z:number){return use(alias,y,z);}
+rename|unit.ts|function pick({x:next,y}:Props,z:number){return use(next,y,z);}
+binding|unit.ts|function pick({x:next,y}:Props,z:number){return use(alias,y,z);}
+body|unit.ts|function pick({x:alias,y}:Props,z:number){return use(x,y,z);}
+plain|unit.ts|function pick({x:alias,y}:Props,last:number){return use(alias,y,last);}
+trailing|unit.ts|function pick({x:alias,y,}:Props,z:number){return use(alias,y,z);}
+two|unit.ts|function pick({x:a,y:b}){return use(a,b);}
+reverse|unit.ts|function pick({y:b,x:a}){return use(a,b);}
+samekey|unit.ts|function pick({x:a,x:b}){return use(a,b);}
+shorthand|unit.ts|function pick({x,y}){return use(x,y);}
+explicit|unit.ts|function pick({x:x,y}){return use(x,y);}
+mixed|unit.ts|function pick(a,{x:b,z},c,{y:d}){return use(a,b,z,c,d);}
+unicode|unit.ts|/* 😃 */ function pick({横:左,縦:上}:組){return use(左,上);}
+method|unit.ts|class View {render({x:alias}:Props){return alias;}}
+arrow|unit.ts|const pick=({x:alias}:Props)=>{return alias;};
+previous|alias.ts|function bad({x:a}){return a;}
+callback|callback.jsx|function bad(){return use(({x:y})=>{return y;});}
+view|view.tsx|export function View({title:label}:Props){return <p>{label}</p>;}
+objects|deep.ts|function good(){} function bad({x:{y:a}}){return a;}
+reject|array.ts|function bad({x:[a]}){return a;}
+reject|arrayroot.ts|function bad([{x:a}]){return a;}
+reject|default.ts|function bad({x:a=1}){return a;}
+reject|init.ts|function bad({x:a}=p){return a;}
+reject|rest.ts|function bad({x:a,...rest}){return a;}
+reject|computed.ts|function bad({[x]:a}){return a;}
+reject|string.ts|function bad({"x":a}){return a;}
+reject|numeric.ts|function bad({1:a}){return a;}
+reject|collision.ts|function bad({x:a,y:a}){return a;}
+reject|shorthand.ts|function bad({x:a,a}){return a;}
+reject|other.ts|function bad({x:a},{y:a}){return a;}
+reject|plain.ts|function bad(a,{x:a}){return a;}
+reject|later.ts|function bad({x:a},a){return a;}
+reject|local.ts|function bad(p){const {x:a}=p;return a;}
+reject|broken.ts|function good(){} function bad({x:\r\n}){return x;}
+reject|optional.tsx|function bad({x:a}?:Props){return <p>{a}</p>;}
+objects|nested.jsx|function bad(){return use(({x:{y:a}})=>{return a;});}

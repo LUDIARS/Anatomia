@@ -1,0 +1,38 @@
+base|unit.ts|export function pick({x,y}:Props,z:number){return use(x,y,z);}
+lines|unit.ts|export function pick(\n  {x,\n   y}:Props,\n  z:number\n){return use(\n x,\n y,\n z\n);}
+crlf|unit.ts|export function pick(\r\n\t{x,\r\n\t y}:Props,\r\n\tz:number\r\n){return use(x,y,z);}
+comments|unit.ts|export function pick({x, /* 中 */ y}:Props, // ok\n z:number){return use(x,y,z);}
+rename|unit.ts|export function pick({x,y}:Props,last:number){return use(x,y,last);}
+order|unit.ts|export function pick({y,x}:Props,z:number){return use(x,y,z);}
+property|unit.ts|export function pick({a,y}:Props,z:number){return use(a,y,z);}
+annotation|unit.ts|export function pick({x,y}:Other,z:number){return use(x,y,z);}
+trailing|unit.ts|export function pick({x,y}:Props,z:number,){return use(x,y,z);}
+patterncomma|unit.ts|export function pick({x,y,}:Props,z:number){return use(x,y,z);}
+callcomma|unit.ts|export function pick({x,y}:Props,z:number){return use(x,y,z,);}
+callorder|unit.ts|export function pick({x,y}:Props,z:number){return use(y,x,z);}
+plain|unit.ts|function pick(a,b,c){return use(a,b,c);}
+plainlines|unit.ts|function pick(\n a,\n b,\n c\n){return use(a,\n b,\n c);}
+two|unit.ts|function pick(a,{x,y},b,{z}:Box<T>,c){return use(a,x,b,y,z,c);}
+unicode|unit.ts|/* 😃 */ function pick({左,右}:組,\n 係数:number){return use(左,右,係数);}
+method|unit.ts|class View {get({x}:Props,\n y:number){return x+y;}}
+arrow|pattern.ts|const a=({x})=>{return x;};
+nested|destructure.ts|function outer(){return use(({x})=>{return x;});}
+tsx|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}
+jsx|panel.jsx|export function Panel({title,\n count}, extra){return <p>{title}{count}{extra}</p>;}
+chain|unit.ts|function first({x},\n b){return b;}\r\nfunction second({x}){return x;}
+aliases|alias.ts|function bad({x:a}){return a;}
+objects|deep.ts|function bad({x:{y}}){return y;}
+reject|array.ts|function bad([x,y]){return x;}
+reject|default.ts|function bad({x=1}){return x;}
+reject|init.ts|function bad({x}=p){return x;}
+reject|rest.ts|function bad({x,...rest}){return x;}
+reject|empty.ts|function bad({}){return true;}
+reject|duplicate.ts|function bad({x,x}){return x;}
+reject|collision.ts|function bad(x,{x}){return x;}
+reject|again.ts|function bad({x},{x}){return x;}
+reject|inline.ts|function bad({x}: {x:number}){return x;}
+reject|local.ts|function bad(p){const {x}=p;return x;}
+reject|broken.ts|function good(){} function bad({x,\n y, z:number){return x;}
+reject|comma.ts|function bad(x,\n ,y){return y;}
+reject|optional.tsx|function bad({title}?:Props){return <p>{title}</p>;}
+aliases|callback.jsx|function bad(){return use(({x:y})=>{return y;});}
