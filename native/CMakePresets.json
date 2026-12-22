@@ -1,0 +1,58 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "ninja-dev",
+      "generator": "Ninja",
+      "environment": { "LC_ALL": "C.UTF-8" },
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "LUDIARS_CXX_STANDARD": "23",
+        "BUILD_TESTING": true
+      }
+    },
+    {
+      "name": "verify",
+      "inherits": "ninja-dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_VERIFY_INTERFACE_HEADER_SETS": true,
+        "LUDIARS_CXX_WARNINGS_AS_ERRORS": true
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "inherits": "ninja-dev",
+      "cacheVariables": {
+        "LUDIARS_CXX_SANITIZE": "asan-ubsan"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "ninja-dev", "configurePreset": "ninja-dev" },
+    {
+      "name": "verify",
+      "configurePreset": "verify",
+      "targets": ["all", "all_verify_interface_header_sets"]
+    },
+    { "name": "asan-ubsan", "configurePreset": "asan-ubsan" }
+  ],
+  "testPresets": [
+    {
+      "name": "ninja-dev",
+      "configurePreset": "ninja-dev",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    { "name": "verify", "inherits": "ninja-dev", "configurePreset": "verify" },
+    {
+      "name": "asan-ubsan",
+      "inherits": "ninja-dev",
+      "configurePreset": "asan-ubsan",
+      "environment": { "ASAN_OPTIONS": "detect_stack_use_after_return=1" }
+    }
+  ]
+}

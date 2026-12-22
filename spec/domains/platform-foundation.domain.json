@@ -4,6 +4,11 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
+    { "pathPattern": "^praesidium\\.json$" },
+    { "pathPattern": "^native/(CMakeLists\\.txt|CMakePresets\\.json|\\.clang-(format|tidy)|README\\.md|registration/01\\.md)$" },
+    { "pathPattern": "^native/cmake/(AnatomiaTargets|AnatomiaTest|Entrypoints|LudiarsCxxBaseline|dependencies)\\.cmake$" },
+    { "pathPattern": "^native/src/common/(expected|types)\\.hpp$" },
+    { "pathPattern": "^native/tests/(common/test_expected|cli/test_types)\\.cpp$" },
     {
       "pathPattern": "(^|/)src/obs/[^/]+$"
     },

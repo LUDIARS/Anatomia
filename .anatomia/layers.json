@@ -1,6 +1,8 @@
 {
   "layers": [
     { "glob": "src/adapters/**", "layer": "presentation" },
+    { "glob": "native/src/cli/**", "layer": "presentation" },
+    { "glob": "native/src/mcp/**", "layer": "presentation" },
     { "glob": "src/web-cache/**", "layer": "presentation" },
     { "glob": "src/dynamic/viz/**", "layer": "presentation" },
 
@@ -21,6 +23,7 @@
     { "glob": "src/domains/program/**", "layer": "domain-logic" },
     { "glob": "src/domains/discovery/**", "layer": "domain-logic" },
     { "glob": "src/dag/**", "layer": "domain-logic" },
+    { "glob": "native/src/dag/**", "layer": "domain-logic" },
     { "glob": "src/graph/**", "layer": "domain-logic" },
     { "glob": "src/modules/**", "layer": "domain-logic" },
     { "glob": "src/scenes/**", "layer": "domain-logic" },
@@ -38,6 +41,7 @@
 
     { "glob": "src/cache/**", "layer": "infrastructure" },
     { "glob": "src/fs/**", "layer": "infrastructure" },
+    { "glob": "native/src/common/**", "layer": "infrastructure" },
     { "glob": "src/providers/**", "layer": "infrastructure" },
     { "glob": "src/obs/**", "layer": "infrastructure" },
     { "glob": "src/plugins/**", "layer": "infrastructure" },
