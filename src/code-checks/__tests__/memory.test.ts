@@ -110,6 +110,55 @@ describe("memory rules (Rust-style ownership)", () => {
     expect(await rulesOf(used, "memory/use-after-move")).toEqual(["memory/use-after-move@8"]);
   });
 
+  it.each([
+    ["for (int i = 0; i < 2; ++i)", "i == 0", ""],
+    ["for (auto& entry : entries)", "matches(entry)", ""],
+    ["while (more())", "first()", ""],
+    ["do", "first()", " while (more());"],
+  ])("reports reuse when %s recreates the flag on the next iteration", async (loop, move, end) => {
+    const src = [
+      "void put(Item x) {",
+      "  " + loop + " {",
+      "    bool done = false;",
+      "    if (" + move + ") { take(std::move(x)); done = true; }",
+      "    if (!done) inspect(x);",
+      "  }" + end,
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@5"]);
+  });
+
+  it("checks the outer loop even when the flag survives the inner loop", async () => {
+    const src = [
+      "void put(Item x) {",
+      "  while (more()) {",
+      "    bool available = true;",
+      "    for (auto& entry : entries) {",
+      "      if (matches(entry)) { take(std::move(x)); available = false; }",
+      "    }",
+      "    if (available) inspect(x);",
+      "  }",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@7"]);
+  });
+
+  it("checks a for initializer that runs again on entry from an outer loop", async () => {
+    const src = [
+      "void put(Item x) {",
+      "  for (auto& group : groups) {",
+      "    for (bool done = false; more(group); ) {",
+      "      if (first()) { take(std::move(x)); done = true; }",
+      "      if (!done) inspect(x);",
+      "    }",
+      "  }",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@5"]);
+    const single = src.replace("for (auto& group : groups)", "").replace("more(group)", "more()");
+    expect(await rulesOf(single, "memory/use-after-move")).toEqual([]);
+  });
+
   it("distinguishes successive range variables and reports a reuse within a single iteration", async () => {
     const src = [
       "int collect() {",

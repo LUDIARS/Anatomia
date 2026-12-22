@@ -129,6 +129,7 @@ function exclusiveBranches(a: Node, b: Node): boolean {
 }
 
 const JUMPS = new Set(["return_statement", "throw_statement", "break_statement", "continue_statement", "goto_statement"]);
+const LOOPS = new Set(["for_statement", "for_range_loop", "while_statement", "do_statement"]);
 
 /**
  * Check for an exit between the move and this use. A return expression can
@@ -169,6 +170,14 @@ function exclusions(call: Node, locals: readonly LocalVariable[]): Node[] {
   if (flag.isReference || flag.isStatic || flag.isPointer || flag.isArray) return [];
   const initial = flag.identifier.parent?.childForFieldName("value")?.type;
   if (initial !== "true" && initial !== "false") return [];
+
+  // A fresh flag on the next iteration says nothing about an earlier move.
+  // A for initializer runs once per loop entry, but an outer loop can repeat it.
+  for (let parent = flag.declaration.parent; parent && parent.type !== "function_definition"; parent = parent.parent) {
+    if (!LOOPS.has(parent.type)) continue;
+    const init = parent.childForFieldName("initializer");
+    if (!init || !contains(init, flag.declaration)) return [];
+  }
 
   const excluded: Node[] = [];
   for (const read of usesOf(flag, locals)) {
