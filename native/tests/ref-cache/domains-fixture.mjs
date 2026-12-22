@@ -9,13 +9,17 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,101,'requires the 01 frame registrations (92 original + 9 native)');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,17);
+assert.equal(filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
+const supply=defs.find(d=>d.name==='supply-verify').membership;
+assert.equal(supply.length,18);
+const generator=supply.at(-1);
+assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
 
 // Keep the original columns and inputs independently reproducible. The native
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
-const original = defs.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
+const frame = defs.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
+const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = defs.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
 const legacy = original.flatMap(d=>d.membership);
 assert.equal(legacy.length,92);
@@ -97,6 +101,22 @@ for(const [i,[owner,...files]] of examples.entries()){
       assert.deepEqual(nativeHits(other),[],other);
       paths.add(other);
     }
+  }
+}
+// Before testing 02, confirm that the 01 definitions and all 612 existing
+// rows still reproduce the Node output with just the 01 frame registered.
+assert.equal(paths.size,612);
+assert.equal(createHash('sha256').update(render(frame,frame.flatMap(d=>d.membership))).digest('hex'),
+  '995dc5ce93738045eaac673e4eb51bcd93683fc088a6d2e453777268baefed14');
+for(const path of paths) assert.equal(matches(path,generator),false,path);
+for(const name of ['analysis','js','ref','ref-git','regen','regex-inputs','test-regen']){
+  const path='scripts/native/'+name+'.mjs';
+  assert.ok(statSync(resolve(repo,path)).isFile(),path);
+  assert.equal(matches(path,generator),true,path);
+  paths.add(path);
+  for(const other of ['vendor/'+path,'scripts/native/dump/'+name+'.mjs',path+'.bak',path.replace('.mjs','Xmjs')]){
+    assert.equal(matches(other,generator),false,other);
+    paths.add(other);
   }
 }
 const snapshot=render(defs,filters);

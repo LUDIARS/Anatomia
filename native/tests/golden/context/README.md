@@ -34,7 +34,13 @@ depth  type  field  named  extra  missing  startIndex  endIndex  startRow:startC
 
 Linux、Node 22、Git の履歴があるチェックアウトでリポのルートから実行する。`ref-mcp/snapshots.mjs` は v3 の読み書きも確認するため、過去の `33b49130b613f963fac9d3cd7b55e8c3f1668a1a:src/project/cache.ts` を blob の照合後に読み込む。
 
-`ref-cache/domains-fixture.mjs` は01便1の登録を含むツリーが必要。旧92規則と472パスを従来の Node 出力に照合し、追加9規則についても実在する28ファイルと112個の誤一致候補を検査する。`domains.golden` の各行のビット順は定義ファイル名順、各定義の `membership` 順。
+`ref-cache/domains-fixture.mjs` は01便1と [02の登録](../../../registration/02.md) を含むツリーが必要。`domains.golden` の各行のビット順は定義ファイル名順、各定義の `membership` 順。生成時に旧版の列とパスを抜き出し、従来の Node 出力の SHA-256 とも照合する。
+
+| 登録状態 | 規則数 | パス数 | 追加した検査 |
+|---|---:|---:|---|
+| 旧版 | 92 | 472 | 元の全判定を維持 |
+| 01便1 | 101 | 612 | 実在する28ファイルと誤一致候補112件 |
+| 02登録後 | 102 | 647 | `scripts/native/` の7ファイルと誤一致候補28件 |
 
 ```sh
 git submodule update --init
