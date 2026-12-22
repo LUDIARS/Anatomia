@@ -10,8 +10,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ## 担当ファイル
 
 - `native/CMakeLists.txt`、`native/CMakePresets.json`、`native/cmake/`、`native/README.md`、`.gitattributes`、`lib/lapilli` と `lib/aiformat` の版
-- `native/src/common/types.hpp`・`expected.hpp`、`native/src/{fs,obs,cache,contracts,plugins,cost,augur}/`、`native/src/cli/main.cpp`・`registry.*`・`args.*`、`native/src/cli/cmd_cache_stats.cpp`、`native/src/mcp/` (各 `tool_*.cpp` の中身を除く)
-- `native/tests/{fs,obs,cache,cost,cli,mcp}/`、`native/registration/`
+- `native/src/common/types.hpp`・`expected.hpp`、`native/src/{fs,obs,cache,contracts,plugins,cost,augur}/`、`native/src/cli/main.cpp`・`registry.*`・`args.*`、`native/src/cli/cmd_cache_stats.cpp`、開発用の表と CLI の CMake 配線、`native/src/mcp/` (各 `tool_*.cpp` の中身を除く)
+- `native/tests/{fs,obs,cache,cost,cli,mcp}/`、`native/registration/01.md` (各担当の資料は参照のみ)
 - `praesidium.json`、`cc.acceptance.json`、`spec/domains/*.json`
 
 ## やること
@@ -25,24 +25,31 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - [ ] AIFormat の `LudiarsCxxBaseline.cmake`・`.clang-format`・`.clang-tidy` を写し、全 target に `ludiars_cxx_usage` (PUBLIC) と `ludiars_cxx_warnings` (PRIVATE)、`lorica_harden_target` を付ける。
 - [ ] `native/cmake/dependencies.cmake`: Lapilli native (core・crypto・net・one_shot) と Lorica。ハッシュかコミットで固定し、`FETCHCONTENT_SOURCE_DIR_*` で手元のコピーを指せる。tree-sitter は 04、正規表現と ICU は 03 が `native/cmake/deps/<名前>.cmake` を足すので、そのフォルダの `*.cmake` を名前順に読む形にする。
 - [ ] 層の自動の取り込み: `native/src/*/CMakeLists.txt` と `native/tests/*/CMakeLists.txt` (`domains/`・`knowledge/`・`web/` は 1 段下も) があれば読む。層の target 名は `anatomia_<層>`。`anatomia_add_library(<層>)` と `anatomia_add_test(<名前> DOMAIN <層>)` を用意する。TS の層は互いに import し合っているので、層の target は STATIC にし、循環したリンクを許す。
-- [ ] exe `anatomia` と `anatomia-mcp`。`--version` は `0.1.0`。25 個のサブコマンドを表に並べ、`native/src/cli/cmd_<名前>.cpp` を 25 本、「native ではまだ」を stderr に出して終了コード 2 の仮の中身で作る。MCP の 17 ツールも `native/src/mcp/tool_<名前>.cpp` で同じにする。以後は持ち主が自分の 1 本だけを書き換えるので、表は誰も触らない。知らないサブコマンドの文面は `src/adapters/cli.ts` と同じにする。
+- [ ] exe `anatomia` と `anatomia-mcp`。`--version` は `0.1.0`。25 個のサブコマンドを表に並べ、`native/src/cli/cmd_<名前>.cpp` を 25 本、「native ではまだ」を stderr に出して終了コード 2 の仮の中身で作る。MCP の 17 ツールも `native/src/mcp/tool_<名前>.cpp` で同じにする。以後は持ち主が自分の 1 本だけを書き換える。既存の表は固定し、判断 C の 3 本は 01 が別の開発用の表で配線する。知らないサブコマンドの文面は `src/adapters/cli.ts` と同じにする。
 - [ ] `native/src/common/types.hpp`: `src/types.ts` の型を全部。JSON は `lapilli/json.hpp`、挿入順の表は `lapilli/ordered.hpp`。
 - [ ] 今ある `common.expected`・`dag.hash`・`dag.merkle` のテストが、新しい枠の `verify` と `asan-ubsan` で通る。ハッシュは OpenSSL の直接呼び出しから `Lapilli::crypto` に替える。
+
+便1では、上記の同期用設定、42 本の仮入口の新設、`native/src/dag/hash.cpp` の Lapilli への移行も 01 が担当する。以後の本体は各担当が持つ。各機能の実装完了は仮入口を置き換えた後に確認する。
 
 ### 便2: 共通の層 (`cpp/01-common-layers`)
 
 - [ ] 下の表の `fs`・`obs`・`cache`・`contracts`・`plugins`・`cost`。`redis` は RESP の小さなクライアントを作り、繋がらなければ今と同じく黙って使わない。
 - [ ] `cache-stats`。dots の `native/cache/stats.cpp` (枝 `feat/cpp23-pr-review-input`) は計算の参考にしてよいが、inotify と 1 MB の上限は写さない。
 
+### 各便の登録と判断 C の配線
+
+- [ ] 便1で `praesidium.json` を用意し、既存 native の対象と便1の翻訳単位を含めて照合する。以後も各 PR の統合直前に 01 がその PR の実登録を担当する。
+- [ ] 04 便3の PR で `native/src/cli/` の開発用 3 コマンドの表とビルド配線、`native/tests/cli/` の実行テストを担当する。既存 25 個の表と診断は維持する。新たな仮入口は作らない。
+
 ### 便3: MCP と仕上げ (`cpp/01-mcp`、始める条件は G4)
 
 - [ ] stdio の JSON-RPC、`initialize`・`tools/list`・17 ツールの応答が Node 版と一致する。stdout には MCP のほかに何も出さない。
-- [ ] `native/registration/*.md` を集めて `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` に入れる。
+- [ ] 便ごとの実登録を `native/registration/*.md` および実ファイルと総点検する。後続 PR も同じ PR 内で実登録し、G5 の最終 SHA で再照合する。
 
 ## 完了条件
 
 - `verify` と `asan-ubsan` のビルドと ctest が Linux の clang 18 で全部通る。
-- `anatomia-mcp` の全ツールの応答が golden と一致する。
+- G4 後の便3で `anatomia-mcp` の stdio 経由の全ツール応答が golden と一致する。G4 までは各担当が実ハンドラを直接照合する。
 - Node 版が書いた `~/.anatomia/cache/` を読め、逆もできる。
 - `verify` と `asan-ubsan` の ctest が全部通り、`node scripts/native/regen.mjs --check` が違い 0 件。
 - 新しいコードが入口 (サブコマンド・ツール・ルート) かほかの層から呼ばれている。
@@ -74,8 +81,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/01-*.mjs`・`native/tests/golden/01/`・`native/registration/01.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/01.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- 自分の便は `native/registration/01.md` に記す。共有 3 種の実登録は 01 だけが、各担当の資料に従い、統合直前に当該 PR 内で行う。手順は [00 の登録と照合](./00-dots.md#各便の登録と照合) に従う。
 
 **写し方**
 
@@ -97,12 +104,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。単独で実行できない検査は「相手待ち」と記録し、[組合せ試験](./00-dots.md#便1の独立試験) と区別する。
 
 **自分で決めないこと**
 
