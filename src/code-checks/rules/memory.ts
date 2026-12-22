@@ -9,17 +9,17 @@
  * Guidelines R.11 / C.149 / ES.56 / F.43 / Type.1, clang-tidy
  * cppcoreguidelines-owning-memory, bugprone-use-after-move).
  *
- * The tree is syntactic: use-after-move follows source order within one
- * function and treats reassignment or `clear()/reset()/assign()` as
- * re-initialisation. Paths the syntax cannot order (loops, gotos) are the known
- * limit recorded in the specification.
+ * Track moves in source order within one function, accounting for exits,
+ * exclusive branches and reinitialisation. Loop back-edges and gotos remain approximate.
  *
  * SRP: ownership/lifetime findings for one parsed file.
  */
 
 import type { Node } from "web-tree-sitter";
-import { localVariables, resolveLocal } from "../locals.js";
+import { localVariables, resolveLocal, usesOf, type LocalVariable } from "../locals.js";
 import {
+  closest,
+  contains,
   functionDefinitions,
   functionName,
   identifierUses,
@@ -129,20 +129,88 @@ function exclusiveBranches(a: Node, b: Node): boolean {
 }
 
 const JUMPS = new Set(["return_statement", "throw_statement", "break_statement", "continue_statement", "goto_statement"]);
+const LOOPS = new Set(["for_statement", "for_range_loop", "while_statement", "do_statement"]);
 
 /**
- * True when the block holding the move leaves it after the move
- * (`out = std::move(s); return true;`): source order no longer equals
- * execution order past that point, so later text is not "after the move".
+ * Check for an exit between the move and this use. A return expression can
+ * itself use the moved value or throw an exception that reaches a handler.
  */
-function leavesBlockAfter(call: Node): boolean {
+function leavesBlockAfter(call: Node, use: Node): boolean {
   let statement: Node | null = call;
-  while (statement && statement.parent?.type !== "compound_statement") statement = statement.parent;
-  if (!statement) return false;
-  for (let next = statement.nextNamedSibling; next; next = next.nextNamedSibling) {
+  while (statement) {
+    if (statement.type === "return_statement") {
+      return statement.endIndex <= use.startIndex && !closest(statement, new Set(["try_statement"]));
+    }
+    if (statement.parent?.type === "compound_statement") break;
+    statement = statement.parent;
+  }
+  for (let next = statement?.nextNamedSibling; next && next.endIndex <= use.startIndex; next = next.nextNamedSibling) {
     if (JUMPS.has(next.type)) return true;
   }
   return false;
+}
+
+/**
+ * After `take(std::move(x)); done = true;`, a later `if (!done)` cannot
+ * execute on this path, even after another loop iteration. Prove that the
+ * write is unconditional and the local cannot be reset or passed by alias.
+ */
+function exclusions(call: Node, locals: readonly LocalVariable[]): Node[] {
+  const statement = closest(call, new Set(["expression_statement"]));
+  if (statement?.parent?.type !== "compound_statement") return [];
+  const next = statement.nextNamedSibling;
+  const write = next?.type === "expression_statement" ? next.namedChildren[0] : null;
+  if (write?.type !== "assignment_expression" || write.childForFieldName("operator")?.text !== "=") return [];
+  const left = write.childForFieldName("left");
+  const value = write.childForFieldName("right")?.type;
+  if (left?.type !== "identifier" || (value !== "true" && value !== "false")) return [];
+  if (closest(call, new Set(["try_statement"]))) return [];
+  const flag = resolveLocal(locals, left);
+  if (!flag || flag.typeText !== "bool" || flag.siblings !== 1) return [];
+  if (flag.isReference || flag.isStatic || flag.isPointer || flag.isArray) return [];
+  const initial = flag.identifier.parent?.childForFieldName("value")?.type;
+  if (initial !== "true" && initial !== "false") return [];
+
+  // A fresh flag on the next iteration says nothing about an earlier move.
+  // A for initializer runs once per loop entry, but an outer loop can repeat it.
+  for (let parent = flag.declaration.parent; parent && parent.type !== "function_definition"; parent = parent.parent) {
+    if (!LOOPS.has(parent.type)) continue;
+    const init = parent.childForFieldName("initializer");
+    if (!init || !contains(init, flag.declaration)) return [];
+  }
+
+  const excluded: Node[] = [];
+  for (const read of usesOf(flag, locals)) {
+    if (read.id === left.id) continue;
+    // Every other reference must be a whole if (flag) or if (!flag) test.
+    const parent = read.parent;
+    const negative = parent?.type === "unary_expression" && parent.childForFieldName("operator")?.text === "!";
+    const test = negative ? parent : read;
+    const condition = test.parent;
+    if (condition?.type !== "condition_clause" || condition.childForFieldName("value")?.id !== test.id) return [];
+    const branch = condition.parent;
+    if (branch?.type !== "if_statement") return [];
+    if (branch.startIndex < write.endIndex) continue;
+    const taken = negative ? value === "false" : value === "true";
+    const arm = branch.childForFieldName(taken ? "alternative" : "consequence");
+    if (arm) excluded.push(arm);
+  }
+  return excluded;
+}
+
+/**
+ * Range variables are direct declarators, separate from ordinary local
+ * declarations. They bind the loop body but not the range initializer.
+ */
+function bindingAt(locals: readonly LocalVariable[], use: Node): number | undefined {
+  const local = resolveLocal(locals, use);
+  for (let parent = use.parent; parent && parent.id !== local?.scope.id; parent = parent.parent) {
+    if (parent.type !== "for_range_loop") continue;
+    const id = declaredIdentifier(parent.childForFieldName("declarator"));
+    const body = parent.childForFieldName("body");
+    if (id?.text === use.text && (id.id === use.id || (body && contains(body, use)))) return id.id;
+  }
+  return local?.identifier.id;
 }
 
 function useAfterMove(source: CheckedSource): RawFinding[] {
@@ -154,13 +222,15 @@ function useAfterMove(source: CheckedSource): RawFinding[] {
     for (const call of nodesOfType(body, new Set(["call_expression"]))) {
       if (insideNestedLambda(call, fn)) continue;
       const moved = movedName(call);
-      if (!moved || leavesBlockAfter(call)) continue;
-      const binding = resolveLocal(locals, moved);
+      if (!moved) continue;
+      const excluded = exclusions(call, locals);
+      const binding = bindingAt(locals, moved);
       const later = identifierUses(body, moved.text).filter(
-        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && resolveLocal(locals, use) === binding,
+        (use) => use.startIndex >= call.endIndex && !insideNestedLambda(use, fn) && bindingAt(locals, use) === binding,
       );
       for (const use of later) {
-        if (exclusiveBranches(call, use)) continue;
+        if (leavesBlockAfter(call, use)) break;
+        if (exclusiveBranches(call, use) || excluded.some((arm) => contains(arm, use))) continue;
         if (reinitialises(use)) break;
         out.push(finding("memory/use-after-move", use, `\`${moved.text}\` is used after std::move (line ${call.startPosition.row + 1}); a moved-from value has no owner`, name));
         break;

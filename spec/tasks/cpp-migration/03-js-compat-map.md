@@ -17,8 +17,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ### 便1: ヘッダと JS 互換の部品 (`cpp/03-js-compat`)
 
 - [ ] ヘッダを先に 1 つの PR で出す: `anatomia::js::Regex` (`compile(pattern, flags)`・`test`・`exec`・`replace`・`split`、失敗は V8 と同じ文面の理由つき)、`locale_compare`、`normalize_nfc` / `nfd` / `nfkc` / `nfkd`、`to_lower`、`node_path::{posix,win32}`、`order_keys`、`gzip` / `gunzip`。中のエンジンはヘッダに出さない。
-- [ ] 正規表現 (**判断 F が決まってから**): quickjs-ng の `libregexp.c`・`libunicode.c` と付属のヘッダだけを版とハッシュで固定して取る。`lre_check_timeout` に上限を置く。`golden/js/` との違いが 0 件。
-- [ ] 並び順 (**判断 H が決まってから**): ICU、言語は `en-US`。
+- [ ] 正規表現 (判断 F 決定済み): quickjs-ng の `libregexp.c`・`libunicode.c` と付属のヘッダだけを版とハッシュで固定して取る。`lre_check_timeout` に上限を置く。`golden/js/` との違いが 0 件。
+- [ ] 並び順 (判断 H 決定済み): ICU、言語は `en-US`。
 - [ ] Praeforma (`https://github.com/LUDIARS/Praeforma` の `d5630f6`、`native/src/pf/text/`) の `js_nfkc`・`js_lower`・`collate` と、Excubitor (`https://github.com/LUDIARS/Excubitor` の `efcba3e`、`native/src/common/`) の `node_path`・`js_object` を写してよい。写したら元のパスとコミットをファイルの先頭に書く。
 
 ### 便2: 地図と web-cache (`cpp/03-map-web-cache`)
@@ -27,6 +27,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - [ ] Node 版が書いた web-cache を読め、書いた中身が (時刻を除いて) 一致する。
 
 ## 完了条件
+
+MCP は G4 までに担当の実ハンドラを直接呼び、Node 版と照合する。stdio 経由の照合は 01 便3を経て G5 で行う。
 
 - `golden/js/` の全件と一致。
 - `map` の各操作と `anatomia.map.*` が golden と一致。
@@ -42,7 +44,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - `src/map/`: aliases (185)、bundle (282)、content-sources (401)、format (73)、index (92)、inverted-index (119)、links (100)、project-codes (139)、project-roots (262)、search (187)、sources (570)、types (105)
 - `src/web-cache/`: build (148)、business-domain-view (108)、domain-correspondence (31)、domain-locator-comments (47)、domain-locator-store (123)、domain-locator (88)、entrypoint-view (74)、graph-split (428)、module-access (69)、prepare-queue (180)、program-domain-view (161)、scene-modules (120)、scene-view (41)、search-corpus (100)、search (193)、store (234)、types (313)
 
-判断待ちで移さないもの: `src/web-cache/program-domains.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
+移植対象外と決まったものは `src/web-cache/program-domains.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
 
 ## 共通の決まり (10 本とも同じ)
 
@@ -57,8 +59,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/03-*.mjs`・`native/tests/golden/03/`・`native/registration/03.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/03.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/03.md` に書く。[00 の登録と照合](./00-dots.md#各便の登録と照合) に従い、01 が同じ PR で実登録する。
 
 **写し方**
 
@@ -80,12 +82,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。
 
 **自分で決めないこと**
 

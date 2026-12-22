@@ -1,0 +1,52 @@
+anatomia_add_library(cli
+  src/cli/registry.cpp
+  src/cli/cmd_verify.cpp
+  src/cli/cmd_context.cpp
+  src/cli/cmd_where.cpp
+  src/cli/cmd_find.cpp
+  src/cli/cmd_callers.cpp
+  src/cli/cmd_callees.cpp
+  src/cli/cmd_review.cpp
+  src/cli/cmd_spec_review.cpp
+  src/cli/cmd_domain_review.cpp
+  src/cli/cmd_pr_review.cpp
+  src/cli/cmd_project.cpp
+  src/cli/cmd_export_graph.cpp
+  src/cli/cmd_web.cpp
+  src/cli/cmd_cache_stats.cpp
+  src/cli/cmd_integral.cpp
+  src/cli/cmd_domains.cpp
+  src/cli/cmd_trace.cpp
+  src/cli/cmd_screens.cpp
+  src/cli/cmd_scenes.cpp
+  src/cli/cmd_entrypoints.cpp
+  src/cli/cmd_knowledge.cpp
+  src/cli/cmd_links.cpp
+  src/cli/cmd_plan.cpp
+  src/cli/cmd_map.cpp
+  src/cli/cmd_code_check.cpp
+)
+target_sources(anatomia_cli PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/cli/registry.hpp)
+ludiars_cxx_enable_strict_warnings(anatomia_cli)
+anatomia_add_library(mcp
+  src/mcp/registry.cpp
+  src/mcp/tool_map_domains.cpp
+  src/mcp/tool_map_functions.cpp
+  src/mcp/tool_map_function.cpp
+  src/mcp/tool_context.cpp
+  src/mcp/tool_verify.cpp
+  src/mcp/tool_where.cpp
+  src/mcp/tool_find.cpp
+  src/mcp/tool_callers.cpp
+  src/mcp/tool_callees.cpp
+  src/mcp/tool_impact.cpp
+  src/mcp/tool_domains_suggest.cpp
+  src/mcp/tool_scenes.cpp
+  src/mcp/tool_knowledge_status.cpp
+  src/mcp/tool_knowledge_migration_plan.cpp
+  src/mcp/tool_projects_list.cpp
+  src/mcp/tool_projects_add.cpp
+  src/mcp/tool_projects_analyze.cpp
+)
+target_sources(anatomia_mcp PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/mcp/registry.hpp)
+ludiars_cxx_enable_strict_warnings(anatomia_mcp)

@@ -61,6 +61,159 @@ describe("memory rules (Rust-style ownership)", () => {
     expect(await rulesOf(src, "memory/use-after-move")).toEqual([]);
   });
 
+  it("separates moves in early return expressions from the success path", async () => {
+    const src = [
+      "Result unwrap(Result item) {",
+      "  if (!item) return Unexpected(std::move(item).error());",
+      "  if (empty(item)) { return fallback(std::move(item)); }",
+      "  return consume(*item);",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual([]);
+  });
+
+  it("reports a reachable use before a later return, including inside the return expression", async () => {
+    const src = [
+      "int first(Item x) {",
+      "  take(std::move(x));",
+      "  inspect(x);",
+      "  return 0;",
+      "}",
+      "int second(Item x) {",
+      "  return (take(std::move(x)),",
+      "          inspect(x));",
+      "}",
+      "int third(Item x, bool stop) {",
+      "  take(std::move(x));",
+      "  if (stop) return 0;",
+      "  return inspect(x);",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual([
+      "memory/use-after-move@3", "memory/use-after-move@8", "memory/use-after-move@13",
+    ]);
+  });
+
+  it("proves a loop's fallback is exclusive but still checks uses beyond it", async () => {
+    const src = [
+      "void put(Item x) {",
+      "  bool placed = false;",
+      "  for (auto& entry : entries) {",
+      "    if (!matches(entry)) continue;",
+      "    if (!placed) { entry.value = std::move(x); placed = true; }",
+      "  }",
+      "  if (!placed) insert(std::move(x));",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual([]);
+    const used = src.replace("insert(std::move(x));", "inspect(x);\n  inspect(x);");
+    expect(await rulesOf(used, "memory/use-after-move")).toEqual(["memory/use-after-move@8"]);
+  });
+
+  it.each([
+    ["for (int i = 0; i < 2; ++i)", "i == 0", ""],
+    ["for (auto& entry : entries)", "matches(entry)", ""],
+    ["while (more())", "first()", ""],
+    ["do", "first()", " while (more());"],
+  ])("reports reuse when %s recreates the flag on the next iteration", async (loop, move, end) => {
+    const src = [
+      "void put(Item x) {",
+      "  " + loop + " {",
+      "    bool done = false;",
+      "    if (" + move + ") { take(std::move(x)); done = true; }",
+      "    if (!done) inspect(x);",
+      "  }" + end,
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@5"]);
+  });
+
+  it("checks the outer loop even when the flag survives the inner loop", async () => {
+    const src = [
+      "void put(Item x) {",
+      "  while (more()) {",
+      "    bool available = true;",
+      "    for (auto& entry : entries) {",
+      "      if (matches(entry)) { take(std::move(x)); available = false; }",
+      "    }",
+      "    if (available) inspect(x);",
+      "  }",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@7"]);
+  });
+
+  it("checks a for initializer that runs again on entry from an outer loop", async () => {
+    const src = [
+      "void put(Item x) {",
+      "  for (auto& group : groups) {",
+      "    for (bool done = false; more(group); ) {",
+      "      if (first()) { take(std::move(x)); done = true; }",
+      "      if (!done) inspect(x);",
+      "    }",
+      "  }",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@5"]);
+    const single = src.replace("for (auto& group : groups)", "").replace("more(group)", "more()");
+    expect(await rulesOf(single, "memory/use-after-move")).toEqual([]);
+  });
+
+  it("distinguishes successive range variables and reports a reuse within a single iteration", async () => {
+    const src = [
+      "int collect() {",
+      "  for (auto& line : first) take(std::move(line));",
+      "  for (auto& line : last) {",
+      "    take(std::move(line));",
+      "    inspect(line);",
+      "  }",
+      "  return 0;",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@5"]);
+  });
+
+  it("keeps the outer binding in a range initializer and after the loop", async () => {
+    const src = [
+      "void read(Items items, Item value) {",
+      "  take(std::move(items));",
+      "  take(std::move(value));",
+      "  for (auto& items : items) inspect(items);",
+      "  for (auto& value : other) inspect(value);",
+      "  inspect(value);",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@4", "memory/use-after-move@6"]);
+  });
+
+  it("keeps uses in a handler when returning a moved value can throw", async () => {
+    const src = [
+      "int f(Item value) {",
+      "  try { return convert(std::move(value)); }",
+      "  catch (...) { return recover(value); }",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@3"]);
+  });
+
+  it.each([
+    ["conditional write", "if (ok) done = true;", "!done"],
+    ["later reset", "done = true; done = false;", "!done"],
+    ["possible mutation", "done = true; change(done);", "!done"],
+    ["same branch", "done = true;", "done"],
+    ["compound condition", "done = true;", "!done || ok"],
+    ["shadowed flag", "done = true;", "bool done = false; !done"],
+  ])("keeps a reachable use with a %s", async (_, update, condition) => {
+    const src = [
+      "void put(Item x, bool ok) {",
+      "  bool done = false;",
+      "  if (!done) { take(std::move(x)); " + update + " }",
+      "  if (" + condition + ") inspect(x);",
+      "}",
+    ].join("\n");
+    expect(await rulesOf(src, "memory/use-after-move")).toEqual(["memory/use-after-move@4"]);
+  });
+
   it("flags returning a pointer or reference to a local, not to a static or a parameter reference", async () => {
     const src = [
       "int* a() { int x = 1; return &x; }",

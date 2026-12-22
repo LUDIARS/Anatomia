@@ -21,11 +21,11 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ### 便2: `analyze()` に要る分 (`cpp/06-core`)。ここを先に
 
 - [ ] `spec` の parse・explicit・structural・semantic・harden・persist・cache、`domains` の ontology・detect・template・compile・cache・card・warnings・predicate・regex-source・matcher・assignment、`knowledge` の identity・okf-parser・write-root (OKF の解析は bit 一致)。
-- [ ] ontology の `.mjs` / `.js` の定義は **判断 A が決まってから**。`.json` だけの部分は先に進める。
+- [ ] 判断 A により ontology は宣言型 `.json` だけを読み、`.mjs` / `.js` は読み込まず、実行せずに警告する。
 - [ ] 利用者の正規表現が不正な時の文面 (`src/domains/regex-source.ts`) は V8 の文面のまま。一覧を `golden/06/` に置く。
 - [ ] dots の `native/cache/{card,membership}.cpp` は、カードの鍵の作り方と所属の判定の参考になる。決まった形の式だけを読む作りなので、式の評価は担当 03 の `Regex` に替える。
 
-### 便3: 残りとサブコマンド (`cpp/06-commands`)
+### 便3: 残りとサブコマンド (`cpp/06-commands`、サブコマンドは G2 のあと)
 
 - [ ] `code-checks` の全規則、`spec-review`、`links` (list・ratify・candidates)、`code-check`。
 
@@ -48,7 +48,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - `src/spec-review/`: format (33)、index (9)、review (285)
 - `src/spec/`: cache (95)、embed-cache (40)、explicit (173)、harden (120)、parse (69)、persist (78)、ratify (81)、semantic (110)、stability (163)、structural (166)
 
-判断待ちで移さないもの: `src/spec/link-store.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
+移植対象外と決まったものは `src/spec/link-store.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
 
 ## 共通の決まり (10 本とも同じ)
 
@@ -63,8 +63,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/06-*.mjs`・`native/tests/golden/06/`・`native/registration/06.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/06.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/06.md` に書く。[00 の登録と照合](./00-dots.md#各便の登録と照合) に従い、01 が同じ PR で実登録する。
 
 **写し方**
 
@@ -86,12 +86,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。
 
 **自分で決めないこと**
 

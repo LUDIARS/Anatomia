@@ -11,12 +11,13 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - `native/src/dag/`、`native/cmake/deps/tree-sitter.cmake`、`native/cmake/grammar-pins/`、`native/tests/dag/`
 - `native/src/domains/{retune,discovery,focused_testing}/` と、そのテスト
+- `native/src/cli/cmd_{measure,retune,self_analyze}.cpp` の本体 (判断 C、便3)。表・配線・CLI 実行テストは 01。
 
 ## やること
 
 ### 便1: 構文解析から Anchor ID まで (`cpp/04-headers`、`cpp/04-dag`)
 
-- [ ] 先に `dag` と `domains/{retune,discovery,focused_testing}` の公開関数のヘッダだけを 1 つの PR で出す。
+- [ ] 先に `dag` と `domains/{retune,discovery,focused_testing}` の公開関数のヘッダだけを 1 つの PR で出す。判断 C の `domains/retune/types.ts` の型もここで共有する。
 - [ ] ランタイム 0.25.10 (`da6fe9b`) と文法 4 つを、計画の「tree-sitter の文法の版」の表のハッシュで固定して取り、C としてビルドする。`native/cmake/grammar-pins/*.sha256` は cpp・typescript・tsx のファイルごとのハッシュで、計画の版と一致することを確かめてある。c_sharp の分を足す。
 - [ ] cpp の外部スキャナは `native/src/dag/scanner_adapter.c` を挟む (UBSan で見つかる `memcpy(NULL, 0)` を避けるもの)。使い方は dots の枝の `native/parser.cmake`。
 - [ ] `anatomia::dag::parse(std::u16string_view, Lang)`。**入力は UTF-16LE** (`TSInputEncodingUTF16LE`)。UTF-8 で渡すと、構文エラーのあるファイルで AST と Anchor ID が変わる。
@@ -28,24 +29,34 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ### 便2: ドメインの再調整 (`cpp/04-domains-retune`、G2 のあと)
 
 - [ ] 下の表の `domains/retune`・`discovery`・`focused-testing`。LLM を使う所は録った応答で確かめる。
+- [ ] 判断 C の retune は `gather`、`graph-stats`、`pipeline`、`prompts`、`screens`、`state`、`steps` と `index` の公開先を含む。07 便2の画面検出と 09 便2の metrics を利用し、実体が揃ってから連結を検証する。
+
+### 便3　開発用 CLI (`cpp/04-dev-cli`、G3 後、G4 まで)
+
+- [ ] 04 便2、02 便2の golden、05 の解析、06 の spec、07 の画面検出、09 の metrics・bundle・verdict・provider と便3の domain review が揃ってから、`dag/measure.ts` の共通部品と 3 コマンドの本体を実装する。01 は同じ PR に表・配線・実行テストを加える。
+- [ ] `measure` は複数 root と既定値、spec 参照、計測・集計・bundle・verify を、`self-analyze` は自リポ src の抽出条件、計測、全体解析、順位、verify を照合する。`retune` は隔離コピー限定で設定、反復上限、診断、生成物、レジストリの変化を照合する。旧 Web の 410 は保つ。
 
 ## 完了条件
+
+- 開発用 3 コマンドが exe から到達でき、Node の golden と stdout・stderr・終了コード・副作用が一致する。G4 までに既存の表・未知入力の診断・実装済みの各 CLI が不変であることを確認し、25 個すべての実行確認は G5 に行う。
 
 - `golden/ast/`・`golden/context/` の関数の一覧と Anchor ID・`ref-dag/` の全件と一致。
 - `node bin/anatomia.mjs` と比べて、Anatomia 自身の `src/` 全ファイルの Anchor ID が一致。
 - `verify` と `asan-ubsan` の ctest が全部通り、`node scripts/native/regen.mjs --check` が違い 0 件。
 - 新しいコードが入口 (サブコマンド・ツール・ルート) かほかの層から呼ばれている。
 
-## 移す TypeScript (19 本、2,977 行)
+## 移す TypeScript (29 本、4,422 行。判断 C の開発用 10 本を含む)
 
 括弧の中は行数。同じフォルダの `*.test.ts` と `__tests__/` の観点も C++ のテストに移す。
 
-- `src/dag/`: context-labels (83)、diff (57)、extract (611)、freeze (233)、hash (62)、merkle (70)、normalize (397)、parser (69)、script-types (296)
+- `src/dag/`: context-labels (83)、diff (57)、extract (611)、freeze (233)、hash (62)、measure (238)、merkle (70)、normalize (397)、parser (69)、script-types (296)
 - `src/domains/discovery/`: index (7)、investigate-orphans (283)
 - `src/domains/`: focused-testing (200)
-- `src/domains/retune/`: grouping (127)、llm (78)、load-taxonomy (38)、register (112)、taxonomy-ops (163)、taxonomy-store (69)、validation (22)
+- `src/domains/retune/`: gather (55)、graph-stats (115)、grouping (127)、index (22)、llm (78)、load-taxonomy (38)、pipeline (239)、prompts (195)、register (112)、screens (97)、state (64)、steps (254)、taxonomy-ops (163)、taxonomy-store (69)、types (166)、validation (22)
 
-判断待ちで移さないもの: `src/dag/incremental.ts` (判断G)、`src/dag/measure.ts` (判断C)、`src/domains/mining.ts` (判断G)、`src/domains/organize/index.ts` (判断G)、`src/domains/retune/gather.ts` (判断C)、`src/domains/retune/graph-stats.ts` (判断C)、`src/domains/retune/index.ts` (判断C)、`src/domains/retune/pipeline.ts` (判断C)、`src/domains/retune/prompts.ts` (判断C)、`src/domains/retune/screens.ts` (判断C)、`src/domains/retune/state.ts` (判断C)、`src/domains/retune/steps.ts` (判断C)、`src/domains/retune/types.ts` (判断C)。`index.ts` の re-export だけのファイルは写さない。
+判断 C で開発用の measure・retune・self-analyze を CLI に移す。本体は 04 便3、配線は同じ PR で 01 が担当する。上の `retune/index.ts` は再公開だけなので、公開先の対応を追跡し、単独の翻訳単位には写さない。
+
+移植対象外と決まったものは `src/dag/incremental.ts` (判断G)、`src/domains/mining.ts` (判断G)、`src/domains/organize/index.ts` (判断G)。`index.ts` の re-export だけのファイルは写さない。
 
 ## 共通の決まり (10 本とも同じ)
 
@@ -60,8 +71,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/04-*.mjs`・`native/tests/golden/04/`・`native/registration/04.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/04.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/04.md` に書く。[00 の登録と照合](./00-dots.md#各便の登録と照合) に従い、01 が同じ PR で実登録する。
 
 **写し方**
 
@@ -83,12 +94,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。
 
 **自分で決めないこと**
 
