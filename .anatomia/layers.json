@@ -45,7 +45,9 @@
     { "glob": "eval/**", "layer": "infrastructure" },
     { "glob": "scripts/**", "layer": "infrastructure" },
 
-    { "glob": "src/__tests__/**", "layer": "shared" }
+    { "glob": "src/__tests__/**", "layer": "shared" },
+    { "glob": "native/tests/fixtures/*/src/*", "layer": "shared" },
+    { "glob": "native/tests/ref-*/*.mjs", "layer": "shared" }
   ],
   "mergeCouplingThreshold": 1,
 
