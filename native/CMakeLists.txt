@@ -87,5 +87,8 @@ if(BUILD_TESTING)
   anatomia_add_test(merkle DOMAIN dag OWN_MAIN SOURCE tests/dag/test_merkle.cpp
     ARGS "${PROJECT_SOURCE_DIR}/tests/ref-dag/merkle.golden")
   anatomia_add_layers("${PROJECT_SOURCE_DIR}/tests")
+  anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle)
+  anatomia_require_tests(tests/cli cli.registry cli.types)
+  anatomia_require_tests(tests/mcp mcp.registry)
 endif()
 ludiars_cxx_check_targets(PREFIX anatomia MODE FATAL_ERROR)

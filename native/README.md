@@ -25,6 +25,9 @@ build/verify/anatomia-mcp --version
 - 開発用の Debug は各コマンドに `--preset ninja-dev` を指定します。
 - `verify` は警告をエラーとし、公開ヘッダも単体でビルドします。
   `compile_commands.json` は `build/<preset>/` にあります。
+- `BUILD_TESTING` が有効なときは、構成の最後に CTest の登録名を確認します。
+  `common.expected`、`dag.hash`、`dag.merkle`、`cli.registry`、`cli.types`、
+  `mcp.registry` のいずれかが欠けると構成に失敗します。後続のテストは追加できます。
 - 全ビルドで Lorica の基本プロファイルを使います。標準ライブラリのマクロを上書きし合うため、
   AIFormat §C2.9 に従い `LUDIARS_CXX_HARDENING` は併用しません。
 - `cmake/dependencies.cmake` は初期化済みの `lib/lapilli` を優先します。未初期化なら同じ
@@ -52,6 +55,12 @@ ANCHOR_PROBE="$PWD/native/build/verify/test_hash" node --test native/tests/ref-d
 `domains/`、`knowledge/`、`web/` は直下の各サブディレクトリも対象です。
 親からの `add_subdirectory` は不要です。`cmake/deps/*.cmake` は層より先に名前順で読みます。
 ソースは各層のファイルに列挙してください。
+
+Ubuntu では列挙時に GNU ls の出力をリテラルに固定し、Windows では dir に
+`DIRCMD` を引き継ぎません。Ubuntu で列挙を検証するときは、通常の構成に加えて
+`QUOTING_STYLE=c cmake --preset verify` を実行します。`ctest --preset verify -N` の
+テスト名と `compile_commands.json` のプロジェクト内の翻訳単位が両方で一致し、
+依存記述子も同じ順番で読み込まれることを確認します。
 
 ```cmake
 # src/graph/CMakeLists.txt

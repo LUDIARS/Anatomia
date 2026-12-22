@@ -23,3 +23,13 @@ function(anatomia_add_test name)
   add_test(NAME "${test_name}" COMMAND ${target} ${test_ARGS})
   set_tests_properties("${test_name}" PROPERTIES LABELS "${test_DOMAIN}")
 endfunction()
+
+# Check actual CTest registrations. Extra tests in later layers are welcome.
+function(anatomia_require_tests directory)
+  get_property(registered DIRECTORY "${directory}" PROPERTY TESTS)
+  foreach(name IN LISTS ARGN)
+    if(NOT name IN_LIST registered)
+      message(FATAL_ERROR "Required CTest ${name} is missing from ${directory}")
+    endif()
+  endforeach()
+endfunction()
