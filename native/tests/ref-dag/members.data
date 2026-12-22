@@ -1,0 +1,34 @@
+templates_member|member.ts|function bad(x){return `${x.name}`;}
+base|unit.ts|function pick(x,y){return `${x.name}`;}
+other|unit.ts|function pick(x,y){return `${x.id}`;}
+comments|unit.ts|function pick(x,y){return `${/* 😀 */ x /*c*/ . /*p*/ 名前}`;}
+crlf|unit.ts|function pick(x,y){\r\n return `${\r\nx.\r\nname}`;\r\n}
+identifier|unit.ts|function pick(x,y){return `${x}`;}
+second|unit.ts|function pick(x,y){return `${y.name}`;}
+free|unit.ts|function pick(x,y){return `${outside.name}`;}
+two|unit.ts|function pick(x,y){return `${x.a.b}`;}
+three|unit.ts|function pick(x,y){return `${x.a.b.c}`;}
+four|unit.ts|function pick(x,y){return `${x.a.b.c.d}`;}
+pair|unit.ts|function pick(x,y){return `${x.a} ${y.b}`;}
+reverse|unit.ts|function pick(x,y){return `${y.b} ${x.a}`;}
+local|unit.ts|function pick(x,y){const a=x;return `${a.data.name}`;}
+rename|unit.ts|function pick(x,y){const b=x;return `${b.other.id}`;}
+error|unit.ts|function pick(x,y){if(!y)throw new Error(`${x.name} ${x}`);}
+callback|cb.ts|function bad(x){return use(x,y=>{return `${x.name}-${y.id}`;});}
+view|view.tsx|function View(x:Props){if(!x)throw new Error(`bad ${x.name}`);return <p/>;}
+jsx|ui.jsx|function View(x){return use(`${x.a.b.c.d}`);}
+reject|five.ts|function bad(x){return `${x.a.b.c.d.e}`;}
+reject|optional.ts|function bad(x){return `${x?.a}`;}
+reject|inner.ts|function bad(x){return `${x.a?.b.c}`;}
+reject|index.ts|function bad(x){return `${x[0].a}`;}
+reject|invoke.ts|function bad(x){return `${x.a()}`;}
+reject|call.ts|function bad(x){return `${x().a}`;}
+reject|paren.ts|function bad(x){return `${(x).a}`;}
+reject|this.ts|function bad(){return `${this.a}`;}
+reject|private.ts|function bad(x){return `${x.#a}`;}
+reject|assert.ts|function bad(x){return `${x!.a}`;}
+reject|binary.ts|function bad(x){return `${x.a+1}`;}
+reject|nested.ts|function bad(x){return `${`${x.a}`.length}`;}
+reject|invalid.ts|function bad(x){return `${x.}`;}
+reject|late.ts|function ok(x){return `${x.a}`;}function bad(x){throw new Error(`${x.a} ${x.b()}`);}
+reject|jsx.tsx|function Bad(x){return <p>{`${x.a}`}</p>;}

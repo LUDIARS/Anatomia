@@ -1,0 +1,181 @@
+[attr]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[value]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[name]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[unicode]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[spaces]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[line]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[slash]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	f9f623441f89354c	eb81fa28c85558c0
+file "attr.tsx" 807e922a080dc8e8b2953bd25898aa3e5235924e6843dd6a08fa6a4da2c91490
+anchor 0 "bad" eb81fa28c85558c0
+repo 88c4842a7bed1b8e1cb31cd609c33621bdfc154f10945c47dfa79e6f55bfe8ee
+[single]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ') (string_fragment) (t '))) (t />)) (t ;)) (t }))	70d6a077403fdf7b	ad6f201d1fb9f514
+file "attr.tsx" fc04e144af166063ce051a0a66f1e5f6a538c198607a8592428206bd858a2cb7
+anchor 0 "bad" ad6f201d1fb9f514
+repo 78fa1eb96b339c5c20a272e3e43b146bffa58ac2bf44abee95ec9ae6d4f60423
+[empty]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (t "))) (t />)) (t ;)) (t }))	9dc1ea6bb6ef933f	8691514d9c3ad2e3
+file "attr.tsx" 40afc6201a530ca494b8888d44ea86608b18e638270ffca6d56b6a848014d4db
+anchor 0 "bad" 8691514d9c3ad2e3
+repo 28f06a364fe9723dfe833b64ed61577e7802bb84041b4bd8cdba9323bac49a97
+[empty_single]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ') (t '))) (t />)) (t ;)) (t }))	3ca85587848fac3d	f0a945a3afa33e8b
+file "attr.tsx" 2c5b2dad5b04bbadfb00d10ca377c20db647ca4d2349a730dcdcd602ee5859fe
+anchor 0 "bad" f0a945a3afa33e8b
+repo bbd72439280a3de4013dfa98428decb54dd640098f1d86f04af10d87bbdbcb39
+[absent]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (t />)) (t ;)) (t }))	fea3a69fcfaa8f5b	422e221807911cb6
+file "attr.tsx" f56d86c972f8a4c676286e722a245908bd87e7eaff9f08a446b9f941cb98ec62
+anchor 0 "bad" 422e221807911cb6
+repo 9fb6efc1c9fa28bca8bd6c77da38cddb7dbdff619a1efcdb52d06e1f8f692759
+[boolean]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier)) (t />)) (t ;)) (t }))	5cab45a2329a764c	980569961f81dd70
+file "attr.tsx" 510a1c9b8d046dc82f2762a68d5c19180e47acd69f5ac61f164a2aeccc3497ce
+anchor 0 "bad" 980569961f81dd70
+repo 62296cbfca945a4e310643ccfaa52cb5950c6e9c7922c34eb733f1da4d0a928e
+[two]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (jsx_attribute (property_identifier) (t =) (string (t ') (string_fragment) (t '))) (t />)) (t ;)) (t }))	22ed71f62404442b	662c22ad09b59434
+file "attr.tsx" 48dca1dc0e52462253d08e3436accab409e2aca83589b5ba50cb2ba00ab18394
+anchor 0 "bad" 662c22ad09b59434
+repo b155ec6a749c292171fc03159e55851c5f5b0ed8966916033607862e406f285c
+[reverse]
+attr.tsx	0	bad	0	function bad()	(sig (scope ) (function_declaration (t function) (identifier bad) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ') (string_fragment) (t '))) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	34fe0bba22ef9f9d	ff9a25f03cfe43fd
+file "attr.tsx" 47af6e5b5782bf5b758086d75fd24521c1ce88e20e04d0c67277c5effa1bdef6
+anchor 0 "bad" ff9a25f03cfe43fd
+repo b93e3223aca22ca9552a1c3515979fe63d05aacacf64ce0db9e9932fb6b7f1cf
+[nested]
+view.tsx	1	View	7	function View(x:number)	(sig (scope ) (function_declaration (t function) (identifier View) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id Card) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t >)) (jsx_element (jsx_opening_element (t <) (id b) (jsx_attribute (property_identifier) (t =) (string (t ') (string_fragment) (t '))) (jsx_attribute (property_identifier)) (t >)) (jsx_expression (t {) (id $p0) (t })) (jsx_closing_element (t </) (id b) (t >))) (jsx_closing_element (t </) (id Card) (t >))) (t ;)) (t }))	44f3ae9296f5d99c	14fbf5d7f088ef0c
+file "view.tsx" e373b48dca1350637f1eacb2aaa87dcd03d419cea90aff63e386352ea1b21684
+anchor 1 "View" 14fbf5d7f088ef0c
+repo 5cc10f8c2fa075024f52eebb882d9227287dc0eb180cb60a7829d83c745ad0b8
+[callback]
+view.tsx	0	View	18	()=>	(sig (scope ) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (jsx_element (jsx_opening_element (t <) (id button) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (jsx_attribute (property_identifier) (t =) (jsx_expression (t {) (arrow_function (formal_parameters (t () (t ))) (t =>) (statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))) (t }))) (t >)) (jsx_text) (jsx_closing_element (t </) (id button) (t >))) (t ;)) (t }))	c1cbaeafc2798fcd	29284e3a3cd27199
+view.tsx	0	<anonymous>	58	()=>	(sig (scope ) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	b55d97c26cbbb040	8117b825fefe130c
+file "view.tsx" 32d8377feb5cad64dd01a7d8a5205d74f8ce80bd177c1e783b4be5e0ac9c8b45
+anchor 0 "View" 29284e3a3cd27199
+anchor 0 "<anonymous>" 8117b825fefe130c
+repo d620c3f85a3bdbdc1a24f74938d62fb30641d8facebe47a162d701de9730bdee
+[inline]
+file "view.tsx" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+repo cd372fb85148700fa88095e3492d3f9f5beb43e555e5ff26d95f5a6adc36f8e6
+[method]
+view.tsx	0	render	13	render()	(sig (scope Panel) (method_definition (property_identifier render) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id p) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	e1c941af2ebd45a9	2c8e471572e732df
+file "view.tsx" 388710efd316b2661accea6ca1d6d4a6465935b94d91613294930cfabc8ec27e
+anchor 0 "render" 2c8e471572e732df
+repo 10681eb69a18d0717cc07784901b7a2427861b72399f46b43ca904155ddc09ea
+[jsx]
+view.jsx	0	View	7	function View()	(sig (scope ) (function_declaration (t function) (identifier View) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (jsx_self_closing_element (t <) (id input) (jsx_attribute (property_identifier) (t =) (string (t ") (string_fragment) (t "))) (t />)) (t ;)) (t }))	52d9d0670a950287	1930a5740b985d30
+file "view.jsx" c33e194c3c161de7719a9f1fa2894824b44d17924a7c0b266799437dbfa6824a
+anchor 0 "View" 1930a5740b985d30
+repo f682403139fb1a2bef70cb8b82fea9b07e90c990712b96ceefbc0b5a7f5529cb
+[legacy]
+[
+  [
+    "expr.tsx",
+    false,
+    [
+      "0cd38b13fee2402c",
+      "09cc4a198464c5fe"
+    ]
+  ],
+  [
+    "body.tsx",
+    false,
+    [
+      "4b5863e87097787d"
+    ]
+  ],
+  [
+    "body.ts",
+    false,
+    [
+      "bb87a6c34f7cf9bc"
+    ]
+  ],
+  [
+    "children.tsx",
+    false,
+    [
+      "05ae8ee449c5a2e6"
+    ]
+  ],
+  [
+    "entity.tsx",
+    false,
+    [
+      "496c34a9384b72e2"
+    ]
+  ],
+  [
+    "numeric.jsx",
+    false,
+    [
+      "6b115fcbafd109c5"
+    ]
+  ],
+  [
+    "namespace.tsx",
+    false,
+    [
+      "0421ae9ce5c4f901"
+    ]
+  ],
+  [
+    "spread.tsx",
+    false,
+    [
+      "820b8e1459ba9f7e"
+    ]
+  ],
+  [
+    "broken.tsx",
+    true,
+    []
+  ],
+  [
+    "mismatch.tsx",
+    false,
+    [
+      "e2660da897d2e76d"
+    ]
+  ],
+  [
+    "wrong.ts",
+    true,
+    [
+      "4d6b298c8132228d"
+    ]
+  ],
+  [
+    "dynamic.tsx",
+    false,
+    [
+      "d18d7a8dffdb3be5"
+    ]
+  ]
+]

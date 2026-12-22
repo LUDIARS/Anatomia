@@ -1,0 +1,63 @@
+base|unit.ts|function pick<T extends A | B>(x:T){return x;}
+crlf|unit.ts|function pick<T extends A\r\n\t | /* gap */ B>(x:T){return x;}
+comments|unit.ts|function pick<T /* comment */ extends A|B>(x:T){return x;}
+lines|unit.ts|function pick<T extends\n A | B>(x:T){return x;}
+intersection|unit.ts|function pick<T extends A & B>(x:T){return x;}
+andLines|unit.ts|function pick<T extends A /* a */\n & B>(x:T){return x;}
+reverse|unit.ts|function pick<T extends B | A>(x:T){return x;}
+reverseAnd|unit.ts|function pick<T extends B & A>(x:T){return x;}
+plain|unit.ts|function pick<T extends A>(x:T){return x;}
+qualified|unit.ts|function pick<T extends ns.Item>(x:T){return x;}
+box|unit.ts|function pick<T extends Box<A>>(x:T){return x;}
+array|unit.ts|function pick<T extends A[]>(x:T){return x;}
+legacyDefault|unit.ts|function pick<T extends A = B>(x:T){return x;}
+group|unit.ts|function pick<T extends (A | B)>(x:T){return x;}
+left|unit.ts|function pick<T extends (A | B) & C>(x:T){return x;}
+right|unit.ts|function pick<T extends A | (B & C)>(x:T){return x;}
+mixed|unit.ts|function pick<T extends A | B & C>(x:T){return x;}
+generic|unit.ts|function pick<T extends Box<A & B> | ns.More[]>(x:T){return x;}
+groupArray|unit.ts|function pick<T extends (A | B)[]>(x:T){return x;}
+multiple|unit.ts|function pick<T extends A & B,U extends T | C>(x:T):U{return x;}
+primitive|unit.ts|function pick<T extends string | number>(x:T):T{return x;}
+method|unit.ts|class C {pick<T extends A & B>(x:T){return x;}}
+arrow|unit.ts|const pick=<T extends A | B>(x:T)=>{return x;};
+callback|cb.ts|function bad(){return use(<T extends A & B>(x:T)=>{return x;});}
+view|view.tsx|export function View<T extends Props & Extra>(x:T){return <p>{x}</p>;}
+unicode|unit.ts|/* 🧩 */ function pick<T extends 赤 | 青>(x:T){return x;}
+heritage_constraint|constraint.ts|function good(){} function pick<T extends A & B>(x:T){return x;}
+compounds_constraint|constraint.ts|function pick<T extends A & B>(x:T){return x;}
+compounds_class|class.ts|class C<T extends A | B> {pick(x:T){return x;}}
+classReverse|class.ts|class C<T extends B | A> {pick(x:T){return x;}}
+classSimple|class.ts|class C<T extends A> {pick(x:T){return x;}}
+classAnd|class.ts|class C<T extends A & B> {pick(x:T){return x;}}
+reject|default.ts|function pick<T extends A & B = C>(x:T){return x;}
+reject|later.ts|function pick<T extends A | B,U = A>(x:T){return x;}
+reject|earlier.ts|function pick<S = B,T extends A & B>(x:T){return x;}
+reject|init.ts|function pick<T extends A = B | C>(x:T){return x;}
+reject|classInit.ts|class C<T extends A | B = C> {pick(x:T){return x;}}
+reject|otherInit.ts|class C<T extends A | B,U = B> {pick(x:T){return x;}}
+reject|conditional.ts|function pick<T extends A extends B ? C : D>(x:T){return x;}
+reject|nested.ts|function pick<T extends A | (B extends C ? D : E)>(x:T){return x;}
+reject|classCond.ts|class C<T extends Box<A & (B extends C ? D : E)>> {}
+reject|classBase.ts|class C<T extends A | B> extends Base<A & B> {}
+reject|classField.ts|class C<T extends A | B> {x:A & B;}
+reject|tuple.ts|function pick<T extends [A,B] | C>(x:T){return x;}
+reject|literal.ts|function pick<T extends A | 'b'>(x:T){return x;}
+reject|object.ts|function pick<T extends A & {y:B}>(x:T){return x;}
+reject|keyof.ts|function pick<T extends keyof A | B>(x:T){return x;}
+reject|function.ts|function pick<T extends ((a:A)=>B) & C>(x:T){return x;}
+reject|bars.ts|function pick<T extends A | | B>(x:T){return x;}
+reject|amps.ts|class C<T extends A & & B> {}
+reject|mix.ts|function pick<T extends A | & B>(x:T){return x;}
+reject|prefix.ts|function pick<T extends | A | B>(x:T){return x;}
+reject|broken.ts|function pick<T extends A | (B & )>(x:T){return x;}
+reject|open.ts|function pick<T extends (A & (B | C)>(x:T){return x;}
+reject|empty.ts|function pick<T extends >(x:T){return x;}
+reject|tail.ts|function pick<T extends A & B |>(x:T){return x;}
+reject|cb.ts|function bad(){return use(<T extends A & B = C>(x:T)=>{return x;});}
+reject|view.tsx|function View<T extends A & (B | )>(x:T){return <p/>;}
+reject|colon.ts|function pick<T:A | B>(x:T){return x;}
+reject|classColon.ts|class C<T:A & B> {}
+reject|const.ts|function pick<const T extends A | B>(x:T){return x;}
+reject|repeat.ts|function pick<T extends A | B,T extends C>(x:T){return x;}
+reject|repeatClass.ts|class C<T extends A & B,T> {}

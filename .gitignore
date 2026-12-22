@@ -16,3 +16,6 @@ ks-graph.html
 !/lib/vestigium
 !/lib/aiformat
 eval/ws/
+
+# C++ 版のビルド
+native/build*/

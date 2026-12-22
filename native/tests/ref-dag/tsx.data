@@ -1,0 +1,30 @@
+ok|a.tsx|export function Badge(){return <span>demo</span>;}
+ok|b.jsx|export function Badge(){return <span>demo</span>;}
+ok|c.tsx|export default function Card(title:string){return <div><b>{title}</b><Badge /></div>;}
+ok|d.tsx|export const Panel=(x:number)=>{return <Box size={x} active />;};
+ok|e.tsx|const Inline=()=> <span>inline</span>;
+ok|f.tsx|function Pair(){return <><Badge/><Badge /></>;}
+ok|g.tsx|/* 😃 */ function 名(x:string){return <p>日本語😃{x}</p>;}\r\nfunction Badge(){return <span>other</span>;}
+ok|h.tsx|class View<T> {render(x:T){return <Label value={x}/>;}}
+ok|i.tsx|function Button(x:number){return <button onClick={()=>{return x;}}>OK</button>;}
+ok|j.tsx|function Badge(){return <span>{/* comment */}demo</span>;}
+ok|k.tsx|function Badge(){return <strong>demo</strong>;}
+ok|l.tsx|function Card<T>(x:T){const y=x;return (<UI.Item data={y}/>);}
+ok|m.jsx|export const Panel=(x)=>{return <Box size={x} active />;};
+ok|n.ts|function helper(){return true;}
+ok|o.tsx|function helper(){return true;}
+ok|p.tsx|
+ok|q.tsx|function Badge(){return <span>other</span>;}
+ok|sub/a.tsx|function Badge(){return <span>demo</span>;}
+reject|mismatch.tsx|function bad(){return <div></span>;}
+reject|broken.tsx|function bad(){return <div>;}
+reject|spread.tsx|function bad(x:Props){return <Panel {...x}/>;}
+attributes|attr.tsx|function bad(){return <p title="demo"/>;}
+reject|ns.tsx|function bad(){return <svg:path/>;}
+imports|import.tsx|import X from "x"; function bad(){return <X/>;}
+parameters|destructure.tsx|function bad({title}:Props){return <p>{title}</p>;}
+reject|expr.tsx|function good(){} function bad(x:boolean){return x ? <a/> : <b/>;}
+reject|direct.tsx|export default <div/>;
+reject|generic.tsx|function bad(){return <Box<number>/>;}
+reject|invalid.jsx|function bad(){return <p>{}
+reject|wrong.ts|function bad(){return <p/>;}

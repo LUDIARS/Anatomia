@@ -1,0 +1,31 @@
+attr|attr.tsx|function bad(){return <p title="demo"/>;}
+value|attr.tsx|function bad(){return <p title="other"/>;}
+name|attr.tsx|function bad(){return <p data-id="demo"/>;}
+unicode|attr.tsx|function bad(){return <p title="日本😃"/>;}
+spaces|attr.tsx|function bad(){return <p title="  "/>;}
+line|attr.tsx|function bad(){return <p title="a\r\nb"/>;}
+slash|attr.tsx|function bad(){return <p title="a\\b"/>;}
+single|attr.tsx|function bad(){return <p title='demo'/>;}
+empty|attr.tsx|function bad(){return <p title=""/>;}
+empty_single|attr.tsx|function bad(){return <p title=''/>;}
+absent|attr.tsx|function bad(){return <p/>;}
+boolean|attr.tsx|function bad(){return <p title/>;}
+two|attr.tsx|function bad(){return <p title="demo" role='link'/>;}
+reverse|attr.tsx|function bad(){return <p role='link' title="demo"/>;}
+nested|view.tsx|import Card from "./card";\r\nexport function View(x:number){return <Card title="カード"><b data-x='a"b' active>{x}</b></Card>;}
+callback|view.tsx|export const View=()=>{return <button title="😃" onClick={()=>{return true;}}>OK</button>;};
+inline|view.tsx|const Inline=()=> <p title="x"/>;
+method|view.tsx|class Panel {render(){return <p title="it's fine"/>;}}
+jsx|view.jsx|export function View(){return <input placeholder="Name"/>;}
+reject|expr.tsx|function good(){} function bad(){return <p title={"demo"}/>;}
+reject|body.tsx|function bad(){return "demo";}
+reject|body.ts|function bad(){return "demo";}
+reject|children.tsx|function bad(){return <p>{"demo"}</p>;}
+reject|entity.tsx|function bad(){return <p title="a &amp; b"/>;}
+reject|numeric.jsx|function bad(){return <p title="&#65;"/>;}
+reject|namespace.tsx|function bad(){return <p ns:title="demo"/>;}
+reject|spread.tsx|function bad(x:Props){return <p title="demo" {...x}/>;}
+reject|broken.tsx|function bad(){return <p title="demo/>;}
+reject|mismatch.tsx|function bad(){return <b title="demo"></a>;}
+reject|wrong.ts|function bad(){return <p title="demo"/>;}
+reject|dynamic.tsx|function bad(){return <p title={format("demo")}/>;}

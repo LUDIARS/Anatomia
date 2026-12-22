@@ -1,0 +1,352 @@
+[report]
+file "a.ts" f93759b5cac874a48214ffec2bcd7b5271ea91edafa2b70082ded954319ed035
+anchor 0 "same" 935cd8aa3a9478ec
+anchor 0 "only" 7f2f211b055f8a39
+file "alpha/impl.ts" 89c3e19466b9d57c29a8d2e2f7c248d5a43ec2deeda2960efe60618d0b52558a
+anchor 0 "echo" c3bc53dbe08c559d
+file "b.ts" 330bece558505be7fef4cc8d342216eccb88e0b26220e7356f0bd8593302f9f2
+anchor 0 "same" 7f82390686b8f1e3
+anchor 0 "same" d9a0bdbd6a5b7a69
+file "c.ts" b0fb2bd2c33cf867756fab5f848f9e586995d8bfdfa8253dd810c29e4142ae72
+anchor 0 "same" d1bce518955c030a
+file "d.ts" 0cf2b01dc12e2dc9b97c380c5d85fc68a5d0c489ba838ac5666891aeeca82248
+anchor 0 "constructor" ff3c92b2ea2a13bc
+anchor 0 "read" 319c2c2a542cc380
+file "e.ts" fa669bd3a64d6c434358f7309a680dbac0979cd83cbaf54fc9a6df18dabec5f1
+anchor 0 "pick" 9c1ffba9be76657d
+file "f.ts" 9be66d4f8295168b8ccb5337eea0bce89c1efbeafdf4240263727f90fcc5792f
+anchor 0 "id" 76c46575cda53dd1
+anchor 0 "wrap" afe98671ea32cde7
+anchor 0 "pick" 1f8b5bf138a5d24e
+file "g.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "h.ts" c5afa44fecda3cfe698f083810a47f81770f0fa83ce19c2b27d8217f4ee5b607
+anchor 0 "same" 6a48b2ca6379d9f6
+anchor 0 "same" 991f343ecac0e4ba
+file "i.ts" f41c5ff0ee5ea782a7cfbfa4e2699c20504d87fce3b9db172adbf8aebeb1fb5b
+anchor 0 "map" a31965cac3463c23
+file "j.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "k.ts" 470a90b99b108dd7a914195eba1e279b269d30872e6e592e21082c511b6266f0
+anchor 0 "echo" 2dc3d30f9c375d29
+file "l.ts" 0fe092dff29a7b3bd73a1457ae3f6feb9923dc20c90224f5cc13b930642239ed
+anchor 0 "echo" 43e43ec66fe46701
+file "m.ts" 92e1c529b3c38ac52a1539b70f46feb1a4a96bc2ae7a4e524d439a3cb30627eb
+anchor 0 "same" c6ee1d2d693f5189
+file "n.ts" b10907fa71d3e488093707fedf81061e086643802c03503407324aa25574cb7b
+anchor 0 "pick" d67977a41982f617
+anchor 0 "pick" 7bc10b1a5ff32f98
+file "o.ts" b40d5e683b8a6bc1a2ac057fc80c8398cbfd627103041b9bbc17617224f88f26
+anchor 0 "run" 4e5a59600248a4db
+anchor 0 "<anonymous>" 848cc4a824f70cc1
+file "p.ts" b8927a98aa3bfc4562742cb5258985f4b872431bf7f5fc79c35ce875ceb7c23d
+anchor 0 "same" 58ab2be56e416437
+anchor 0 "same" 58ab2be56e416437
+file "zulu/impl.ts" adcf01a8e79cde004139779739969e43a4d7b4c5de1fe78385e6b148de6fb1b3
+anchor 0 "echo" ea182929666f6e7b
+repo efb90a39d2363a1cff8fdc3bfd976b04e85d538874b5f4b9d569d6070d166e44
+[shapes]
+a.ts	0	same	22	same(x:T):T	(sig (scope Base) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t ))) (type_annotation (t :) (type_identifier T))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	172b102ee0c40dc0	935cd8aa3a9478ec
+a.ts	0	only	45	only(x:T)	(sig (scope Base) (method_definition (property_identifier only) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	fcc06e4964897dc7	7f2f211b055f8a39
+b.ts	0	same	12	same(x:boolean)	(sig (scope Face) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t boolean)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	b63aea38eea8c7e7	7f82390686b8f1e3
+b.ts	0	same	53	same(x:number)	(sig (scope Extra) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	c6f5c898abe97120	d9a0bdbd6a5b7a69
+c.ts	0	same	97	override same<U extends T>(x:Box<U>):U	(sig (scope Child) (method_definition (override_modifier (t override)) (property_identifier same) (type_parameters (t <) (type_parameter (type_identifier U) (constraint (t extends) (type_identifier T))) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (generic_type (type_identifier Box) (type_arguments (t <) (type_identifier U) (t >))))) (t ))) (type_annotation (t :) (type_identifier U))))	(statement_block (t {) (return_statement (t return) (call_expression (member_expression (super) (t .) (property_identifier)) (type_arguments (t <) (sym U) (t >)) (arguments (t () (id $p0) (t )))) (t ;)) (t }))	8f6cecc2a6347b8b	d1bce518955c030a
+d.ts	0	constructor	35	constructor(x:number)	(sig (scope Leaf) (method_definition (property_identifier constructor) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (expression_statement (call_expression (super) (arguments (t () (id $p0) (t )))) (t ;)) (t }))	0a6cd4fc8455aa2e	ff3c92b2ea2a13bc
+d.ts	0	read	68	read<T>(a:T[]):Array<T>	(sig (scope Leaf) (method_definition (property_identifier read) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (array_type (type_identifier T) (t [) (t ])))) (t ))) (type_annotation (t :) (generic_type (type_identifier Array) (type_arguments (t <) (type_identifier T) (t >))))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	c7ce43bc8687d46f	319c2c2a542cc380
+e.ts	0	pick	0	function pick<T extends Base,V = T>(x:T,y:V):V	(sig (scope ) (function_declaration (t function) (identifier pick) (type_parameters (t <) (type_parameter (type_identifier T) (constraint (t extends) (type_identifier Base))) (t ,) (type_parameter (type_identifier V) (default_type (t =) (type_identifier T))) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t ,) (required_parameter (param-name $p1) (type_annotation (t :) (type_identifier V))) (t ))) (type_annotation (t :) (type_identifier V))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (type_annotation (t :) (sym V)) (t =) (id $p1)) (t ;)) (return_statement (t return) (call_expression (id use) (type_arguments (t <) (sym T) (t ,) (sym V) (t >)) (arguments (t () (id $p0) (t ,) (id $v0) (t )))) (t ;)) (t }))	d25c6039e9c76c1e	9c1ffba9be76657d
+f.ts	0	id	9	<T,>(x:T):T=>	(sig (scope ) (arrow_function (type_parameters (t <) (type_parameter (type_identifier T)) (t ,) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t ))) (type_annotation (t :) (type_identifier T)) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	a2855b04c279050e	76c46575cda53dd1
+f.ts	0	wrap	35	function wrap<T>()	(sig (scope ) (function_declaration (t function) (identifier wrap) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (t )))))	(statement_block (t {) (function_declaration (t function) (id pick) (type_parameters (t <) (type_parameter (sym Q) (constraint (t extends) (sym T))) (t >)) (formal_parameters (t () (required_parameter (id x) (type_annotation (t :) (sym Q))) (t ))) (type_annotation (t :) (sym Q)) (statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))) (return_statement (t return) (call_expression (id pick) (type_arguments (t <) (sym T) (t >)) (arguments (t () (t )))) (t ;)) (t }))	1a08fedc38765ee9	afe98671ea32cde7
+f.ts	0	pick	54	function pick<Q extends T>(x:Q):Q	(sig (scope wrap) (function_declaration (t function) (identifier pick) (type_parameters (t <) (type_parameter (type_identifier Q) (constraint (t extends) (type_identifier T))) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier Q))) (t ))) (type_annotation (t :) (type_identifier Q))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	f05671c8b78ae7c1	1f8b5bf138a5d24e
+h.ts	0	same	29	same()	(sig (scope CycleA) (method_definition (property_identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	3814688a96f5f671	6a48b2ca6379d9f6
+h.ts	0	same	80	same()	(sig (scope CycleB) (method_definition (property_identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit false) (t ;)) (t }))	8e35e3d5a38d5705	991f343ecac0e4ba
+i.ts	0	map	60	map<T>(a:ns.Item<T>):T	(sig (scope X) (method_definition (property_identifier map) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (generic_type (nested_type_identifier (identifier ns) (t .) (type_identifier Item)) (type_arguments (t <) (type_identifier T) (t >))))) (t ))) (type_annotation (t :) (type_identifier T))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	5e7c44817381adf2	a31965cac3463c23
+k.ts	0	echo	31	echo(x:number)	(sig (scope Same) (method_definition (property_identifier echo) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	db268bcaddd369df	2dc3d30f9c375d29
+l.ts	0	echo	28	echo(y:number)	(sig (scope Same) (method_definition (property_identifier echo) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	db268bcaddd369df	43e43ec66fe46701
+m.ts	0	same	28	same<X>(x:X)	(sig (scope 親) (method_definition (property_identifier same) (type_parameters (t <) (type_parameter (type_identifier X)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier X))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	a3788c505c796cc8	c6ee1d2d693f5189
+n.ts	0	pick	0	function pick<T>(a:T):T	(sig (scope ) (function_declaration (t function) (identifier pick) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t ))) (type_annotation (t :) (type_identifier T))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	3fd6fefe2428baa8	d67977a41982f617
+n.ts	0	pick	35	function pick<U>(a:U):U	(sig (scope ) (function_declaration (t function) (identifier pick) (type_parameters (t <) (type_parameter (type_identifier U)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier U))) (t ))) (type_annotation (t :) (type_identifier U))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	8259f99798ccf906	7bc10b1a5ff32f98
+o.ts	0	run	37	run<T>(x:T)	(sig (scope Derived) (method_definition (property_identifier run) (type_parameters (t <) (type_parameter (type_identifier T)) (t >)) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (id use) (type_arguments (t <) (sym T) (t >)) (arguments (t () (arrow_function (formal_parameters (t () (required_parameter (id v) (type_annotation (t :) (sym T))) (t ))) (t =>) (statement_block (t {) (return_statement (t return) (id v) (t ;)) (t }))) (t )))) (t ;)) (t }))	25abc5cba7627881	4e5a59600248a4db
+o.ts	0	<anonymous>	63	(v:T)=>	(sig (scope Derived::run) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	78adcba1c40ec248	848cc4a824f70cc1
+p.ts	0	same	17	same(x:T)	(sig (scope Repeat) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	e19e2e35826eaa61	58ab2be56e416437
+p.ts	0	same	38	same(y:T)	(sig (scope Repeat) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (type_identifier T))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	e19e2e35826eaa61	58ab2be56e416437
+alpha/impl.ts	0	echo	26	echo(x:boolean)	(sig (scope Same) (method_definition (property_identifier echo) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t boolean)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	0a8f9982271add7c	c3bc53dbe08c559d
+zulu/impl.ts	0	echo	34	echo(x:number)	(sig (scope Same) (method_definition (property_identifier echo) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	db268bcaddd369df	ea182929666f6e7b
+[legacy]
+{
+  "finds": {
+    "same": [
+      [
+        "a.ts",
+        0,
+        "same",
+        "same(x:T):T",
+        "935cd8aa3a9478ec"
+      ],
+      [
+        "b.ts",
+        0,
+        "same",
+        "same(x:boolean)",
+        "7f82390686b8f1e3"
+      ],
+      [
+        "b.ts",
+        0,
+        "same",
+        "same(x:number)",
+        "d9a0bdbd6a5b7a69"
+      ],
+      [
+        "c.ts",
+        0,
+        "same",
+        "override same<U extends T>(x:Box<U>):U",
+        "d1bce518955c030a"
+      ],
+      [
+        "h.ts",
+        0,
+        "same",
+        "same()",
+        "6a48b2ca6379d9f6"
+      ],
+      [
+        "h.ts",
+        0,
+        "same",
+        "same()",
+        "991f343ecac0e4ba"
+      ],
+      [
+        "m.ts",
+        0,
+        "same",
+        "same<X>(x:X)",
+        "c6ee1d2d693f5189"
+      ],
+      [
+        "p.ts",
+        0,
+        "same",
+        "same(x:T)",
+        "58ab2be56e416437"
+      ],
+      [
+        "p.ts",
+        0,
+        "same",
+        "same(y:T)",
+        "58ab2be56e416437"
+      ]
+    ],
+    "pick": [
+      [
+        "e.ts",
+        0,
+        "pick",
+        "function pick<T extends Base,V = T>(x:T,y:V):V",
+        "9c1ffba9be76657d"
+      ],
+      [
+        "f.ts",
+        0,
+        "pick",
+        "function pick<Q extends T>(x:Q):Q",
+        "1f8b5bf138a5d24e"
+      ],
+      [
+        "n.ts",
+        0,
+        "pick",
+        "function pick<T>(a:T):T",
+        "d67977a41982f617"
+      ],
+      [
+        "n.ts",
+        0,
+        "pick",
+        "function pick<U>(a:U):U",
+        "7bc10b1a5ff32f98"
+      ]
+    ],
+    "map": [
+      [
+        "i.ts",
+        0,
+        "map",
+        "map<T>(a:ns.Item<T>):T",
+        "a31965cac3463c23"
+      ]
+    ],
+    "echo": [
+      [
+        "alpha/impl.ts",
+        0,
+        "echo",
+        "echo(x:boolean)",
+        "c3bc53dbe08c559d"
+      ],
+      [
+        "k.ts",
+        0,
+        "echo",
+        "echo(x:number)",
+        "2dc3d30f9c375d29"
+      ],
+      [
+        "l.ts",
+        0,
+        "echo",
+        "echo(y:number)",
+        "43e43ec66fe46701"
+      ],
+      [
+        "zulu/impl.ts",
+        0,
+        "echo",
+        "echo(x:number)",
+        "ea182929666f6e7b"
+      ]
+    ]
+  },
+  "rejected": [
+    [
+      "factory.ts",
+      false,
+      [
+        "76ffb4181e47e315"
+      ]
+    ],
+    [
+      "dynamic.ts",
+      false,
+      [
+        "07bc932182747a56"
+      ]
+    ],
+    [
+      "heritage.ts",
+      false,
+      [
+        "efb82c584a927716"
+      ]
+    ],
+    [
+      "constraint.ts",
+      false,
+      [
+        "303b7b2fe6681789",
+        "17160f70d56c6885"
+      ]
+    ],
+    [
+      "union.ts",
+      false,
+      [
+        "3494691bebc89204"
+      ]
+    ],
+    [
+      "conditional.ts",
+      false,
+      [
+        "d3b81c5ae14fd766"
+      ]
+    ],
+    [
+      "abstract.ts",
+      false,
+      []
+    ],
+    [
+      "interface.ts",
+      false,
+      []
+    ],
+    [
+      "tuple.ts",
+      false,
+      [
+        "5a60697524c5f7c9"
+      ]
+    ],
+    [
+      "mapped.ts",
+      false,
+      [
+        "27e3a2ac28c2cfab"
+      ]
+    ],
+    [
+      "fn-type.ts",
+      false,
+      [
+        "e422f68e7c2651ca"
+      ]
+    ],
+    [
+      "bad.ts",
+      false,
+      [
+        "c6e6aeb92a6359ea"
+      ]
+    ],
+    [
+      "object.ts",
+      false,
+      []
+    ],
+    [
+      "mix.ts",
+      false,
+      [
+        "066bff3ed3f157c9"
+      ]
+    ]
+  ]
+}
+[bases]
+"a.ts" Base
+"b.ts" Face
+"b.ts" Extra
+"c.ts" Child Base Face Extra
+"d.ts" Leaf Child
+"g.ts" Left Base Face
+"g.ts" Right Base Face
+"g.ts" Diamond Left Right
+"h.ts" CycleA CycleB
+"h.ts" CycleB CycleA
+"i.ts" X Base Face
+"j.ts" Empty Missing
+"k.ts" Same Base
+"l.ts" Same Face
+"m.ts" 親
+"m.ts" 子 親
+"o.ts" Derived Child
+"p.ts" Repeat
+"zulu/impl.ts" Same Child
+"alpha/impl.ts" Same Extra
+[queries]
+Child same d1bce518955c030a d9a0bdbd6a5b7a69 7f82390686b8f1e3 935cd8aa3a9478ec
+Leaf same d1bce518955c030a d9a0bdbd6a5b7a69 7f82390686b8f1e3 935cd8aa3a9478ec
+Leaf only 7f2f211b055f8a39
+Leaf read 319c2c2a542cc380
+Leaf missing
+Diamond same 7f82390686b8f1e3 935cd8aa3a9478ec
+CycleA same 6a48b2ca6379d9f6 991f343ecac0e4ba
+CycleB same 991f343ecac0e4ba 6a48b2ca6379d9f6
+X same 7f82390686b8f1e3 935cd8aa3a9478ec
+X map a31965cac3463c23
+Empty same
+Same echo 2dc3d30f9c375d29 43e43ec66fe46701 ea182929666f6e7b c3bc53dbe08c559d
+Same same d9a0bdbd6a5b7a69 d1bce518955c030a 7f82390686b8f1e3 935cd8aa3a9478ec
+子 same c6ee1d2d693f5189
+Derived same d1bce518955c030a d9a0bdbd6a5b7a69 7f82390686b8f1e3 935cd8aa3a9478ec
+Derived <anonymous> 848cc4a824f70cc1
+Repeat same 58ab2be56e416437
+Unknown same
+[accepted]
+methods extends.ts 1efc47efd54553e6
+methods type.ts c762921100d2be3a
+nested extends.ts 730f468e5ab19d02 ed33daaa2ba9ed00
+nested generic.ts 5160bdf8b9fa1ea7
+nested generic-call.ts 12ceafe963278eb4 52ad4a1bbeee4474 540ccc2ccd093acc
+nested generic-fn.ts 36a17a33c5e3a59b 66483caf5d383cc0

@@ -1,0 +1,49 @@
+base|unit.ts|function pick([x,...y],z:number){return use(x,y,z);}
+case1|unit.ts|function pick([x,,...y],z:number){return use(x,y,z);}
+case2|unit.ts|function pick([x,y],z:number){return use(x,y,z);}
+case3|unit.ts|function pick([...x],z:number){return use(x,y,z);}
+case4|unit.ts|function pick([,...x],z:number){return use(x,y,z);}
+case5|unit.ts|function pick([x,...tail],z:number){return use(x,y,z);}
+case6|unit.ts|function pick({x,...y},z:number){return use(x,y,z);}
+case7|unit.ts|function pick({...y},z:number){return use(x,y,z);}
+case8|unit.ts|function pick({x:a,...y},z:number){return use(x,y,z);}
+case9|unit.ts|function pick({a:{x,...y},...b},z:number){return use(x,y,z);}
+case10|unit.ts|function pick({...x},[...y],z:number){return use(x,y,z);}
+case11|unit.ts|function pick([x=1,...y],z:number){return use(x,y,z);}
+case12|unit.ts|function pick({a:{x=1,...y},...b},z:number){return use(x,y,z);}
+reject|cross.ts|function bad({x:a=1,...a}){return a;}
+reject|cross2.ts|function bad([x=1,...x]){return x;}
+crlf|unit.ts|function pick(\r\n\t[x,...\r\n /*c*/ y]\r\n,z:number){return use(x,y,z);}
+typed|unit.ts|function pick([x,...y]:number[],z:number){return use(x,y,z);}
+parameters_rest|rest.ts|function bad({x,...rest}){return x;}
+arrays_rest|rest.ts|function bad([x,,...y]){return x;}
+aliases_rest|rest.ts|function bad({x:a,...rest}){return a;}
+objects_rest|rest.ts|function bad({a:{x,...rest}}){return x;}
+callback|cb.jsx|function bad(){return use(([x,...y])=>{return x;});}
+view|view.tsx|export function View({x,...y}:Props){return <p>{x}</p>;}
+reject|bad0.ts|function bad([...x,]){return x;}
+reject|bad1.ts|function bad([...x,,]){return x;}
+reject|bad2.ts|function bad([...x,y]){return x;}
+reject|bad3.ts|function bad([...x,...y]){return x;}
+reject|bad4.ts|function bad({...x,}){return x;}
+reject|bad5.ts|function bad({...x,y}){return x;}
+reject|bad6.ts|function bad({...x,...y}){return x;}
+reject|bad7.ts|function bad([...x=1]){return x;}
+reject|bad8.ts|function bad([...x.y]){return x;}
+reject|bad9.ts|function bad([...[x]]){return x;}
+reject|bad10.ts|function bad([...{x}]){return x;}
+reject|bad11.ts|function bad({...{x}}){return x;}
+reject|bad12.ts|function bad({[k]:a,...x}){return x;}
+reject|bad13.ts|function bad({a:{b:{...x}}}){return x;}
+reject|bad14.ts|function bad([x,...x]){return x;}
+reject|bad15.ts|function bad({x:a,...a}){return x;}
+reject|bad16.ts|function bad([...x],x){return x;}
+reject|bad17.ts|function bad({...x},[x]){return x;}
+reject|bad18.ts|function bad([...x /*c*/,]){return x;}
+reject|bad19.ts|function bad([...x /*c*/,y]){return x;}
+reject|bad20.ts|function bad(...args){return x;}
+reject|bad21.ts|function bad(...[x]){return x;}
+reject|bad22.ts|function bad([...]){return x;}
+reject|bad23.ts|function bad([[...x]]){return x;}
+reject|cb.jsx|function bad(){return use(([...x,,])=>{return x;});}
+reject|bad.tsx|function View({[k]:a,...x}){return <p/>;}

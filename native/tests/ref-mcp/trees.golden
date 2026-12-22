@@ -1,0 +1,8 @@
+{"case":"base","file":"a.cpp","functions":1,"merkle":"bba67af55dc138b9081f8d580d13505c6e53b1aa63890140e2785fdbe27f651d"}
+{"case":"worktree-only","file":"a.cpp","functions":2,"merkle":"98fd935fac5f5e9500f2913b34c51a54a742ce332a06cbaf0d7a4fb0a6929883"}
+{"case":"index-only","file":"a.cpp","functions":1,"merkle":"bba67af55dc138b9081f8d580d13505c6e53b1aa63890140e2785fdbe27f651d"}
+{"case":"both-edited","file":"a.cpp","functions":2,"merkle":"98fd935fac5f5e9500f2913b34c51a54a742ce332a06cbaf0d7a4fb0a6929883"}
+{"case":"rename-worktree","file":"renamed.cpp","functions":1,"merkle":"5ff53d391fde2563f97cde8060656261e58adb5a58006b18e32c2fd9aa969065"}
+{"case":"rename-index","file":"a.cpp","functions":1,"merkle":"bba67af55dc138b9081f8d580d13505c6e53b1aa63890140e2785fdbe27f651d"}
+{"case":"rename-both","file":"renamed.cpp","functions":1,"merkle":"5ff53d391fde2563f97cde8060656261e58adb5a58006b18e32c2fd9aa969065"}
+{"case":"restored","file":"a.cpp","functions":1,"merkle":"bba67af55dc138b9081f8d580d13505c6e53b1aa63890140e2785fdbe27f651d"}

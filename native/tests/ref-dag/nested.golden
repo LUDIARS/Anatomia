@@ -1,0 +1,413 @@
+[report]
+file "a.ts" 827af5b58f0b51dd420b481efd06dad34d783d07d037358d32ab9ac4f6eda6c3
+anchor 0 "outer" 4644a610829b53bf
+anchor 0 "same" ed04da59adc1a343
+file "b.ts" b1277f778faf8db810e5f6681e938afb3908cd64defaf80bd94fbf9ad9266fc1
+anchor 0 "run" 035921572072c7b7
+anchor 0 "<anonymous>" ea2486252465569a
+anchor 0 "run" 8a591a1a80b9043a
+anchor 0 "<anonymous>" 6b330eb56cba474a
+file "c.ts" 75f19cb6f7ab314b8ac18136f869800ba733c5c4c8fe91f3edbf89a04dc7d425
+anchor 0 "fn" 6c7ca6365678f562
+anchor 0 "a" 18ed308f55f921c8
+anchor 0 "same" 4396fcf5d90b5360
+file "callback.ts" b146eee30e5c1906cc9097bfecad4d7e717d47eb6f99309006208e7b43918185
+anchor 0 "<anonymous>" 756fcc8d0533d170
+file "d.ts" ba47482ef4408ca291c140c4b3c0dad9265a92846a57cf6e9620720fa56709bf
+anchor 0 "outer" 16ebaa3694100f78
+anchor 0 "handler" df826226c4e407f6
+anchor 0 "same" 9e6bcf1dfbb33a9f
+file "e.ts" 89bfec0d1830bb2b770432679bdddc78a2e336359d073dfdaff96dfcda2d4e1d
+anchor 0 "run" 88a9eab161433d70
+anchor 0 "same" db9c9897c05f7a63
+anchor 0 "same" 4b26d1118b4067d6
+file "expression.ts" f34f4cc0dd3d56effce9a2c34bc26d1ec241b65f27eddbd1c926dbf7f7db5b9e
+anchor 0 "a" 42927e561ea50bc7
+file "f.ts" bdeac41032d0b64c6e67f3636d731cd54b140cd7c58c50097c6262bb6b7ba92e
+anchor 0 "<anonymous>" 23272868a9ca6e0a
+anchor 0 "<anonymous>" 23272868a9ca6e0a
+file "g.ts" 5c74ff03295aa9b2a28c07e56b51670b72bfce074653299f4ce78fcdffa85a49
+anchor 0 "run" 2ebab80990e8b31a
+anchor 0 "same" 341a21c7f1ea6355
+file "h.ts" 64720081352f2d7d4f301607b592ec0566c72b5cc19477a44cd2f9d47547e778
+anchor 0 "handler" 6f020d2dd2fc7b83
+anchor 0 "other" 98366788e3affbdb
+file "i.ts" eab4533a925a9145d7bda3320129802f85ebf2e52ca0cb713d86c348db9f668c
+anchor 0 "wrap" 8067a3230bbdfd66
+anchor 0 "f" 22cdb4f703166648
+anchor 0 "g" 22cdb4f703166648
+file "j.ts" 508207e91faf6a69fd017348f8ad2c58487d15038f9d3d570f122e04262dbd72
+anchor 1 "run" af1f9a8cabb056db
+anchor 2 "<anonymous>" 8273117aa52c7257
+anchor 2 "same" d4921a6c80b6e5ff
+file "k.ts" 4ddf1e29f398db68d3b3eb3132384c485b29edcc52a1536944839282fc58bf23
+anchor 0 "host" c1b47f4b3fcf45ee
+anchor 0 "same" 40689a44396a0381
+anchor 0 "same" 40689a44396a0381
+file "l.ts" 96bb3a33aa7fe4ffd0e70d3080c038f0551087df73855b53ba833096db140d4e
+anchor 0 "host" 61d6bb6e25d05ba4
+anchor 0 "same" 168d1d94f9b572de
+anchor 0 "same" 168d1d94f9b572de
+file "m.ts" e592a90f89e9b3c48f04280272fde4e7ae2c361c4ae1fc628bbeabb1c705d903
+anchor 0 "wrap" 93c35597c1417ab0
+file "method.ts" e3d68728334ba4a9ec187439dff9447cd7c70efc8d25f2922f9d579a175ec3bf
+anchor 0 "same" 806ecbf79e917be6
+anchor 0 "broken" 840ccfa9917ff647
+file "n.ts" dbc2beb97b778bd18e5daf7f1cc4ee54f47a8f040e4c23c646345ec8dee5c67c
+anchor 0 "outer" 67c0914ec6e423ee
+anchor 0 "<anonymous>" 6ddbebedca5e4e27
+anchor 0 "<anonymous>" 6564faac5b09a105
+file "nested.ts" 7f5376172a2542ed287c7a0f4cb2e43bbec4e20684fceae76b05ee3b65ddc167
+anchor 0 "<anonymous>" 39c275739ccffaa3
+repo 18b47e80e65b82ccecd9b1757dedb66e5062eb9d903c19ec76bd47bac933e80b
+[shapes]
+a.ts	0	outer	7	function outer(x:number)	(sig (scope ) (function_declaration (t function) (identifier outer) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id y) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v0) (t =) (binary_expression (id $p0) (t +) (id y))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (id $p0) (t )))) (t ;)) (t }))	e25d62bb70ac3b2a	4644a610829b53bf
+a.ts	0	same	32	function same(y:number)	(sig (scope outer) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v0) (t =) (binary_expression (id x) (t +) (id $p0))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	006a35c5a949517e	ed04da59adc1a343
+b.ts	0	run	9	run(x:number)	(sig (scope A) (method_definition (property_identifier run) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (member_expression (id items) (t .) (property_identifier)) (arguments (t () (arrow_function (id y) (t =>) (statement_block (t {) (return_statement (t return) (binary_expression (id $p0) (t +) (id y)) (t ;)) (t }))) (t )))) (t ;)) (t }))	add9889977ec0e3d	035921572072c7b7
+b.ts	0	<anonymous>	40	y=>	(sig (scope A::run) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (binary_expression (id x) (t +) (id $p0)) (t ;)) (t }))	1ce71656fc427b81	ea2486252465569a
+b.ts	0	run	70	run(x:number)	(sig (scope B) (method_definition (property_identifier run) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (member_expression (id items) (t .) (property_identifier)) (arguments (t () (arrow_function (id y) (t =>) (statement_block (t {) (return_statement (t return) (binary_expression (id $p0) (t +) (id y)) (t ;)) (t }))) (t )))) (t ;)) (t }))	abe47a7d7c3d1635	8a591a1a80b9043a
+b.ts	0	<anonymous>	101	y=>	(sig (scope B::run) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (binary_expression (id x) (t +) (id $p0)) (t ;)) (t }))	ee90faf1d6fe7780	6b330eb56cba474a
+c.ts	0	fn	11	x=>	(sig (scope ) (arrow_function (identifier x) (t =>)))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (arrow_function (formal_parameters (t () (required_parameter (id $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>) (statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))) (return_statement (t return) (id $p0) (t ;)) (t })))) (t ;)) (return_statement (t return) (call_expression (id $v0) (arguments (t () (id x) (t )))) (t ;)) (t }))	8c4c407af7b8f286	6c7ca6365678f562
+c.ts	0	a	23	(y:number)=>	(sig (scope ) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))) (return_statement (t return) (id $p0) (t ;)) (t }))	6720dcc55d33d580	18ed308f55f921c8
+c.ts	0	same	36	function same()	(sig (scope ) (function_declaration (t function) (identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (id y) (t ;)) (t }))	e22f43a67d896063	4396fcf5d90b5360
+d.ts	0	outer	0	function outer(x:number)	(sig (scope ) (function_declaration (t function) (identifier outer) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (id use) (arguments (t () (function_expression (t function) (id handler) (formal_parameters (t () (required_parameter (id y) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))) (return_statement (t return) (id y) (t ;)) (t }))) (t )))) (t ;)) (t }))	748ed1aea3bd2f18	16ebaa3694100f78
+d.ts	0	handler	36	function handler(y:number)	(sig (scope outer) (function_expression (t function) (identifier handler) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))) (return_statement (t return) (id $p0) (t ;)) (t }))	77841bb0810f8533	df826226c4e407f6
+d.ts	0	same	63	function same()	(sig (scope outer) (function_declaration (t function) (identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))	6791ac2f1da0bc9b	9e6bcf1dfbb33a9f
+e.ts	0	run	20	run()	(sig (scope 名前) (method_definition (property_identifier run) (formal_parameters (t () (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (number) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (t )))) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (t )))) (t ;)) (t }))	14bf79ba7e67fe72	88a9eab161433d70
+e.ts	0	same	26	function same()	(sig (scope 名前::run) (function_declaration (t function) (identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (number) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (t )))) (t ;)) (t }))	02dc1b8bfe3865fd	db9c9897c05f7a63
+e.ts	0	same	42	function same()	(sig (scope 名前::run::same) (function_declaration (t function) (identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (number) (t ;)) (t }))	3a7ae31108132625	4b26d1118b4067d6
+f.ts	0	<anonymous>	9	x=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	23272868a9ca6e0a
+f.ts	0	<anonymous>	34	y=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	23272868a9ca6e0a
+g.ts	0	run	0	function run(x:number)	(sig (scope ) (function_declaration (t function) (identifier run) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (number)) (t ;)) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (number)) (t ;)) (return_statement (t return) (binary_expression (id $p0) (t +) (id $v0)) (t ;)) (t }))) (return_statement (t return) (id $v0) (t ;)) (t }))	73192bd8f25bf66e	2ebab80990e8b31a
+g.ts	0	same	33	function same(x:number)	(sig (scope run) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (number)) (t ;)) (return_statement (t return) (binary_expression (id $p0) (t +) (id $v0)) (t ;)) (t }))	922346f9779d27ab	341a21c7f1ea6355
+h.ts	0	handler	19	function handler(t:boolean)	(sig (scope ) (function_expression (t function) (identifier handler) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t boolean)))) (t )))))	(statement_block (t {) (return_statement (t return) (unary_expression (t !) (id $p0)) (t ;)) (t }))	00c15c27d0036bd1	6f020d2dd2fc7b83
+h.ts	0	other	72	function(t:boolean)	(sig (scope ) (function_expression (t function) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t boolean)))) (t )))))	(statement_block (t {) (return_statement (t return) (unary_expression (t !) (id $p0)) (t ;)) (t }))	f21f2cfc7192b8a8	98366788e3affbdb
+i.ts	0	wrap	0	function wrap()	(sig (scope ) (function_declaration (t function) (identifier wrap) (formal_parameters (t () (t )))))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (arrow_function (formal_parameters (t () (t ))) (t =>) (statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v2) (t =) (number)) (t ;)) (return_statement (t return) (id $v2) (t ;)) (t })))) (t ,) (variable_declarator (id $v1) (t =) (arrow_function (formal_parameters (t () (t ))) (t =>) (statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v3) (t =) (number)) (t ;)) (return_statement (t return) (id $v3) (t ;)) (t })))) (t ;)) (return_statement (t return) (call_expression (id $v1) (arguments (t () (t )))) (t ;)) (t }))	24f89f8025eb50f0	8067a3230bbdfd66
+i.ts	0	f	24	()=>	(sig (scope wrap) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v0) (t =) (number)) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	92bd510650023d17	22cdb4f703166648
+i.ts	0	g	51	()=>	(sig (scope wrap) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (lexical_declaration (t let) (variable_declarator (id $v0) (t =) (number)) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	92bd510650023d17	22cdb4f703166648
+j.ts	1	run	10	run()	(sig (scope A) (method_definition (property_identifier run) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (id use) (arguments (t () (arrow_function (formal_parameters (t () (required_parameter (id x) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>) (statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (t )))) (t ;)) (t }))) (t )))) (t ;)) (t }))	034a7bab875d3a63	af1f9a8cabb056db
+j.ts	2	<anonymous>	13	(x:number)=>	(sig (scope A::run) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (t ))) (statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))) (return_statement (t return) (call_expression (id same) (arguments (t () (t )))) (t ;)) (t }))	15fa294bad9fd308	8273117aa52c7257
+j.ts	2	same	26	function same()	(sig (scope A::run) (function_declaration (t function) (identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))	6c13168a5ae7aef4	d4921a6c80b6e5ff
+k.ts	0	host	0	function host()	(sig (scope ) (function_declaration (t function) (identifier host) (formal_parameters (t () (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id x) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id y) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (return_statement (t return) (id y) (t ;)) (t }))) (return_statement (t return) (number) (t ;)) (t }))	5ae143ddfa1bc1f6	c1b47f4b3fcf45ee
+k.ts	0	same	16	function same(x:number)	(sig (scope host) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	41d0c9d3f1fb96ae	40689a44396a0381
+k.ts	0	same	50	function same(y:number)	(sig (scope host) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	41d0c9d3f1fb96ae	40689a44396a0381
+l.ts	0	host	0	function host()	(sig (scope ) (function_declaration (t function) (identifier host) (formal_parameters (t () (t )))))	(statement_block (t {) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id y) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (return_statement (t return) (id y) (t ;)) (t }))) (function_declaration (t function) (id same) (formal_parameters (t () (required_parameter (id x) (type_annotation (t :) (predefined_type (t number)))) (t ))) (statement_block (t {) (return_statement (t return) (id x) (t ;)) (t }))) (return_statement (t return) (number) (t ;)) (t }))	7d95c01aa1abe75c	61d6bb6e25d05ba4
+l.ts	0	same	16	function same(y:number)	(sig (scope host) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	41d0c9d3f1fb96ae	168d1d94f9b572de
+l.ts	0	same	50	function same(x:number)	(sig (scope host) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	41d0c9d3f1fb96ae	168d1d94f9b572de
+m.ts	0	wrap	0	function wrap()	(sig (scope ) (function_declaration (t function) (identifier wrap) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (member_expression (array (t [) (number) (t ,) (number) (t ])) (t .) (property_identifier)) (arguments (t () (arrow_function (id x) (t =>) (binary_expression (id x) (t +) (number))) (t )))) (t ;)) (t }))	515fe63031bf5876	93c35597c1417ab0
+n.ts	0	outer	12	(x:number)=>	(sig (scope ) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (call_expression (id use) (arguments (t () (arrow_function (id t) (t =>) (statement_block (t {) (return_statement (t return) (call_expression (id use) (arguments (t () (arrow_function (id u) (t =>) (statement_block (t {) (return_statement (t return) (binary_expression (id t) (t +) (id u)) (t ;)) (t }))) (t )))) (t ;)) (t }))) (t )))) (t ;)) (t }))	86c301b616350c83	67c0914ec6e423ee
+n.ts	0	<anonymous>	36	t=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (call_expression (id use) (arguments (t () (arrow_function (id u) (t =>) (statement_block (t {) (return_statement (t return) (binary_expression (id $p0) (t +) (id u)) (t ;)) (t }))) (t )))) (t ;)) (t }))	1751358c19ad3897	6ddbebedca5e4e27
+n.ts	0	<anonymous>	51	u=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (binary_expression (id t) (t +) (id $p0)) (t ;)) (t }))	47d54e0e40d2d9f3	6564faac5b09a105
+nested.ts	0	<anonymous>	12	y=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	39c275739ccffaa3
+callback.ts	0	<anonymous>	8	x=>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	756fcc8d0533d170
+method.ts	0	same	9	same()	(sig (scope C) (method_definition (property_identifier same) (formal_parameters (t () (t )))))	(statement_block (t {) (t }))	4fe0674508dd7f91	806ecbf79e917be6
+method.ts	0	broken	18	broken()	(sig (scope C) (method_definition (property_identifier broken) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (call_expression (id call) (arguments (t () (t )))) (t ;)) (t }))	d5d5401ca0ee0694	840ccfa9917ff647
+expression.ts	0	a	8	function()	(sig (scope ) (function_expression (t function) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	ab83c382bb3bed0a	42927e561ea50bc7
+[legacy]
+{
+  "finds": {
+    "same": [
+      [
+        "a.ts",
+        0,
+        "same",
+        "function same(y:number)",
+        "ed04da59adc1a343"
+      ],
+      [
+        "c.ts",
+        0,
+        "same",
+        "function same()",
+        "4396fcf5d90b5360"
+      ],
+      [
+        "d.ts",
+        0,
+        "same",
+        "function same()",
+        "9e6bcf1dfbb33a9f"
+      ],
+      [
+        "e.ts",
+        0,
+        "same",
+        "function same()",
+        "db9c9897c05f7a63"
+      ],
+      [
+        "e.ts",
+        0,
+        "same",
+        "function same()",
+        "4b26d1118b4067d6"
+      ],
+      [
+        "g.ts",
+        0,
+        "same",
+        "function same(x:number)",
+        "341a21c7f1ea6355"
+      ],
+      [
+        "j.ts",
+        2,
+        "same",
+        "function same()",
+        "d4921a6c80b6e5ff"
+      ],
+      [
+        "k.ts",
+        0,
+        "same",
+        "function same(x:number)",
+        "40689a44396a0381"
+      ],
+      [
+        "k.ts",
+        0,
+        "same",
+        "function same(y:number)",
+        "40689a44396a0381"
+      ],
+      [
+        "l.ts",
+        0,
+        "same",
+        "function same(y:number)",
+        "168d1d94f9b572de"
+      ],
+      [
+        "l.ts",
+        0,
+        "same",
+        "function same(x:number)",
+        "168d1d94f9b572de"
+      ],
+      [
+        "method.ts",
+        0,
+        "same",
+        "same()",
+        "806ecbf79e917be6"
+      ]
+    ],
+    "handler": [
+      [
+        "d.ts",
+        0,
+        "handler",
+        "function handler(y:number)",
+        "df826226c4e407f6"
+      ],
+      [
+        "h.ts",
+        0,
+        "handler",
+        "function handler(t:boolean)",
+        "6f020d2dd2fc7b83"
+      ]
+    ],
+    "<anonymous>": [
+      [
+        "b.ts",
+        0,
+        "<anonymous>",
+        "y=>",
+        "ea2486252465569a"
+      ],
+      [
+        "b.ts",
+        0,
+        "<anonymous>",
+        "y=>",
+        "6b330eb56cba474a"
+      ],
+      [
+        "callback.ts",
+        0,
+        "<anonymous>",
+        "x=>",
+        "756fcc8d0533d170"
+      ],
+      [
+        "f.ts",
+        0,
+        "<anonymous>",
+        "x=>",
+        "23272868a9ca6e0a"
+      ],
+      [
+        "f.ts",
+        0,
+        "<anonymous>",
+        "y=>",
+        "23272868a9ca6e0a"
+      ],
+      [
+        "j.ts",
+        2,
+        "<anonymous>",
+        "(x:number)=>",
+        "8273117aa52c7257"
+      ],
+      [
+        "n.ts",
+        0,
+        "<anonymous>",
+        "t=>",
+        "6ddbebedca5e4e27"
+      ],
+      [
+        "n.ts",
+        0,
+        "<anonymous>",
+        "u=>",
+        "6564faac5b09a105"
+      ],
+      [
+        "nested.ts",
+        0,
+        "<anonymous>",
+        "y=>",
+        "39c275739ccffaa3"
+      ]
+    ],
+    "outer": [
+      [
+        "a.ts",
+        0,
+        "outer",
+        "function outer(x:number)",
+        "4644a610829b53bf"
+      ],
+      [
+        "d.ts",
+        0,
+        "outer",
+        "function outer(x:number)",
+        "16ebaa3694100f78"
+      ],
+      [
+        "n.ts",
+        0,
+        "outer",
+        "(x:number)=>",
+        "67c0914ec6e423ee"
+      ]
+    ]
+  },
+  "rejected": [
+    [
+      "extends.ts",
+      false,
+      [
+        "730f468e5ab19d02",
+        "ed33daaa2ba9ed00"
+      ]
+    ],
+    [
+      "generic.ts",
+      false,
+      [
+        "5160bdf8b9fa1ea7"
+      ]
+    ],
+    [
+      "generic-call.ts",
+      false,
+      [
+        "12ceafe963278eb4",
+        "52ad4a1bbeee4474",
+        "540ccc2ccd093acc"
+      ]
+    ],
+    [
+      "generic-fn.ts",
+      false,
+      [
+        "36a17a33c5e3a59b",
+        "66483caf5d383cc0"
+      ]
+    ],
+    [
+      "destructure.ts",
+      false,
+      [
+        "cac0ad3031cd4328",
+        "fa20b9d769a137de"
+      ]
+    ],
+    [
+      "default.ts",
+      false,
+      [
+        "caae85ed52031090",
+        "a0c7c91e07150622"
+      ]
+    ],
+    [
+      "optional.ts",
+      false,
+      [
+        "a0d94f5c7c2a5ce4",
+        "ce82587fdf3ce397"
+      ]
+    ],
+    [
+      "rest.ts",
+      false,
+      [
+        "07aa50a7de2c2695",
+        "dbabe1c660589ae6"
+      ]
+    ],
+    [
+      "local-class.ts",
+      false,
+      [
+        "5070988ce7e3bf9d",
+        "bc825c98d8b86b74"
+      ]
+    ],
+    [
+      "callback-object.ts",
+      false,
+      [
+        "1ccc87d68f5c7ec2"
+      ]
+    ],
+    [
+      "statements.ts",
+      false,
+      [
+        "4b89e68b21f2106c",
+        "a03d54e341c8ba8a",
+        "c1fc6181645babe8"
+      ]
+    ],
+    [
+      "syntax.ts",
+      true,
+      [
+        "a6726895a8869d26",
+        "6c7a399fe88a5b37",
+        "a2b8eb5ac9d8dd8a"
+      ]
+    ],
+    [
+      "object.ts",
+      false,
+      [
+        "fb3d4ccedd93b30f"
+      ]
+    ],
+    [
+      "generator.ts",
+      false,
+      [
+        "cf9091aa04a4db71"
+      ]
+    ]
+  ]
+}

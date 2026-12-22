@@ -1,0 +1,312 @@
+[report]
+file "a.ts" 6abeb256a62378476671f482b18a6d8cea74268b049eb8ccf2a1a37f49e44ca8
+anchor 0 "same" 653d38913fc705a3
+anchor 0 "same" 1146c21964a6f7e1
+anchor 0 "same" 99a5325f343fa4bd
+file "b.ts" 91931d504144b3f579158bbb77e6453a9dfc35495ce44a46759fa6dca5a0d34d
+anchor 0 "constructor" b7f9fddeb826a868
+anchor 0 "value" 5e011df5e9745ea4
+anchor 0 "value" 62e77acfcbd9a899
+anchor 0 "same" 79f742c61ceadb02
+anchor 0 "later" 3f2ecf41d6d70cda
+anchor 0 "#secret" 1853b3129d1e0c73
+file "c.ts" 28146256be5741cf221bf39398fb7072a594a7f75714484ecd16748dc51d6d66
+anchor 0 "alpha" 67466b53a128919b
+anchor 0 "beta" 67466b53a128919b
+anchor 0 "typed" e9b4583dcf585c85
+anchor 0 "simple" fa9d2cd6325cf1a5
+file "d.ts" f3b33ede7ad32db1a11d06675c191d9d86892fe1a25fb58d10dfe90a40124f96
+anchor 0 "<anonymous>" ac9a6fd66c7d2942
+anchor 0 "<anonymous>" ac9a6fd66c7d2942
+file "e.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "f.ts" a74ae90c74731f7f510c3d855613b59fb8a31c4c4a93f1c1b865196140c73b50
+anchor 1 "same" 33695d8b49cad1f6
+anchor 2 "later" 70e265bc61445e45
+file "g.ts" c37336332186d7b60d9a7a7635392fc19d3949bdc7d39da9b58283a5f2401cf3
+anchor 0 "same" 3ee9b4e0824f5ce5
+anchor 0 "same" 3ee9b4e0824f5ce5
+anchor 0 "same" c1d740ca25e743c0
+file "h.ts" 05cad8e931b82030b9dbf9ffca39e7049592d76924ae7a17fda756cdf499b389
+anchor 0 "same" 4f73a3d51eb37eab
+anchor 0 "same" 607d4a21cc40bc5d
+anchor 0 "same" 607d4a21cc40bc5d
+repo dd6536de28231455173b3ae997933fa57977a5b118347d746a28f8c7052bd42c
+[shapes]
+a.ts	0	same	17	same(x:number)	(sig (scope A) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	bc64c090a1786e0e	653d38913fc705a3
+a.ts	0	same	43	static same(y:number)	(sig (scope A) (method_definition (t static) (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	4116e709f6523e1d	1146c21964a6f7e1
+a.ts	0	same	87	same(x:number)	(sig (scope B) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	84273a0310ec01f3	99a5325f343fa4bd
+b.ts	0	constructor	35	constructor(n:number)	(sig (scope Counter) (method_definition (property_identifier constructor) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (expression_statement (assignment_expression (member_expression (lit this) (t .) (property_identifier)) (t =) (id $p0)) (t ;)) (t }))	001eebf96c2a7487	b7f9fddeb826a868
+b.ts	0	value	68	get value()	(sig (scope Counter) (method_definition (t get) (property_identifier value) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (member_expression (lit this) (t .) (property_identifier)) (t ;)) (t }))	cada51be31ec4d70	5e011df5e9745ea4
+b.ts	0	value	96	set value(x:number)	(sig (scope Counter) (method_definition (t set) (property_identifier value) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (expression_statement (assignment_expression (member_expression (lit this) (t .) (property_identifier)) (t =) (id $p0)) (t ;)) (t }))	b87d680a32cd4ef5	62e77acfcbd9a899
+b.ts	0	same	127	public static same(x:number):number	(sig (scope Counter) (method_definition (accessibility_modifier (t public)) (t static) (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (type_annotation (t :) (predefined_type (t number)))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	26eca02f0f24b7e6	79f742c61ceadb02
+b.ts	0	later	175	private async later()	(sig (scope Counter) (method_definition (accessibility_modifier (t private)) (t async) (property_identifier later) (formal_parameters (t () (t )))))	(statement_block (t {) (t }))	e28612ead58efeb9	3f2ecf41d6d70cda
+b.ts	0	#secret	199	#secret()	(sig (scope Counter) (method_definition (private_property_identifier #secret) (formal_parameters (t () (t )))))	(statement_block (t {) (return_statement (t return) (lit true) (t ;)) (t }))	1001e57462d2bf09	1853b3129d1e0c73
+c.ts	0	alpha	21	x =>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	67466b53a128919b
+c.ts	0	beta	46	y =>	(sig (scope ) (arrow_function (param-name $p0) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	da459dd330c804f0	67466b53a128919b
+c.ts	0	typed	76	(x:number):number =>	(sig (scope ) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (type_annotation (t :) (predefined_type (t number))) (t =>)))	(statement_block (t {) (lexical_declaration (t const) (variable_declarator (id $v0) (t =) (binary_expression (id $p0) (t +) (number))) (t ;)) (return_statement (t return) (id $v0) (t ;)) (t }))	793da946b8451dca	e9b4583dcf585c85
+c.ts	0	simple	133	() =>	(sig (scope ) (arrow_function (formal_parameters (t () (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (lit false) (t ;)) (t }))	5b9f9d6a6a1f0615	fa9d2cd6325cf1a5
+d.ts	0	<anonymous>	32	(x:number) =>	(sig (scope Fields) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	49af4c4710446191	ac9a6fd66c7d2942
+d.ts	0	<anonymous>	75	(y:number)=>	(sig (scope Fields) (arrow_function (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	49af4c4710446191	ac9a6fd66c7d2942
+f.ts	1	same	27	same(x:number)	(sig (scope 名前) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	2b960c1975f1322c	33695d8b49cad1f6
+f.ts	2	later	21	async (p:boolean) =>	(sig (scope ) (arrow_function (t async) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t boolean)))) (t ))) (t =>)))	(statement_block (t {) (return_statement (t return) (unary_expression (t !) (id $p0)) (t ;)) (t }))	0ca98a3194414598	70e265bc61445e45
+g.ts	0	same	10	same(x:number)	(sig (scope C) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	be5b58eefa640d2d	3ee9b4e0824f5ce5
+g.ts	0	same	36	same(y:number)	(sig (scope C) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	be5b58eefa640d2d	3ee9b4e0824f5ce5
+g.ts	0	same	64	function same(x:number)	(sig (scope ) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	034514210500b21f	c1d740ca25e743c0
+h.ts	0	same	0	function same(x:number)	(sig (scope ) (function_declaration (t function) (identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	034514210500b21f	4f73a3d51eb37eab
+h.ts	0	same	45	same(y:number)	(sig (scope C) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	be5b58eefa640d2d	607d4a21cc40bc5d
+h.ts	0	same	71	same(x:number)	(sig (scope C) (method_definition (property_identifier same) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))	(statement_block (t {) (return_statement (t return) (id $p0) (t ;)) (t }))	be5b58eefa640d2d	607d4a21cc40bc5d
+[legacy]
+{
+  "finds": {
+    "same": [
+      [
+        "a.ts",
+        0,
+        "same",
+        "same(x:number)",
+        "653d38913fc705a3"
+      ],
+      [
+        "a.ts",
+        0,
+        "same",
+        "static same(y:number)",
+        "1146c21964a6f7e1"
+      ],
+      [
+        "a.ts",
+        0,
+        "same",
+        "same(x:number)",
+        "99a5325f343fa4bd"
+      ],
+      [
+        "b.ts",
+        0,
+        "same",
+        "public static same(x:number):number",
+        "79f742c61ceadb02"
+      ],
+      [
+        "f.ts",
+        1,
+        "same",
+        "same(x:number)",
+        "33695d8b49cad1f6"
+      ],
+      [
+        "g.ts",
+        0,
+        "same",
+        "same(x:number)",
+        "3ee9b4e0824f5ce5"
+      ],
+      [
+        "g.ts",
+        0,
+        "same",
+        "same(y:number)",
+        "3ee9b4e0824f5ce5"
+      ],
+      [
+        "g.ts",
+        0,
+        "same",
+        "function same(x:number)",
+        "c1d740ca25e743c0"
+      ],
+      [
+        "h.ts",
+        0,
+        "same",
+        "function same(x:number)",
+        "4f73a3d51eb37eab"
+      ],
+      [
+        "h.ts",
+        0,
+        "same",
+        "same(y:number)",
+        "607d4a21cc40bc5d"
+      ],
+      [
+        "h.ts",
+        0,
+        "same",
+        "same(x:number)",
+        "607d4a21cc40bc5d"
+      ]
+    ],
+    "value": [
+      [
+        "b.ts",
+        0,
+        "value",
+        "get value()",
+        "5e011df5e9745ea4"
+      ],
+      [
+        "b.ts",
+        0,
+        "value",
+        "set value(x:number)",
+        "62e77acfcbd9a899"
+      ]
+    ],
+    "alpha": [
+      [
+        "c.ts",
+        0,
+        "alpha",
+        "x =>",
+        "67466b53a128919b"
+      ]
+    ],
+    "<anonymous>": [
+      [
+        "d.ts",
+        0,
+        "<anonymous>",
+        "(x:number) =>",
+        "ac9a6fd66c7d2942"
+      ],
+      [
+        "d.ts",
+        0,
+        "<anonymous>",
+        "(y:number)=>",
+        "ac9a6fd66c7d2942"
+      ]
+    ],
+    "ignored": []
+  },
+  "rejected": [
+    [
+      "computed.ts",
+      false,
+      [
+        "17fc9459605b2d66"
+      ]
+    ],
+    [
+      "decorator.ts",
+      false,
+      [
+        "2d324a1fdce8df07"
+      ]
+    ],
+    [
+      "extends.ts",
+      false,
+      [
+        "1efc47efd54553e6"
+      ]
+    ],
+    [
+      "type.ts",
+      false,
+      [
+        "c762921100d2be3a"
+      ]
+    ],
+    [
+      "pattern.ts",
+      false,
+      [
+        "0366a8116bc1d744"
+      ]
+    ],
+    [
+      "default.ts",
+      false,
+      [
+        "36bfae05b74386d3"
+      ]
+    ],
+    [
+      "optional.ts",
+      false,
+      [
+        "a785a8749509b4d3"
+      ]
+    ],
+    [
+      "nested.ts",
+      false,
+      [
+        "39c275739ccffaa3"
+      ]
+    ],
+    [
+      "callback.ts",
+      false,
+      [
+        "756fcc8d0533d170"
+      ]
+    ],
+    [
+      "object.ts",
+      false,
+      [
+        "8c95c306547ecb55"
+      ]
+    ],
+    [
+      "method.ts",
+      false,
+      [
+        "806ecbf79e917be6",
+        "840ccfa9917ff647"
+      ]
+    ],
+    [
+      "expression.ts",
+      false,
+      [
+        "42927e561ea50bc7"
+      ]
+    ],
+    [
+      "generator.ts",
+      false,
+      [
+        "8a3eacbfcc4142e2"
+      ]
+    ],
+    [
+      "signature.ts",
+      false,
+      [
+        "65a134ae9693c8c9"
+      ]
+    ],
+    [
+      "syntax.ts",
+      true,
+      [
+        "57fe96c2b6835ead"
+      ]
+    ],
+    [
+      "static.ts",
+      false,
+      [
+        "825f0543a7d86b41"
+      ]
+    ],
+    [
+      "typed.ts",
+      false,
+      [
+        "41e962c66a895455"
+      ]
+    ],
+    [
+      "anonymous.ts",
+      false,
+      [
+        "91d26e3454ea1299"
+      ]
+    ]
+  ]
+}

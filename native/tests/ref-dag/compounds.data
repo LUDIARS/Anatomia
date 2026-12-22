@@ -1,0 +1,55 @@
+base|unit.ts|function pick(x:A | B){return x;}
+crlf|unit.ts|function pick(x:A\r\n\t | /* gap */ B){return x;}
+comments|unit.ts|function pick(x:A/* left */|B){return x;}
+lines|unit.ts|function pick(x:A\n | B){return x;}
+reverse|unit.ts|function pick(x:B | A){return x;}
+intersection|unit.ts|function pick(x:A & B){return x;}
+reverseAnd|unit.ts|function pick(x:B & A){return x;}
+andLines|unit.ts|function pick(x:A\n /* c */ & B){return x;}
+group|unit.ts|function pick(x:(A | B)){return x;}
+groupAnd|unit.ts|function pick(x:(A & B)){return x;}
+double|unit.ts|function pick(x:((A | B))){return x;}
+left|unit.ts|function pick(x:(A | B) & C){return x;}
+right|unit.ts|function pick(x:A | (B & C)){return x;}
+mixed|unit.ts|function pick(x:A | B & C){return x;}
+chain|unit.ts|function pick(x:A | B | C){return x;}
+chainRight|unit.ts|function pick(x:A | (B | C)){return x;}
+chainLeft|unit.ts|function pick(x:(A | B) | C){return x;}
+same|unit.ts|function pick(x:A | A){return x;}
+one|unit.ts|function pick(x:(A)){return x;}
+array|unit.ts|function pick(x:(A | B)[]){return x;}
+generic|unit.ts|function pick(x:Box<A & B> | C){return x;}
+primitive|unit.ts|function pick(x:number | string):number & T{return x;}
+output|unit.ts|function pick(x:A | B):A & B{return x;}
+outReverse|unit.ts|function pick(x:A | B):B & A{return x;}
+method|unit.ts|class Host {pick(x:A & B):C | D{return x;}}
+pattern|unit.ts|function pick({x=1,...tail}:A & B,[y]: (C | D)[]){return y;}
+arrow|unit.ts|const pick=(x:A | B):C & D=>{return x;};
+callback|cb.ts|function bad(){return use((x:A & B):A | B=>{return x;});}
+view|view.tsx|export function View(x:Props & Extra):A | B{return <p>{x}</p>;}
+unicode|unit.ts|/* 🧩 */ function pick(x:赤 | 青){return x;}
+reject|conditional.ts|function pick(x:A extends B ? C : D){return x;}
+reject|nested.ts|function pick(x:A | (B extends C ? D : E)){return x;}
+reject|nestedout.ts|function pick(x:A):Box<A & (B extends C ? D : E)>{return x;}
+reject|tuple.ts|function pick(x:[A,B] | C){return x;}
+reject|literal.ts|function pick(x:A | 'b'){return x;}
+reject|object.ts|function pick(x:A & {y:B}){return x;}
+reject|keyof.ts|function pick(x:keyof A | B){return x;}
+reject|function.ts|function pick(x:((a:A)=>B) & C){return x;}
+reject|constraint.ts|function pick<T extends A & B>(x:T){return x;}
+reject|generic.ts|function pick<T=A | B>(x:T){return x;}
+reject|class.ts|class C<T extends A | B> {pick(x:T){return x;}}
+reject|field.ts|class C {x:A | B; pick(){return 1;}}
+reject|local.ts|function pick(){const x:A & B=y;return x;}
+reject|call.ts|function pick(){return use<A | B>(x);}
+reject|bars.ts|function pick(x:A | | B){return x;}
+reject|amps.ts|function pick(x:A & & B){return x;}
+reject|mix.ts|function pick(x:A | & B){return x;}
+reject|prefix.ts|function pick(x:| A | B){return x;}
+reject|prefixAnd.ts|function pick(x:& A & B){return x;}
+reject|broken.ts|function pick(x:A | (B & )){return x;}
+reject|open.ts|function pick(x:(A & (B | C)){return x;}
+reject|empty.ts|function pick(x:() | B){return x;}
+reject|tail.ts|function pick(x:A & B |){return x;}
+reject|cb.ts|function bad(){return use((x:A | (B & & C))=>{return x;});}
+reject|view.tsx|function View(x:A & (B | )){return <p/>;}
