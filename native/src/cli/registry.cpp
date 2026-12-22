@@ -7,39 +7,39 @@
 namespace anatomia::cli {
 namespace {
 constexpr std::array kCommands{
-    Command{"verify", cmd_verify},
-    Command{"context", cmd_context},
-    Command{"where", cmd_where},
-    Command{"find", cmd_find},
-    Command{"callers", cmd_callers},
-    Command{"callees", cmd_callees},
-    Command{"review", cmd_review},
-    Command{"spec-review", cmd_spec_review},
-    Command{"domain-review", cmd_domain_review},
-    Command{"pr-review", cmd_pr_review},
-    Command{"project", cmd_project},
-    Command{"export-graph", cmd_export_graph},
-    Command{"web", cmd_web},
-    Command{"cache-stats", cmd_cache_stats},
-    Command{"integral", cmd_integral},
-    Command{"domains", cmd_domains},
-    Command{"trace", cmd_trace},
-    Command{"screens", cmd_screens},
-    Command{"scenes", cmd_scenes},
-    Command{"entrypoints", cmd_entrypoints},
-    Command{"knowledge", cmd_knowledge},
-    Command{"links", cmd_links},
-    Command{"plan", cmd_plan},
-    Command{"map", cmd_map},
-    Command{"code-check", cmd_code_check},
+    CommandView{"verify", cmd_verify},
+    CommandView{"context", cmd_context},
+    CommandView{"where", cmd_where},
+    CommandView{"find", cmd_find},
+    CommandView{"callers", cmd_callers},
+    CommandView{"callees", cmd_callees},
+    CommandView{"review", cmd_review},
+    CommandView{"spec-review", cmd_spec_review},
+    CommandView{"domain-review", cmd_domain_review},
+    CommandView{"pr-review", cmd_pr_review},
+    CommandView{"project", cmd_project},
+    CommandView{"export-graph", cmd_export_graph},
+    CommandView{"web", cmd_web},
+    CommandView{"cache-stats", cmd_cache_stats},
+    CommandView{"integral", cmd_integral},
+    CommandView{"domains", cmd_domains},
+    CommandView{"trace", cmd_trace},
+    CommandView{"screens", cmd_screens},
+    CommandView{"scenes", cmd_scenes},
+    CommandView{"entrypoints", cmd_entrypoints},
+    CommandView{"knowledge", cmd_knowledge},
+    CommandView{"links", cmd_links},
+    CommandView{"plan", cmd_plan},
+    CommandView{"map", cmd_map},
+    CommandView{"code-check", cmd_code_check},
 };
 } // namespace
 
-std::span<const Command> commands() { return kCommands; }
+std::span<const CommandView> commands() { return kCommands; }
 
 Result run(Arguments args) {
     const auto name = args.empty() ? std::string_view{} : args.front();
-    const auto found = std::ranges::find(kCommands, name, &Command::name);
+    const auto found = std::ranges::find(kCommands, name, &CommandView::name);
     if (found != kCommands.end()) return found->invoke(args.subspan(1));
 
     std::string message = "anatomia: Unknown subcommand \"";

@@ -39,9 +39,10 @@ foreach(component IN ITEMS core crypto net one_shot test_main)
   target_link_libraries(lapilli_${component} PUBLIC ludiars_cxx_usage PRIVATE ludiars_cxx_warnings)
 endforeach()
 
-# Discover build descriptions only. Each owner explicitly lists their sources.
-file(GLOB extensions CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/deps/*.cmake")
-list(SORT extensions)
+# Load dependency descriptors in name order, never source files.
+anatomia_entries(extensions "${CMAKE_CURRENT_LIST_DIR}/deps")
 foreach(extension IN LISTS extensions)
-  include("${extension}")
+  if(extension MATCHES "[.]cmake$" AND NOT IS_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/deps/${extension}")
+    include("${CMAKE_CURRENT_LIST_DIR}/deps/${extension}")
+  endif()
 endforeach()

@@ -23,6 +23,7 @@ struct ToolContext {
     project::ProjectManager* manager = nullptr;
 };
 
+// Handlers return diagnostics to the entry point for stderr reporting.
 struct Error {
     std::string message;
     int exit_code = 2;
@@ -30,14 +31,15 @@ struct Error {
 
 using Result = Expected<lapilli::Json, Error>;
 
-struct Tool {
+// The registry and the string literals backing each name live for the entire process.
+struct ToolView {
     std::string_view name;
     bool requires_manager;
     Result (*invoke)(const ToolContext&, const lapilli::Json&);
 };
 
-[[nodiscard]] std::span<const Tool> tools();
-[[nodiscard]] const Tool* find_tool(std::string_view name);
+[[nodiscard]] std::span<const ToolView> tools();
+[[nodiscard]] const ToolView* find_tool(std::string_view name);
 
 [[nodiscard]] Result tool_map_domains(const ToolContext&, const lapilli::Json&);
 [[nodiscard]] Result tool_map_functions(const ToolContext&, const lapilli::Json&);

@@ -10,23 +10,26 @@ namespace anatomia::cli {
 
 using Arguments = std::span<const std::string_view>;
 
+// A completed command carries the text and exit status for the CLI.
 struct Output {
     std::string output;
     int exit_code = 0;
 };
 
+// Handlers return diagnostics to the entry point for stderr reporting.
 struct Error {
     std::string message;
     int exit_code = 1;
 };
 
 using Result = Expected<Output, Error>;
-struct Command {
+// The registry and the string literals backing each name live for the entire process.
+struct CommandView {
     std::string_view name;
     Result (*invoke)(Arguments);
 };
 
-[[nodiscard]] std::span<const Command> commands();
+[[nodiscard]] std::span<const CommandView> commands();
 [[nodiscard]] Result run(Arguments args);
 
 [[nodiscard]] Result cmd_verify(Arguments);

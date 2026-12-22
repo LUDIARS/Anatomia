@@ -29,7 +29,7 @@ LAPILLI_TEST("registration order and ProjectManager boundary match Node") {
     };
     const auto tools = anatomia::mcp::tools();
     LAPILLI_CHECK_EQ(tools.size(), kNames.size());
-    std::vector<decltype(anatomia::mcp::Tool::invoke)> handlers;
+    std::vector<decltype(anatomia::mcp::ToolView::invoke)> handlers;
     for (std::size_t i = 0; i < tools.size(); ++i) {
         LAPILLI_CHECK_EQ(anatomia::mcp::find_tool(kNames[i]), &tools[i]);
         LAPILLI_CHECK_EQ(tools[i].requires_manager, i >= 11);

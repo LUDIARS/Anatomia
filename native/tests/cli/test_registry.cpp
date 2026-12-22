@@ -20,7 +20,7 @@ LAPILLI_TEST("25 distinct entry points, including the separately parsed code-che
     const auto commands = anatomia::cli::commands();
     LAPILLI_CHECK_EQ(commands.size(), 25U);
     std::string names;
-    std::vector<decltype(anatomia::cli::Command::invoke)> handlers;
+    std::vector<decltype(anatomia::cli::CommandView::invoke)> handlers;
     for (const auto& command : commands) {
         LAPILLI_CHECK(command.invoke != nullptr);
         LAPILLI_CHECK(std::ranges::find(handlers, command.invoke) == handlers.end());
