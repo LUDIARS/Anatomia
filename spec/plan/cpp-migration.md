@@ -12,12 +12,13 @@ tags: [cpp-migration, native]
 
 neco 2026-12-22「AnatomiaがまだTSだった。C++にする。」を受けた移行計画。
 この文書はリポ内の正本として、決まったこと・各段の完了条件・JS と同じ結果にするための決まりを置く。
-作業の要件と進み具合は [`../tasks/2026-12-22-cpp-migration.md`](../tasks/2026-12-22-cpp-migration.md)。
+作業の要件は [`../tasks/2026-12-22-cpp-migration.md`](../tasks/2026-12-22-cpp-migration.md)、10 本の担当への指示書は [`../tasks/cpp-migration/00-dots.md`](../tasks/cpp-migration/00-dots.md) から。
 
 ## いまの姿 (2026-12-22、origin/main `620406f`)
 
 - `src/` の TypeScript は 58,267 行 (`__tests__/` と `*.test.ts` を除く)、テストは 31,262 行 (vitest)。
-  どの入口からも `scripts/` からも届かないファイルが 27 本・1,945 行ある (下の判断 G)。
+  移すのは 376 本・52,948 行。残りは re-export だけのもの、Kuzu、`scripts/` からだけ使うもの、どこからも届かないもの (下の判断 B・C・G)。
+  1 本ごとの扱いと担当は [`../tasks/cpp-migration/inventory.md`](../tasks/cpp-migration/inventory.md)。
 - 入口は 3 つ: CLI (`bin/anatomia.mjs`、25 サブコマンド)、MCP (`bin/anatomia-mcp.mjs`、stdio、最大 17 ツール)、
   Web (`anatomia web --port 4200`、Hono、Excubitor が常駐させる)。
 - 構文解析は web-tree-sitter 0.25.10 (WASM) と tree-sitter-wasms 0.1.13 の文法 4 つ (cpp / c_sharp / typescript / tsx)。
@@ -58,8 +59,43 @@ neco 2026-12-22「AnatomiaがまだTSだった。C++にする。」を受けた�
 7. 構文解析は tree-sitter の C ランタイム 0.25.10 と、文法の C ソース 4 つを使う。文法の版は tree-sitter-wasms 0.1.13 が
    焼いた版に合わせ、AST が Node 版と一致することを golden で確かめる (段0)。
    **入力は UTF-8 ではなく UTF-16LE で渡す** (下の「構文解析の入力」)。
-8. 各段は PR に分ける。通し方 (Revisor の local PR だけにするか、クラウドの作業に GitHub の PR も使うか) は判断 E。TS 版は段7まで消さない。
+8. 通し方は GitHub の PR (2026-12-22、判断 E)。担当の PR は統合ブランチ `feat/cpp-native` に集め、`main` へ入れるのは利用者だけ。TS 版は段7まで消さない。
+   段1〜5 の実装は、dots を司令塔にして ChatGPT のクラウドの 10 本の担当で進める (2026-12-22)。
 9. 機能は削らない。TS 版にある機能は全部移す (下の「利用者の判断が要るもの」に挙げたものだけが例外の候補)。
+
+## dots の実装の統合 (2026-12-22)
+
+dots が先に進めていた `feat/cpp23-pr-review-input` (`f2381c9`、main `620406f` から 95 コミット・280 ファイル・約 32,000 行) を読んで動かし、
+この計画に合う部分だけを入れた。枝はそのまま残し、参考として読む。
+
+**確かめたこと** (Linux、手元のクラウド)
+
+| 確かめ | 結果 |
+|---|---|
+| 付属のテスト (Node との直接の比較を除く 54 件)。g++ 13、固定した tree-sitter のソースつき | 54 件とも成功。ASan / UBSan でも 54 件とも成功 |
+| clang 18 + libstdc++ 13 (この計画のコンパイラ) | ビルドできない。`std::expected` が無いため |
+| clang 18 + libc++ | 一部がビルドできない。浮動小数の `std::from_chars` が無いため |
+| 固定した文法とランタイムのハッシュ | この計画で特定した版と全部一致 |
+| 実際のコードをどれだけ受け付けるか。`anatomia_ts_repo --files` に Anatomia の `src/` を 1 本ずつ | 439 本のうち 1 本 (21 行の `plugins/loader.ts`) だけ |
+| 同じく `anatomia_repo` に Lapilli の `native/` を 1 本ずつ | 49 本のうち 4 本。どれも関数が 1 つも出ない |
+| Node 版を動かして正解を作り直す比較 (`ANATOMIA_NODE_PARITY`) | **未確認**。`npm ci` をしていない。担当 02 の最初の便で確かめる |
+
+**なぜ一部だけか**: 決まった形の入力だけを受け付け、ほかは丸ごと断る作りだった。書いてある範囲は Node 版の正解データと合うが、
+実際のリポはほぼ全部断られる。許す形を 1 つずつ足すより、TS のコードを一般の形で写すほうが早く、決まったこと 5 と 9 (契約を変えない、機能を削らない) にも合う。
+
+| 扱い | 部分 | 理由 |
+|---|---|---|
+| 入れた | ハッシュと Merkle (`native/src/dag/hash.*`・`merkle.*`)。`std::expected` を自前の `Expected` に替えた | 入力を絞っておらず、TS と同じ計算。clang 18 でビルドでき、ASan / UBSan つきでも正解と一致 |
+| 入れた | cpp スキャナの包み (`scanner_adapter.c`)、文法のファイルごとのハッシュ (`native/cmake/grammar-pins/`) | 計画の版と一致 |
+| 入れた | 正解データとそれを作る `.mjs` (`native/tests/ref-{dag,cache,knowledge,mcp}/`) | 断った入力も含めて Node 版の結果が入っている。一般の形で写した C++ の確かめに使える |
+| 参考にする | カードの鍵、所属の判定、cosine、`cache-stats` の計算 | 計算の順は参考になるが、入力を絞る作りと Linux だけの仕組みが混ざっている |
+| 入れない | 正規化・署名・抽出 (`normalize`・`signature`・`typescript`・`source`)、グラフの検索、knowledge の再生、隔離した MCP | 許した形だけを受け付ける。UTF-8 で構文解析する。C# が無い |
+| 入れない | `native/pr/` | 必ず終了コード 2 を返す試作。Revisor が使う `pr-review` の契約は満たしていない |
+
+食い違っていた決め方 (g++ か clang か、OpenSSL を直接使うか Lapilli か、断るか全部受けるか、UTF-8 か UTF-16 か) は、どれも「決まったこと」に
+すでに答えがあるので、この計画のほうに揃えた。
+
+段で見ると、段0 の文法の固定と正解データの一部、段1 のハッシュと Merkle が先に進んだ。段2 以降で済んだものは無い。
 
 ## 変えないもの (外部契約)
 
@@ -201,7 +237,7 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 
 | 段 | 中身 | 完了条件 | 状態 |
 |---|---|---|---|
-| 0 土台と物差し | `native/` (CMake、preset `ninja-dev` / `verify` / `asan-ubsan`、`LudiarsCxxBaseline.cmake`・`.clang-format`・`.clang-tidy` の同期コピー、Lapilli・Lorica・tree-sitter ランタイムと文法 4 つの固定)、`anatomia` と `anatomia-mcp` の exe (`--version` だけ)、テストの登録関数、`praesidium.json`、Revisor の登録テスト (`cpp-format` / `cpp-tidy` / `cpp-build-policy` / `ctest` / `ctest-asan-ubsan`)、`scripts/native/dump.ts` と fixture、tree-sitter の文法の版の特定、正規表現の棚卸し | exe が Windows (clang-cl) と Linux (WSL の clang) でビルドできる。4 言語の fixture で AST の書き出しが Node 版の golden と一致する。登録テストを読み戻せる。正規表現のエンジンを固定した版で比べ直し、違いが 0 件 | 着手 (2026-12-22) |
+| 0 土台と物差し | `native/` (CMake、preset `ninja-dev` / `verify` / `asan-ubsan`、`LudiarsCxxBaseline.cmake`・`.clang-format`・`.clang-tidy` の同期コピー、Lapilli・Lorica・tree-sitter ランタイムと文法 4 つの固定)、`anatomia` と `anatomia-mcp` の exe (`--version` だけ)、テストの登録関数、`praesidium.json`、Revisor の登録テスト (`cpp-format` / `cpp-tidy` / `cpp-build-policy` / `ctest` / `ctest-asan-ubsan`)、`scripts/native/dump.ts` と fixture、tree-sitter の文法の版の特定、正規表現の棚卸し | exe が Windows (clang-cl) と Linux (WSL の clang) でビルドできる。4 言語の fixture で AST の書き出しが Node 版の golden と一致する。登録テストを読み戻せる。正規表現のエンジンを固定した版で比べ直し、違いが 0 件 | 着手 (2026-12-22)。担当 01〜04 の最初の便 |
 | 1 `analyze()` まで (約 14,900 行) | `types`、`fs`、`obs`、`cache` (memory / file / redis と transcript)、`dag`、`graph` (kuzu と export 用を除く)、`spec`、`spec-review`、`code-checks`、`domains` のうち検出に要るもの (ontology・detect・template・compile ほか)、`project`、`core.ts` の `analyze()`。`core.ts` は `analyze()` と、段4 で使う `buildContextBundle` / `buildVerdict` に分ける。CLI: `project add\|list\|remove\|analyze\|spec`、`cache-stats`、`find`、`callers`、`callees`、`links`、`code-check`、`spec-review` | 関数の一覧・Anchor ID・増分解析の結果・`projects.json`・キャッシュの中身 (gzip は開いてから) が golden と一致。Node 版が書いた `~/.anatomia` をそのまま読める | 未着手 |
 | 2 構造と検索 (約 6,200 行) | `entrypoints`、`frameworks`、`screens`、`integral`、`dynamic` (注入と取り込み)、`modules`、`patterns`、`adapters/web/export.ts` と `vis-data.ts`。CLI: `entrypoints`、`screens`、`integral`、`trace`、`export-graph` | 各サブコマンドの出力と終了コードが golden と一致 | 未着手 |
 | 3 knowledge とドメイン (約 5,500 行) | `knowledge`、`scenes`、`domains` の authoring と program。CLI: `knowledge`、`scenes`、`domains` | 同上。knowledge log を Node 版と C++ 版が互いに読み書きでき、内容が bit 一致 | 未着手 |
@@ -210,8 +246,27 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 | 6 切り替え | `bin/*.mjs` を exe を起動するだけの入口にする。Excubitor の catalog を `runtime: native` に。Castra の hooks と スキル、Revisor (C++ 版も)・Augur・Omnipotens・Concordia の呼び出しを exe へ (各リポの PR)。PC の実リポでの突き合わせ | 利用者の一言の後に切り替える。PC の登録済みプロジェクト全部で Anchor ID が一致。PC で 24 時間常用 | 未着手 |
 | 7 Node の退役 | `src/` の TS・vitest・`package.json` の実行時の依存・`dist/`・`bin/*.mjs`・サブモジュールの Node 側、`scripts/` と `eval/` の扱い、CLAUDE.md・README・`spec/setup/` を exe 前提に書き直す | Node が無い PC で全機能が動く | 未着手 |
 
-行数は、その段で初めて要るファイルを import の閉包から数えたもの (origin/main `620406f`)。どの段も 1 PR に収まらない。
-段の中の分け方は着手時に決めてこの文書に足す。段0 の分け方は要件の文書にある。
+行数は、その段で初めて要るファイルを import の閉包から数えたもの (origin/main `620406f`)。
+
+### 10 本の担当
+
+段0〜5 は、段ごとではなく層ごとに 10 本へ分ける。最初に動くのは 01 と 02 の 2 本で、枠 (G0) が入ってから 10 本になる。
+始める順と関門 (G0〜G5) は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。段1 の完了条件は G2、段2〜5 の完了条件は G5 で確かめる。
+
+| 担当 | 中身 | 入った便 | 残り |
+|---|---|---|---|
+| 01 | 土台・CLI の入口・MCP | — | 全部 |
+| 02 | 正解データと突き合わせ | — | 全部 |
+| 03 | JS 互換・地図・web-cache | — | 全部 |
+| 04 | 構文解析・DAG・ドメインの再調整 | — (ハッシュと Merkle は dots の実装から統合済み) | 全部 |
+| 05 | グラフ・プロジェクト・`analyze()` | — | 全部 |
+| 06 | spec・コード検査・ドメインの核 | — | 全部 |
+| 07 | 構造と検索 | — | 全部 |
+| 08 | knowledge・シーン・ドメインの編集 | — | 全部 |
+| 09 | supply・verify・review | — | 全部 |
+| 10 | Web サーバー | — | 全部 |
+
+この表は、PR を統合ブランチに入れた時に dots が書き換える。
 
 ## native/ の置き方
 
@@ -235,23 +290,22 @@ native/
 
 ## 利用者の判断が要るもの
 
-| # | 中身 | 勧める案 | いつまでに |
-|---|---|---|---|
-| A | ontology の実行型の定義 (`ANATOMIA_PLUGIN_DIR` / `ontologyDir` の `.mjs` / `.js`。`src/domains/ontology.ts`) は C++ から読み込めない | 宣言型 (`.json`) だけにする。`.mjs` / `.js` は読まずに警告を出す。リポにコミットされた定義は今も実行していない (dataOnly)。段6 の前に、登録済みプロジェクトに実行型の定義が残っていないことを確かめる | 段1 の着手前 (`analyze()` が使うため) |
-| B | Kuzu を持ち込まない (決まったこと 6) | 持ち込まない | 段1 の着手前 (異論があれば) |
-| C | `scripts/` (measure・retune・self-analyze・qs-lock) と `eval/` は開発用の道具で、実行時ではない | measure・retune・self-analyze は `anatomia` のサブコマンドへ移す。qs-lock は npm のロックの検証なので Node の撤去と一緒に消す。`eval/` は段7 で決める | 段7 の着手前 |
-| D | 動いている Anatomia (Excubitor の常駐、hooks) の切り替え | 段6 で利用者の一言の後に行う | 段6 |
-| E | クラウドの作業を GitHub へ出す道。CLAUDE.md は main 以外のブランチの直接 push を禁じ、Revisor の local PR は本社 PC からしか出せない | C++ 移行の間だけ、Praeforma の移行と同じく `claude/<話題>` のブランチと GitHub の PR を認め、CLAUDE.md に例外として書く。マージの前に Revisor の登録テストを本社 PC で回す | 段0 の着手前 |
-| F | 正規表現のエンジン | QuickJS の libregexp。依存が C のファイル 2 つ増える代わりに、利用者の式も JS と同じ文法で読める | 段1 の着手前 (段0 では候補として試す) |
-| G | どの入口からも届かない 27 本・1,945 行 (`src/dynamic/phase/`・`transport.ts`、`src/dag/incremental.ts`、`src/knowledge/domain/relation-*.ts` など) | 移さず、段7 で TS と一緒に消す。B の Kuzu と同じ扱い | 段1 の着手前 |
-| H | `localeCompare` の並び。Node は PC の言語設定で順が変わる | Praeforma の T1 と同じく ICU を使い、言語を `en-US` に固定する。日本語の名前の並びが今の PC と変わりうる。Windows での ICU の入手方法は Praeforma でも未確認 | 段1 の着手前 |
+| # | 中身 | 勧める案 | いつまでに | 状態 |
+|---|---|---|---|---|
+| A | ontology の実行型の定義 (`ANATOMIA_PLUGIN_DIR` / `ontologyDir` の `.mjs` / `.js`。`src/domains/ontology.ts`) は C++ から読み込めない | 宣言型 (`.json`) だけにする。`.mjs` / `.js` は読まずに警告を出す。リポにコミットされた定義は今も実行していない (dataOnly)。段6 の前に、登録済みプロジェクトに実行型の定義が残っていないことを確かめる | 担当 06 の便2 まで | 未決 |
+| B | Kuzu を持ち込まない (決まったこと 6) | 持ち込まない | G1 まで | 未決 |
+| C | `scripts/` (measure・retune・self-analyze・qs-lock) と `eval/` は開発用の道具で、実行時ではない | measure・retune・self-analyze は `anatomia` のサブコマンドへ移す。qs-lock は npm のロックの検証なので Node の撤去と一緒に消す。`eval/` は段7 で決める | 段7 の着手前 | 未決 |
+| D | 動いている Anatomia (Excubitor の常駐、hooks) の切り替え | 段6 で利用者の一言の後に行う | 段6 | 未決 |
+| E | クラウドの作業を GitHub へ出す道 | GitHub の PR で進め、CLAUDE.md に例外を書く | 段0 の着手前 | **決定** (利用者 2026-12-22「GitHub の PR で進める」) |
+| F | 正規表現のエンジン | QuickJS の libregexp。依存が C のファイル 2 つ増える代わりに、利用者の式も JS と同じ文法で読める | 担当 03 の便1 まで | 未決 |
+| G | CLI・MCP・Web・`scripts/` のどこからも届かない 27 本・2,613 行 (`src/domains/organize/index.ts`、`src/dynamic/phase/`、`src/knowledge/domain/relation-*.ts` など。一覧は inventory) | 移さず、段7 で TS と一緒に消す。B の Kuzu と同じ扱い | G1 まで | 未決 |
+| H | `localeCompare` の並び。Node は PC の言語設定で順が変わる | Praeforma の T1 と同じく ICU を使い、言語を `en-US` に固定する。日本語の名前の並びが今の PC と変わりうる。Windows での ICU の入手方法は Praeforma でも未確認 | 担当 03 の便1 まで | 未決 |
 
 ## 運用の決まり
 
-- セッションと委託先は C++ のビルド (コンパイル) までを行う。ctest と突き合わせの実行は Revisor の登録テストに任せ、
-  PC の実リポでの突き合わせと常駐の差し替えは利用者の指示があるまで行わない。
-- クラウドのセッションは Linux の clang でビルドと ctest まで回してよい。Windows (clang-cl)・Praesidium・Revisor の登録テストは本社 PC で確かめる。
-- 委託先には `E:/Document/Ars/.claude/delegation-templates/cpp-impl-codex.md` の受け入れ条件を渡す。
-  申告は信用せず、親が Praesidium と規則表を回し直してから PR を進める。
+- 実装は ChatGPT のクラウドの担当が行い、dots が確かめて `feat/cpp-native` に入れる。確かめ方は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。
+- クラウドでは Linux の clang 18 でビルドと ctest まで回す。Windows (clang-cl)・Praesidium・clang-tidy (LLVM 19)・Revisor の登録テストは
+  クラウドで確かめられないので、「未確認」と報告し、`main` に入れる前に本社 PC で確かめる。
+- PC の実リポでの突き合わせと常駐の差し替えは、利用者の指示があるまで行わない。
 - Praesidium の native 解析は同時に 2 つ流さない。
 - ローカル main が origin/main より遅れている時は、セッションでは更新せず報告する。
