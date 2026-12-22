@@ -35,7 +35,7 @@ try {
     if (!paths) {
       assert.equal(hits.length, 8);
       assert.deepEqual(find(), hits);
-      console.log('CLI find same:', JSON.stringify(hits));
+      console.error('CLI find same:', JSON.stringify(hits));
     }
     return out + 'repo ' + buildRepoNode(files).hash + '\n';
   };
@@ -49,9 +49,10 @@ try {
     const remaining = find();
     assert.equal(remaining.length, 7);
     assert.ok(remaining.every(hit => hit[0] !== 'z/same.CPP'));
-    console.log('CLI unreadable file skipped, 7 hits');
+    console.error('CLI unreadable file skipped, 7 hits');
   }
-  if (process.argv[2] === '--print') process.stdout.write(full + subset + changed);
+  if (process.argv[2] === '--emit') process.stdout.write(JSON.stringify({repo:full,subset,changed}));
+  else if (process.argv[2] === '--print') process.stdout.write(full + subset + changed);
   else {
     assert.equal(full, data('repo.golden'));
     assert.equal(changed, data('changed.golden'));

@@ -1,0 +1,2116 @@
+{
+  "repoPath": "native/tests/fixtures/recovery",
+  "projectProfile": {
+    "kind": "generic",
+    "defaultGraphView": "class"
+  },
+  "graph": {
+    "nodes": [
+      [
+        "b641a23e0a9a1583",
+        {
+          "id": "b641a23e0a9a1583",
+          "name": "before",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 26
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+          }
+        }
+      ],
+      [
+        "1b40b1abc1993b8b",
+        {
+          "id": "1b40b1abc1993b8b",
+          "name": "after",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 40
+            },
+            "end": {
+              "line": 0,
+              "column": 72
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+          }
+        }
+      ],
+      [
+        "5996d930743ec1bc",
+        {
+          "id": "5996d930743ec1bc",
+          "name": "Show",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 14
+            },
+            "end": {
+              "line": 0,
+              "column": 45
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cs"
+          }
+        }
+      ],
+      [
+        "575217136bc88a39",
+        {
+          "id": "575217136bc88a39",
+          "name": "good",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 42
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.ts"
+          }
+        }
+      ],
+      [
+        "ccbfd461e5b30cdd",
+        {
+          "id": "ccbfd461e5b30cdd",
+          "name": "partial",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 37
+            },
+            "filePath": "native/tests/fixtures/recovery/src/invoice.cpp"
+          }
+        }
+      ],
+      [
+        "9e9d219fe31d5786",
+        {
+          "id": "9e9d219fe31d5786",
+          "name": "item",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 27
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.cpp"
+          }
+        }
+      ],
+      [
+        "f488aee1a13709ff",
+        {
+          "id": "f488aee1a13709ff",
+          "name": "Count",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 13
+            },
+            "end": {
+              "line": 0,
+              "column": 41
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.cs"
+          }
+        }
+      ],
+      [
+        "ed636efcee00c81d",
+        {
+          "id": "ed636efcee00c81d",
+          "name": "broken",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 34
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.ts"
+          }
+        }
+      ],
+      [
+        "889d07fa33f0f475",
+        {
+          "id": "889d07fa33f0f475",
+          "name": "cost",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 41
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.cpp"
+          }
+        }
+      ],
+      [
+        "5bb65950cb200fac",
+        {
+          "id": "5bb65950cb200fac",
+          "name": "Add",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 13
+            },
+            "end": {
+              "line": 0,
+              "column": 39
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.cs"
+          }
+        }
+      ],
+      [
+        "747c0e2a760c3bd9",
+        {
+          "id": "747c0e2a760c3bd9",
+          "name": "Card",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 59
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.tsx"
+          }
+        }
+      ],
+      [
+        "a43d58a0ac78b25b",
+        {
+          "id": "a43d58a0ac78b25b",
+          "name": "Name",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 12
+            },
+            "end": {
+              "line": 0,
+              "column": 43
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.cs"
+          }
+        }
+      ],
+      [
+        "3a976250a99efc50",
+        {
+          "id": "3a976250a99efc50",
+          "name": "partial",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 46
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.ts"
+          }
+        }
+      ],
+      [
+        "a3be9fe1074cd177",
+        {
+          "id": "a3be9fe1074cd177",
+          "name": "Panel",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 52
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.tsx"
+          }
+        }
+      ]
+    ],
+    "adjacency": [
+      [
+        "b641a23e0a9a1583",
+        []
+      ],
+      [
+        "1b40b1abc1993b8b",
+        []
+      ],
+      [
+        "5996d930743ec1bc",
+        []
+      ],
+      [
+        "575217136bc88a39",
+        []
+      ],
+      [
+        "ccbfd461e5b30cdd",
+        []
+      ],
+      [
+        "9e9d219fe31d5786",
+        []
+      ],
+      [
+        "f488aee1a13709ff",
+        []
+      ],
+      [
+        "ed636efcee00c81d",
+        []
+      ],
+      [
+        "889d07fa33f0f475",
+        []
+      ],
+      [
+        "5bb65950cb200fac",
+        []
+      ],
+      [
+        "747c0e2a760c3bd9",
+        []
+      ],
+      [
+        "a43d58a0ac78b25b",
+        []
+      ],
+      [
+        "3a976250a99efc50",
+        []
+      ],
+      [
+        "a3be9fe1074cd177",
+        []
+      ]
+    ],
+    "reverseAdjacency": [
+      [
+        "b641a23e0a9a1583",
+        []
+      ],
+      [
+        "1b40b1abc1993b8b",
+        []
+      ],
+      [
+        "5996d930743ec1bc",
+        []
+      ],
+      [
+        "575217136bc88a39",
+        []
+      ],
+      [
+        "ccbfd461e5b30cdd",
+        []
+      ],
+      [
+        "9e9d219fe31d5786",
+        []
+      ],
+      [
+        "f488aee1a13709ff",
+        []
+      ],
+      [
+        "ed636efcee00c81d",
+        []
+      ],
+      [
+        "889d07fa33f0f475",
+        []
+      ],
+      [
+        "5bb65950cb200fac",
+        []
+      ],
+      [
+        "747c0e2a760c3bd9",
+        []
+      ],
+      [
+        "a43d58a0ac78b25b",
+        []
+      ],
+      [
+        "3a976250a99efc50",
+        []
+      ],
+      [
+        "a3be9fe1074cd177",
+        []
+      ]
+    ],
+    "edges": [],
+    "typeRegistry": {
+      "methods": [
+        [
+          "Total",
+          [
+            [
+              "Show",
+              [
+                {
+                  "id": "5996d930743ec1bc",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ],
+        [
+          "Cart",
+          [
+            [
+              "Count",
+              [
+                {
+                  "id": "f488aee1a13709ff",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ],
+        [
+          "Line",
+          [
+            [
+              "Add",
+              [
+                {
+                  "id": "5bb65950cb200fac",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ],
+        [
+          "Tag",
+          [
+            [
+              "Name",
+              [
+                {
+                  "id": "a43d58a0ac78b25b",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ]
+      ],
+      "bases": [
+        [
+          "Total",
+          []
+        ],
+        [
+          "Cart",
+          []
+        ],
+        [
+          "Line",
+          []
+        ],
+        [
+          "Row",
+          []
+        ],
+        [
+          "Tag",
+          []
+        ],
+        [
+          "Label",
+          []
+        ],
+        [
+          "View",
+          []
+        ]
+      ],
+      "fields": [],
+      "known": [
+        "Total",
+        "Cart",
+        "Line",
+        "Row",
+        "Tag",
+        "Label",
+        "View"
+      ],
+      "getters": [],
+      "freeReturns": []
+    },
+    "referenceEvidence": [],
+    "unresolved": [
+      {
+        "from": "5996d930743ec1bc",
+        "calleeName": "Print",
+        "reason": "no-local-candidate"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "native/tests/fixtures/recovery/src/fragment.cpp",
+      "hash": "1658aa1db0d5c0784c6cefd448339bdc3423d484f63b62163c2ae9d720a58d29",
+      "functions": [
+        {
+          "id": "b641a23e0a9a1583",
+          "name": "before",
+          "signature": "int before()",
+          "lexicalContext": [
+            "function:before"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 26
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier before) (parameter_list (t () (t ))))))",
+          "structuralHash": "28d8222fc37c1a14",
+          "edgeInfo": {
+            "anchorId": "b641a23e0a9a1583",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        },
+        {
+          "id": "1b40b1abc1993b8b",
+          "name": "after",
+          "signature": "int after()",
+          "lexicalContext": [
+            "function:after"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 40
+            },
+            "end": {
+              "line": 0,
+              "column": 72
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier after) (parameter_list (t () (t ))))))",
+          "structuralHash": "9592a59b9007fa77",
+          "edgeInfo": {
+            "anchorId": "1b40b1abc1993b8b",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "6c2a6805edc1ae47b33bcef10631eeab475860b33ab53c1ba951d173d2b7131c"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/fragment.cs",
+      "hash": "05313479bae39fe43a323d173b35c6f596da0ebf39e96182ece4be0496f44071",
+      "functions": [
+        {
+          "id": "5996d930743ec1bc",
+          "name": "Show",
+          "signature": "void Show()",
+          "lexicalContext": [
+            "class_declaration:Total",
+            "function:Show"
+          ],
+          "enclosingType": "Total",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 14
+            },
+            "end": {
+              "line": 0,
+              "column": 45
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cs"
+          },
+          "signatureShape": "(sig (scope Total) (method_declaration (void_keyword void) (identifier Show) (parameter_list (t () (t )))))",
+          "structuralHash": "b0c097cb01d25152",
+          "edgeInfo": {
+            "anchorId": "5996d930743ec1bc",
+            "calls": [
+              {
+                "name": "Print",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Total"
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Total",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/fragment.cs",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 47
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "6cb79b28492d3067cde87070d9217511b3768bef36b7fd80a2ad7439022fe6fe"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/fragment.ts",
+      "hash": "e7628f180206add1b55e92d5a8d90557e9cec2f5c62e46c730f12ae7a4d94428",
+      "functions": [
+        {
+          "id": "575217136bc88a39",
+          "name": "good",
+          "signature": "function good()",
+          "lexicalContext": [
+            "function:good"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 42
+            },
+            "filePath": "native/tests/fixtures/recovery/src/fragment.ts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier good) (formal_parameters (t () (t )))))",
+          "structuralHash": "4addce26cd875b9f",
+          "edgeInfo": {
+            "anchorId": "575217136bc88a39",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          },
+          {
+            "parent": 0,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "good",
+            "targets": [
+              "575217136bc88a39"
+            ]
+          },
+          {
+            "scope": 0,
+            "name": "bad",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "good",
+            "binding": "good"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "9452646fd3f8045f22f8e734c79219460054b8d9cff94735b9d7819b515d2a80"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/fragment.tsx",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null,
+            "uncertain": true
+          }
+        ],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "59c5f49ad426da73debf20b8c25e77e27c586dd0081282306967a05df9eee3a6"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/invoice.cpp",
+      "hash": "7b2bb967788e3083a01e73c30923e44e12e919bab9ee96c13cede87ca13136c1",
+      "functions": [
+        {
+          "id": "ccbfd461e5b30cdd",
+          "name": "partial",
+          "signature": "int partial(int n)",
+          "lexicalContext": [
+            "function:partial"
+          ],
+          "params": [
+            {
+              "name": "n",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 37
+            },
+            "filePath": "native/tests/fixtures/recovery/src/invoice.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier partial) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+          "structuralHash": "3e154bfc9cda53ee",
+          "edgeInfo": {
+            "anchorId": "ccbfd461e5b30cdd",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "4c5fd44ab4480f30188bfa837ab7b8c9412c80fa4f97091e8d3ad6b0f7f5d737"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/operator.cpp",
+      "hash": "7e4bedf6039d09b1129f3edb1bfe9ba51b1828e7c4a522a777f1d01f45dd0966",
+      "functions": [
+        {
+          "id": "9e9d219fe31d5786",
+          "name": "item",
+          "signature": "int item()",
+          "lexicalContext": [
+            "function:item"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 27
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier item) (parameter_list (t () (t ))))))",
+          "structuralHash": "9f3eb196fc530593",
+          "edgeInfo": {
+            "anchorId": "9e9d219fe31d5786",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "68e826f8da91a8b47f32f94d6515948ba9e9ac6ff6435ff862bab1c33371c480"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/operator.cs",
+      "hash": "5ab68016a8a0a165a93708a9018b661b4beeef6323e5c784c23cfc9153e54ae8",
+      "functions": [
+        {
+          "id": "f488aee1a13709ff",
+          "name": "Count",
+          "signature": "int Count()",
+          "lexicalContext": [
+            "class_declaration:Cart",
+            "function:Count"
+          ],
+          "enclosingType": "Cart",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 13
+            },
+            "end": {
+              "line": 0,
+              "column": 41
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.cs"
+          },
+          "signatureShape": "(sig (scope Cart) (method_declaration (predefined_type int) (identifier Count) (parameter_list (t () (t )))))",
+          "structuralHash": "5973778a48f475d7",
+          "edgeInfo": {
+            "anchorId": "f488aee1a13709ff",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Cart"
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Cart",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/operator.cs",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 43
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "54e35b671497da7a6cc822c700ace7e7f1e061d25dd03dfd0c8b2695f6fe1d14"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/operator.ts",
+      "hash": "117c93ddfa83e75d7e48c71c2dd9d14f5a1a41166daae1ce818f33cece808227",
+      "functions": [
+        {
+          "id": "ed636efcee00c81d",
+          "name": "broken",
+          "signature": "function broken()",
+          "lexicalContext": [
+            "function:broken"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 34
+            },
+            "filePath": "native/tests/fixtures/recovery/src/operator.ts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier broken) (formal_parameters (t () (t )))))",
+          "structuralHash": "888ea93ad15ddf4c",
+          "edgeInfo": {
+            "anchorId": "ed636efcee00c81d",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "broken",
+            "targets": [
+              "ed636efcee00c81d"
+            ]
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "c9f67434f7de130e07c8d025de7b4d715897703c8d153c724959ec74cb0d343e"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/operator.tsx",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "child",
+            "targets": []
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "6d0a45e77b2f95ef4aaa8fa3d5b468111631c6d19d3334df83d99fd56603a590"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/parameter.cpp",
+      "hash": "6f30b4752434b3dfc58071306eec31f126c18c6bf95f8684d813fd9e4fb22091",
+      "functions": [
+        {
+          "id": "889d07fa33f0f475",
+          "name": "cost",
+          "signature": "int cost(int a,, int b)",
+          "lexicalContext": [
+            "function:cost"
+          ],
+          "params": [
+            {
+              "name": "a",
+              "type": null,
+              "elementType": null
+            },
+            {
+              "name": "b",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 41
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier cost) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+          "structuralHash": "cf57100f188263ee",
+          "edgeInfo": {
+            "anchorId": "889d07fa33f0f475",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "62830cc588948f71c2f9a163ca742db4476011fa6d7ba8e9ef7a8a3021d64527"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/parameter.cs",
+      "hash": "a08115a769af41e689c6d0134ae6fc505669755243bf467bfdb44f192c94b304",
+      "functions": [
+        {
+          "id": "5bb65950cb200fac",
+          "name": "Add",
+          "signature": "void Add(int x,, int y)",
+          "lexicalContext": [
+            "class_declaration:Line",
+            "function:Add"
+          ],
+          "enclosingType": "Line",
+          "params": [
+            {
+              "name": "x",
+              "type": null,
+              "elementType": null
+            },
+            {
+              "name": "y",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 13
+            },
+            "end": {
+              "line": 0,
+              "column": 39
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.cs"
+          },
+          "signatureShape": "(sig (scope Line) (method_declaration (void_keyword void) (identifier Add) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t ,) (parameter (predefined_type int) (param-name $p1)) (t )))))",
+          "structuralHash": "bfd6463aba5c39a6",
+          "edgeInfo": {
+            "anchorId": "5bb65950cb200fac",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Line"
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Line",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/parameter.cs",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 41
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "7522c071a3f58900a39379ad85135b2616264a621bc84f10b5feed77f22aaeea"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/parameter.ts",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "types": [
+        {
+          "name": "Row",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/parameter.ts",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 26
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.ts"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null,
+            "uncertain": true
+          }
+        ],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "82acf082c4a2e7fe3bfc5e83a97db57f35f7ba935597b66104095478eab62745"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/parameter.tsx",
+      "hash": "498b7c762b807b6ef3bfb3708a78f2f99bf6bfd1b02933ff8d2268fdfe02deb3",
+      "functions": [
+        {
+          "id": "747c0e2a760c3bd9",
+          "name": "Card",
+          "signature": "function Card()",
+          "lexicalContext": [
+            "function:Card"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 59
+            },
+            "filePath": "native/tests/fixtures/recovery/src/parameter.tsx"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Card) (formal_parameters (t () (t )))))",
+          "structuralHash": "19f3f5caa2f8edbf",
+          "edgeInfo": {
+            "anchorId": "747c0e2a760c3bd9",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "Card",
+            "targets": [
+              "747c0e2a760c3bd9"
+            ]
+          }
+        ],
+        "exports": [
+          {
+            "name": "Card",
+            "binding": "Card"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "c6c826b9411ec21dd6fcd353ec26a5911eea84c09b53bee5266f50121b8ab6b5"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/partial.cs",
+      "hash": "b89a645b602f6dee46b8ba39b8818fa3fda38a63d48f9c97f6ac8698459b13ae",
+      "functions": [
+        {
+          "id": "a43d58a0ac78b25b",
+          "name": "Name",
+          "signature": "string Name()",
+          "lexicalContext": [
+            "class_declaration:Tag",
+            "function:Name"
+          ],
+          "enclosingType": "Tag",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 12
+            },
+            "end": {
+              "line": 0,
+              "column": 43
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.cs"
+          },
+          "signatureShape": "(sig (scope Tag) (method_declaration (predefined_type string) (identifier Name) (parameter_list (t () (t )))))",
+          "structuralHash": "118eee14c459ae0c",
+          "edgeInfo": {
+            "anchorId": "a43d58a0ac78b25b",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Tag"
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Tag",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/partial.cs",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 43
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "859a3dcb6473d586f3b67fb242a8df738819d4d83e622e48e296e8814cb23c03"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/partial.ts",
+      "hash": "a749bd63dadc98eba162cfb0a54140b5cb7db9937cbfe9b4335da531122697bd",
+      "functions": [
+        {
+          "id": "3a976250a99efc50",
+          "name": "partial",
+          "signature": "function partial(x: number)",
+          "lexicalContext": [
+            "function:partial"
+          ],
+          "params": [
+            {
+              "name": "x",
+              "type": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 46
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.ts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier partial) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+          "structuralHash": "a974d1effa90c34a",
+          "edgeInfo": {
+            "anchorId": "3a976250a99efc50",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "partial",
+            "targets": [
+              "3a976250a99efc50"
+            ]
+          },
+          {
+            "scope": 1,
+            "name": "x",
+            "targets": []
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "245539d00111221de8c90f1ed729aaf7a9f8599e82dc6d70ed5215b2ab425a09"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/partial.tsx",
+      "hash": "660203fa6a0cae7ce4c7dce3befe06551394b2c6d3e56f979f554edc82815a60",
+      "functions": [
+        {
+          "id": "a3be9fe1074cd177",
+          "name": "Panel",
+          "signature": "function Panel()",
+          "lexicalContext": [
+            "function:Panel"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 52
+            },
+            "filePath": "native/tests/fixtures/recovery/src/partial.tsx"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Panel) (formal_parameters (t () (t )))))",
+          "structuralHash": "ab0e403e56b0cd96",
+          "edgeInfo": {
+            "anchorId": "a3be9fe1074cd177",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "Panel",
+            "targets": [
+              "a3be9fe1074cd177"
+            ]
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "14f86c048ac4e8a539229fab8351fe50213d8f08b0a27833c5af14f2a2ff94e7"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/value.cpp",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "types": [
+        {
+          "name": "Label",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/value.cpp",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 30
+            },
+            "filePath": "native/tests/fixtures/recovery/src/value.cpp"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "4fd9e5cfee09c4738e8dca81afb48e8d6f4edb9fb71b6a29fde83265ef5bad7b"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/value.cs",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "types": [
+        {
+          "name": "View",
+          "bases": [],
+          "filePath": "native/tests/fixtures/recovery/src/value.cs",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 24
+            },
+            "filePath": "native/tests/fixtures/recovery/src/value.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "4fbca785b269f0e61655fb77b8028e42ccce20429ee2603e3cf708b1d94201ea"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/value.ts",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "size",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "size",
+            "binding": "size"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "c57de8ac168684c0d704d5eb108846c48f2e3f3f9528abe5c0d5fd136653e9b8"
+    },
+    {
+      "path": "native/tests/fixtures/recovery/src/value.tsx",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null,
+            "uncertain": true
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "row",
+            "targets": []
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "5b44759011aafbfc8adb3b85fa2e3294d5d5ea7688e444e5a7c9ea52eee400e4"
+    }
+  ],
+  "functions": [
+    {
+      "id": "b641a23e0a9a1583",
+      "name": "before",
+      "signature": "int before()",
+      "lexicalContext": [
+        "function:before"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 26
+        },
+        "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier before) (parameter_list (t () (t ))))))",
+      "structuralHash": "28d8222fc37c1a14",
+      "edgeInfo": {
+        "anchorId": "b641a23e0a9a1583",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "1b40b1abc1993b8b",
+      "name": "after",
+      "signature": "int after()",
+      "lexicalContext": [
+        "function:after"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 40
+        },
+        "end": {
+          "line": 0,
+          "column": 72
+        },
+        "filePath": "native/tests/fixtures/recovery/src/fragment.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier after) (parameter_list (t () (t ))))))",
+      "structuralHash": "9592a59b9007fa77",
+      "edgeInfo": {
+        "anchorId": "1b40b1abc1993b8b",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "5996d930743ec1bc",
+      "name": "Show",
+      "signature": "void Show()",
+      "lexicalContext": [
+        "class_declaration:Total",
+        "function:Show"
+      ],
+      "enclosingType": "Total",
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 14
+        },
+        "end": {
+          "line": 0,
+          "column": 45
+        },
+        "filePath": "native/tests/fixtures/recovery/src/fragment.cs"
+      },
+      "signatureShape": "(sig (scope Total) (method_declaration (void_keyword void) (identifier Show) (parameter_list (t () (t )))))",
+      "structuralHash": "b0c097cb01d25152",
+      "edgeInfo": {
+        "anchorId": "5996d930743ec1bc",
+        "calls": [
+          {
+            "name": "Print",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Total"
+      }
+    },
+    {
+      "id": "575217136bc88a39",
+      "name": "good",
+      "signature": "function good()",
+      "lexicalContext": [
+        "function:good"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 7
+        },
+        "end": {
+          "line": 0,
+          "column": 42
+        },
+        "filePath": "native/tests/fixtures/recovery/src/fragment.ts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier good) (formal_parameters (t () (t )))))",
+      "structuralHash": "4addce26cd875b9f",
+      "edgeInfo": {
+        "anchorId": "575217136bc88a39",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "ccbfd461e5b30cdd",
+      "name": "partial",
+      "signature": "int partial(int n)",
+      "lexicalContext": [
+        "function:partial"
+      ],
+      "params": [
+        {
+          "name": "n",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 37
+        },
+        "filePath": "native/tests/fixtures/recovery/src/invoice.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier partial) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+      "structuralHash": "3e154bfc9cda53ee",
+      "edgeInfo": {
+        "anchorId": "ccbfd461e5b30cdd",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "9e9d219fe31d5786",
+      "name": "item",
+      "signature": "int item()",
+      "lexicalContext": [
+        "function:item"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 27
+        },
+        "filePath": "native/tests/fixtures/recovery/src/operator.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier item) (parameter_list (t () (t ))))))",
+      "structuralHash": "9f3eb196fc530593",
+      "edgeInfo": {
+        "anchorId": "9e9d219fe31d5786",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "f488aee1a13709ff",
+      "name": "Count",
+      "signature": "int Count()",
+      "lexicalContext": [
+        "class_declaration:Cart",
+        "function:Count"
+      ],
+      "enclosingType": "Cart",
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 13
+        },
+        "end": {
+          "line": 0,
+          "column": 41
+        },
+        "filePath": "native/tests/fixtures/recovery/src/operator.cs"
+      },
+      "signatureShape": "(sig (scope Cart) (method_declaration (predefined_type int) (identifier Count) (parameter_list (t () (t )))))",
+      "structuralHash": "5973778a48f475d7",
+      "edgeInfo": {
+        "anchorId": "f488aee1a13709ff",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Cart"
+      }
+    },
+    {
+      "id": "ed636efcee00c81d",
+      "name": "broken",
+      "signature": "function broken()",
+      "lexicalContext": [
+        "function:broken"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 34
+        },
+        "filePath": "native/tests/fixtures/recovery/src/operator.ts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier broken) (formal_parameters (t () (t )))))",
+      "structuralHash": "888ea93ad15ddf4c",
+      "edgeInfo": {
+        "anchorId": "ed636efcee00c81d",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "889d07fa33f0f475",
+      "name": "cost",
+      "signature": "int cost(int a,, int b)",
+      "lexicalContext": [
+        "function:cost"
+      ],
+      "params": [
+        {
+          "name": "a",
+          "type": null,
+          "elementType": null
+        },
+        {
+          "name": "b",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 41
+        },
+        "filePath": "native/tests/fixtures/recovery/src/parameter.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier cost) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+      "structuralHash": "cf57100f188263ee",
+      "edgeInfo": {
+        "anchorId": "889d07fa33f0f475",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "5bb65950cb200fac",
+      "name": "Add",
+      "signature": "void Add(int x,, int y)",
+      "lexicalContext": [
+        "class_declaration:Line",
+        "function:Add"
+      ],
+      "enclosingType": "Line",
+      "params": [
+        {
+          "name": "x",
+          "type": null,
+          "elementType": null
+        },
+        {
+          "name": "y",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 13
+        },
+        "end": {
+          "line": 0,
+          "column": 39
+        },
+        "filePath": "native/tests/fixtures/recovery/src/parameter.cs"
+      },
+      "signatureShape": "(sig (scope Line) (method_declaration (void_keyword void) (identifier Add) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t ,) (parameter (predefined_type int) (param-name $p1)) (t )))))",
+      "structuralHash": "bfd6463aba5c39a6",
+      "edgeInfo": {
+        "anchorId": "5bb65950cb200fac",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Line"
+      }
+    },
+    {
+      "id": "747c0e2a760c3bd9",
+      "name": "Card",
+      "signature": "function Card()",
+      "lexicalContext": [
+        "function:Card"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 7
+        },
+        "end": {
+          "line": 0,
+          "column": 59
+        },
+        "filePath": "native/tests/fixtures/recovery/src/parameter.tsx"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Card) (formal_parameters (t () (t )))))",
+      "structuralHash": "19f3f5caa2f8edbf",
+      "edgeInfo": {
+        "anchorId": "747c0e2a760c3bd9",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "a43d58a0ac78b25b",
+      "name": "Name",
+      "signature": "string Name()",
+      "lexicalContext": [
+        "class_declaration:Tag",
+        "function:Name"
+      ],
+      "enclosingType": "Tag",
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 12
+        },
+        "end": {
+          "line": 0,
+          "column": 43
+        },
+        "filePath": "native/tests/fixtures/recovery/src/partial.cs"
+      },
+      "signatureShape": "(sig (scope Tag) (method_declaration (predefined_type string) (identifier Name) (parameter_list (t () (t )))))",
+      "structuralHash": "118eee14c459ae0c",
+      "edgeInfo": {
+        "anchorId": "a43d58a0ac78b25b",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Tag"
+      }
+    },
+    {
+      "id": "3a976250a99efc50",
+      "name": "partial",
+      "signature": "function partial(x: number)",
+      "lexicalContext": [
+        "function:partial"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 46
+        },
+        "filePath": "native/tests/fixtures/recovery/src/partial.ts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier partial) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+      "structuralHash": "a974d1effa90c34a",
+      "edgeInfo": {
+        "anchorId": "3a976250a99efc50",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    },
+    {
+      "id": "a3be9fe1074cd177",
+      "name": "Panel",
+      "signature": "function Panel()",
+      "lexicalContext": [
+        "function:Panel"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 52
+        },
+        "filePath": "native/tests/fixtures/recovery/src/partial.tsx"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Panel) (formal_parameters (t () (t )))))",
+      "structuralHash": "ab0e403e56b0cd96",
+      "edgeInfo": {
+        "anchorId": "a3be9fe1074cd177",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      }
+    }
+  ],
+  "specClauses": [
+    {
+      "id": "spec:recovery/provisional-7d78d33d8cd041f1d9502802?provisional=1#%E3%82%A8%E3%83%A9%E3%83%BC%E5%9B%9E%E5%BE%A9/paragraph[0]",
+      "documentId": "spec:recovery/provisional-7d78d33d8cd041f1d9502802?provisional=1",
+      "explicitId": false,
+      "sourceFile": "native/tests/fixtures/recovery/spec/feature/recovery.md",
+      "heading": "エラー回復",
+      "text": "invoice.cpp では閉じ括弧の欠落後も解析を続ける。",
+      "unitKind": "paragraph",
+      "structuralAddress": "%E3%82%A8%E3%83%A9%E3%83%BC%E5%9B%9E%E5%BE%A9/paragraph[0]",
+      "sourceLines": {
+        "start": 3,
+        "end": 3
+      },
+      "revisionHash": "sha256:53465590869929d1177db27fc9f8d755727b99a627151486f3a6b43b7112b5ac",
+      "modality": "descriptive",
+      "domainRefs": [],
+      "symbolRefs": [],
+      "codeReferences": [],
+      "provenance": {
+        "method": "markdown-ast",
+        "sourceRevision": "sha256:d5bbf7b7c109a0abc302b75a6b901c3e9bf244eec5908dda06c99e92a374193a"
+      },
+      "embedding": null
+    }
+  ],
+  "links": [
+    {
+      "from": "native/tests/fixtures/recovery/src/invoice.cpp",
+      "to": "spec:recovery/provisional-7d78d33d8cd041f1d9502802?provisional=1#%E3%82%A8%E3%83%A9%E3%83%BC%E5%9B%9E%E5%BE%A9/paragraph[0]",
+      "confidence": 1,
+      "evidence": "explicit"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "recovery",
+      "role": "semantic",
+      "description": "構文エラー後の関数を回収する",
+      "implementors": [
+        "b641a23e0a9a1583",
+        "1b40b1abc1993b8b",
+        "5996d930743ec1bc",
+        "575217136bc88a39",
+        "ccbfd461e5b30cdd",
+        "9e9d219fe31d5786",
+        "f488aee1a13709ff",
+        "ed636efcee00c81d",
+        "889d07fa33f0f475",
+        "5bb65950cb200fac",
+        "747c0e2a760c3bd9",
+        "a43d58a0ac78b25b",
+        "3a976250a99efc50",
+        "a3be9fe1074cd177"
+      ],
+      "violations": [],
+      "conforms": true
+    }
+  ],
+  "policyResults": [],
+  "rules": [],
+  "skipped": [],
+  "semanticLinked": false
+}

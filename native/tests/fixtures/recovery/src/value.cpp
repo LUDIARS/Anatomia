@@ -1,0 +1,1 @@
+struct Label { int value = ; };

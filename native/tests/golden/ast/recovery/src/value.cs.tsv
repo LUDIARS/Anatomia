@@ -1,0 +1,15 @@
+0	compilation_unit	-	1	0	0	0	25	0:0	1:0
+1	class_declaration	-	1	0	0	0	24	0:0	0:24
+2	class	-	0	0	0	0	5	0:0	0:5
+2	identifier	name	1	0	0	6	10	0:6	0:10
+2	declaration_list	body	1	0	0	11	24	0:11	0:24
+3	{	-	0	0	0	11	12	0:11	0:12
+3	field_declaration	-	1	0	0	13	22	0:13	0:22
+4	variable_declaration	-	1	0	0	13	18	0:13	0:18
+5	predefined_type	type	1	0	0	13	16	0:13	0:16
+5	variable_declarator	-	1	0	0	17	18	0:17	0:18
+6	identifier	-	1	0	0	17	18	0:17	0:18
+4	ERROR	-	1	1	0	19	20	0:19	0:20
+5	=	-	0	0	0	19	20	0:19	0:20
+4	;	-	0	0	0	21	22	0:21	0:22
+3	}	-	0	0	0	23	24	0:23	0:24

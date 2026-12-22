@@ -18,7 +18,8 @@ const cases={
   rounding:[...Array.from({length:32},(_,i)=>get('card',i===0,'s-a')) ,llm(12500,0)]
 };
 const rows=[];
-const inputs=JSON.parse(readFileSync(new URL('stats.inputs',import.meta.url),'utf8'));
+const printing=process.argv[3]==='--print';
+const inputs=printing ? {} : JSON.parse(readFileSync(new URL('stats.inputs',import.meta.url),'utf8'));
 for (const [key,events] of Object.entries(cases)) {
   const path=join(cwd,key+'.jsonl');
   const sink=createJsonlTranscript(path);
@@ -26,7 +27,8 @@ for (const [key,events] of Object.entries(cases)) {
   for(const event of events) sink.record(event);
   await sink.flush();
   const bytes=readFileSync(path,'utf8');
-  assert.equal(bytes,inputs[key]);
+  if (printing) inputs[key]=bytes;
+  else assert.equal(bytes,inputs[key]);
   assert.equal(bytes,events.map(e=>JSON.stringify(e)+'\n').join(''));
   for(const json of [false,true]) {
     const args=['cache-stats','--log',key+'.jsonl',...(json?['--json']:[])];
@@ -36,5 +38,8 @@ for (const [key,events] of Object.entries(cases)) {
   }
 }
 const result=rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
-if(process.argv[3]==='--print') process.stdout.write(result);
+if(printing) {
+  if (process.argv[4]) writeFileSync(process.argv[4],JSON.stringify(inputs,Object.keys(inputs).sort())+'\n');
+  process.stdout.write(result);
+}
 else assert.equal(result,readFileSync(new URL('stats.golden',import.meta.url),'utf8'));

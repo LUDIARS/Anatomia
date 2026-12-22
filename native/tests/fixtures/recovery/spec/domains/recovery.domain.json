@@ -1,0 +1,14 @@
+{
+  "name": "recovery",
+  "description": "構文エラー後の関数を回収する",
+  "presetRules": [],
+  "templateRules": [],
+  "membership": [
+    {
+      "pathPattern": "(^|/)src/"
+    }
+  ],
+  "specRefs": [
+    "spec/feature/recovery.md"
+  ]
+}

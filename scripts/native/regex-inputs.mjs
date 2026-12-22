@@ -1,0 +1,28 @@
+// Positive examples complement the boundary and repo-derived inputs. Keep the
+// strings independent of the expected captures, which come only from Node.
+export const examples = [
+  "a/x/y/", "b/x\t2025", "[one]", "Bearer example", "[::1]:4200", "127.0.0.1",
+  ".contracts-2026-12-22.part", "1234567890123456", "text/markdown;charset=UTF-8", "spec/feature/market.md",
+  "<script>\"&'</script>", "unknown project", "no such project", "file.tsx", "src/fee.h", "Cashier.cs",
+  "index.d.mts", "if (a) {", "/// @code", "/** §1 **/", "std::size_t", "Aborted()", "ANATOMIA_META_PRICE",
+  "(^|/)src/[^/]+$", "src(/|$)", "\\/a\\.b", "# Market overview", "feature: example", "Domain: UI",
+  "ux - panel", "1. action", "- text", "vendor/ui", "./src", "(?i)word", "...$PRICE", "tests/file.spec.ts",
+  "cmd === 'help' && await help()", "case 'view': return render()", "cli.command('show <id>', show)",
+  "bus.on('change', reload)", "app.tool('list', list)", "button.pressed += click;", "@anatomia-entry api",
+  "app.get('/items', list)", "app/shop/route.ts", "pages/api/shop.js", "export default function Page() {}",
+  "await run()", "bin/main.mjs", "setTimeout(reload, 0)", "cron.schedule('* * * * *', tick)",
+  "not a git repository", "C:/file", "gitdir: repo/.git/worktrees/test", "for await (const item of items)",
+  "import type { Foo } from 'pkg'", "import * as ns from 'pkg'", "type Foo = string", "export type Item = {}",
+  "`code`", "```json\n{}\n```", "manifest.json", ".manifest-temp.tmp", "前。 次! after", "[id: foo] body", "section {#id}", "   item",
+  "| :-: | -- |", "name :: value", "禁止 必須 推奨 任意", "@implements SPEC-123", "@spec 会計",
+  "---\r\ntitle: 本文\r\n---", "title: タイトル", "'name'", "loopback: 4200", "test-012345abcdef",
+  "^pattern$", "src/**", "2026-12-22", "public static Store Instance { get; }", "public Store Resolve()",
+  "class ShopFacade", "Store.Instance", "Store.Resolve<Item>()", "ShopFacade.Open()", "class ShopGateway",
+  "HttpClient", "Register<IStore, Store>()", "Bind<IStore>().To<Store>()", "export function Receipt() {}",
+  "export const Badge = () => <b/>", "<Route path='/cart' element={<Cart />} />", "path: '/cart', component: Cart",
+  "path: '/cart', element: <Cart />", "navigate('/cart')", "router.push('/cart')", "<Link to='/cart'>",
+  "redirect('/home')", "LoadSceneAsync('City')", "HomePage", "MainPanel", "CartModal", "MainMenu", "ScoreHUD",
+  "views/index", "app/page.tsx", "app/cart/page.tsx", "pages/cart.tsx", "pages/_app.tsx", "index", "data/",
+  "spec/domains/cart.domain.json", "~Cart", "operator==", "get_total", "0123456789abcdef01234567.json",
+  "11111111-2222-3333-4444-555555555555", "photo.webp",
+];
