@@ -29,7 +29,11 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - [ ] `project` サブコマンドの 5 つの操作、増分解析、`projects.json`、`.json.gz` のキャッシュ (開いた中身で比べる)。
 - [ ] `analyze()` の結果が `golden/context/` と一致する。
 
+G2 では便3の `analyze()` 自体の成立を確認する。便2・3のグラフやプロジェクト処理を使う CLI の実行確認は G2 後に行い、G4 までに完了する。
+
 ## 完了条件
+
+MCP は G4 までに担当の実ハンドラを直接呼び、Node 版と照合する。stdio 経由の照合は 01 便3を経て G5 で行う。
 
 - `analyze()` が fixture 全部と Anatomia 自身で Node 版と一致。
 - `project`・`find`・`callers`・`callees` と MCP の 7 ツールが golden と一致。
@@ -46,7 +50,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 - `src/project/`: analysis-queue (123)、cache (373)、config-paths (89)、file-cache (182)、fingerprint (142)、manager (610)、pending-work (18)、profile (99)、registry (160)、spec-detect (88)、store (101)、types (61)
 - `src/project/contracts/`: fingerprint-source-extensions.contract (10)、runtime (1)
 
-判断待ちで移さないもの: `src/graph/kuzu.ts` (判断B)。`index.ts` の re-export だけのファイルは写さない。
+移植対象外と決まったものは `src/graph/kuzu.ts` (判断B)。`index.ts` の re-export だけのファイルは写さない。
 
 ## 共通の決まり (10 本とも同じ)
 
@@ -61,8 +65,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 - 触るのは上の「担当ファイル」と、自分の番号が付いた `scripts/native/dump/05-*.mjs`・`native/tests/golden/05/`・`native/registration/05.md` だけ。それ以外を直したくなったら、直さずに報告の「ほかの担当への頼み」に書く。
 - `src/` の TypeScript、`bin/`、`package.json`、`package-lock.json`、`lib/` は変えない (Node 版が正解なので)。`lib/` の版を上げるのは担当 01 だけ。
-- `native/CMakeLists.txt`・`CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
-- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/05.md` に書く。01 が最後にまとめて入れる。
+- `native/CMakeLists.txt`・`native/CMakePresets.json`・`native/cmake/` は担当 01 だけ (例外は `native/cmake/deps/` の中で、担当ファイルに書いてあるもの)。各層は自分の `native/src/<層>/CMakeLists.txt` と `native/tests/<層>/CMakeLists.txt` を足せば、01 の枠が自動で拾う。
+- `praesidium.json`・`cc.acceptance.json`・`spec/domains/*.json` は触らず、登録したい行を `native/registration/05.md` に書く。[00 の登録と照合](./00-dots.md#各便の登録と照合) に従い、01 が同じ PR で実登録する。
 
 **写し方**
 
@@ -84,12 +88,12 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ```sh
 git submodule update --init
 npm ci && npm run build                       # 正解を作る側 (dist/)
-cmake --preset verify -S native && cmake --build --preset verify && ctest --preset verify
-cmake --preset asan-ubsan -S native && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+(cd native && cmake --preset verify && cmake --build --preset verify && ctest --preset verify)
+(cd native && cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan)
 node scripts/native/regen.mjs --check         # golden が Node 版の出力のままか
 ```
 
-preset と `regen.mjs` は担当 01 と 02 の最初の便で入る。
+`native/CMakePresets.json` は 01 便1、`scripts/native/regen.mjs` は 02 便1で入る。
 
 **自分で決めないこと**
 
