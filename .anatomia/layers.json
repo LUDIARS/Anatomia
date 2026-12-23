@@ -38,10 +38,16 @@
     { "glob": "src/code-checks/**", "layer": "domain-logic" },
     { "glob": "src/frameworks/**", "layer": "domain-logic" },
     { "glob": "src/cost/**", "layer": "domain-logic" },
+    { "glob": "native/src/cost/**", "layer": "domain-logic" },
 
     { "glob": "src/cache/**", "layer": "infrastructure" },
     { "glob": "src/fs/**", "layer": "infrastructure" },
     { "glob": "native/src/common/**", "layer": "infrastructure" },
+    { "glob": "native/src/cache/**", "layer": "infrastructure" },
+    { "glob": "native/src/contracts/**", "layer": "infrastructure" },
+    { "glob": "native/src/fs/**", "layer": "infrastructure" },
+    { "glob": "native/src/obs/**", "layer": "infrastructure" },
+    { "glob": "native/src/plugins/**", "layer": "infrastructure" },
     { "glob": "src/providers/**", "layer": "infrastructure" },
     { "glob": "src/obs/**", "layer": "infrastructure" },
     { "glob": "src/plugins/**", "layer": "infrastructure" },
@@ -51,6 +57,11 @@
     { "glob": "scripts/**", "layer": "infrastructure" },
 
     { "glob": "src/__tests__/**", "layer": "shared" },
+    { "glob": "native/tests/cache/**", "layer": "shared" },
+    { "glob": "native/tests/cost/**", "layer": "shared" },
+    { "glob": "native/tests/fs/**", "layer": "shared" },
+    { "glob": "native/tests/obs/**", "layer": "shared" },
+    { "glob": "native/tests/cli/test_cache_stats.cpp", "layer": "shared" },
     { "glob": "native/tests/fixtures/*/src/*", "layer": "shared" },
     { "glob": "native/tests/ref-*/*.mjs", "layer": "shared" }
   ],
