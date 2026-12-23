@@ -55,6 +55,11 @@ target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
 # Check the public contracts individually until their implementation targets own them.
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
   FILES
+    src/common/js/gzip.hpp
+    src/common/js/node_path.hpp
+    src/common/js/object.hpp
+    src/common/js/regex.hpp
+    src/common/js/text.hpp
     src/domains/discovery/investigate_orphans.hpp
     src/domains/focused_testing/focused_testing.hpp
     src/domains/retune/error.hpp
@@ -105,11 +110,12 @@ endforeach()
 if(BUILD_TESTING)
   include(cmake/AnatomiaTest.cmake)
   anatomia_add_test(expected DOMAIN common OWN_MAIN SOURCE tests/common/test_expected.cpp)
+  anatomia_add_test(js_headers DOMAIN common SOURCE tests/common/js/test_headers.cpp LINK anatomia_types)
   anatomia_add_test(hash DOMAIN dag OWN_MAIN SOURCE tests/dag/test_hash.cpp)
   anatomia_add_test(merkle DOMAIN dag OWN_MAIN SOURCE tests/dag/test_merkle.cpp
     ARGS "${PROJECT_SOURCE_DIR}/tests/ref-dag/merkle.golden")
   anatomia_add_layers("${PROJECT_SOURCE_DIR}/tests")
-  anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle)
+  anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle common.js_headers)
   anatomia_require_tests(tests/cli cli.registry cli.types)
   anatomia_require_tests(tests/mcp mcp.registry)
   anatomia_require_tests(tests/dag dag.parser dag.public_contract fuzz_corpus_parser)

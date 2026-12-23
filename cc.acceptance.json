@@ -189,6 +189,11 @@
     { "source": "native/src/domains/retune/taxonomy_ops.hpp", "tests": ["native/tests/dag/test_public_contract.cpp"] },
     { "source": "native/src/domains/retune/taxonomy_store.hpp", "tests": ["native/tests/dag/test_public_contract.cpp"] },
     { "source": "native/src/domains/retune/types.hpp", "tests": ["native/tests/dag/test_public_contract.cpp"] },
-    { "source": "native/src/domains/retune/validation.hpp", "tests": ["native/tests/dag/test_public_contract.cpp"] }
+    { "source": "native/src/domains/retune/validation.hpp", "tests": ["native/tests/dag/test_public_contract.cpp"] },
+    { "source": "native/src/common/js/gzip.hpp", "tests": ["native/tests/common/js/test_headers.cpp"] },
+    { "source": "native/src/common/js/node_path.hpp", "tests": ["native/tests/common/js/test_headers.cpp"] },
+    { "source": "native/src/common/js/object.hpp", "tests": ["native/tests/common/js/test_headers.cpp"] },
+    { "source": "native/src/common/js/regex.hpp", "tests": ["native/tests/common/js/test_headers.cpp"] },
+    { "source": "native/src/common/js/text.hpp", "tests": ["native/tests/common/js/test_headers.cpp"] }
   ]
 }
