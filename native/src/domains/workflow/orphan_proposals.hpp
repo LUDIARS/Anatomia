@@ -45,7 +45,8 @@ struct OrphanDomainProposal {
     std::vector<discovery::OrphanFunctionLocation> evidence;
 };
 
-using OrphanProposalCache = cache::CacheStore<OrphanDomainProposal>;
+// The workflow layer encodes one proposal per key in the shared JSON cache.
+using OrphanProposalCache = cache::ICacheStore;
 
 // Limit proposal generation to selected groups. The caller owns the optional cache for the
 // duration of generation.

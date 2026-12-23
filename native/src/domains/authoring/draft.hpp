@@ -13,8 +13,7 @@
 #include <vector>
 
 namespace anatomia::cache {
-template <class T>
-struct CacheStore;
+class ICacheStore;
 } // namespace anatomia::cache
 
 namespace anatomia::domains {
@@ -33,7 +32,8 @@ struct ModuleFileCount {
     std::size_t files = 0;
 };
 
-using DraftCache = cache::CacheStore<std::vector<DomainDraft>>;
+// The shared cache stores JSON. The authoring layer encodes and decodes the list of drafts.
+using DraftCache = cache::ICacheStore;
 // Match the domains/core/card.hpp completion interface without owning its diagnostic.
 struct DomainDiagnostic;
 using DraftCompletion = std::function<Expected<std::string, DomainDiagnostic>(std::string_view)>;
