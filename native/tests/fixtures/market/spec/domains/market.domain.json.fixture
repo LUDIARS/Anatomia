@@ -1,0 +1,32 @@
+{
+  "name": "market",
+  "description": "商品の代金を計算する",
+  "presetRules": [
+    {
+      "preset": "forbiddenCall",
+      "params": {
+        "callerPattern": "^checkout$",
+        "calleePattern": "^discount$"
+      }
+    }
+  ],
+  "templateRules": [
+    {
+      "id": "fee-call",
+      "pattern": "fee($PRICE)",
+      "metavars": [
+        "PRICE"
+      ],
+      "language": "cpp",
+      "positive": false
+    }
+  ],
+  "membership": [
+    {
+      "pathPattern": "(^|/)src/"
+    }
+  ],
+  "specRefs": [
+    "spec/feature/market.md"
+  ]
+}

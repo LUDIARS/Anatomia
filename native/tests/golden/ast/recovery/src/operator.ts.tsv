@@ -1,0 +1,17 @@
+0	program	-	1	0	0	0	35	0:0	1:0
+1	function_declaration	-	1	0	0	0	34	0:0	0:34
+2	function	-	0	0	0	0	8	0:0	0:8
+2	identifier	name	1	0	0	9	15	0:9	0:15
+2	formal_parameters	parameters	1	0	0	15	17	0:15	0:17
+3	(	-	0	0	0	15	16	0:15	0:16
+3	)	-	0	0	0	16	17	0:16	0:17
+2	statement_block	body	1	0	0	18	34	0:18	0:34
+3	{	-	0	0	0	18	19	0:18	0:19
+3	return_statement	-	1	0	0	20	32	0:20	0:32
+4	return	-	0	0	0	20	26	0:20	0:26
+4	binary_expression	-	1	0	0	27	30	0:27	0:30
+5	number	left	1	0	0	27	28	0:27	0:28
+5	+	operator	0	0	0	29	30	0:29	0:30
+5	identifier	right	1	0	1	30	30	0:30	0:30
+4	;	-	0	0	0	31	32	0:31	0:32
+3	}	-	0	0	0	33	34	0:33	0:34

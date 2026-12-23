@@ -1,0 +1,14 @@
+0	program	-	1	0	0	0	30	0:0	1:0
+1	export_statement	-	1	0	0	0	29	0:0	0:29
+2	export	-	0	0	0	0	6	0:0	0:6
+2	lexical_declaration	declaration	1	0	0	7	29	0:7	0:29
+3	const	kind	0	0	0	7	12	0:7	0:12
+3	variable_declarator	-	1	0	0	13	25	0:13	0:25
+4	identifier	name	1	0	0	13	17	0:13	0:17
+4	type_annotation	type	1	0	0	17	25	0:17	0:25
+5	:	-	0	0	0	17	18	0:17	0:18
+5	predefined_type	-	1	0	0	19	25	0:19	0:25
+6	number	-	0	0	0	19	25	0:19	0:25
+3	ERROR	-	1	1	0	26	27	0:26	0:27
+4	=	-	0	0	0	26	27	0:26	0:27
+3	;	-	0	0	0	28	29	0:28	0:29

@@ -1,0 +1,2895 @@
+{
+  "repoPath": "native/tests/fixtures/market",
+  "projectProfile": {
+    "kind": "generic",
+    "defaultGraphView": "class"
+  },
+  "graph": {
+    "nodes": [
+      [
+        "504748d2d4a8c5f9",
+        {
+          "id": "504748d2d4a8c5f9",
+          "name": "Total",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 4
+            },
+            "end": {
+              "line": 2,
+              "column": 56
+            },
+            "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+          }
+        }
+      ],
+      [
+        "9aef28103e412f00",
+        {
+          "id": "9aef28103e412f00",
+          "name": "Round",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 4
+            },
+            "end": {
+              "line": 3,
+              "column": 52
+            },
+            "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+          }
+        }
+      ],
+      [
+        "d0d3c0211ed2260a",
+        {
+          "id": "d0d3c0211ed2260a",
+          "name": "Receipt",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 7
+            },
+            "end": {
+              "line": 3,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/Receipt.tsx"
+          }
+        }
+      ],
+      [
+        "c0617f29b6917fd1",
+        {
+          "id": "c0617f29b6917fd1",
+          "name": "adjust",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 62
+            },
+            "filePath": "native/tests/fixtures/market/src/adjust.cxx"
+          }
+        }
+      ],
+      [
+        "f700f5d85a3c74a0",
+        {
+          "id": "f700f5d85a3c74a0",
+          "name": "checkout",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 7
+            },
+            "end": {
+              "line": 5,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/checkout.ts"
+          }
+        }
+      ],
+      [
+        "6f35e5b5a3692fa6",
+        {
+          "id": "6f35e5b5a3692fa6",
+          "name": "count",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 17
+            },
+            "end": {
+              "line": 0,
+              "column": 63
+            },
+            "filePath": "native/tests/fixtures/market/src/count.cjs"
+          }
+        }
+      ],
+      [
+        "c0d0afc635095f19",
+        {
+          "id": "c0d0afc635095f19",
+          "name": "discount",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 70
+            },
+            "filePath": "native/tests/fixtures/market/src/discount.ts"
+          }
+        }
+      ],
+      [
+        "2534a82ef08cead1",
+        {
+          "id": "2534a82ef08cead1",
+          "name": "start",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 49
+            },
+            "filePath": "native/tests/fixtures/market/src/entry.js"
+          }
+        }
+      ],
+      [
+        "214d227759a8fecb",
+        {
+          "id": "214d227759a8fecb",
+          "name": "fee",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 44
+            },
+            "filePath": "native/tests/fixtures/market/src/fee.c"
+          }
+        }
+      ],
+      [
+        "b585ef0bbc94ea3d",
+        {
+          "id": "b585ef0bbc94ea3d",
+          "name": "format",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 63
+            },
+            "filePath": "native/tests/fixtures/market/src/format.cts"
+          }
+        }
+      ],
+      [
+        "7b623bc9dd1e8920",
+        {
+          "id": "7b623bc9dd1e8920",
+          "name": "limit",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 36
+            },
+            "filePath": "native/tests/fixtures/market/src/limit.hh"
+          }
+        }
+      ],
+      [
+        "cfa3ee8fbd7e3e88",
+        {
+          "id": "cfa3ee8fbd7e3e88",
+          "name": "order",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 0
+            },
+            "end": {
+              "line": 1,
+              "column": 51
+            },
+            "filePath": "native/tests/fixtures/market/src/order.cpp"
+          }
+        }
+      ],
+      [
+        "3879c2ad1c120d8a",
+        {
+          "id": "3879c2ad1c120d8a",
+          "name": "quote",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 0
+            },
+            "end": {
+              "line": 2,
+              "column": 68
+            },
+            "filePath": "native/tests/fixtures/market/src/price.cc"
+          }
+        }
+      ],
+      [
+        "1b726c2af82c1abd",
+        {
+          "id": "1b726c2af82c1abd",
+          "name": "sale",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 0
+            },
+            "end": {
+              "line": 3,
+              "column": 67
+            },
+            "filePath": "native/tests/fixtures/market/src/price.cc"
+          }
+        }
+      ],
+      [
+        "037f2a7b6b900e2c",
+        {
+          "id": "037f2a7b6b900e2c",
+          "name": "apply",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 4
+            },
+            "end": {
+              "line": 3,
+              "column": 61
+            },
+            "filePath": "native/tests/fixtures/market/src/price.hpp"
+          }
+        }
+      ],
+      [
+        "24435c622119680f",
+        {
+          "id": "24435c622119680f",
+          "name": "sum",
+          "kind": "function",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 18
+            },
+            "end": {
+              "line": 0,
+              "column": 51
+            },
+            "filePath": "native/tests/fixtures/market/src/sum.hxx"
+          }
+        }
+      ]
+    ],
+    "adjacency": [
+      [
+        "504748d2d4a8c5f9",
+        [
+          {
+            "from": "504748d2d4a8c5f9",
+            "to": "9aef28103e412f00",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "9aef28103e412f00",
+        []
+      ],
+      [
+        "d0d3c0211ed2260a",
+        [
+          {
+            "from": "d0d3c0211ed2260a",
+            "to": "f700f5d85a3c74a0",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "c0617f29b6917fd1",
+        []
+      ],
+      [
+        "f700f5d85a3c74a0",
+        [
+          {
+            "from": "f700f5d85a3c74a0",
+            "to": "c0d0afc635095f19",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "6f35e5b5a3692fa6",
+        []
+      ],
+      [
+        "c0d0afc635095f19",
+        []
+      ],
+      [
+        "2534a82ef08cead1",
+        [
+          {
+            "from": "2534a82ef08cead1",
+            "to": "f700f5d85a3c74a0",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "214d227759a8fecb",
+        []
+      ],
+      [
+        "b585ef0bbc94ea3d",
+        []
+      ],
+      [
+        "7b623bc9dd1e8920",
+        []
+      ],
+      [
+        "cfa3ee8fbd7e3e88",
+        [
+          {
+            "from": "cfa3ee8fbd7e3e88",
+            "to": "214d227759a8fecb",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "3879c2ad1c120d8a",
+        [
+          {
+            "from": "3879c2ad1c120d8a",
+            "to": "037f2a7b6b900e2c",
+            "kind": "reads"
+          }
+        ]
+      ],
+      [
+        "1b726c2af82c1abd",
+        [
+          {
+            "from": "1b726c2af82c1abd",
+            "to": "037f2a7b6b900e2c",
+            "kind": "calls"
+          },
+          {
+            "from": "1b726c2af82c1abd",
+            "to": "037f2a7b6b900e2c",
+            "kind": "reads"
+          }
+        ]
+      ],
+      [
+        "037f2a7b6b900e2c",
+        []
+      ],
+      [
+        "24435c622119680f",
+        []
+      ]
+    ],
+    "reverseAdjacency": [
+      [
+        "504748d2d4a8c5f9",
+        []
+      ],
+      [
+        "9aef28103e412f00",
+        [
+          {
+            "from": "504748d2d4a8c5f9",
+            "to": "9aef28103e412f00",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "d0d3c0211ed2260a",
+        []
+      ],
+      [
+        "c0617f29b6917fd1",
+        []
+      ],
+      [
+        "f700f5d85a3c74a0",
+        [
+          {
+            "from": "d0d3c0211ed2260a",
+            "to": "f700f5d85a3c74a0",
+            "kind": "calls"
+          },
+          {
+            "from": "2534a82ef08cead1",
+            "to": "f700f5d85a3c74a0",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "6f35e5b5a3692fa6",
+        []
+      ],
+      [
+        "c0d0afc635095f19",
+        [
+          {
+            "from": "f700f5d85a3c74a0",
+            "to": "c0d0afc635095f19",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "2534a82ef08cead1",
+        []
+      ],
+      [
+        "214d227759a8fecb",
+        [
+          {
+            "from": "cfa3ee8fbd7e3e88",
+            "to": "214d227759a8fecb",
+            "kind": "calls"
+          }
+        ]
+      ],
+      [
+        "b585ef0bbc94ea3d",
+        []
+      ],
+      [
+        "7b623bc9dd1e8920",
+        []
+      ],
+      [
+        "cfa3ee8fbd7e3e88",
+        []
+      ],
+      [
+        "3879c2ad1c120d8a",
+        []
+      ],
+      [
+        "1b726c2af82c1abd",
+        []
+      ],
+      [
+        "037f2a7b6b900e2c",
+        [
+          {
+            "from": "3879c2ad1c120d8a",
+            "to": "037f2a7b6b900e2c",
+            "kind": "reads"
+          },
+          {
+            "from": "1b726c2af82c1abd",
+            "to": "037f2a7b6b900e2c",
+            "kind": "calls"
+          },
+          {
+            "from": "1b726c2af82c1abd",
+            "to": "037f2a7b6b900e2c",
+            "kind": "reads"
+          }
+        ]
+      ],
+      [
+        "24435c622119680f",
+        []
+      ]
+    ],
+    "edges": [
+      {
+        "from": "504748d2d4a8c5f9",
+        "to": "9aef28103e412f00",
+        "kind": "calls"
+      },
+      {
+        "from": "d0d3c0211ed2260a",
+        "to": "f700f5d85a3c74a0",
+        "kind": "calls"
+      },
+      {
+        "from": "f700f5d85a3c74a0",
+        "to": "c0d0afc635095f19",
+        "kind": "calls"
+      },
+      {
+        "from": "2534a82ef08cead1",
+        "to": "f700f5d85a3c74a0",
+        "kind": "calls"
+      },
+      {
+        "from": "cfa3ee8fbd7e3e88",
+        "to": "214d227759a8fecb",
+        "kind": "calls"
+      },
+      {
+        "from": "3879c2ad1c120d8a",
+        "to": "037f2a7b6b900e2c",
+        "kind": "reads"
+      },
+      {
+        "from": "1b726c2af82c1abd",
+        "to": "037f2a7b6b900e2c",
+        "kind": "calls"
+      },
+      {
+        "from": "1b726c2af82c1abd",
+        "to": "037f2a7b6b900e2c",
+        "kind": "reads"
+      }
+    ],
+    "typeRegistry": {
+      "methods": [
+        [
+          "Cashier",
+          [
+            [
+              "Total",
+              [
+                {
+                  "id": "504748d2d4a8c5f9",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ],
+            [
+              "Round",
+              [
+                {
+                  "id": "9aef28103e412f00",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ],
+        [
+          "Sale",
+          [
+            [
+              "apply",
+              [
+                {
+                  "id": "037f2a7b6b900e2c",
+                  "returnType": null,
+                  "returnElementType": null
+                }
+              ]
+            ]
+          ]
+        ]
+      ],
+      "bases": [
+        [
+          "Cashier",
+          []
+        ],
+        [
+          "Rate",
+          []
+        ],
+        [
+          "Sale",
+          [
+            "Rate"
+          ]
+        ]
+      ],
+      "fields": [],
+      "known": [
+        "Cashier",
+        "Sale",
+        "Rate"
+      ],
+      "getters": [],
+      "freeReturns": [
+        [
+          "checkout",
+          [
+            "checkout()"
+          ]
+        ],
+        [
+          "sum",
+          [
+            "T"
+          ]
+        ]
+      ]
+    },
+    "referenceEvidence": [
+      {
+        "target": "c0d0afc635095f19",
+        "kind": "call",
+        "file": "native/tests/fixtures/market/src/checkout.ts",
+        "line": 4,
+        "column": 25,
+        "owner": "f700f5d85a3c74a0"
+      },
+      {
+        "target": "f700f5d85a3c74a0",
+        "kind": "call",
+        "file": "native/tests/fixtures/market/src/Receipt.tsx",
+        "line": 2,
+        "column": 32,
+        "owner": "d0d3c0211ed2260a"
+      }
+    ],
+    "unresolved": [
+      {
+        "from": "3879c2ad1c120d8a",
+        "calleeName": "apply",
+        "receiverType": "Rate",
+        "reason": "abstract-no-impl"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "native/tests/fixtures/market/src/Badge.jsx",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "Badge",
+            "targets": []
+          },
+          {
+            "scope": 1,
+            "name": "text",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "Badge",
+            "binding": "Badge"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "81706f074d4776f4ddcc314d2fdb78815ed41831985617c25877e86eb3cb47ef"
+    },
+    {
+      "path": "native/tests/fixtures/market/src/Cashier.cs",
+      "hash": "a63968745365e0e257c2d6d7f3d43dd6acceae4a49f19402aba9ec3d2b92ee7d",
+      "functions": [
+        {
+          "id": "504748d2d4a8c5f9",
+          "name": "Total",
+          "signature": "public int Total(int value)",
+          "lexicalContext": [
+            "class_declaration:Cashier",
+            "function:Total"
+          ],
+          "enclosingType": "Cashier",
+          "params": [
+            {
+              "name": "value",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 4
+            },
+            "end": {
+              "line": 2,
+              "column": 56
+            },
+            "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+          },
+          "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t public)) (predefined_type int) (identifier Total) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+          "structuralHash": "e27360a5554d68a1",
+          "edgeInfo": {
+            "anchorId": "504748d2d4a8c5f9",
+            "calls": [
+              {
+                "name": "Round",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Cashier"
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        },
+        {
+          "id": "9aef28103e412f00",
+          "name": "Round",
+          "signature": "private int Round(int n)",
+          "lexicalContext": [
+            "class_declaration:Cashier",
+            "function:Round"
+          ],
+          "enclosingType": "Cashier",
+          "params": [
+            {
+              "name": "n",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 4
+            },
+            "end": {
+              "line": 3,
+              "column": 52
+            },
+            "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+          },
+          "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t private)) (predefined_type int) (identifier Round) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+          "structuralHash": "f75dad2b41a64d2a",
+          "edgeInfo": {
+            "anchorId": "9aef28103e412f00",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Cashier"
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Cashier",
+          "bases": [],
+          "filePath": "native/tests/fixtures/market/src/Cashier.cs",
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 0
+            },
+            "end": {
+              "line": 4,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "82948a1cea9f51de43f1bc7803de5be810766adc42f537d547ba70310c000081",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/Receipt.tsx",
+      "hash": "f67c395edf9bd6bb535d8126fec6763622ea194f7606f9398503d77aa59ed5c9",
+      "functions": [
+        {
+          "id": "d0d3c0211ed2260a",
+          "name": "Receipt",
+          "signature": "function Receipt({ price }: { price: number })",
+          "lexicalContext": [
+            "function:Receipt"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 7
+            },
+            "end": {
+              "line": 3,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/Receipt.tsx"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Receipt) (formal_parameters (t () (required_parameter (object_pattern (t {) (shorthand_property_identifier_pattern price) (t })) (type_annotation (t :) (object_type (t {) (property_signature (property_identifier price) (type_annotation (t :) (predefined_type (t number)))) (t })))) (t )))))",
+          "structuralHash": "fb8633cd70553352",
+          "edgeInfo": {
+            "anchorId": "d0d3c0211ed2260a",
+            "calls": [
+              {
+                "name": "checkout",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "checkout",
+            "targets": [],
+            "imported": {
+              "source": "./checkout",
+              "name": "checkout"
+            }
+          },
+          {
+            "scope": 0,
+            "name": "Receipt",
+            "targets": [
+              "d0d3c0211ed2260a"
+            ]
+          },
+          {
+            "scope": 1,
+            "name": "price",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "Receipt",
+            "binding": "Receipt"
+          }
+        ],
+        "references": [
+          {
+            "scope": 2,
+            "name": "checkout",
+            "kind": "call",
+            "line": 2,
+            "column": 32,
+            "owner": "d0d3c0211ed2260a"
+          },
+          {
+            "scope": 2,
+            "name": "price",
+            "kind": "callback-reference",
+            "line": 2,
+            "column": 41,
+            "owner": "d0d3c0211ed2260a"
+          }
+        ]
+      },
+      "contentHash": "087f2ae8916daf36ea7836b6dccd0e3622498de248bb0366661304ef27d394ae",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/adjust.cxx",
+      "hash": "de0225a20d776ad7f127e94985c10b23807a199404a021a9044d3cf53734c6e1",
+      "functions": [
+        {
+          "id": "c0617f29b6917fd1",
+          "name": "adjust",
+          "signature": "static int adjust(int value)",
+          "lexicalContext": [
+            "function:adjust"
+          ],
+          "params": [
+            {
+              "name": "value",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 62
+            },
+            "filePath": "native/tests/fixtures/market/src/adjust.cxx"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (storage_class_specifier (t static)) (primitive_type int) (function_declarator (identifier adjust) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+          "structuralHash": "3ea4c9d14c2ce7b2",
+          "edgeInfo": {
+            "anchorId": "c0617f29b6917fd1",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "55f5393dc875bace87a7f54f7c31fe95cdd35589547417e682b2975b14427ccb",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/checkout.ts",
+      "hash": "eb77a6df5ce961c6572d12d0d2188c0ea31a140869975a4acdd0d7cfd4458727",
+      "functions": [
+        {
+          "id": "f700f5d85a3c74a0",
+          "name": "checkout",
+          "signature": "function checkout(price: number)",
+          "lexicalContext": [
+            "function:checkout"
+          ],
+          "params": [
+            {
+              "name": "price",
+              "type": null
+            }
+          ],
+          "returnType": "checkout()",
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 7
+            },
+            "end": {
+              "line": 5,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/checkout.ts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+          "structuralHash": "f686e3406577a730",
+          "edgeInfo": {
+            "anchorId": "f700f5d85a3c74a0",
+            "calls": [
+              {
+                "name": "discount",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "discount",
+            "targets": [],
+            "imported": {
+              "source": "./discount",
+              "name": "discount"
+            }
+          },
+          {
+            "scope": 0,
+            "name": "checkout",
+            "targets": [
+              "f700f5d85a3c74a0"
+            ]
+          },
+          {
+            "scope": 1,
+            "name": "price",
+            "targets": []
+          },
+          {
+            "scope": 2,
+            "name": "label",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "checkout",
+            "binding": "checkout"
+          }
+        ],
+        "references": [
+          {
+            "scope": 2,
+            "name": "discount",
+            "kind": "call",
+            "line": 4,
+            "column": 25,
+            "owner": "f700f5d85a3c74a0"
+          },
+          {
+            "scope": 2,
+            "name": "price",
+            "kind": "callback-reference",
+            "line": 4,
+            "column": 34,
+            "owner": "f700f5d85a3c74a0"
+          }
+        ]
+      },
+      "contentHash": "dd168a98fa15c45553033bb127d94f157132568ebd823144766049a5c0dcfc9a",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/count.cjs",
+      "hash": "438a7698dc57d2dba425e9f98e46f1ca307bea44d53387b6d1121f7e65f3c2f6",
+      "functions": [
+        {
+          "id": "6f35e5b5a3692fa6",
+          "name": "count",
+          "signature": "function count(items)",
+          "lexicalContext": [
+            "function:count"
+          ],
+          "params": [
+            {
+              "name": "items",
+              "type": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 17
+            },
+            "end": {
+              "line": 0,
+              "column": 63
+            },
+            "filePath": "native/tests/fixtures/market/src/count.cjs"
+          },
+          "signatureShape": "(sig (scope ) (function_expression (t function) (identifier count) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))",
+          "structuralHash": "ded11431fe80754e",
+          "edgeInfo": {
+            "anchorId": "6f35e5b5a3692fa6",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "propertyReads": [
+              {
+                "name": "length",
+                "receiver": [
+                  "items"
+                ]
+              }
+            ]
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 1,
+            "name": "items",
+            "targets": []
+          },
+          {
+            "scope": 1,
+            "name": "count",
+            "targets": [
+              "6f35e5b5a3692fa6"
+            ]
+          }
+        ],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "96c4e48d62bc3203213a846e56b8aa6b620e23af1333d471939a965e4c7a929b",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/discount.ts",
+      "hash": "aa726f4fe16f929fb75c3ba8f19bc68ee4247be062c7bcc3441f713f9206ffd9",
+      "functions": [
+        {
+          "id": "c0d0afc635095f19",
+          "name": "discount",
+          "signature": "function discount(price: number): number",
+          "lexicalContext": [
+            "function:discount"
+          ],
+          "params": [
+            {
+              "name": "price",
+              "type": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 70
+            },
+            "filePath": "native/tests/fixtures/market/src/discount.ts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier discount) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (type_annotation (t :) (predefined_type (t number)))))",
+          "structuralHash": "257e13809160aa05",
+          "edgeInfo": {
+            "anchorId": "c0d0afc635095f19",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "discount",
+            "targets": [
+              "c0d0afc635095f19"
+            ]
+          },
+          {
+            "scope": 1,
+            "name": "price",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "discount",
+            "binding": "discount"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "a77a6cd123d4e5309f8392872eb6dbcb712b73bf5966a68e460d9f4936fc73f9",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/entry.js",
+      "hash": "abde5577010f322411285aec613691294f3e7ccf2e13a9757cbe082002b4ebe1",
+      "functions": [
+        {
+          "id": "2534a82ef08cead1",
+          "name": "start",
+          "signature": "function start()",
+          "lexicalContext": [
+            "function:start"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 49
+            },
+            "filePath": "native/tests/fixtures/market/src/entry.js"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier start) (formal_parameters (t () (t )))))",
+          "structuralHash": "f33338513c18fae2",
+          "edgeInfo": {
+            "anchorId": "2534a82ef08cead1",
+            "calls": [
+              {
+                "name": "checkout",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "start",
+            "targets": [
+              "2534a82ef08cead1"
+            ]
+          }
+        ],
+        "exports": [
+          {
+            "name": "start",
+            "binding": "start"
+          }
+        ],
+        "references": [
+          {
+            "scope": 2,
+            "name": "checkout",
+            "kind": "call",
+            "line": 0,
+            "column": 33,
+            "owner": "2534a82ef08cead1"
+          }
+        ]
+      },
+      "contentHash": "f99003f45930d5ba736a54b71620eb84a52de8417b2d040decc92a3a39eff550",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/fee.c",
+      "hash": "bd6e829a7bcbffe9cab04660586a2b3f31b0d7a92efc86f50d48e8001effb2a8",
+      "functions": [
+        {
+          "id": "214d227759a8fecb",
+          "name": "fee",
+          "signature": "int fee(int amount)",
+          "lexicalContext": [
+            "function:fee"
+          ],
+          "params": [
+            {
+              "name": "amount",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 44
+            },
+            "filePath": "native/tests/fixtures/market/src/fee.c"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier fee) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+          "structuralHash": "1b58d7ebad32fda0",
+          "edgeInfo": {
+            "anchorId": "214d227759a8fecb",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "b5268a4f88a5e7091a0eda4ddcabab644c78bceefacf80f0af19df489da27d82",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/fee.h",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "74c0442567a3294bb1789e831c06bb0443c7b4193b9e288f9724c2f77bcbe6b6"
+    },
+    {
+      "path": "native/tests/fixtures/market/src/format.cts",
+      "hash": "a22deda96fc03400b4a5cdf359f636ffb8186c6cf6ad32e0b6055f365de3d60a",
+      "functions": [
+        {
+          "id": "b585ef0bbc94ea3d",
+          "name": "format",
+          "signature": "function format(amount: number)",
+          "lexicalContext": [
+            "function:format"
+          ],
+          "params": [
+            {
+              "name": "amount",
+              "type": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 7
+            },
+            "end": {
+              "line": 0,
+              "column": 63
+            },
+            "filePath": "native/tests/fixtures/market/src/format.cts"
+          },
+          "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier format) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+          "structuralHash": "c599a05e0f37ecb2",
+          "edgeInfo": {
+            "anchorId": "b585ef0bbc94ea3d",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "format",
+            "targets": [
+              "b585ef0bbc94ea3d"
+            ]
+          },
+          {
+            "scope": 1,
+            "name": "amount",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "format",
+            "binding": "format"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "2cc7d14e4e38545685d26f0fbb5ba074c70a63657e8aff7b37bb662f95e6a0bd",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/items.mjs",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          },
+          {
+            "parent": 1
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "names",
+            "targets": []
+          },
+          {
+            "scope": 1,
+            "name": "items",
+            "targets": []
+          },
+          {
+            "scope": 2,
+            "name": "item",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "names",
+            "binding": "names"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "0541e5e5dfca9affc09480c47577aa84c41d784b0c21dfe066b64b193da4fd06"
+    },
+    {
+      "path": "native/tests/fixtures/market/src/limit.hh",
+      "hash": "1b5ebe49c597b7490fa999d8cded06559e6a85fc279a9757f3040b6a3829a190",
+      "functions": [
+        {
+          "id": "7b623bc9dd1e8920",
+          "name": "limit",
+          "signature": "constexpr int limit()",
+          "lexicalContext": [
+            "function:limit"
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 0
+            },
+            "end": {
+              "line": 0,
+              "column": 36
+            },
+            "filePath": "native/tests/fixtures/market/src/limit.hh"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (type_qualifier (t constexpr)) (primitive_type int) (function_declarator (identifier limit) (parameter_list (t () (t ))))))",
+          "structuralHash": "4d9654e25130007d",
+          "edgeInfo": {
+            "anchorId": "7b623bc9dd1e8920",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "21686af64326fdaa5e3dab56e56676dd902c200fa784386826341e847c8274bb",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/order.cpp",
+      "hash": "7d9cd9624c9eb2dc8f39b339c24df16ed032123c2ce12d411dc76c3721d449d6",
+      "functions": [
+        {
+          "id": "cfa3ee8fbd7e3e88",
+          "name": "order",
+          "signature": "int order(int value)",
+          "lexicalContext": [
+            "function:order"
+          ],
+          "params": [
+            {
+              "name": "value",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 0
+            },
+            "end": {
+              "line": 1,
+              "column": 51
+            },
+            "filePath": "native/tests/fixtures/market/src/order.cpp"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier order) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+          "structuralHash": "4965898d39eb29a4",
+          "edgeInfo": {
+            "anchorId": "cfa3ee8fbd7e3e88",
+            "calls": [
+              {
+                "name": "fee",
+                "receiver": null
+              }
+            ],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": "$PRICE=value"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "1f23b3ca971a5116365005330edf5bc0cb9bcbcfc0ba36cc44ee738e8972dbad",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/price.cc",
+      "hash": "d4cd3f73324a711a9be9bf59d2255c15b035b6c5ca7728d8b010c6bd37cc8498",
+      "functions": [
+        {
+          "id": "3879c2ad1c120d8a",
+          "name": "quote",
+          "signature": "int quote(const Rate& rate, int price)",
+          "lexicalContext": [
+            "function:quote"
+          ],
+          "params": [
+            {
+              "name": "rate",
+              "type": "Rate",
+              "elementType": null
+            },
+            {
+              "name": "price",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 0
+            },
+            "end": {
+              "line": 2,
+              "column": 68
+            },
+            "filePath": "native/tests/fixtures/market/src/price.cc"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier quote) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Rate) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+          "structuralHash": "0754e9a8847ef27f",
+          "edgeInfo": {
+            "anchorId": "3879c2ad1c120d8a",
+            "calls": [
+              {
+                "name": "apply",
+                "receiver": [
+                  "rate"
+                ]
+              }
+            ],
+            "readFieldNames": [
+              "apply"
+            ],
+            "writeFieldNames": [],
+            "symbolTypes": {
+              "rate": "Rate"
+            },
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        },
+        {
+          "id": "1b726c2af82c1abd",
+          "name": "sale",
+          "signature": "int sale(const Sale& rate, int price)",
+          "lexicalContext": [
+            "function:sale"
+          ],
+          "params": [
+            {
+              "name": "rate",
+              "type": "Sale",
+              "elementType": null
+            },
+            {
+              "name": "price",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 0
+            },
+            "end": {
+              "line": 3,
+              "column": 67
+            },
+            "filePath": "native/tests/fixtures/market/src/price.cc"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier sale) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Sale) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+          "structuralHash": "7549e00030db31ef",
+          "edgeInfo": {
+            "anchorId": "1b726c2af82c1abd",
+            "calls": [
+              {
+                "name": "apply",
+                "receiver": [
+                  "rate"
+                ]
+              }
+            ],
+            "readFieldNames": [
+              "apply"
+            ],
+            "writeFieldNames": [],
+            "symbolTypes": {
+              "rate": "Sale"
+            },
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "218fe224b0874a9aa323dd82ab950049ce38ea1d3125ad3d4eb104137adc6c5c",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/price.hpp",
+      "hash": "2fbf8fbd4d1cac5265ad42ed9d6b8671510a5c08b1e55e9e3a0f31bf0edd5d63",
+      "functions": [
+        {
+          "id": "037f2a7b6b900e2c",
+          "name": "apply",
+          "signature": "int apply(int price) const override",
+          "lexicalContext": [
+            "function:apply"
+          ],
+          "enclosingType": "Sale",
+          "params": [
+            {
+              "name": "price",
+              "type": null,
+              "elementType": null
+            }
+          ],
+          "sourceRange": {
+            "start": {
+              "line": 3,
+              "column": 4
+            },
+            "end": {
+              "line": 3,
+              "column": 61
+            },
+            "filePath": "native/tests/fixtures/market/src/price.hpp"
+          },
+          "signatureShape": "(sig (scope Sale) (function_definition (primitive_type int) (function_declarator (field_identifier apply) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))) (type_qualifier (t const)) (virtual_specifier (t override)))))",
+          "structuralHash": "e9132cd357a4ca5f",
+          "edgeInfo": {
+            "anchorId": "037f2a7b6b900e2c",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {},
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": [],
+            "selfType": "Sale"
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "Rate",
+          "bases": [],
+          "filePath": "native/tests/fixtures/market/src/price.hpp",
+          "sourceRange": {
+            "start": {
+              "line": 1,
+              "column": 0
+            },
+            "end": {
+              "line": 1,
+              "column": 55
+            },
+            "filePath": "native/tests/fixtures/market/src/price.hpp"
+          }
+        },
+        {
+          "name": "Sale",
+          "bases": [
+            "Rate"
+          ],
+          "filePath": "native/tests/fixtures/market/src/price.hpp",
+          "sourceRange": {
+            "start": {
+              "line": 2,
+              "column": 0
+            },
+            "end": {
+              "line": 4,
+              "column": 1
+            },
+            "filePath": "native/tests/fixtures/market/src/price.hpp"
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "2ec028feb17c4d0476ae8176d145148377993c68eb7699ba5e77449818feaaa7",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    },
+    {
+      "path": "native/tests/fixtures/market/src/price.mts",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [
+          {
+            "parent": null
+          },
+          {
+            "parent": 0
+          }
+        ],
+        "bindings": [
+          {
+            "scope": 0,
+            "name": "withTax",
+            "targets": []
+          },
+          {
+            "scope": 1,
+            "name": "cents",
+            "targets": []
+          }
+        ],
+        "exports": [
+          {
+            "name": "withTax",
+            "binding": "withTax"
+          }
+        ],
+        "references": []
+      },
+      "contentHash": "5495a29c1eaf38438b1e9db1c60aa4298dbfb0dde9ffca8c91d94bd3de7652d0"
+    },
+    {
+      "path": "native/tests/fixtures/market/src/sum.hxx",
+      "hash": "cf68be20cc07454eee2525bc033fff8738d811845f8bd681f95b199aba8ced93",
+      "functions": [
+        {
+          "id": "24435c622119680f",
+          "name": "sum",
+          "signature": "T sum(T a, T b)",
+          "lexicalContext": [
+            "function:sum"
+          ],
+          "params": [
+            {
+              "name": "a",
+              "type": "T",
+              "elementType": null
+            },
+            {
+              "name": "b",
+              "type": "T",
+              "elementType": null
+            }
+          ],
+          "returnType": "T",
+          "sourceRange": {
+            "start": {
+              "line": 0,
+              "column": 18
+            },
+            "end": {
+              "line": 0,
+              "column": 51
+            },
+            "filePath": "native/tests/fixtures/market/src/sum.hxx"
+          },
+          "signatureShape": "(sig (scope ) (function_definition (type_identifier T) (function_declarator (identifier sum) (parameter_list (t () (parameter_declaration (type_identifier T) (param-name $p0)) (t ,) (parameter_declaration (type_identifier T) (param-name $p1)) (t ))))))",
+          "structuralHash": "fb36dd32ca67a1a3",
+          "edgeInfo": {
+            "anchorId": "24435c622119680f",
+            "calls": [],
+            "readFieldNames": [],
+            "writeFieldNames": [],
+            "symbolTypes": {
+              "a": "T",
+              "b": "T"
+            },
+            "containerElem": {},
+            "callLocals": [],
+            "rangeFors": []
+          },
+          "templateMatches": {
+            "cpp\u0000fee($PRICE)": null
+          }
+        }
+      ],
+      "referenceSyntax": {
+        "version": 2,
+        "scopes": [],
+        "bindings": [],
+        "exports": [],
+        "references": []
+      },
+      "contentHash": "33d493af8fae0aa974c8a7d833224d42fedc304a4f20ba5ae0ece53ef672e683",
+      "templateKeys": [
+        "cpp\u0000fee($PRICE)"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "504748d2d4a8c5f9",
+      "name": "Total",
+      "signature": "public int Total(int value)",
+      "lexicalContext": [
+        "class_declaration:Cashier",
+        "function:Total"
+      ],
+      "enclosingType": "Cashier",
+      "params": [
+        {
+          "name": "value",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 2,
+          "column": 4
+        },
+        "end": {
+          "line": 2,
+          "column": 56
+        },
+        "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+      },
+      "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t public)) (predefined_type int) (identifier Total) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+      "structuralHash": "e27360a5554d68a1",
+      "edgeInfo": {
+        "anchorId": "504748d2d4a8c5f9",
+        "calls": [
+          {
+            "name": "Round",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Cashier"
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "9aef28103e412f00",
+      "name": "Round",
+      "signature": "private int Round(int n)",
+      "lexicalContext": [
+        "class_declaration:Cashier",
+        "function:Round"
+      ],
+      "enclosingType": "Cashier",
+      "params": [
+        {
+          "name": "n",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 3,
+          "column": 4
+        },
+        "end": {
+          "line": 3,
+          "column": 52
+        },
+        "filePath": "native/tests/fixtures/market/src/Cashier.cs"
+      },
+      "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t private)) (predefined_type int) (identifier Round) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+      "structuralHash": "f75dad2b41a64d2a",
+      "edgeInfo": {
+        "anchorId": "9aef28103e412f00",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Cashier"
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "d0d3c0211ed2260a",
+      "name": "Receipt",
+      "signature": "function Receipt({ price }: { price: number })",
+      "lexicalContext": [
+        "function:Receipt"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 1,
+          "column": 7
+        },
+        "end": {
+          "line": 3,
+          "column": 1
+        },
+        "filePath": "native/tests/fixtures/market/src/Receipt.tsx"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Receipt) (formal_parameters (t () (required_parameter (object_pattern (t {) (shorthand_property_identifier_pattern price) (t })) (type_annotation (t :) (object_type (t {) (property_signature (property_identifier price) (type_annotation (t :) (predefined_type (t number)))) (t })))) (t )))))",
+      "structuralHash": "fb8633cd70553352",
+      "edgeInfo": {
+        "anchorId": "d0d3c0211ed2260a",
+        "calls": [
+          {
+            "name": "checkout",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "c0617f29b6917fd1",
+      "name": "adjust",
+      "signature": "static int adjust(int value)",
+      "lexicalContext": [
+        "function:adjust"
+      ],
+      "params": [
+        {
+          "name": "value",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 62
+        },
+        "filePath": "native/tests/fixtures/market/src/adjust.cxx"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (storage_class_specifier (t static)) (primitive_type int) (function_declarator (identifier adjust) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+      "structuralHash": "3ea4c9d14c2ce7b2",
+      "edgeInfo": {
+        "anchorId": "c0617f29b6917fd1",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "f700f5d85a3c74a0",
+      "name": "checkout",
+      "signature": "function checkout(price: number)",
+      "lexicalContext": [
+        "function:checkout"
+      ],
+      "params": [
+        {
+          "name": "price",
+          "type": null
+        }
+      ],
+      "returnType": "checkout()",
+      "sourceRange": {
+        "start": {
+          "line": 2,
+          "column": 7
+        },
+        "end": {
+          "line": 5,
+          "column": 1
+        },
+        "filePath": "native/tests/fixtures/market/src/checkout.ts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+      "structuralHash": "f686e3406577a730",
+      "edgeInfo": {
+        "anchorId": "f700f5d85a3c74a0",
+        "calls": [
+          {
+            "name": "discount",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "6f35e5b5a3692fa6",
+      "name": "count",
+      "signature": "function count(items)",
+      "lexicalContext": [
+        "function:count"
+      ],
+      "params": [
+        {
+          "name": "items",
+          "type": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 17
+        },
+        "end": {
+          "line": 0,
+          "column": 63
+        },
+        "filePath": "native/tests/fixtures/market/src/count.cjs"
+      },
+      "signatureShape": "(sig (scope ) (function_expression (t function) (identifier count) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))",
+      "structuralHash": "ded11431fe80754e",
+      "edgeInfo": {
+        "anchorId": "6f35e5b5a3692fa6",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "propertyReads": [
+          {
+            "name": "length",
+            "receiver": [
+              "items"
+            ]
+          }
+        ]
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "c0d0afc635095f19",
+      "name": "discount",
+      "signature": "function discount(price: number): number",
+      "lexicalContext": [
+        "function:discount"
+      ],
+      "params": [
+        {
+          "name": "price",
+          "type": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 7
+        },
+        "end": {
+          "line": 0,
+          "column": 70
+        },
+        "filePath": "native/tests/fixtures/market/src/discount.ts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier discount) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (type_annotation (t :) (predefined_type (t number)))))",
+      "structuralHash": "257e13809160aa05",
+      "edgeInfo": {
+        "anchorId": "c0d0afc635095f19",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "2534a82ef08cead1",
+      "name": "start",
+      "signature": "function start()",
+      "lexicalContext": [
+        "function:start"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 7
+        },
+        "end": {
+          "line": 0,
+          "column": 49
+        },
+        "filePath": "native/tests/fixtures/market/src/entry.js"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier start) (formal_parameters (t () (t )))))",
+      "structuralHash": "f33338513c18fae2",
+      "edgeInfo": {
+        "anchorId": "2534a82ef08cead1",
+        "calls": [
+          {
+            "name": "checkout",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "214d227759a8fecb",
+      "name": "fee",
+      "signature": "int fee(int amount)",
+      "lexicalContext": [
+        "function:fee"
+      ],
+      "params": [
+        {
+          "name": "amount",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 44
+        },
+        "filePath": "native/tests/fixtures/market/src/fee.c"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier fee) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+      "structuralHash": "1b58d7ebad32fda0",
+      "edgeInfo": {
+        "anchorId": "214d227759a8fecb",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "b585ef0bbc94ea3d",
+      "name": "format",
+      "signature": "function format(amount: number)",
+      "lexicalContext": [
+        "function:format"
+      ],
+      "params": [
+        {
+          "name": "amount",
+          "type": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 7
+        },
+        "end": {
+          "line": 0,
+          "column": 63
+        },
+        "filePath": "native/tests/fixtures/market/src/format.cts"
+      },
+      "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier format) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+      "structuralHash": "c599a05e0f37ecb2",
+      "edgeInfo": {
+        "anchorId": "b585ef0bbc94ea3d",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "7b623bc9dd1e8920",
+      "name": "limit",
+      "signature": "constexpr int limit()",
+      "lexicalContext": [
+        "function:limit"
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 0
+        },
+        "end": {
+          "line": 0,
+          "column": 36
+        },
+        "filePath": "native/tests/fixtures/market/src/limit.hh"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (type_qualifier (t constexpr)) (primitive_type int) (function_declarator (identifier limit) (parameter_list (t () (t ))))))",
+      "structuralHash": "4d9654e25130007d",
+      "edgeInfo": {
+        "anchorId": "7b623bc9dd1e8920",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "cfa3ee8fbd7e3e88",
+      "name": "order",
+      "signature": "int order(int value)",
+      "lexicalContext": [
+        "function:order"
+      ],
+      "params": [
+        {
+          "name": "value",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 1,
+          "column": 0
+        },
+        "end": {
+          "line": 1,
+          "column": 51
+        },
+        "filePath": "native/tests/fixtures/market/src/order.cpp"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier order) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+      "structuralHash": "4965898d39eb29a4",
+      "edgeInfo": {
+        "anchorId": "cfa3ee8fbd7e3e88",
+        "calls": [
+          {
+            "name": "fee",
+            "receiver": null
+          }
+        ],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": "$PRICE=value"
+      }
+    },
+    {
+      "id": "3879c2ad1c120d8a",
+      "name": "quote",
+      "signature": "int quote(const Rate& rate, int price)",
+      "lexicalContext": [
+        "function:quote"
+      ],
+      "params": [
+        {
+          "name": "rate",
+          "type": "Rate",
+          "elementType": null
+        },
+        {
+          "name": "price",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 2,
+          "column": 0
+        },
+        "end": {
+          "line": 2,
+          "column": 68
+        },
+        "filePath": "native/tests/fixtures/market/src/price.cc"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier quote) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Rate) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+      "structuralHash": "0754e9a8847ef27f",
+      "edgeInfo": {
+        "anchorId": "3879c2ad1c120d8a",
+        "calls": [
+          {
+            "name": "apply",
+            "receiver": [
+              "rate"
+            ]
+          }
+        ],
+        "readFieldNames": [
+          "apply"
+        ],
+        "writeFieldNames": [],
+        "symbolTypes": {
+          "rate": "Rate"
+        },
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "1b726c2af82c1abd",
+      "name": "sale",
+      "signature": "int sale(const Sale& rate, int price)",
+      "lexicalContext": [
+        "function:sale"
+      ],
+      "params": [
+        {
+          "name": "rate",
+          "type": "Sale",
+          "elementType": null
+        },
+        {
+          "name": "price",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 3,
+          "column": 0
+        },
+        "end": {
+          "line": 3,
+          "column": 67
+        },
+        "filePath": "native/tests/fixtures/market/src/price.cc"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier sale) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Sale) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+      "structuralHash": "7549e00030db31ef",
+      "edgeInfo": {
+        "anchorId": "1b726c2af82c1abd",
+        "calls": [
+          {
+            "name": "apply",
+            "receiver": [
+              "rate"
+            ]
+          }
+        ],
+        "readFieldNames": [
+          "apply"
+        ],
+        "writeFieldNames": [],
+        "symbolTypes": {
+          "rate": "Sale"
+        },
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "037f2a7b6b900e2c",
+      "name": "apply",
+      "signature": "int apply(int price) const override",
+      "lexicalContext": [
+        "function:apply"
+      ],
+      "enclosingType": "Sale",
+      "params": [
+        {
+          "name": "price",
+          "type": null,
+          "elementType": null
+        }
+      ],
+      "sourceRange": {
+        "start": {
+          "line": 3,
+          "column": 4
+        },
+        "end": {
+          "line": 3,
+          "column": 61
+        },
+        "filePath": "native/tests/fixtures/market/src/price.hpp"
+      },
+      "signatureShape": "(sig (scope Sale) (function_definition (primitive_type int) (function_declarator (field_identifier apply) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))) (type_qualifier (t const)) (virtual_specifier (t override)))))",
+      "structuralHash": "e9132cd357a4ca5f",
+      "edgeInfo": {
+        "anchorId": "037f2a7b6b900e2c",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {},
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": [],
+        "selfType": "Sale"
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    },
+    {
+      "id": "24435c622119680f",
+      "name": "sum",
+      "signature": "T sum(T a, T b)",
+      "lexicalContext": [
+        "function:sum"
+      ],
+      "params": [
+        {
+          "name": "a",
+          "type": "T",
+          "elementType": null
+        },
+        {
+          "name": "b",
+          "type": "T",
+          "elementType": null
+        }
+      ],
+      "returnType": "T",
+      "sourceRange": {
+        "start": {
+          "line": 0,
+          "column": 18
+        },
+        "end": {
+          "line": 0,
+          "column": 51
+        },
+        "filePath": "native/tests/fixtures/market/src/sum.hxx"
+      },
+      "signatureShape": "(sig (scope ) (function_definition (type_identifier T) (function_declarator (identifier sum) (parameter_list (t () (parameter_declaration (type_identifier T) (param-name $p0)) (t ,) (parameter_declaration (type_identifier T) (param-name $p1)) (t ))))))",
+      "structuralHash": "fb36dd32ca67a1a3",
+      "edgeInfo": {
+        "anchorId": "24435c622119680f",
+        "calls": [],
+        "readFieldNames": [],
+        "writeFieldNames": [],
+        "symbolTypes": {
+          "a": "T",
+          "b": "T"
+        },
+        "containerElem": {},
+        "callLocals": [],
+        "rangeFors": []
+      },
+      "templateMatches": {
+        "cpp\u0000fee($PRICE)": null
+      }
+    }
+  ],
+  "specClauses": [
+    {
+      "id": "spec:market/provisional-f05df956610bb15c87264846?provisional=1#%E4%BC%9A%E8%A8%88/paragraph[0]",
+      "documentId": "spec:market/provisional-f05df956610bb15c87264846?provisional=1",
+      "explicitId": false,
+      "sourceFile": "native/tests/fixtures/market/spec/feature/market.md",
+      "heading": "会計",
+      "text": "checkout.ts で値引きを適用する。",
+      "unitKind": "paragraph",
+      "structuralAddress": "%E4%BC%9A%E8%A8%88/paragraph[0]",
+      "sourceLines": {
+        "start": 3,
+        "end": 3
+      },
+      "revisionHash": "sha256:876144c2a45db4e9d9927568c89ff77ba581d835e1301676462a0c63014caa8f",
+      "modality": "descriptive",
+      "domainRefs": [],
+      "symbolRefs": [],
+      "codeReferences": [],
+      "provenance": {
+        "method": "markdown-ast",
+        "sourceRevision": "sha256:807c86ac00777d8efe78bcae24f56aec0e7b383594683576acc0c74f8c3d2be9"
+      },
+      "embedding": null
+    },
+    {
+      "id": "spec:market/provisional-f05df956610bb15c87264846?provisional=1#%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]",
+      "documentId": "spec:market/provisional-f05df956610bb15c87264846?provisional=1",
+      "explicitId": false,
+      "sourceFile": "native/tests/fixtures/market/spec/feature/market.md",
+      "heading": "会計 / 領収書",
+      "text": "表示は円単位とする。",
+      "unitKind": "paragraph",
+      "structuralAddress": "%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]",
+      "sourceLines": {
+        "start": 7,
+        "end": 7
+      },
+      "revisionHash": "sha256:7e7717dd871991ba753c6c5cb43ff98e30f4fde90df1e73df8d2f5054db16522",
+      "modality": "descriptive",
+      "domainRefs": [],
+      "symbolRefs": [],
+      "codeReferences": [],
+      "provenance": {
+        "method": "markdown-ast",
+        "sourceRevision": "sha256:807c86ac00777d8efe78bcae24f56aec0e7b383594683576acc0c74f8c3d2be9"
+      },
+      "embedding": null
+    }
+  ],
+  "links": [
+    {
+      "from": "native/tests/fixtures/market/src/checkout.ts",
+      "to": "spec:market/provisional-f05df956610bb15c87264846?provisional=1#%E4%BC%9A%E8%A8%88/paragraph[0]",
+      "confidence": 1,
+      "evidence": "explicit"
+    },
+    {
+      "from": "native/tests/fixtures/market/src/checkout.ts",
+      "to": "spec:market/provisional-f05df956610bb15c87264846?provisional=1#%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]",
+      "confidence": 1,
+      "evidence": "explicit"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "market",
+      "role": "semantic",
+      "description": "商品の代金を計算する",
+      "implementors": [
+        "504748d2d4a8c5f9",
+        "9aef28103e412f00",
+        "d0d3c0211ed2260a",
+        "c0617f29b6917fd1",
+        "f700f5d85a3c74a0",
+        "6f35e5b5a3692fa6",
+        "c0d0afc635095f19",
+        "2534a82ef08cead1",
+        "214d227759a8fecb",
+        "b585ef0bbc94ea3d",
+        "7b623bc9dd1e8920",
+        "cfa3ee8fbd7e3e88",
+        "3879c2ad1c120d8a",
+        "1b726c2af82c1abd",
+        "037f2a7b6b900e2c",
+        "24435c622119680f"
+      ],
+      "violations": [
+        {
+          "ruleId": "market/preset#0",
+          "anchors": [
+            "f700f5d85a3c74a0",
+            "c0d0afc635095f19"
+          ],
+          "evidence": "forbidden calls edge: checkout -> discount",
+          "severity": "error"
+        },
+        {
+          "ruleId": "market/fee-call",
+          "anchors": [
+            "cfa3ee8fbd7e3e88"
+          ],
+          "evidence": "order matches forbidden template \"fee-call\" ($PRICE=value)",
+          "severity": "error"
+        }
+      ],
+      "conforms": false
+    }
+  ],
+  "policyResults": [],
+  "rules": [
+    {
+      "id": "market/preset#0",
+      "scope": "domain",
+      "description": "商品の代金を計算する",
+      "predicate": {
+        "type": "EdgeForbidden",
+        "from": {
+          "namePattern": "^checkout$"
+        },
+        "to": {
+          "namePattern": "^discount$"
+        },
+        "kind": "calls"
+      },
+      "severity": "warn"
+    }
+  ],
+  "skipped": [],
+  "semanticLinked": false
+}

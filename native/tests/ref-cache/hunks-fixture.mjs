@@ -72,7 +72,11 @@ try {
     const records=files();
     assert.equal(records.length,mixed?8:delta?9:7);
     const snapshot=[definition,...lines,...examples.map(d=>JSON.stringify(d)),...results.map(r=>JSON.stringify(r)),...records].join('\n')+'\n';
-    if(process.argv[2]==='--print') process.stdout.write(snapshot);
+    if(process.argv[2]==='--print') {
+      if(mixed && process.argv[4]) writeFileSync(process.argv[4],
+        mixedInvalid(diff).map(d=>JSON.stringify(d)).join('\n')+'\n');
+      process.stdout.write(snapshot);
+    }
     else {
       assert.equal(snapshot,readFileSync(new URL(mixed?'mixed.golden':delta?'delta.golden':'hunks.golden',import.meta.url),'utf8'));
       const native=client();
