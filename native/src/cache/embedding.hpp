@@ -8,6 +8,11 @@
 
 namespace anatomia::cache {
 
+// The cache envelope is one vector per text, never a bare array.
+struct CachedVector {
+    std::vector<double> vector;
+};
+
 using Embeddings = std::vector<std::vector<double>>;
 using Embedder = std::function<Expected<Embeddings, std::string>(std::span<const std::string>)>;
 inline constexpr std::string_view kEmbedCacheVersion = "1";

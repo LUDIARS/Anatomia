@@ -9,13 +9,13 @@
 
 namespace anatomia::cache {
 namespace {
-std::optional<std::vector<double>> cached_vector(const std::optional<lapilli::Json>& value) {
+std::optional<CachedVector> cached_vector(const std::optional<lapilli::Json>& value) {
     if (!value || !value->contains("vector")) return std::nullopt;
     const auto& vector = value->at("vector");
     if (!vector.is_array() ||
         !std::ranges::all_of(vector, [](const auto& v) { return v.is_number(); }))
         return std::nullopt;
-    return vector.get<std::vector<double>>();
+    return CachedVector{vector.get<std::vector<double>>()};
 }
 } // namespace
 
@@ -33,7 +33,7 @@ Embedder create_cached_embedder(Embedder inner, std::shared_ptr<CacheStore> cach
                 versioned_key(lapilli::crypto::sha256_hex(texts[i]), model_id, kEmbedCacheVersion);
             auto found = cached_vector(cache->get(key));
             if (found) {
-                out[i] = std::move(*found);
+                out[i] = std::move(found->vector);
             } else {
                 misses.push_back(texts[i]);
                 keys.push_back(std::move(key));
