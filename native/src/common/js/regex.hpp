@@ -59,7 +59,7 @@ public:
     Regex(const Regex&) = delete;
     Regex& operator=(const Regex&) = delete;
     Regex(Regex&&) noexcept;
-    Regex& operator=(Regex&&) noexcept;
+    Regex& operator=(Regex&& other) noexcept;
     ~Regex() noexcept;
 
     // UTF-16 offset used by global and sticky expressions.
