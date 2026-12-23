@@ -29,6 +29,11 @@ public:
 
 protected:
     explicit TraceSource(std::vector<FrameWithZones> entries, bool live);
+    // Keep copies inside the concrete source type so assigning the base cannot change is_live.
+    TraceSource(const TraceSource&) = default;
+    TraceSource& operator=(const TraceSource&) = default;
+    TraceSource(TraceSource&&) noexcept = default;
+    TraceSource& operator=(TraceSource&&) noexcept = default;
     ~TraceSource() = default;
     void append(FrameWithZones entry, double capacity);
 

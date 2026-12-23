@@ -25,6 +25,10 @@ static_assert(noexcept(parse_trace_jsonl("")));
 static_assert(noexcept(scene_model_from_trace_file("", {})));
 static_assert(std::is_same_v<decltype(scene_model_from_trace_file("", {})),
                              Expected<integral::SceneModel, TraceError>>);
+static_assert(!std::is_assignable_v<TraceSource&, const LiveTraceSource&>);
+static_assert(!std::is_assignable_v<TraceSource&, RecordedTraceSource&&>);
+static_assert(std::is_nothrow_move_constructible_v<RecordedTraceSource>);
+static_assert(std::is_nothrow_move_constructible_v<LiveTraceSource>);
 static_assert(std::is_same_v<decltype(RecordedTraceSource({}).current_frame()),
                              std::optional<StitchedFrame>>);
 static_assert(
