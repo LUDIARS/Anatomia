@@ -1,0 +1,39 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "project",
+      "list"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "* market\tMarket\t<CASE>/market\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "project",
+      "list",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"projects\": [\n    {\n      \"id\": \"market\",\n      \"name\": \"Market\",\n      \"rootPath\": \"<CASE>/market\",\n      \"addedAt\": \"2026-01-02T03:04:05.000Z\"\n    }\n  ],\n  \"selected\": \"market\"\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "project",
+      "unknown"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Unknown project action \"unknown\". Expected: add | list | remove | analyze | spec\n",
+    "exitCode": 1
+  }
+]

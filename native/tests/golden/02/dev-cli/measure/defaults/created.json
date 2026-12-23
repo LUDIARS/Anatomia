@@ -1,0 +1,6 @@
+[
+  {
+    "path": "logs/contracts.jsonl",
+    "content": "{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-4\",\"id\":\"836d3589\",\"where\":\"src/core.ts:396\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-4\",\"id\":\"836d3589\",\"where\":\"src/core.ts:396\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-4\",\"id\":\"836d3589\",\"where\":\"src/core.ts:396\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n"
+  }
+]

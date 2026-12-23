@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "entrypoints"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "入口: 1 entries — 3 reached, 13 unrooted\n  [explicit] start (src/entry.js:0)  reached 3 / depth 2 / frontier 0  domains: market\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "entrypoints",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"schemaVersion\": 1,\n  \"projectId\": \"local\",\n  \"sourceRevision\": \"local\",\n  \"definitionFingerprint\": \"sha256:108649e5e18a8eee64a93a10abc2deb4d179f84083db802a6e4dba15aaacf5f6\",\n  \"entries\": [\n    {\n      \"id\": \"2534a82ef08cead1\",\n      \"classes\": [\n        \"explicit\"\n      ],\n      \"detector\": [\n        \"explicit-config\"\n      ],\n      \"symbol\": {\n        \"anchor\": \"2534a82ef08cead1\",\n        \"name\": \"start\",\n        \"path\": \"src/entry.js\",\n        \"line\": 0\n      },\n      \"reached\": 3,\n      \"maxDistance\": 2,\n      \"activatesDomains\": {\n        \"business\": [\n          \"market\"\n        ],\n        \"program\": []\n      },\n      \"frontierCount\": 0\n    }\n  ],\n  \"nodes\": [\n    {\n      \"anchor\": \"2534a82ef08cead1\",\n      \"name\": \"start\",\n      \"path\": \"src/entry.js\",\n      \"reachedFrom\": [\n        \"2534a82ef08cead1\"\n      ],\n      \"distance\": {\n        \"2534a82ef08cead1\": 0\n      },\n      \"via\": {},\n      \"frontier\": [],\n      \"owner\": \"market\"\n    },\n    {\n      \"anchor\": \"c0d0afc635095f19\",\n      \"name\": \"discount\",\n      \"path\": \"src/discount.ts\",\n      \"reachedFrom\": [\n        \"2534a82ef08cead1\"\n      ],\n      \"distance\": {\n        \"2534a82ef08cead1\": 2\n      },\n      \"via\": {\n        \"2534a82ef08cead1\": \"f700f5d85a3c74a0\"\n      },\n      \"frontier\": [],\n      \"owner\": \"market\"\n    },\n    {\n      \"anchor\": \"f700f5d85a3c74a0\",\n      \"name\": \"checkout\",\n      \"path\": \"src/checkout.ts\",\n      \"reachedFrom\": [\n        \"2534a82ef08cead1\"\n      ],\n      \"distance\": {\n        \"2534a82ef08cead1\": 1\n      },\n      \"via\": {\n        \"2534a82ef08cead1\": \"2534a82ef08cead1\"\n      },\n      \"frontier\": [],\n      \"owner\": \"market\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"from\": \"2534a82ef08cead1\",\n      \"to\": \"f700f5d85a3c74a0\",\n      \"kind\": \"calls\",\n      \"onTreeOf\": [\n        \"2534a82ef08cead1\"\n      ]\n    },\n    {\n      \"from\": \"f700f5d85a3c74a0\",\n      \"to\": \"c0d0afc635095f19\",\n      \"kind\": \"calls\",\n      \"onTreeOf\": [\n        \"2534a82ef08cead1\"\n      ]\n    }\n  ],\n  \"unrooted\": [\n    {\n      \"anchor\": \"037f2a7b6b900e2c\",\n      \"name\": \"apply\",\n      \"path\": \"src/price.hpp\"\n    },\n    {\n      \"anchor\": \"1b726c2af82c1abd\",\n      \"name\": \"sale\",\n      \"path\": \"src/price.cc\"\n    },\n    {\n      \"anchor\": \"214d227759a8fecb\",\n      \"name\": \"fee\",\n      \"path\": \"src/fee.c\"\n    },\n    {\n      \"anchor\": \"24435c622119680f\",\n      \"name\": \"sum\",\n      \"path\": \"src/sum.hxx\"\n    },\n    {\n      \"anchor\": \"3879c2ad1c120d8a\",\n      \"name\": \"quote\",\n      \"path\": \"src/price.cc\"\n    },\n    {\n      \"anchor\": \"504748d2d4a8c5f9\",\n      \"name\": \"Total\",\n      \"path\": \"src/Cashier.cs\"\n    },\n    {\n      \"anchor\": \"6f35e5b5a3692fa6\",\n      \"name\": \"count\",\n      \"path\": \"src/count.cjs\"\n    },\n    {\n      \"anchor\": \"7b623bc9dd1e8920\",\n      \"name\": \"limit\",\n      \"path\": \"src/limit.hh\"\n    },\n    {\n      \"anchor\": \"9aef28103e412f00\",\n      \"name\": \"Round\",\n      \"path\": \"src/Cashier.cs\"\n    },\n    {\n      \"anchor\": \"b585ef0bbc94ea3d\",\n      \"name\": \"format\",\n      \"path\": \"src/format.cts\"\n    },\n    {\n      \"anchor\": \"c0617f29b6917fd1\",\n      \"name\": \"adjust\",\n      \"path\": \"src/adjust.cxx\"\n    },\n    {\n      \"anchor\": \"cfa3ee8fbd7e3e88\",\n      \"name\": \"order\",\n      \"path\": \"src/order.cpp\"\n    },\n    {\n      \"anchor\": \"d0d3c0211ed2260a\",\n      \"name\": \"Receipt\",\n      \"path\": \"src/Receipt.tsx\"\n    }\n  ],\n  \"diagnostics\": [],\n  \"stale\": false,\n  \"staleReasons\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "entrypoints",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

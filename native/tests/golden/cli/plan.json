@@ -1,0 +1,48 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "plan",
+      "--task",
+      "会計 checkout",
+      "--repo",
+      ".",
+      "--no-map",
+      "--no-llm"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "ドメイン計画: 会計 checkout\n  1. market/market\t[既存] layer=src  商品の代金を計算する\n       id: market/market\n       データ定義: Cashier (type, src/Cashier.cs), Rate (type, src/price.hpp), Sale (type, src/price.hpp), apply (function, src/price.hpp), checkout (function, src/checkout.ts), discount (function, src/discount.ts), fee (function, src/fee.c), Round (function, src/Cashier.cs), adjust (function, src/adjust.cxx)\n       手本: src/checkout.ts:checkout (被参照 2)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n  (source: deterministic / hash: f2efd051a6b31c2f)\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "plan",
+      "--task",
+      "会計 checkout",
+      "--repo",
+      ".",
+      "--no-map",
+      "--no-llm",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"version\": \"plan-v2\",\n  \"task\": \"会計 checkout\",\n  \"taskHash\": \"f2efd051a6b31c2f\",\n  \"generatedAt\": \"<TIME>\",\n  \"repos\": [\n    \"market\"\n  ],\n  \"source\": \"deterministic\",\n  \"items\": [\n    {\n      \"id\": \"market/market\",\n      \"dependsOn\": [],\n      \"uxCritical\": false,\n      \"repo\": \"market\",\n      \"domain\": \"market\",\n      \"status\": \"existing\",\n      \"responsibility\": \"商品の代金を計算する\",\n      \"plannedPaths\": [],\n      \"ownedPathPatterns\": [\n        \"(^|/)src/\"\n      ],\n      \"neededTypes\": [],\n      \"layer\": \"src\",\n      \"dataDefs\": [\n        {\n          \"kind\": \"type\",\n          \"name\": \"Cashier\",\n          \"path\": \"src/Cashier.cs\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"Rate\",\n          \"path\": \"src/price.hpp\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"Sale\",\n          \"path\": \"src/price.hpp\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"apply\",\n          \"path\": \"src/price.hpp\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"checkout\",\n          \"path\": \"src/checkout.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"discount\",\n          \"path\": \"src/discount.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"fee\",\n          \"path\": \"src/fee.c\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"Round\",\n          \"path\": \"src/Cashier.cs\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"adjust\",\n          \"path\": \"src/adjust.cxx\"\n        }\n      ],\n      \"duplicates\": [],\n      \"exemplar\": {\n        \"anchor\": \"f700f5d85a3c74a0\",\n        \"name\": \"checkout\",\n        \"path\": \"src/checkout.ts\",\n        \"layer\": \"src\",\n        \"references\": 2\n      }\n    }\n  ],\n  \"unresolved\": [],\n  \"questions\": [],\n  \"notes\": [\n    \"--no-llm 指定のため決定的検出のみで分解しました。\"\n  ],\n  \"layerWarnings\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "plan"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: plan requires --task \"<task>\"\n",
+    "exitCode": 1
+  }
+]

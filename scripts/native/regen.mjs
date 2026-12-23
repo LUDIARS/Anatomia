@@ -4,6 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { references, refDirs } from "./ref.mjs";
+import { cli } from "./entry-cli.mjs";
+import { devCli } from "./dev-cli.mjs";
+import { servers } from "./entry-servers.mjs";
+import { ledgers } from "./entry-inventory.mjs";
 import { javascript } from "./js.mjs";
 
 const args = process.argv.slice(2);
@@ -22,7 +26,8 @@ const generated = join(scratch, "native/tests");
 // documentation out of the write set. A removed generator must not go unnoticed.
 function inventory(dir) {
   const files = new Set();
-  for (const area of [...refDirs, "golden/ast", "golden/context", "golden/js"]) {
+  for (const area of [...refDirs, "golden/ast", "golden/context", "golden/js",
+    "golden/cli", "golden/mcp", "golden/web", "golden/02/dev-cli"]) {
     const path = join(dir, area);
     if (!existsSync(path)) continue;
     for (const file of readdirSync(path, { recursive: true })) {
@@ -72,7 +77,20 @@ try {
   const { analysis } = await import("./analysis.mjs");
   await analysis(join(generated, "golden"));
   javascript(join(generated, "golden/js"));
-  await references(root, scratch, env);
+  // All writers stage their own outputs. Drain child processes before
+  // removing the shared compiler cache, including on a failed assertion.
+  const golden = join(generated, "golden");
+  const jobs = await Promise.allSettled([
+    references(root, scratch, env),
+    cli(join(golden, "cli"), env.NODE_COMPILE_CACHE),
+    (async () => {
+      await servers(golden);
+      await devCli(join(golden, "02/dev-cli"));
+    })(),
+  ]);
+  const failures = jobs.filter(job => job.status === "rejected").map(job => job.reason);
+  if (failures.length) throw new AggregateError(failures, "Node golden generation failed");
+  if (check) ledgers(JSON.parse(readFileSync(join(golden, "web/routes.json"), "utf8")).calls);
   compare();
 } finally {
   rmSync(scratch, { recursive: true, force: true });

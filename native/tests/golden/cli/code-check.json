@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "code-check",
+      "src/order.cpp"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "1 file(s): 0 error(s), 0 warning(s), 0 info\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "code-check",
+      "src/order.cpp",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"version\": 1,\n  \"files\": 1,\n  \"findings\": [],\n  \"totals\": {\n    \"error\": 0,\n    \"warning\": 0,\n    \"info\": 0\n  },\n  \"parseErrors\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "code-check",
+      "--fail-on",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "--fail-on must be error, warning, info or none\nusage: anatomia code-check [<path>...] [--repo <root>] [--files-from <file|->] [--json] [--fail-on error|warning|info|none]\n",
+    "exitCode": 2
+  }
+]
