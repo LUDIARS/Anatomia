@@ -1,0 +1,2 @@
+const char* text = R"cpp(label "abc" (nested) )cpp";
+int size_of_text() { return sizeof(text); }
