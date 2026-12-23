@@ -23,6 +23,7 @@
     { "glob": "src/domains/__tests__/**", "layer": "domain-logic" },
     { "glob": "src/domains/program/**", "layer": "domain-logic" },
     { "glob": "src/domains/discovery/**", "layer": "domain-logic" },
+    { "glob": "native/src/domains/core/**", "layer": "domain-logic" },
     { "glob": "native/src/domains/discovery/**", "layer": "domain-logic" },
     { "glob": "native/src/domains/focused_testing/**", "layer": "domain-logic" },
     { "glob": "src/dag/**", "layer": "domain-logic" },
@@ -56,6 +57,7 @@
     { "glob": "src/__tests__/**", "layer": "shared" },
     { "glob": "native/tests/common/js/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/dag/**", "layer": "shared" },
+    { "glob": "native/tests/domains/core/**", "layer": "shared" },
     { "glob": "native/fuzz/dag/**", "layer": "shared" },
     { "glob": "native/tests/fixtures/*/src/*", "layer": "shared" },
     { "glob": "native/tests/ref-*/*.mjs", "layer": "shared" }
