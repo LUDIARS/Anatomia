@@ -16,12 +16,15 @@
     { "glob": "src/domains/workflow/**", "layer": "application" },
     { "glob": "src/domains/organize/**", "layer": "application" },
     { "glob": "src/domains/retune/**", "layer": "application" },
+    { "glob": "native/src/domains/retune/**", "layer": "application" },
     { "glob": "src/domains/authoring/**", "layer": "application" },
 
     { "glob": "src/domains/*", "layer": "domain-logic" },
     { "glob": "src/domains/__tests__/**", "layer": "domain-logic" },
     { "glob": "src/domains/program/**", "layer": "domain-logic" },
     { "glob": "src/domains/discovery/**", "layer": "domain-logic" },
+    { "glob": "native/src/domains/discovery/**", "layer": "domain-logic" },
+    { "glob": "native/src/domains/focused_testing/**", "layer": "domain-logic" },
     { "glob": "src/dag/**", "layer": "domain-logic" },
     { "glob": "native/src/dag/**", "layer": "domain-logic" },
     { "glob": "src/graph/**", "layer": "domain-logic" },
@@ -51,6 +54,9 @@
     { "glob": "scripts/**", "layer": "infrastructure" },
 
     { "glob": "src/__tests__/**", "layer": "shared" },
+    { "glob": "native/tests/common/js/test_headers.cpp", "layer": "shared" },
+    { "glob": "native/tests/dag/**", "layer": "shared" },
+    { "glob": "native/fuzz/dag/**", "layer": "shared" },
     { "glob": "native/tests/fixtures/*/src/*", "layer": "shared" },
     { "glob": "native/tests/ref-*/*.mjs", "layer": "shared" }
   ],

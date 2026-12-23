@@ -20,6 +20,21 @@
     },
     {
       "pathPattern": "(^|/)src/__tests__/fixtures/mini/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/registration/04\\.md$"
+    },
+    {
+      "pathPattern": "^native/cmake/(deps/tree-sitter\\.cmake|grammar-pins/c_sharp\\.sha256)$"
+    },
+    {
+      "pathPattern": "^native/src/common/js/(gzip|node_path|object|regex|text)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/common/js/test_headers\\.cpp$"
+    },
+    {
+      "pathPattern": "^native/registration/03\\.md$"
     }
   ],
   "cardTemplate": "Summarise the \"platform-foundation\" domain: Foundational filesystem access used across analyzers: directory walking and extension-based file collection (collectFilesByExt) plus its unit tests.",

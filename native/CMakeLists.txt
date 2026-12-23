@@ -52,6 +52,33 @@ target_link_libraries(anatomia_types INTERFACE ludiars_cxx_usage Lapilli::core)
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
   FILES src/common/types.hpp src/common/expected.hpp)
 
+# Check the public contracts individually until their implementation targets own them.
+target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
+  FILES
+    src/common/js/gzip.hpp
+    src/common/js/node_path.hpp
+    src/common/js/object.hpp
+    src/common/js/regex.hpp
+    src/common/js/text.hpp
+    src/domains/discovery/investigate_orphans.hpp
+    src/domains/focused_testing/focused_testing.hpp
+    src/domains/retune/error.hpp
+    src/domains/retune/gather.hpp
+    src/domains/retune/graph_stats.hpp
+    src/domains/retune/grouping.hpp
+    src/domains/retune/llm.hpp
+    src/domains/retune/load_taxonomy.hpp
+    src/domains/retune/pipeline.hpp
+    src/domains/retune/prompts.hpp
+    src/domains/retune/register.hpp
+    src/domains/retune/screens.hpp
+    src/domains/retune/state.hpp
+    src/domains/retune/steps.hpp
+    src/domains/retune/taxonomy_ops.hpp
+    src/domains/retune/taxonomy_store.hpp
+    src/domains/retune/types.hpp
+    src/domains/retune/validation.hpp)
+
 # Keep the original DAG and tests available before their owners add layer files.
 if(NOT EXISTS "${PROJECT_SOURCE_DIR}/src/dag/CMakeLists.txt")
   anatomia_add_library(dag src/dag/hash.cpp src/dag/merkle.cpp)
@@ -83,12 +110,14 @@ endforeach()
 if(BUILD_TESTING)
   include(cmake/AnatomiaTest.cmake)
   anatomia_add_test(expected DOMAIN common OWN_MAIN SOURCE tests/common/test_expected.cpp)
+  anatomia_add_test(js_headers DOMAIN common SOURCE tests/common/js/test_headers.cpp LINK anatomia_types)
   anatomia_add_test(hash DOMAIN dag OWN_MAIN SOURCE tests/dag/test_hash.cpp)
   anatomia_add_test(merkle DOMAIN dag OWN_MAIN SOURCE tests/dag/test_merkle.cpp
     ARGS "${PROJECT_SOURCE_DIR}/tests/ref-dag/merkle.golden")
   anatomia_add_layers("${PROJECT_SOURCE_DIR}/tests")
-  anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle)
+  anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle common.js_headers)
   anatomia_require_tests(tests/cli cli.registry cli.types)
   anatomia_require_tests(tests/mcp mcp.registry)
+  anatomia_require_tests(tests/dag dag.parser dag.public_contract fuzz_corpus_parser)
 endif()
 ludiars_cxx_check_targets(PREFIX anatomia MODE FATAL_ERROR)
