@@ -1,0 +1,3 @@
+#if DEBUG
+class Invoice { public string Label(int id) => $"番号 {id}"; }
+#endif

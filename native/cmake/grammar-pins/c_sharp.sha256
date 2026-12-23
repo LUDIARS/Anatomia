@@ -1,0 +1,3 @@
+bb35be749b1a2dd973241ec21031b7e18fb27a3100cea0eb15a4182cac7df41d  c_sharp/src/parser.c
+c00f58015dd9701d7f82ed43e2b1dd86d9083ae45e783ffdcd694b66b789737a  c_sharp/src/scanner.c
+ab104936984904469572a4e868149f7a22fb2929347f837ae6a1f9b790f1b173  c_sharp/src/tree_sitter/parser.h
