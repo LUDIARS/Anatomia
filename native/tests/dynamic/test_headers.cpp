@@ -1,0 +1,61 @@
+#include "dynamic/inject_cpp.hpp"
+#include "dynamic/inject_csharp.hpp"
+#include "dynamic/phase/signature.hpp"
+#include "dynamic/protocol.hpp"
+#include "dynamic/record/ingest.hpp"
+#include "dynamic/ringbuffer.hpp"
+#include "dynamic/stitch.hpp"
+#include "dynamic/viz/active.hpp"
+#include "dynamic/viz/timeline.hpp"
+#include "dynamic/viz/trace_source.hpp"
+#include "dynamic/viz/where.hpp"
+
+#include <lapilli/test/check.hpp>
+
+#include <type_traits>
+#include <utility>
+
+namespace anatomia::dynamic {
+
+static_assert(std::is_same_v<decltype(&generate_cpp_patches), decltype(&generate_c_sharp_patches)>);
+static_assert(std::is_same_v<decltype(&generate_cpp_header), decltype(&generate_c_sharp_stub)>);
+static_assert(std::is_same_v<decltype(decode_event({})), Expected<TraceEvent, TraceError>>);
+static_assert(noexcept(decode_event({})));
+static_assert(noexcept(parse_trace_jsonl("")));
+static_assert(noexcept(scene_model_from_trace_file("", {})));
+static_assert(std::is_same_v<decltype(scene_model_from_trace_file("", {})),
+                             Expected<integral::SceneModel, TraceError>>);
+static_assert(std::is_same_v<decltype(RecordedTraceSource({}).current_frame()),
+                             std::optional<StitchedFrame>>);
+static_assert(
+    std::is_same_v<decltype(LiveTraceSource().recent_frames(1)), std::vector<StitchedFrame>>);
+
+LAPILLI_TEST("trace events retain all four tags, raw zone IDs and fractional timestamps") {
+    const std::vector<TraceEvent> events{
+        FrameBeginEvent{.frame_id = 17, .timestamp_us = 1.25},
+        ZoneEnterEvent{.anchor_id = "0001", .timestamp_us = 2.25},
+        ZoneExitEvent{.anchor_id = "0001", .timestamp_us = 3.5},
+        FrameEndEvent{.frame_id = 17, .timestamp_us = 4.75},
+    };
+    LAPILLI_CHECK_EQ(std::get<FrameBeginEvent>(events.front()).frame_id, 17);
+    LAPILLI_CHECK_EQ(std::get<ZoneEnterEvent>(events.at(1)).anchor_id, "0001");
+    LAPILLI_CHECK_EQ(std::get<ZoneExitEvent>(events.at(2)).timestamp_us, 3.5);
+    LAPILLI_CHECK_EQ(std::get<FrameEndEvent>(events.back()).timestamp_us, 4.75);
+    const RingBufferState state;
+    LAPILLI_CHECK(!state.current_frame.has_value());
+}
+
+LAPILLI_TEST("a copied trace frame retains activation order separately from duration totals") {
+    FrameWithZones frame{};
+    frame.active_zone_set = {"0001", "0002"};
+    frame.stitched.domain_times.set("z", 4.25);
+    frame.stitched.domain_times.set("a", 7.5);
+    const auto copy = frame;
+    frame.stitched.domain_times.clear();
+    LAPILLI_CHECK_EQ(copy.active_zone_set.front(), "0001");
+    LAPILLI_CHECK_EQ(copy.stitched.domain_times.begin()->first, "z");
+    LAPILLI_CHECK_EQ(copy.stitched.domain_times.get_copy("a"), 7.5);
+    LAPILLI_CHECK(!copy.stitched.hot_zone.has_value());
+}
+
+} // namespace anatomia::dynamic
