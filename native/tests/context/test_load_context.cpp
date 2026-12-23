@@ -123,7 +123,8 @@ void check_snapshot(const core::AnalysisContext& ctx, const Json& expected) {
 
 } // namespace
 
-LAPILLI_TEST("market preserves order, typed methods, references and domain rules") {
+constexpr char kMarketTest[] = "market preserves order, typed methods, references and domain rules";
+LAPILLI_TEST(kMarketTest) {
     const auto ctx = load_context("market.json");
     LAPILLI_CHECK(ctx.has_value());
     check_snapshot(*ctx, original("market.json"));
@@ -164,7 +165,9 @@ LAPILLI_TEST("market preserves order, typed methods, references and domain rules
     LAPILLI_CHECK_EQ(ctx->spec_clauses.value().at(0).heading, "会計");
 }
 
-LAPILLI_TEST("recovery retains all empty adjacency buckets and recovered functions") {
+constexpr char kRecoveryTest[] =
+    "recovery retains all empty adjacency buckets and recovered functions";
+LAPILLI_TEST(kRecoveryTest) {
     const auto ctx = load_context("recovery.json");
     LAPILLI_CHECK(ctx.has_value());
     check_snapshot(*ctx, original("recovery.json"));
@@ -179,7 +182,9 @@ LAPILLI_TEST("recovery retains all empty adjacency buckets and recovered functio
     LAPILLI_CHECK(ctx->rules && ctx->rules->empty());
 }
 
-LAPILLI_TEST("missing file, malformed JSON and invalid context structures report distinct errors") {
+constexpr char kInvalidTest[] =
+    "missing file, malformed JSON and invalid context structures report distinct errors";
+LAPILLI_TEST(kInvalidTest) {
     LAPILLI_CHECK_EQ(load_context("missing.json").error(), ContextError::Read);
     LAPILLI_CHECK_EQ(parse_context("{").error(), ContextError::InvalidJson);
     auto input = original("market.json");
