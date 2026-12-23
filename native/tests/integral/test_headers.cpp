@@ -22,8 +22,8 @@ static_assert(std::is_same_v<decltype(integral_search(std::declval<const Integra
 static_assert(std::is_same_v<decltype(run_integral(std::declval<const IntegralContext&>(),
                                                    std::declval<const IntegralQuery&>())),
                              Expected<IntegralReport, IntegralError>>);
-static_assert(std::is_same_v<decltype(create_integral_cache()),
-                             std::shared_ptr<cache::CacheStore<CachedIntegral>>>);
+static_assert(
+    std::is_same_v<decltype(create_integral_cache()), std::shared_ptr<cache::ICacheStore>>);
 static_assert(noexcept(parse_scope_decision("", std::declval<const IntegralResult&>())));
 
 LAPILLI_TEST("integral search distinguishes omitted limits, explicit zero and no judge") {

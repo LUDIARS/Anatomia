@@ -8,8 +8,7 @@
 #include <string_view>
 
 namespace anatomia::cache {
-template <class Value>
-struct CacheStore;
+class ICacheStore;
 } // namespace anatomia::cache
 
 namespace anatomia::integral {
@@ -20,7 +19,8 @@ struct CachedIntegral {
     ScopeDecision decision;
 };
 
-using IntegralCache = cache::CacheStore<CachedIntegral>;
+// The shared store holds JSON. Only the integral layer interprets it as CachedIntegral.
+using IntegralCache = cache::ICacheStore;
 
 // Allocate a fresh, empty in-memory path cache.
 [[nodiscard]] std::shared_ptr<IntegralCache> create_integral_cache();
