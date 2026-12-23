@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,110,'requires 102 G0 rules, 5 parser and 3 JS registrations');
+assert.equal(filters.length,111,'requires 102 G0 rules, 5 parser, 3 JS and 1 DAG registration');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
@@ -37,6 +37,11 @@ const jsExamples=[
   ['platform-foundation','^native/tests/common/js/test_headers\\.cpp$','native/tests/common/js/test_headers.cpp'],
   ['platform-foundation','^native/registration/03\\.md$','native/registration/03.md'],
 ];
+const dagExamples=[
+  ['static-anatomy','^native/tests/dag/(check_self\\.mjs|dag_cases\\.hpp|test_(analysis|context|projection|reference)\\.cpp)$',
+    'native/tests/dag/check_self.mjs','native/tests/dag/dag_cases.hpp',
+    ...['analysis','context','projection','reference'].map(name=>'native/tests/dag/test_'+name+'.cpp')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -49,10 +54,15 @@ function selectColumns(groups){
 }
 const parser=selectColumns(parserExamples);
 const js=selectColumns(jsExamples);
+const dag=selectColumns(dagExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
+assert.equal(dag.size,1);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withParser=without(defs,js);
+const withJs=without(defs,dag);
+const jsFilters=withJs.flatMap(d=>d.membership);
+assert.equal(jsFilters.length,110);
+const withParser=without(withJs,js);
 const parserFilters=withParser.flatMap(d=>d.membership);
 assert.equal(parserFilters.length,107);
 const g0=without(withParser,parser);
@@ -63,7 +73,8 @@ assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 orig
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
 assert.equal(parserFilters.filter(isNative).length,14);
-assert.equal(filters.filter(isNative).length,17);
+assert.equal(jsFilters.filter(isNative).length,17);
+assert.equal(filters.filter(isNative).length,18);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -191,7 +202,12 @@ assert.equal(paths.size,727);
 assert.equal(createHash('sha256').update(render(withParser,parserFilters)).digest('hex'),
   'd0593400eb7126d3d5cb29bd655eed2653d340ccc0538458dbbfd93e343506e5');
 addExamples(js);
+// Keep the full JS snapshot at ddfeccbf before adding the DAG test paths.
 assert.equal(paths.size,762);
+assert.equal(createHash('sha256').update(render(withJs,jsFilters)).digest('hex'),
+  '618f22cce4ceadc1f61b02fea2ac37b8cf2b6a973a0a1d61efaa01a7efc6835b');
+addExamples(dag);
+assert.equal(paths.size,792);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

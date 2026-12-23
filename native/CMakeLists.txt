@@ -118,6 +118,7 @@ if(BUILD_TESTING)
   anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle common.js_headers)
   anatomia_require_tests(tests/cli cli.registry cli.types)
   anatomia_require_tests(tests/mcp mcp.registry)
-  anatomia_require_tests(tests/dag dag.parser dag.public_contract fuzz_corpus_parser)
+  anatomia_require_tests(tests/dag dag.parser dag.public_contract fuzz_corpus_parser
+    dag.analysis dag.context dag.projection dag.reference)
 endif()
 ludiars_cxx_check_targets(PREFIX anatomia MODE FATAL_ERROR)
