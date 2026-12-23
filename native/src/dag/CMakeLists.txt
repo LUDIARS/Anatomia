@@ -9,7 +9,9 @@ if(LUDIARS_CXX_SANITIZE STREQUAL "asan-ubsan")
 endif()
 
 # Store the input and grammar objects in the same archive as the common AST indexes.
-anatomia_add_library(dag hash.cpp merkle.cpp tree_links.cpp tree_links.hpp)
+anatomia_add_library(dag
+  ast_utils.hpp context_labels.cpp diff.cpp extract.cpp freeze.cpp hash.cpp
+  merkle.cpp normalize.cpp script_types.cpp tree_links.cpp tree_links.hpp)
 target_sources(anatomia_dag PRIVATE $<TARGET_OBJECTS:tree_sitter_runtime>)
 target_link_libraries(anatomia_dag PRIVATE anatomia_dag_input tree_sitter_cpp
   tree_sitter_c_sharp tree_sitter_typescript tree_sitter_tsx)

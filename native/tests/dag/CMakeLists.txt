@@ -1,6 +1,12 @@
 anatomia_add_test(parser DOMAIN dag)
 set_tests_properties(dag.parser PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests")
 anatomia_add_test(public_contract DOMAIN dag)
+anatomia_add_test(context DOMAIN dag)
+anatomia_add_test(analysis DOMAIN dag)
+anatomia_add_test(reference DOMAIN dag LINK Lapilli::crypto)
+anatomia_add_test(projection DOMAIN dag LINK Lapilli::crypto)
+set_tests_properties(dag.reference dag.projection PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests/ref-dag")
+set_tests_properties(dag.context PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests")
 
 anatomia_add_fuzz_corpus(dag parser)
-anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" dag.parser dag.public_contract fuzz_corpus_parser)
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" dag.parser dag.public_contract dag.context dag.reference dag.projection dag.analysis fuzz_corpus_parser)
