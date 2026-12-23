@@ -54,7 +54,7 @@ struct DomainOntology {
 enum class BuiltinMode { None, All };
 using BuiltinSelection = std::variant<BuiltinMode, std::vector<std::string>>;
 inline constexpr BuiltinMode kDefaultBuiltinSelection = BuiltinMode::None;
-extern const std::vector<DomainDef> kBuiltinDomains;
+extern const std::vector<DomainDef> builtin_domains;
 
 // Per-file diagnostic for skipped JSON definitions and every executable definition.
 struct OntologySkip {

@@ -79,7 +79,7 @@ struct HotPathNoAllocParams {
 [[nodiscard]] Predicate hot_path_no_alloc(const HotPathNoAllocParams& params);
 
 using PresetFactory = Expected<Predicate, DomainDiagnostic> (*)(const Json&) noexcept;
-extern const lapilli::OrderedMap<PresetId, PresetFactory> kPresetFactories;
+extern const lapilli::OrderedMap<PresetId, PresetFactory> preset_factories;
 
 // Decode the selected factory's JSON parameters at the configuration boundary.
 [[nodiscard]] Expected<Predicate, DomainDiagnostic> build_preset_predicate(
