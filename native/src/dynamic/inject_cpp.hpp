@@ -2,7 +2,7 @@
 
 #include "common/expected.hpp"
 #include "common/types.hpp"
-#include "dynamic/protocol.hpp"
+#include "dynamic/types.hpp"
 
 #include <cstddef>
 #include <optional>

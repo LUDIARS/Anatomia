@@ -6,10 +6,10 @@ target_sources(anatomia_dynamic INTERFACE FILE_SET HEADERS
     inject_cpp.hpp
     inject_csharp.hpp
     phase/signature.hpp
-    protocol.hpp
     record/ingest.hpp
     ringbuffer.hpp
     stitch.hpp
+    types.hpp
     viz/active.hpp
     viz/timeline.hpp
     viz/trace_source.hpp

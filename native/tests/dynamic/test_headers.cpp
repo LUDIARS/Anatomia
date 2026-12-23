@@ -1,10 +1,10 @@
 #include "dynamic/inject_cpp.hpp"
 #include "dynamic/inject_csharp.hpp"
 #include "dynamic/phase/signature.hpp"
-#include "dynamic/protocol.hpp"
 #include "dynamic/record/ingest.hpp"
 #include "dynamic/ringbuffer.hpp"
 #include "dynamic/stitch.hpp"
+#include "dynamic/types.hpp"
 #include "dynamic/viz/active.hpp"
 #include "dynamic/viz/timeline.hpp"
 #include "dynamic/viz/trace_source.hpp"
@@ -19,8 +19,15 @@ namespace anatomia::dynamic {
 
 static_assert(std::is_same_v<decltype(&generate_cpp_patches), decltype(&generate_c_sharp_patches)>);
 static_assert(std::is_same_v<decltype(&generate_cpp_header), decltype(&generate_c_sharp_stub)>);
-static_assert(std::is_same_v<decltype(decode_event({})), Expected<TraceEvent, TraceError>>);
-static_assert(noexcept(decode_event({})));
+static_assert(
+    std::is_same_v<decltype(std::declval<DecodeEvent&>()({})), Expected<TraceEvent, TraceError>>);
+static_assert(noexcept(std::declval<DecodeEvent&>()({})));
+static_assert(
+    std::is_same_v<decltype(std::declval<EncodeEvent&>()(std::declval<const TraceEvent&>())),
+                   Expected<std::vector<std::byte>, TraceError>>);
+static_assert(std::is_nothrow_invocable_v<EncodeEvent&, const TraceEvent&>);
+static_assert(std::is_same_v<decltype(process_events(std::declval<std::vector<TraceEvent>&>())),
+                             std::vector<DecodedFrame>>);
 static_assert(noexcept(parse_trace_jsonl("")));
 static_assert(noexcept(scene_model_from_trace_file("", {})));
 static_assert(std::is_same_v<decltype(scene_model_from_trace_file("", {})),

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dynamic/protocol.hpp"
+#include "dynamic/types.hpp"
 
 #include <lapilli/ordered.hpp>
 

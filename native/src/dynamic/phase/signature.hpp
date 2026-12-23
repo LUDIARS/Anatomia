@@ -1,8 +1,8 @@
 #pragma once
 
 #include "common/expected.hpp"
-#include "dynamic/protocol.hpp"
 #include "dynamic/stitch.hpp"
+#include "dynamic/types.hpp"
 
 #include <optional>
 #include <span>

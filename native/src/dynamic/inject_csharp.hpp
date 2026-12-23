@@ -2,7 +2,7 @@
 
 #include "common/expected.hpp"
 #include "dynamic/inject_cpp.hpp"
-#include "dynamic/protocol.hpp"
+#include "dynamic/types.hpp"
 
 #include <span>
 #include <string>

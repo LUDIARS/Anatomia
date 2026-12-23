@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common/expected.hpp"
-#include "dynamic/protocol.hpp"
+#include "dynamic/types.hpp"
 #include "dynamic/viz/trace_source.hpp"
 #include "integral/scene.hpp"
 

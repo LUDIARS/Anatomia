@@ -61,11 +61,9 @@ struct DecodedFrame {
     lapilli::OrderedMap<std::string, double> zone_times;
 };
 
-// Encode JSON.stringify output as UTF-8 without a JSONL terminator.
-[[nodiscard]] Expected<std::vector<std::byte>, TraceError> encode_event(
-    const TraceEvent& event) noexcept;
-// Apply TextDecoder and JSON.parse semantics without imposing a schema.
-[[nodiscard]] Expected<TraceEvent, TraceError> decode_event(
-    std::span<const std::byte> bytes) noexcept;
+// Callers can type-check the two wire operations before their implementation is linked.
+// The named functions and their input tests belong to the trace implementation.
+using EncodeEvent = Expected<std::vector<std::byte>, TraceError>(const TraceEvent&) noexcept;
+using DecodeEvent = Expected<TraceEvent, TraceError>(std::span<const std::byte>) noexcept;
 
 } // namespace anatomia::dynamic
