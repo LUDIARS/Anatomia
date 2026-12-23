@@ -1,10 +1,13 @@
 #include "context/load_context.hpp"
+#include "domains/core/detect.hpp"
+#include "domains/core/ontology.hpp"
 #include "project/manager.hpp"
 
 #include <lapilli/fs.hpp>
 #include <lapilli/test/check.hpp>
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -14,6 +17,16 @@
 namespace anatomia::tests::context {
 namespace {
 
+static_assert(std::is_same_v<core::DetectionResult, domains::DetectionResult>);
+static_assert(std::is_same_v<core::DomainRole, domains::DomainRole>);
+static_assert(std::is_same_v<core::BuiltinMode, domains::BuiltinMode>);
+static_assert(std::is_same_v<core::BuiltinSelection, domains::BuiltinSelection>);
+static_assert(std::is_same_v<decltype(core::AnalysisContext::domains),
+                             std::optional<decltype(domains::DetectionPartition::domains)>>);
+static_assert(std::is_same_v<decltype(core::AnalysisContext::policy_results),
+                             std::optional<decltype(domains::DetectionPartition::policy_results)>>);
+static_assert(std::is_same_v<decltype(core::AnalyzeOptions::builtins),
+                             decltype(domains::LoadOntologyOptions::builtins)>);
 static_assert(std::is_convertible_v<const graph::InMemoryCodeGraph&, const graph::CodeGraphQuery&>);
 static_assert(std::is_same_v<decltype(project::ProjectManager::load()),
                              project::ProjectResult<project::ProjectManager>>);

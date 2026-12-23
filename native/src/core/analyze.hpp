@@ -2,6 +2,8 @@
 
 #include "common/expected.hpp"
 #include "common/types.hpp"
+#include "domains/core/detect.hpp"
+#include "domains/core/ontology.hpp"
 #include "graph/in_memory.hpp"
 #include "project/profile.hpp"
 
@@ -9,7 +11,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <variant>
 #include <vector>
 
 namespace anatomia::cache {
@@ -35,18 +36,9 @@ struct AnalysisScope {
     std::optional<bool> spec;
 };
 
-// The data carried by a context is independent of the ontology engine.
-enum class DomainRole { Semantic, Policy };
-
-// One semantic domain or policy, with the anchors and violations behind its status.
-struct DetectionResult {
-    std::string domain;
-    std::optional<DomainRole> role;
-    std::optional<std::string> description;
-    std::vector<AnchorId> implementors;
-    std::vector<Violation> violations;
-    bool conforms = false;
-};
+// Context and ontology consumers exchange the same detection results.
+using DomainRole = domains::DomainRole;
+using DetectionResult = domains::DetectionResult;
 
 // A recoverable per-file failure retained for diagnostics.
 struct SkippedFile {
@@ -73,8 +65,8 @@ struct AnalysisContext {
 
 class FileAnalysisCache;
 
-enum class BuiltinMode { None, All };
-using BuiltinSelection = std::variant<BuiltinMode, std::vector<std::string>>;
+using BuiltinMode = domains::BuiltinMode;
+using BuiltinSelection = domains::BuiltinSelection;
 using PriorFiles = lapilli::OrderedMap<std::string, FileNode>;
 
 // Run configuration and optional reusable resources supplied by the caller.
