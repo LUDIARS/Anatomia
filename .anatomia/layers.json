@@ -54,6 +54,7 @@
     { "glob": "scripts/**", "layer": "infrastructure" },
 
     { "glob": "src/__tests__/**", "layer": "shared" },
+    { "glob": "native/tests/common/js/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/dag/**", "layer": "shared" },
     { "glob": "native/fuzz/dag/**", "layer": "shared" },
     { "glob": "native/tests/fixtures/*/src/*", "layer": "shared" },

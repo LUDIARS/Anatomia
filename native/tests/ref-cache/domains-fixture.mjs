@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,107,'requires 102 G0 rules and 5 parser registrations');
+assert.equal(filters.length,111,'requires 102 G0 rules, 5 parser, 3 JS and 1 DAG registration');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
@@ -31,21 +31,50 @@ const parserExamples=[
     ...['c_sharp','cpp_raw','empty','recovery','tsx','typescript','unicode']
       .map(name=>'native/fuzz/dag/corpus/parser/'+name+'.seed')],
 ];
-const additions=new Map();
-for(const [owner,pathPattern,...files] of parserExamples){
-  const found=defs.find(d=>d.name===owner).membership.filter(f=>f.pathPattern===pathPattern);
-  assert.deepEqual(found,[{pathPattern}],owner);
-  assert.ok(files.length);
-  additions.set(found[0],files);
+const jsExamples=[
+  ['platform-foundation','^native/src/common/js/(gzip|node_path|object|regex|text)\\.hpp$',
+    ...['gzip','node_path','object','regex','text'].map(name=>'native/src/common/js/'+name+'.hpp')],
+  ['platform-foundation','^native/tests/common/js/test_headers\\.cpp$','native/tests/common/js/test_headers.cpp'],
+  ['platform-foundation','^native/registration/03\\.md$','native/registration/03.md'],
+];
+const dagExamples=[
+  ['static-anatomy','^native/tests/dag/(check_self\\.mjs|dag_cases\\.hpp|test_(analysis|context|projection|reference)\\.cpp)$',
+    'native/tests/dag/check_self.mjs','native/tests/dag/dag_cases.hpp',
+    ...['analysis','context','projection','reference'].map(name=>'native/tests/dag/test_'+name+'.cpp')],
+];
+function selectColumns(groups){
+  const selected=new Map();
+  for(const [owner,pathPattern,...files] of groups){
+    const found=defs.find(d=>d.name===owner).membership.filter(f=>f.pathPattern===pathPattern);
+    assert.deepEqual(found,[{pathPattern}],owner);
+    assert.ok(files.length);
+    selected.set(found[0],files);
+  }
+  return selected;
 }
-assert.equal(additions.size,5);
-const g0=defs.map(d=>({...d,membership:d.membership.filter(f=>!additions.has(f))}));
+const parser=selectColumns(parserExamples);
+const js=selectColumns(jsExamples);
+const dag=selectColumns(dagExamples);
+assert.equal(parser.size,5);
+assert.equal(js.size,3);
+assert.equal(dag.size,1);
+const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+const withJs=without(defs,dag);
+const jsFilters=withJs.flatMap(d=>d.membership);
+assert.equal(jsFilters.length,110);
+const withParser=without(withJs,js);
+const parserFilters=withParser.flatMap(d=>d.membership);
+assert.equal(parserFilters.length,107);
+const g0=without(withParser,parser);
 const g0Filters=g0.flatMap(d=>d.membership);
 assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
 
 // Keep the original columns and inputs independently reproducible. The native
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
+assert.equal(parserFilters.filter(isNative).length,14);
+assert.equal(jsFilters.filter(isNative).length,17);
+assert.equal(filters.filter(isNative).length,18);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -151,21 +180,34 @@ for(const name of ['analysis','js','ref','ref-git','regen','regex-inputs','test-
 assert.equal(paths.size,647);
 assert.equal(createHash('sha256').update(render(g0,g0Filters)).digest('hex'),
   '89f165a913523cdbb9cf6b049e4aa0c610bc9818f703f61a50b78dff8a92355f');
-for(const path of paths){
-  for(const filter of additions.keys()) assert.equal(matches(path,filter),false,path);
-}
-for(const [filter,files] of additions){
-  for(const path of files){
-    assert.ok(statSync(resolve(repo,path)).isFile(),path);
-    assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
-    paths.add(path);
-    for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
-      assert.deepEqual(filters.filter(f=>matches(other,f)),[],other);
-      paths.add(other);
+function addExamples(additions){
+  for(const path of paths){
+    for(const filter of additions.keys()) assert.equal(matches(path,filter),false,path);
+  }
+  for(const [filter,files] of additions){
+    for(const path of files){
+      assert.ok(statSync(resolve(repo,path)).isFile(),path);
+      assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
+      paths.add(path);
+      for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
+        assert.deepEqual(filters.filter(f=>matches(other,f)),[],other);
+        paths.add(other);
+      }
     }
   }
 }
+addExamples(parser);
+// Reproduce the merged parser snapshot at c23d9ad before testing the JS rules.
 assert.equal(paths.size,727);
+assert.equal(createHash('sha256').update(render(withParser,parserFilters)).digest('hex'),
+  'd0593400eb7126d3d5cb29bd655eed2653d340ccc0538458dbbfd93e343506e5');
+addExamples(js);
+// Keep the full JS snapshot at ddfeccbf before adding the DAG test paths.
+assert.equal(paths.size,762);
+assert.equal(createHash('sha256').update(render(withJs,jsFilters)).digest('hex'),
+  '618f22cce4ceadc1f61b02fea2ac37b8cf2b6a973a0a1d61efaa01a7efc6835b');
+addExamples(dag);
+assert.equal(paths.size,792);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
