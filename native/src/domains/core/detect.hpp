@@ -34,12 +34,12 @@ struct DetectionPartition {
 // Combine membership, preset matches and positive template matches in discovery order.
 [[nodiscard]] Expected<DetectionResult, DomainDiagnostic> detect_domain(
     const DomainDef& definition, const graph::CodeGraphQuery& graph,
-    std::span<const FunctionNode> functions, const FilterContext& context = {});
+    std::span<const FunctionNode> functions, const FilterContext& context = FilterContext{});
 
 // Evaluate both semantic and policy definitions in ontology order.
 [[nodiscard]] Expected<std::vector<DetectionResult>, DomainDiagnostic> detect_domains(
     const DomainOntology& ontology, const graph::CodeGraphQuery& graph,
-    std::span<const FunctionNode> functions, const FilterContext& context = {});
+    std::span<const FunctionNode> functions, const FilterContext& context = FilterContext{});
 
 // Split the two roles without changing relative order.
 [[nodiscard]] DetectionPartition partition_detection_results(

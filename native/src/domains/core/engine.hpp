@@ -30,6 +30,6 @@ struct EvaluateOptions {
 // Resolve graph constraints and return violations separately from evaluation failures.
 [[nodiscard]] Expected<std::vector<Violation>, DomainDiagnostic> evaluate_predicate(
     const Predicate& predicate, const graph::CodeGraphQuery& graph,
-    const EvaluateOptions& options = {});
+    const EvaluateOptions& options = EvaluateOptions{});
 
 } // namespace anatomia::domains

@@ -73,7 +73,7 @@ struct HotPathNoAllocParams {
 [[nodiscard]] Expected<Predicate, DomainDiagnostic> coupling_cap(const CouplingCapParams& params);
 
 // Restrict cycle checks by optional scope and edge kind.
-[[nodiscard]] Predicate no_cycle(const NoCycleParams& params = {});
+[[nodiscard]] Predicate no_cycle(const NoCycleParams& params = NoCycleParams{});
 
 // Forbid calls from hot-path nodes to allocation nodes.
 [[nodiscard]] Predicate hot_path_no_alloc(const HotPathNoAllocParams& params);

@@ -85,6 +85,6 @@ struct LoadOntologyOptions {
 // executing either, even for explicit plugin directories and ANATOMIA_PLUGIN_DIR.
 [[nodiscard]] Expected<DomainOntology, DomainDiagnostic> load_ontology(
     std::optional<std::string_view> plugin_dir = std::nullopt,
-    const LoadOntologyOptions& options = {}) noexcept;
+    const LoadOntologyOptions& options = LoadOntologyOptions{}) noexcept;
 
 } // namespace anatomia::domains

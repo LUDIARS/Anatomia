@@ -58,8 +58,9 @@ void record_template_matches(std::span<const PreparedTemplateMatcher> templates,
     std::optional<std::string_view> rule_id = std::nullopt);
 
 // Synchronous resolver. The caller keeps both input collections alive until it is discarded.
-[[nodiscard]] TemplateResolver make_template_resolver(
-    std::span<const TemplateRule> templates [[clang::lifetimebound]],
-    std::span<const FunctionNode> functions [[clang::lifetimebound]]);
+[[nodiscard]] TemplateResolver make_template_resolver(std::span<const TemplateRule> templates
+                                                      [[clang::lifetimebound]],
+                                                      std::span<const FunctionNode> functions
+                                                      [[clang::lifetimebound]]);
 
 } // namespace anatomia::domains
