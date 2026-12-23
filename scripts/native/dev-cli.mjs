@@ -74,6 +74,16 @@ function prepare({ repo, dir }, name, variant) {
   return { script, argv, env };
 }
 
+function saveCase(folder, { dir, argv, env, before, responses, result, delta }) {
+  const inputs = Object.fromEntries([...before].map(([path, content]) =>
+    [path, createHash("sha256").update(content).digest("hex")]));
+  const input = { fixture: "market", cwd: "<CASE>/market", argv,
+    env: JSON.parse(mask(JSON.stringify(env), dir)), inputs, responses };
+  for (const [key, value] of Object.entries({ input, ...result, ...delta })) {
+    save(join(folder, key + ".json"), value);
+  }
+}
+
 async function collect(dest, name, variant) {
   await isolated(async box => {
     const { script, argv, env } = prepare(box, name, variant);
@@ -90,12 +100,7 @@ async function collect(dest, name, variant) {
       assert.ok(delta.created.length && delta.deleted.some(f => f.path === "spec/domains/market.domain.json"));
       assert.ok(delta.updated.length);
     }
-    const savePart = (key, value) => save(join(dest, name, variant, key + ".json"), value);
-    const inputs = Object.fromEntries([...before].map(([path, content]) =>
-      [path, createHash("sha256").update(content).digest("hex")]));
-    savePart("input", { fixture: "market", cwd: "<CASE>/market", argv,
-      env: JSON.parse(mask(JSON.stringify(env), box.dir)), inputs, responses });
-    for (const [key, value] of Object.entries({ ...result, ...delta })) savePart(key, value);
+    saveCase(join(dest, name, variant), { dir: box.dir, argv, env, before, responses, result, delta });
   });
 }
 
