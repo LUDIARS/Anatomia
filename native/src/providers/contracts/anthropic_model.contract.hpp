@@ -5,7 +5,7 @@
 #include <optional>
 #include <string_view>
 
-namespace anatomia::providers::contracts {
+namespace anatomia::providers {
 
 // Agreement between SDK model identifiers and Claude model resolution.
 struct AnthropicModelContract {
@@ -14,4 +14,4 @@ struct AnthropicModelContract {
                                               std::optional<std::string_view> model = std::nullopt);
 };
 
-} // namespace anatomia::providers::contracts
+} // namespace anatomia::providers

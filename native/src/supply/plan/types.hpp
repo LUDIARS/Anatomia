@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 inline constexpr std::string_view kPlanVersion = "plan-v2";
 enum class PlanSource { Llm, Deterministic };
@@ -106,4 +106,4 @@ struct Plan {
     std::vector<PlanLayerWarning> layer_warnings;
 };
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

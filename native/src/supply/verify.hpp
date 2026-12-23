@@ -17,11 +17,10 @@ struct VerifyOptions {
 };
 
 // Construct the five checks in verification order.
-[[nodiscard]] std::vector<gates::Gate> build_default_gates(
-    gates::DuplicationDeps dup_deps, const VerifyOptions& options = VerifyOptions{});
+[[nodiscard]] std::vector<Gate> build_default_gates(DuplicationDeps dup_deps,
+                                                    const VerifyOptions& options = VerifyOptions{});
 
 // A blocking finding is a successful computation whose Verdict has pass=false.
-[[nodiscard]] SupplyResult<Verdict> verify(const gates::DiffInput& input,
-                                           std::span<const gates::Gate> gates);
+[[nodiscard]] SupplyResult<Verdict> verify(const DiffInput& input, std::span<const Gate> gates);
 
 } // namespace anatomia::supply

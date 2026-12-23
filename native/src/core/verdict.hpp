@@ -27,7 +27,7 @@ struct VerifyOptions {
     const providers::Providers* providers = nullptr;
     cache::CacheStore<domains::DomainCard>* card_cache = nullptr;
     cache::CacheStore<cache::CachedVector>* embedding_cache = nullptr;
-    const supply::plan::Plan* plan = nullptr;
+    const supply::Plan* plan = nullptr;
     std::optional<std::string> plan_repo;
 };
 

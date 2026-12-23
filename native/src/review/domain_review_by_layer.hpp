@@ -9,9 +9,9 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::domains::program {
+namespace anatomia::domains {
 struct ProgramDomainConfig;
-} // namespace anatomia::domains::program
+} // namespace anatomia::domains
 
 namespace anatomia::review {
 
@@ -46,6 +46,6 @@ struct DomainReviewByLayerReport {
 // Project domain ownership and graph dependencies onto configured layers.
 [[nodiscard]] ReviewResult<DomainReviewByLayerReport> build_domain_review_by_layer(
     const core::AnalysisContext& ctx, const DomainReviewReport& review,
-    const domains::program::ProgramDomainConfig& config);
+    const domains::ProgramDomainConfig& config);
 
 } // namespace anatomia::review

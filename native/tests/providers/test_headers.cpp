@@ -14,8 +14,8 @@ namespace anatomia::providers {
 static_assert(requires(const Providers& clients, const ProviderConfig& config,
                        const ProviderHooks& hooks, const AnthropicLlmConfig& sdk,
                        const OpenAiEmbedderConfig& api, const ConcordiaCostOneShot& cost,
-                       const std::vector<std::string>& texts, contracts::ModelResolver resolver,
-                       contracts::ContractSpec spec) {
+                       const std::vector<std::string>& texts, ModelResolver resolver,
+                       ContractSpec spec) {
     { env_config() } -> std::same_as<ProviderResult<ProviderConfig>>;
     { resolve_providers() } -> std::same_as<ProviderResult<Providers>>;
     { resolve_providers(config, hooks) } -> std::same_as<ProviderResult<Providers>>;
@@ -28,10 +28,8 @@ static_assert(requires(const Providers& clients, const ProviderConfig& config,
     { clients.embed(texts) } -> std::same_as<ProviderResult<std::vector<std::vector<double>>>>;
     { clients.describe() } -> std::same_as<std::string>;
     { report_concordia_cost_one_shot(cost) } -> std::same_as<void>;
-    {
-        contracts::AnthropicModelContract::post("model")
-    } -> std::same_as<contracts::ContractVerdict>;
-    { contracts::contract(resolver, spec) } -> std::same_as<contracts::ModelResolver>;
+    { AnthropicModelContract::post("model") } -> std::same_as<ContractVerdict>;
+    { contract(resolver, spec) } -> std::same_as<ModelResolver>;
 });
 
 LAPILLI_TEST("configuration omission and explicit offline selection stay distinct") {

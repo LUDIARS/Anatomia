@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Matched paths, unexpected changes and undeclared domains found during review.
 struct PlanConformance {
@@ -31,4 +31,4 @@ struct PlanConformanceOptions {
 // Check a changed path against one planned location.
 [[nodiscard]] bool matches_planned_path(std::string_view planned, std::string_view path);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

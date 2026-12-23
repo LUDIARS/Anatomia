@@ -15,7 +15,7 @@ struct MapProjectSource;
 struct LoadBundleOptions;
 } // namespace anatomia::map
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // A project and domain suggested by map search.
 struct PlanMapTarget {
@@ -50,4 +50,4 @@ struct CollectMapHintsOptions {
 [[nodiscard]] PlanMapHints from_hits(std::string_view task, std::span<const map::DomainMapHit> hits,
                                      std::vector<std::string> notes = std::vector<std::string>{});
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

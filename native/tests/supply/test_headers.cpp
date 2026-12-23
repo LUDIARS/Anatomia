@@ -29,9 +29,9 @@ namespace anatomia::supply {
 
 // These are unevaluated consumer calls. No business implementation is linked by the header tests.
 static_assert(requires(const core::AnalysisContext& ctx, const core::BundleRequest& req,
-                       const core::VerifyOptions& opts, const gates::DiffInput& input,
-                       const gates::DuplicationDeps& deps, const LandingTask& task,
-                       const LandingInjections& injections, const plan::Plan& plan,
+                       const core::VerifyOptions& opts, const DiffInput& input,
+                       const DuplicationDeps& deps, const LandingTask& task,
+                       const LandingInjections& injections, const Plan& plan,
                        const BundleInputs& bundle, const std::vector<NodeMetrics>& metrics) {
     { core::build_context_bundle(ctx, req) } -> std::same_as<SupplyResult<ContextBundle>>;
     { core::build_verdict(ctx, "diff") } -> std::same_as<SupplyResult<Verdict>>;
@@ -53,17 +53,17 @@ static_assert(requires(const core::AnalysisContext& ctx, const core::BundleReque
     } -> std::same_as<SupplyResult<std::vector<NodeMetrics>>>;
     { derive_thresholds(metrics) } -> std::same_as<Thresholds>;
     { verify_thresholds(ctx) } -> std::same_as<SupplyResult<Thresholds>>;
-    { gates::rule_conformance_gate() } -> std::same_as<gates::Gate>;
-    { gates::duplication_gate(deps) } -> std::same_as<gates::Gate>;
-    { gates::spec_linkage_gate(true) } -> std::same_as<gates::Gate>;
-    { gates::coupling_delta_gate() } -> std::same_as<gates::Gate>;
-    { gates::convention_drift_gate() } -> std::same_as<gates::Gate>;
-    { gates::plan_conformance_gate(plan, {}) } -> std::same_as<SupplyResult<GateResult>>;
+    { rule_conformance_gate() } -> std::same_as<Gate>;
+    { duplication_gate(deps) } -> std::same_as<Gate>;
+    { spec_linkage_gate(true) } -> std::same_as<Gate>;
+    { coupling_delta_gate() } -> std::same_as<Gate>;
+    { convention_drift_gate() } -> std::same_as<Gate>;
+    { plan_conformance_gate(plan, {}) } -> std::same_as<SupplyResult<GateResult>>;
     { verify(input, build_default_gates(deps)) } -> std::same_as<SupplyResult<Verdict>>;
 });
 
 static_assert(requires(const core::AnalysisContext& ctx, const ContextBundle& bundle,
-                       const gates::DiffInput& input, const Thresholds& thresholds) {
+                       const DiffInput& input, const Thresholds& thresholds) {
     { order_bundle_segments(bundle) } -> std::same_as<std::vector<BundleSegment>>;
     { context_domain_detector(ctx) } -> std::same_as<DomainDetector>;
     { context_sibling_lookup(ctx) } -> std::same_as<SiblingLookup>;
@@ -72,91 +72,69 @@ static_assert(requires(const core::AnalysisContext& ctx, const ContextBundle& bu
     { tokenize_relevance_text("task") } -> std::same_as<std::vector<std::string>>;
     { percentile({}, 0.5) } -> std::same_as<double>;
     { is_flagged(thresholds, kMetricKeys.front(), 1.0) } -> std::same_as<bool>;
-    { gates::detail::case_style("name") } -> std::same_as<gates::detail::CaseStyle>;
-    { gates::detail::dominant({}) } -> std::same_as<std::optional<std::string>>;
-    { gates::detail::common_suffix({}) } -> std::same_as<std::optional<std::string>>;
-    { gates::detail::is_jsx_component("Name", "file.tsx") } -> std::same_as<bool>;
-    { gates::changed_anchors(input) } -> std::same_as<std::vector<AnchorId>>;
-    { gates::is_test_file_path("path") } -> std::same_as<bool>;
-    { gates::production_changed(input) } -> std::same_as<std::vector<FunctionNode>>;
+    { detail::case_style("name") } -> std::same_as<detail::CaseStyle>;
+    { detail::dominant({}) } -> std::same_as<std::optional<std::string>>;
+    { detail::common_suffix({}) } -> std::same_as<std::optional<std::string>>;
+    { detail::is_jsx_component("Name", "file.tsx") } -> std::same_as<bool>;
+    { changed_anchors(input) } -> std::same_as<std::vector<AnchorId>>;
+    { is_test_file_path("path") } -> std::same_as<bool>;
+    { production_changed(input) } -> std::same_as<std::vector<FunctionNode>>;
     {
         select_siblings(ctx, std::nullopt, input.changed)
     } -> std::same_as<std::vector<FunctionNode>>;
 });
 
-static_assert(requires(const cli::CliArgs& args, const plan::Plan& plan, const plan::PlanRepo& repo,
-                       const std::vector<plan::PlanRepo>& repos,
-                       const std::vector<plan::PlanDomainCandidate>& candidates,
-                       const domains::program::ProgramDomainConfig& layers,
-                       const plan::UxCriticalBridgeInput& ux, const plan::DuplicateQuery& query) {
+static_assert(requires(const cli::CliArgs& args, const Plan& plan, const PlanRepo& repo,
+                       const std::vector<PlanRepo>& repos,
+                       const std::vector<PlanDomainCandidate>& candidates,
+                       const domains::ProgramDomainConfig& layers, const UxCriticalBridgeInput& ux,
+                       const DuplicateQuery& query) {
     { cli::run_plan(args) } -> std::same_as<cli::Result>;
     { cli::resolve_map_hints(args) } -> std::same_as<cli::ResolvedMapHints>;
+    { cli::resolve_plan_repos(args) } -> std::same_as<Expected<std::vector<PlanRepo>, cli::Error>>;
     {
-        cli::resolve_plan_repos(args)
-    } -> std::same_as<Expected<std::vector<plan::PlanRepo>, cli::Error>>;
+        collect_all_candidates(repos)
+    } -> std::same_as<SupplyResult<std::vector<PlanDomainCandidate>>>;
+    { build_plan("task", repos) } -> std::same_as<SupplyResult<Plan>>;
+    { decompose_deterministically("task", repos, candidates) } -> std::same_as<Decomposition>;
+    { decompose_with_llm("task", candidates) } -> std::same_as<SupplyResult<Decomposition>>;
     {
-        plan::collect_all_candidates(repos)
-    } -> std::same_as<SupplyResult<std::vector<plan::PlanDomainCandidate>>>;
-    { plan::build_plan("task", repos) } -> std::same_as<SupplyResult<plan::Plan>>;
+        collect_data_defs(repo, "domain", nullptr)
+    } -> std::same_as<SupplyResult<std::vector<PlanDataDef>>>;
+    { find_duplicates(repo, query, {}) } -> std::same_as<std::vector<PlanDuplicate>>;
+    { find_exemplar(repo, "domain") } -> std::same_as<SupplyResult<std::optional<PlanExemplar>>>;
+    { collect_map_hints("task", {}) } -> std::same_as<SupplyResult<PlanMapHints>>;
+    { format_plan(plan) } -> std::same_as<std::string>;
+    { format_plan_okf(plan) } -> std::same_as<std::string>;
+    { save_plan(plan, {}) } -> std::same_as<SupplyResult<SavePlanResult>>;
+    { load_plan("file") } -> std::same_as<SupplyResult<Plan>>;
+    { is_public_api_name("name") } -> std::same_as<bool>;
+    { build_plan_layer_warnings(plan.items, layers) } -> std::same_as<PlanLayerAnalysis>;
+    { evaluate_plan_conformance(plan, {}) } -> std::same_as<SupplyResult<PlanConformance>>;
     {
-        plan::decompose_deterministically("task", repos, candidates)
-    } -> std::same_as<plan::Decomposition>;
-    {
-        plan::decompose_with_llm("task", candidates)
-    } -> std::same_as<SupplyResult<plan::Decomposition>>;
-    {
-        plan::collect_data_defs(repo, "domain", nullptr)
-    } -> std::same_as<SupplyResult<std::vector<plan::PlanDataDef>>>;
-    { plan::find_duplicates(repo, query, {}) } -> std::same_as<std::vector<plan::PlanDuplicate>>;
-    {
-        plan::find_exemplar(repo, "domain")
-    } -> std::same_as<SupplyResult<std::optional<plan::PlanExemplar>>>;
-    { plan::collect_map_hints("task", {}) } -> std::same_as<SupplyResult<plan::PlanMapHints>>;
-    { plan::format_plan(plan) } -> std::same_as<std::string>;
-    { plan::format_plan_okf(plan) } -> std::same_as<std::string>;
-    { plan::save_plan(plan, {}) } -> std::same_as<SupplyResult<plan::SavePlanResult>>;
-    { plan::load_plan("file") } -> std::same_as<SupplyResult<plan::Plan>>;
-    { plan::is_public_api_name("name") } -> std::same_as<bool>;
-    {
-        plan::build_plan_layer_warnings(plan.items, layers)
-    } -> std::same_as<plan::PlanLayerAnalysis>;
-    {
-        plan::evaluate_plan_conformance(plan, {})
-    } -> std::same_as<SupplyResult<plan::PlanConformance>>;
-    {
-        plan::resolve_ux_critical_domain_names(ux)
+        resolve_ux_critical_domain_names(ux)
     } -> std::same_as<SupplyResult<std::vector<std::string>>>;
 });
 
-static_assert(requires(const plan::PlanRepo& repo, const plan::PlanItem& item,
-                       const domains::program::ProgramDomainConfig& layers,
-                       const std::vector<plan::PlanDomainCandidate>& candidates) {
-    { plan::repo_relative(repo.repo_path, "file.cpp") } -> std::same_as<std::string>;
-    {
-        plan::collect_candidates(repo)
-    } -> std::same_as<SupplyResult<std::vector<plan::PlanDomainCandidate>>>;
-    { plan::matches_planned_path("path", "path") } -> std::same_as<bool>;
-    {
-        plan::domain_files(repo, "domain", nullptr)
-    } -> std::same_as<lapilli::OrderedSet<std::string>>;
-    { plan::build_decompose_prompt("task", candidates) } -> std::same_as<std::string>;
-    {
-        plan::parse_decomposition("answer", candidates)
-    } -> std::same_as<SupplyResult<plan::Decomposition>>;
-    {
-        plan::pick_exemplar_sibling({}, std::nullopt, "task")
-    } -> std::same_as<std::optional<Sibling>>;
-    { plan::domain_layer(repo, "domain") } -> std::same_as<std::optional<std::string>>;
-    { plan::from_hits("task", {}) } -> std::same_as<plan::PlanMapHints>;
-    { plan::item_layer(layers, item) } -> std::same_as<std::optional<std::string>>;
-    { plan::is_accessor_name("getName") } -> std::same_as<bool>;
-    { plan::plan_hash("task", {}) } -> std::same_as<SupplyResult<std::string>>;
-    { plan::plan_file_path(repo.repo_path, "hash") } -> std::same_as<SupplyResult<std::string>>;
-    {
-        plan::latest_plan_file(repo.repo_path)
-    } -> std::same_as<SupplyResult<std::optional<std::string>>>;
-    { plan::knowledge_log_path_for(repo.repo_path, repo.id) } -> std::same_as<std::string>;
-    { plan::has_knowledge_log(repo.repo_path, repo.id) } -> std::same_as<SupplyResult<bool>>;
+static_assert(requires(const PlanRepo& repo, const PlanItem& item,
+                       const domains::ProgramDomainConfig& layers,
+                       const std::vector<PlanDomainCandidate>& candidates) {
+    { repo_relative(repo.repo_path, "file.cpp") } -> std::same_as<std::string>;
+    { collect_candidates(repo) } -> std::same_as<SupplyResult<std::vector<PlanDomainCandidate>>>;
+    { matches_planned_path("path", "path") } -> std::same_as<bool>;
+    { domain_files(repo, "domain", nullptr) } -> std::same_as<lapilli::OrderedSet<std::string>>;
+    { build_decompose_prompt("task", candidates) } -> std::same_as<std::string>;
+    { parse_decomposition("answer", candidates) } -> std::same_as<SupplyResult<Decomposition>>;
+    { pick_exemplar_sibling({}, std::nullopt, "task") } -> std::same_as<std::optional<Sibling>>;
+    { domain_layer(repo, "domain") } -> std::same_as<std::optional<std::string>>;
+    { from_hits("task", {}) } -> std::same_as<PlanMapHints>;
+    { item_layer(layers, item) } -> std::same_as<std::optional<std::string>>;
+    { is_accessor_name("getName") } -> std::same_as<bool>;
+    { plan_hash("task", {}) } -> std::same_as<SupplyResult<std::string>>;
+    { plan_file_path(repo.repo_path, "hash") } -> std::same_as<SupplyResult<std::string>>;
+    { latest_plan_file(repo.repo_path) } -> std::same_as<SupplyResult<std::optional<std::string>>>;
+    { knowledge_log_path_for(repo.repo_path, repo.id) } -> std::same_as<std::string>;
+    { has_knowledge_log(repo.repo_path, repo.id) } -> std::same_as<SupplyResult<bool>>;
 });
 
 LAPILLI_TEST("a blocking verdict and a computation error remain distinguishable") {
@@ -175,7 +153,7 @@ LAPILLI_TEST("a blocking verdict and a computation error remain distinguishable"
 }
 
 LAPILLI_TEST("plan dependency ids and missing exemplars survive copying") {
-    plan::Plan plan;
+    Plan plan;
     plan.items.emplace_back().id = "repo/search";
     auto& second = plan.items.emplace_back();
     second.id = "repo/search#2";

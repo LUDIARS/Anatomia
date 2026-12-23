@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace anatomia::providers::contracts {
+namespace anatomia::providers {
 
 // Provider-facing signature of the shared observation wrapper. The observation
 // must preserve both the value and any error returned by the resolver.
@@ -26,4 +26,4 @@ struct ContractSpec {
 // Wrap model resolution with checks while preserving its outcome.
 [[nodiscard]] ModelResolver contract(ModelResolver resolver, ContractSpec spec);
 
-} // namespace anatomia::providers::contracts
+} // namespace anatomia::providers

@@ -7,11 +7,11 @@
 #include <string>
 #include <vector>
 
-namespace anatomia::domains::program {
+namespace anatomia::domains {
 struct ProgramDomainConfig;
-} // namespace anatomia::domains::program
+} // namespace anatomia::domains
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Policy violations and dependencies with insufficient layer information.
 struct PlanLayerAnalysis {
@@ -20,10 +20,10 @@ struct PlanLayerAnalysis {
 };
 
 // Resolve the layer of a planned item under the specified configuration.
-[[nodiscard]] std::optional<std::string> item_layer(
-    const domains::program::ProgramDomainConfig& config, const PlanItem& item);
+[[nodiscard]] std::optional<std::string> item_layer(const domains::ProgramDomainConfig& config,
+                                                    const PlanItem& item);
 // Check dependencies between items against the layer policy.
 [[nodiscard]] PlanLayerAnalysis build_plan_layer_warnings(
-    std::span<const PlanItem> items, const domains::program::ProgramDomainConfig& config);
+    std::span<const PlanItem> items, const domains::ProgramDomainConfig& config);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

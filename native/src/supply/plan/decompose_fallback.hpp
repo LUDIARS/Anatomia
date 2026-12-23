@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Proposed work before data definitions, duplicates and exemplars are attached.
 struct DecomposedItem {
@@ -36,4 +36,4 @@ extern const std::string_view kDependencyLimitNote;
     std::string_view task, std::span<const PlanRepo> repos,
     std::span<const PlanDomainCandidate> candidates);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

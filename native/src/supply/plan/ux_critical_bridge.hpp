@@ -7,11 +7,11 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::knowledge::domain {
+namespace anatomia::knowledge {
 struct UxCriticalSurface;
-} // namespace anatomia::knowledge::domain
+} // namespace anatomia::knowledge
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Repository and detected ownership used to project critical UX surfaces.
 struct UxCriticalBridgeInput {
@@ -24,7 +24,7 @@ struct UxCriticalBridgeInput {
     std::optional<std::string> knowledge_write_root;
     std::vector<Detection> detections;
     // Caller owns this optional surface until resolution returns.
-    const knowledge::domain::UxCriticalSurface* surface = nullptr;
+    const knowledge::UxCriticalSurface* surface = nullptr;
 };
 
 // Locate a project's knowledge log under its configured write root.
@@ -39,4 +39,4 @@ struct UxCriticalBridgeInput {
 [[nodiscard]] SupplyResult<std::vector<std::string>> resolve_ux_critical_domain_names(
     const UxCriticalBridgeInput& input);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

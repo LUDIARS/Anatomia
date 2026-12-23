@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 inline constexpr std::string_view kPlanDirRel = ".anatomia/plan";
 
@@ -43,4 +43,4 @@ struct SavePlanResult {
 // Find the newest saved plan if any are present.
 [[nodiscard]] SupplyResult<std::optional<std::string>> latest_plan_file(std::string_view repo_path);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // candidate is borrowed from the caller for this call and may be absent for a new domain.
 [[nodiscard]] lapilli::OrderedSet<std::string> domain_files(const PlanRepo& repo,
@@ -19,4 +19,4 @@ namespace anatomia::supply::plan {
 [[nodiscard]] SupplyResult<std::vector<PlanDataDef>> collect_data_defs(
     const PlanRepo& repo, std::string_view domain, const PlanDomainCandidate* candidate);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

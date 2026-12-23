@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::gates {
+namespace anatomia::supply {
 
 // Changed functions and graph context shared across the verification gates.
 struct DiffInput {
@@ -54,4 +54,4 @@ struct DuplicationDeps {
 // Select changed functions outside test files.
 [[nodiscard]] std::vector<FunctionNode> production_changed(const DiffInput& input);
 
-} // namespace anatomia::supply::gates
+} // namespace anatomia::supply

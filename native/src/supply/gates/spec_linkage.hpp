@@ -4,7 +4,7 @@
 
 #include <optional>
 
-namespace anatomia::supply::gates {
+namespace anatomia::supply {
 
 // Optional confidence cutoff for links to specification clauses.
 struct SpecLinkageOptions {
@@ -15,4 +15,4 @@ struct SpecLinkageOptions {
 [[nodiscard]] Gate spec_linkage_gate(bool strict = false,
                                      const SpecLinkageOptions& options = SpecLinkageOptions{});
 
-} // namespace anatomia::supply::gates
+} // namespace anatomia::supply

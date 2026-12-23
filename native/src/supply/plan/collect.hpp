@@ -14,7 +14,7 @@ namespace anatomia::core {
 struct AnalysisContext;
 } // namespace anatomia::core
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Repository identity, retained analysis and optional metadata locations.
 struct PlanRepo {
@@ -35,4 +35,4 @@ struct PlanRepo {
 [[nodiscard]] SupplyResult<std::vector<PlanDomainCandidate>> collect_all_candidates(
     std::span<const PlanRepo> repos);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

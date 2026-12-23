@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Optional decomposition client, clock, map hints and UX-critical assignments.
 struct BuildPlanOptions {
@@ -30,4 +30,4 @@ struct BuildPlanOptions {
 [[nodiscard]] SupplyResult<Plan> build_plan(std::string_view task, std::span<const PlanRepo> repos,
                                             const BuildPlanOptions& options = BuildPlanOptions{});
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

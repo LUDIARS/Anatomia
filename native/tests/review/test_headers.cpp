@@ -15,7 +15,7 @@ static_assert(requires(const core::AnalysisContext& ctx,
                        const std::vector<supply::NodeMetrics>& metrics,
                        const std::vector<FunctionNode>& functions, const ReviewReport& report,
                        const DomainReviewReport& domains,
-                       const domains::program::ProgramDomainConfig& layers,
+                       const domains::ProgramDomainConfig& layers,
                        const DomainReviewByLayerReport& by_layer, const DualLayerInputView& input,
                        const entrypoints::EntryPointConfig& config, const ReviewBaseline& baseline,
                        const RefactoringSignal& signal) {

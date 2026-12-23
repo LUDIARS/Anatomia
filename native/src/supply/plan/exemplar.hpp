@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Optional task text for choosing a relevant precedent.
 struct ExemplarOptions {
@@ -30,4 +30,4 @@ using SiblingPathOf = std::function<std::optional<std::string>(const Sibling&)>;
 [[nodiscard]] std::optional<std::string> domain_layer(const PlanRepo& repo,
                                                       std::string_view domain);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

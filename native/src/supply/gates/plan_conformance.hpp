@@ -8,13 +8,13 @@
 #include <string>
 #include <string_view>
 
-namespace anatomia::supply::gates {
+namespace anatomia::supply {
 
 inline constexpr std::string_view kPlanConformanceGate = "plan_conformance";
 
 // Advisory check over the entire diff, separate from the per-file gate list.
 [[nodiscard]] SupplyResult<GateResult> plan_conformance_gate(
-    const plan::Plan& plan, std::span<const std::string> changed_paths,
-    const plan::PlanConformanceOptions& options = plan::PlanConformanceOptions{});
+    const Plan& plan, std::span<const std::string> changed_paths,
+    const PlanConformanceOptions& options = PlanConformanceOptions{});
 
-} // namespace anatomia::supply::gates
+} // namespace anatomia::supply

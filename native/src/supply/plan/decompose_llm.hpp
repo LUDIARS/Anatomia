@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 extern const std::string kPlanModel;
 inline constexpr int kPlanLlmTimeoutMs = 60000;
@@ -33,4 +33,4 @@ struct LlmDecomposeOptions {
 [[nodiscard]] SupplyResult<Decomposition> parse_decomposition(
     std::string_view answer, std::span<const PlanDomainCandidate> candidates);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

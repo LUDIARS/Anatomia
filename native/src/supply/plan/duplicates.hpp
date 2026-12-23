@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace anatomia::supply::plan {
+namespace anatomia::supply {
 
 // Responsibility and type names used to search for existing implementations.
 struct DuplicateQuery {
@@ -20,4 +20,4 @@ struct DuplicateQuery {
     const PlanRepo& repo, const DuplicateQuery& query,
     const lapilli::OrderedSet<std::string>& own_files);
 
-} // namespace anatomia::supply::plan
+} // namespace anatomia::supply

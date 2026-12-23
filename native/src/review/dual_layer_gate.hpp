@@ -10,9 +10,9 @@
 #include <string_view>
 #include <vector>
 
-namespace anatomia::domains::authoring {
+namespace anatomia::domains {
 struct EditableDomainDef;
-} // namespace anatomia::domains::authoring
+} // namespace anatomia::domains
 
 namespace anatomia::review {
 
@@ -59,7 +59,7 @@ struct DualLayerInputView {
     const lapilli::OrderedSet<std::string>& business_owned_anchors;
     std::span<const std::string> changed_paths;
     std::span<const SpecClause> spec_clauses;
-    std::span<const domains::authoring::EditableDomainDef> business_domains;
+    std::span<const domains::EditableDomainDef> business_domains;
     DualLayerGateMode mode;
 };
 

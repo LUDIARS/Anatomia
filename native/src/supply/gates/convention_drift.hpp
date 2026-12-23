@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace anatomia::supply::gates {
+namespace anatomia::supply {
 
 // Compare naming conventions against nearby declarations.
 [[nodiscard]] Gate convention_drift_gate();
@@ -26,4 +26,4 @@ enum class CaseStyle { Camel, Pascal, Snake, Other };
                                     std::optional<std::string_view> file_path);
 } // namespace detail
 
-} // namespace anatomia::supply::gates
+} // namespace anatomia::supply
