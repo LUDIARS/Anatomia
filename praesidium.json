@@ -378,6 +378,55 @@
       "includes": ["native/src"],
       "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
       "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/fuzz/dag/fuzz_parser.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/dag/parser.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d", "tree-sitter-da6fe9beb4f7"]
+    },
+    {
+      "file": "native/src/dag/scanner_adapter.c",
+      "standard": "c17",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d", "tree-sitter-da6fe9beb4f7"]
+    },
+    {
+      "file": "native/src/dag/tree_links.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/dag/test_parser.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/dag/test_parser_corpus.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/dag/test_public_contract.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
     }
   ]
 }

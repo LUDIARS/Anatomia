@@ -9,18 +9,46 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
+assert.equal(filters.length,107,'requires 102 G0 rules and 5 parser registrations');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
 assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
 
+// Identify each added column by its definition and owner. Keep the order
+// from the domain files in the final matrix, even for interleaved rules.
+const parserExamples=[
+  ['domain-modeling','^native/src/domains/focused_testing/focused_testing\\.hpp$',
+    'native/src/domains/focused_testing/focused_testing.hpp'],
+  ['platform-foundation','^native/registration/04\\.md$','native/registration/04.md'],
+  ['platform-foundation','^native/cmake/(deps/tree-sitter\\.cmake|grammar-pins/c_sharp\\.sha256)$',
+    'native/cmake/deps/tree-sitter.cmake','native/cmake/grammar-pins/c_sharp.sha256'],
+  ['static-anatomy','^native/tests/dag/(CMakeLists\\.txt|test_parser(_corpus)?\\.cpp|test_public_contract\\.cpp)$',
+    'native/tests/dag/CMakeLists.txt','native/tests/dag/test_parser.cpp','native/tests/dag/test_parser_corpus.cpp',
+    'native/tests/dag/test_public_contract.cpp'],
+  ['static-anatomy','^native/fuzz/dag/(fuzz_parser\\.cpp|corpus/parser/[^/]+\\.seed)$',
+    'native/fuzz/dag/fuzz_parser.cpp',
+    ...['c_sharp','cpp_raw','empty','recovery','tsx','typescript','unicode']
+      .map(name=>'native/fuzz/dag/corpus/parser/'+name+'.seed')],
+];
+const additions=new Map();
+for(const [owner,pathPattern,...files] of parserExamples){
+  const found=defs.find(d=>d.name===owner).membership.filter(f=>f.pathPattern===pathPattern);
+  assert.deepEqual(found,[{pathPattern}],owner);
+  assert.ok(files.length);
+  additions.set(found[0],files);
+}
+assert.equal(additions.size,5);
+const g0=defs.map(d=>({...d,membership:d.membership.filter(f=>!additions.has(f))}));
+const g0Filters=g0.flatMap(d=>d.membership);
+assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
+
 // Keep the original columns and inputs independently reproducible. The native
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
-const frame = defs.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
+const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
-const native = defs.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
+const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
 const legacy = original.flatMap(d=>d.membership);
 assert.equal(legacy.length,92);
 assert.equal(native.length,9);
@@ -119,6 +147,25 @@ for(const name of ['analysis','js','ref','ref-git','regen','regex-inputs','test-
     paths.add(other);
   }
 }
+// Reproduce the complete Node output at 5e7a2ec before adding any paths.
+assert.equal(paths.size,647);
+assert.equal(createHash('sha256').update(render(g0,g0Filters)).digest('hex'),
+  '89f165a913523cdbb9cf6b049e4aa0c610bc9818f703f61a50b78dff8a92355f');
+for(const path of paths){
+  for(const filter of additions.keys()) assert.equal(matches(path,filter),false,path);
+}
+for(const [filter,files] of additions){
+  for(const path of files){
+    assert.ok(statSync(resolve(repo,path)).isFile(),path);
+    assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
+    paths.add(path);
+    for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
+      assert.deepEqual(filters.filter(f=>matches(other,f)),[],other);
+      paths.add(other);
+    }
+  }
+}
+assert.equal(paths.size,727);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
