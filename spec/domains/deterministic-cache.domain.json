@@ -21,6 +21,12 @@
     },
     {
       "pathPattern": "(^|/)src/cost/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/src/providers/contracts/(anthropic_model\\.contract|runtime)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/providers/(test_headers\\.cpp|CMakeLists\\.txt)$"
     }
   ],
   "cardTemplate": "Summarise the \"deterministic-cache\" domain: 決定的キャッシュ基盤。content-addressed な LLM 蒸留カードを Redis/File/memory に置き、LLM/embedder プロバイダとコスト計測を束ねる。",
