@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,125,'requires 102 G0 rules, 5 parser, 3 JS, 1 DAG, 3 domain contract, 3 context and 8 structure registrations');
+assert.equal(filters.length,128,'requires 125 rules through the structure contract and 3 knowledge registrations');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
@@ -77,6 +77,14 @@ const structureExamples=[
   ['static-anatomy','^native/tests/(entrypoints|frameworks|patterns)/(CMakeLists\\.txt|test_headers\\.cpp)$',
     ...headerTests('entrypoints','frameworks','patterns')],
 ];
+const knowledgeExamples=[
+  ['domain-modeling','^native/src/knowledge/domain_correspondence/(derive|types)\\.hpp$',
+    'native/src/knowledge/domain_correspondence/derive.hpp','native/src/knowledge/domain_correspondence/types.hpp'],
+  ['domain-modeling',
+    '^native/tests/(domains/(authoring|program|workflow)|knowledge|scenes)/(test_headers\\.cpp|CMakeLists\\.txt)$',
+    ...headerTests('domains/authoring','domains/program','domains/workflow','knowledge','scenes')],
+  ['platform-foundation','^native/registration/08\\.md$','native/registration/08.md'],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -93,14 +101,19 @@ const dag=selectColumns(dagExamples);
 const domainContract=selectColumns(domainContractExamples);
 const context=selectColumns(contextExamples);
 const structure=selectColumns(structureExamples);
+const knowledge=selectColumns(knowledgeExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
 assert.equal(domainContract.size,3);
 assert.equal(context.size,3);
 assert.equal(structure.size,8);
+assert.equal(knowledge.size,3);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withContext=without(defs,structure);
+const withStructure=without(defs,knowledge);
+const structureFilters=withStructure.flatMap(d=>d.membership);
+assert.equal(structureFilters.length,125);
+const withContext=without(withStructure,structure);
 const contextFilters=withContext.flatMap(d=>d.membership);
 assert.equal(contextFilters.length,117);
 const withDomainContract=without(withContext,context);
@@ -127,7 +140,8 @@ assert.equal(jsFilters.filter(isNative).length,17);
 assert.equal(dagFilters.filter(isNative).length,18);
 assert.equal(domainContractFilters.filter(isNative).length,21);
 assert.equal(contextFilters.filter(isNative).length,24);
-assert.equal(filters.filter(isNative).length,32);
+assert.equal(structureFilters.filter(isNative).length,32);
+assert.equal(filters.filter(isNative).length,35);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -275,7 +289,12 @@ assert.equal(paths.size,907);
 assert.equal(createHash('sha256').update(render(withContext,contextFilters)).digest('hex'),
   '9d96926ae0d191f08a12f1fb762998df70829dbe1acfc341e1b41df1b223d158');
 addExamples(structure);
+// Reproduce the complete snapshot at 354cff8b before adding the knowledge paths.
 assert.equal(paths.size,1017);
+assert.equal(createHash('sha256').update(render(withStructure,structureFilters)).digest('hex'),
+  '12e82e430fd71bfa4e7c13f84cdbf5027cc7107919156106be85a461c5bc0c7d');
+addExamples(knowledge);
+assert.equal(paths.size,1082);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
