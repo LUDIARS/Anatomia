@@ -141,7 +141,7 @@
     { "glob": "native/tests/cli/test_types.cpp", "layer": "shared" },
     { "glob": "native/tests/common/test_expected.cpp", "layer": "shared" },
     { "glob": "native/tests/mcp/test_registry.cpp", "layer": "shared" },
-    { "glob": "native/tests/common/js/test_headers.cpp", "layer": "shared" },
+    { "glob": "native/tests/common/js/**", "layer": "shared" },
     { "glob": "native/tests/code_checks/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/knowledge/base/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/spec/test_headers.cpp", "layer": "shared" },

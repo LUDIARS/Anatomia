@@ -55,6 +55,12 @@
       "pathPattern": "^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$"
     },
     {
+      "pathPattern": "^scripts/native/dump/03-js\\.mjs$"
+    },
+    {
+      "pathPattern": "^native/tests/golden/03/js\\.json$"
+    },
+    {
       "pathPattern": "^scripts/native/dump/01-(cache|fs|obs)\\.mjs$"
     }
   ],
