@@ -56,6 +56,9 @@
     },
     {
       "pathPattern": "^native/tests/web/export/(CMakeLists\\.txt|test_headers\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/branch/(test_headers\\.cpp|CMakeLists\\.txt)$"
     }
   ],
   "cardTemplate": "Summarise the \"delivery-surface\" domain: 解析機能を外部に届ける入口。CLI/MCP ハンドラ・web 管理パネル・グラフ HTML エクスポート・ブランチ差分・複数プロジェクト管理。",
