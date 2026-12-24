@@ -16,6 +16,12 @@ branch / domain-view）。
 | GET | `/api/domains` | `{ domains: string[], cards: [] }`（`?project=<id>`） |
 | GET | `/` | 管理パネル SPA（index.html） |
 
+ここの口と、下の per-project データと warm harness の口は、失敗を同じ決まりで分ける。
+
+- 登録の無い `project` / `:id`: 404 `{ error: 'no such project "<id>"' }`。
+- 登録はあるが解析や計算が失敗した: 500 `{ error }`。原因はサーバのログに書く。原因の文にはローカルのパスが
+  入ることがあるので、応答には載せない。
+
 ## プロジェクト管理（manager モードのみ）
 
 | メソッド | パス | 内容 |

@@ -89,12 +89,7 @@ export function mountIntegralRoutes(app: Hono, source: WebContextSource, deps: I
     };
     const judge = body.judge === true;
 
-    let ctx;
-    try {
-      ctx = await source.resolve(project);
-    } catch {
-      return c.json({ error: `no such project "${project ?? ""}"` }, 404);
-    }
+    const ctx = await source.resolve(project);
     const [moduleEval, fingerprint] = await Promise.all([
       moduleEvalFor(source, project),
       source.fingerprint(project),
@@ -131,11 +126,7 @@ export function mountIntegralRoutes(app: Hono, source: WebContextSource, deps: I
 
   app.get("/api/projects/:id/modules", async (c) => {
     const id = c.req.param("id");
-    try {
-      const evaluation = await moduleEvalFor(source, id);
-      return c.json(evaluation);
-    } catch {
-      return c.json({ error: `no such project "${id}"` }, 404);
-    }
+    const evaluation = await moduleEvalFor(source, id);
+    return c.json(evaluation);
   });
 }

@@ -44,12 +44,7 @@ export function mountHarnessRoutes(app: Hono, source: WebContextSource, verifyOp
     }
     const diff = body.diff;
     const project = typeof body.project === "string" ? body.project : undefined;
-    let ctx;
-    try {
-      ctx = await source.resolve(project);
-    } catch {
-      return c.json({ error: `no such project "${project ?? ""}"` }, 404);
-    }
+    const ctx = await source.resolve(project);
     const targetPath = typeof body.targetPath === "string" ? body.targetPath : undefined;
     // Tag cache events produced by this verify with the caller's session (e.g. the
     // Lictor/Concordia session id) so cache-stats can report a per-session slice.
@@ -68,12 +63,7 @@ export function mountHarnessRoutes(app: Hono, source: WebContextSource, verifyOp
     const project = c.req.query("project");
     const task = c.req.query("task") ?? "analyze";
     const session = c.req.query("session");
-    let ctx;
-    try {
-      ctx = await source.resolve(project);
-    } catch {
-      return c.json({ error: `no such project "${project ?? ""}"` }, 404);
-    }
+    const ctx = await source.resolve(project);
     const bundle = await runWithSession(session, () => buildContextBundle(ctx, { task }));
     // 解析ログ: supply で解決したドメイン/ルール/手本の件数を Vg へ (中身は出さない)。
     vgWrite("info", "anatomia supply", {
