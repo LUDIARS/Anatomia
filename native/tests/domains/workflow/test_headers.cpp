@@ -24,12 +24,14 @@ static_assert(
                  WorkflowResult<std::string>>);
 static_assert(noexcept(apply_gate_a_approval(std::declval<const ApplyGateAApprovalInput&>())));
 
-LAPILLI_TEST("a rollback can retain the original conflict and every restore failure") {
+constexpr auto kRollbackFailures =
+    "a rollback can retain the original conflict and every restore failure";
+LAPILLI_TEST(kRollbackFailures) {
     OrphanApprovalConflictError conflict;
     conflict.dimension = OrphanApprovalConflictError::Dimension::Spec;
     conflict.expected_snapshot_id = "old";
     conflict.actual_snapshot_id = "new";
-    FileRollbackError rollback{
+    const FileRollbackError rollback{
         .operation_error = conflict,
         .restore_errors = {{WorkflowError::Io, "first"}, {WorkflowError::Io, "second"}}};
     WorkflowResult<DomainDiscoveryGateState> result = Unexpected(WorkflowFailure{rollback});

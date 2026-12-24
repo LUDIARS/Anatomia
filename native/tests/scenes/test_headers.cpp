@@ -17,7 +17,8 @@ static_assert(std::same_as<decltype(derive_scenes(std::declval<const core::Analy
                            SceneResult<DerivedSceneGraph>>);
 static_assert(noexcept(save_scenes("", "", {})));
 
-LAPILLI_TEST("an explicit zero depth is distinguishable from unlimited reachability") {
+constexpr auto kMaxDepth = "an explicit zero depth is distinguishable from unlimited reachability";
+LAPILLI_TEST(kMaxDepth) {
     DeriveOptions options;
     LAPILLI_CHECK(!options.max_depth.has_value());
     options.max_depth = 0;
@@ -25,7 +26,9 @@ LAPILLI_TEST("an explicit zero depth is distinguishable from unlimited reachabil
     LAPILLI_CHECK_EQ(*options.max_depth, 0.0);
 }
 
-LAPILLI_TEST("shallow domains, closure and resolved transitions survive a graph copy") {
+constexpr auto kSceneGraphCopy =
+    "shallow domains, closure and resolved transitions survive a graph copy";
+LAPILLI_TEST(kSceneGraphCopy) {
     DerivedSceneGraph graph;
     auto& scene = graph.scenes.emplace_back();
     scene.direct_domains = {"first"};

@@ -22,7 +22,9 @@ static_assert(
     std::same_as<decltype(layer_of_path({}, "")), ProgramDomainResult<std::optional<std::string>>>);
 static_assert(noexcept(load_program_domain_config_with_presence("")));
 
-LAPILLI_TEST("declared empty policy and absent file have separate representations") {
+constexpr auto kPolicyPresence =
+    "declared empty policy and absent file have separate representations";
+LAPILLI_TEST(kPolicyPresence) {
     LoadedProgramDomainConfig absent;
     auto loaded = absent;
     loaded.present = true;
@@ -37,7 +39,9 @@ LAPILLI_TEST("declared empty policy and absent file have separate representation
     LAPILLI_CHECK_EQ(loaded.config.merge_coupling_threshold, 1.0);
 }
 
-LAPILLI_TEST("dependency policy retains declared order including an explicit empty list") {
+constexpr auto kPermissionOrder =
+    "dependency policy retains declared order including an explicit empty list";
+LAPILLI_TEST(kPermissionOrder) {
     LayerPermissions permissions;
     permissions.set("ui", {"core"});
     permissions.set("core", {});

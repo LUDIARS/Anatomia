@@ -97,7 +97,9 @@ static_assert(std::same_as<decltype(std::declval<const DomainKnowledgeApplicatio
 static_assert(!std::is_convertible_v<GateAApproval, GateARequest>);
 static_assert(!std::is_convertible_v<LegacyMigrationPlan, LegacyMigrationApplyRequest>);
 
-LAPILLI_TEST("absence, explicit empty log and a specific expected head are distinct") {
+constexpr auto kExpectedHead =
+    "absence, explicit empty log and a specific expected head are distinct";
+LAPILLI_TEST(kExpectedHead) {
     SceneManifestExpectation expectation;
     LAPILLI_CHECK(std::holds_alternative<std::monostate>(expectation.knowledge_head));
     expectation.knowledge_head = nullptr;
@@ -106,7 +108,8 @@ LAPILLI_TEST("absence, explicit empty log and a specific expected head are disti
     LAPILLI_CHECK_EQ(std::get<std::string>(expectation.knowledge_head), "sha256:head");
 }
 
-LAPILLI_TEST("a derived set is one operation and survives transaction copies") {
+constexpr auto kDerivedSetCopy = "a derived set is one operation and survives transaction copies";
+LAPILLI_TEST(kDerivedSetCopy) {
     KnowledgeTransactionDraft draft;
     auto& operations = draft.operations;
     operations.emplace_back(RemoveEdge{"previous"});
@@ -124,7 +127,8 @@ LAPILLI_TEST("a derived set is one operation and survives transaction copies") {
     LAPILLI_CHECK_EQ(saved.edges.front().id, "scene-has-entry:fixture");
 }
 
-LAPILLI_TEST("gate and migration approvals require an explicit confirmation") {
+constexpr auto kExplicitApproval = "gate and migration approvals require an explicit confirmation";
+LAPILLI_TEST(kExplicitApproval) {
     LAPILLI_CHECK(!GateAApproval{}.confirm_apply);
     LAPILLI_CHECK(!GateBApproval{}.confirm_apply);
     LAPILLI_CHECK(!GateCApproval{}.confirm_apply);
@@ -132,7 +136,9 @@ LAPILLI_TEST("gate and migration approvals require an explicit confirmation") {
     LAPILLI_CHECK(!SceneSyncApproval{}.confirm_sync);
 }
 
-LAPILLI_TEST("a committed sync may carry a projection error without losing its head") {
+constexpr auto kCommittedSync =
+    "a committed sync may carry a projection error without losing its head";
+LAPILLI_TEST(kCommittedSync) {
     SceneSyncResult sync;
     sync.knowledge_head = "sha256:committed";
     sync.projections_stale = true;

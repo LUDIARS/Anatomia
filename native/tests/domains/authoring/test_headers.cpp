@@ -16,7 +16,9 @@ static_assert(std::same_as<decltype(parse_drafts("")), AuthoringResult<std::vect
 static_assert(noexcept(load_editable_domains("")));
 static_assert(std::same_as<decltype(reconcile_drafts({}, {})), AuthoringResult<ReconcileResult>>);
 
-LAPILLI_TEST("authoring retains an explicit all-fields lock and an empty override independently") {
+constexpr auto kFieldLocks =
+    "authoring retains an explicit all-fields lock and an empty override independently";
+LAPILLI_TEST(kFieldLocks) {
     EditableDomainDef domain;
     LAPILLI_CHECK(!domain.locked_fields.has_value());
     domain.locked_fields.emplace().emplace_back(AllFields{});
