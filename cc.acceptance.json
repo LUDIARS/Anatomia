@@ -209,6 +209,22 @@
     { "source": "native/src/domains/core/ontology.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
     { "source": "native/src/domains/core/predicate.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
     { "source": "native/src/domains/core/presets.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
-    { "source": "native/src/domains/core/template.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] }
+    { "source": "native/src/domains/core/template.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/core/analyze.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/graph/build.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/graph/in_memory.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/graph/query.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/graph/type_resolve.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/project/manager.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/project/profile.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/src/project/types.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/decode.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/domains.cpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/fields.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/files.cpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/graph.cpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/load_context.cpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/load_context.hpp", "tests": ["native/tests/context/test_load_context.cpp"] },
+    { "source": "native/tests/context/spec.cpp", "tests": ["native/tests/context/test_load_context.cpp"] }
   ]
 }
