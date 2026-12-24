@@ -13,7 +13,8 @@ static_assert(
     std::is_same_v<decltype(detect_access_patterns(std::declval<const core::AnalysisContext&>())),
                    Expected<std::vector<AccessPattern>, PatternError>>);
 
-LAPILLI_TEST("missing fan-out data and a measured empty fan-out stay distinct") {
+constexpr auto kFanOut = "missing fan-out data and a measured empty fan-out stay distinct";
+LAPILLI_TEST(kFanOut) {
     ScanOptions opts;
     LAPILLI_CHECK(!opts.class_fan_out);
     opts.class_fan_out.emplace().set("Server", ClassFanOut{});

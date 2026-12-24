@@ -16,7 +16,9 @@ static_assert(std::is_same_v<decltype(evaluate_modules_from_graph(
                                  std::declval<const graph::CodeGraphQuery&>(), {})),
                              Expected<GraphModuleEvaluation, ModuleError>>);
 
-LAPILLI_TEST("module results keep the directory partition and index by full anchor") {
+constexpr auto kModuleAnchors =
+    "module results keep the directory partition and index by full anchor";
+LAPILLI_TEST(kModuleAnchors) {
     GraphModuleEvaluation result;
     result.index.set(AnchorId{"0001"}, "dir/b");
     result.index.set(AnchorId{"1"}, "dir/a");

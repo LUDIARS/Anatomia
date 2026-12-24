@@ -13,7 +13,8 @@ static_assert(std::is_same_v<decltype(resolve_unity_lifecycle_functions(
                                  std::declval<const UnityLifecycleInput&>())),
                              lapilli::OrderedMap<AnchorId, UnityLifecycleMatch>>);
 
-LAPILLI_TEST("Unity resolution borrows the caller's file and function identities") {
+constexpr auto kUnityInputs = "Unity resolution borrows the caller's file and function identities";
+LAPILLI_TEST(kUnityInputs) {
     const std::vector<FileNode> files(1);
     const std::vector<FunctionNode> functions(1);
     const UnityLifecycleInput input{.files = files, .functions = functions};

@@ -1,3 +1,4 @@
+#include "core/analyze.hpp"
 #include "integral/agent.hpp"
 #include "integral/cache.hpp"
 #include "integral/resolve.hpp"
@@ -13,6 +14,15 @@
 
 namespace anatomia::integral {
 
+static_assert(std::is_same_v<core::DetectionResult, domains::DetectionResult>);
+static_assert(std::is_same_v<decltype(core::AnalysisContext::domains),
+                             std::optional<std::vector<domains::DetectionResult>>>);
+static_assert(
+    std::is_same_v<decltype(IntegralContext::domains), const std::vector<core::DetectionResult>*>);
+static_assert(
+    std::is_same_v<decltype(ResolveInputs::domains), const std::vector<core::DetectionResult>&>);
+static_assert(std::is_convertible_v<const decltype(core::AnalysisContext::graph)&,
+                                    decltype(IntegralContext::graph)>);
 static_assert(std::is_same_v<decltype(resolve_seeds(std::declval<const IntegralQuery::Entry&>(),
                                                     std::declval<const ResolveInputs&>())),
                              Expected<std::vector<AnchorId>, IntegralError>>);
@@ -26,7 +36,9 @@ static_assert(
     std::is_same_v<decltype(create_integral_cache()), std::shared_ptr<cache::ICacheStore>>);
 static_assert(noexcept(parse_scope_decision("", std::declval<const IntegralResult&>())));
 
-LAPILLI_TEST("integral search distinguishes omitted limits, explicit zero and no judge") {
+constexpr auto kOptionalScope =
+    "integral search distinguishes omitted limits, explicit zero and no judge";
+LAPILLI_TEST(kOptionalScope) {
     IntegralReport report{};
     LAPILLI_CHECK(!report.result.query.range);
     report.result.query.range.emplace().max_hops = 0;

@@ -13,7 +13,9 @@ static_assert(std::is_same_v<decltype(scan_for_screens({}, {}, {}, ".")),
 static_assert(std::is_same_v<decltype(detect_screens(std::declval<const core::AnalysisContext&>())),
                              Expected<ScreenGraph, ScreenError>>);
 
-LAPILLI_TEST("screen children preserve qualified collisions as well as bare names") {
+constexpr auto kQualifiedChildren =
+    "screen children preserve qualified collisions as well as bare names";
+LAPILLI_TEST(kQualifiedChildren) {
     ScreenGraph graph;
     auto& parent = graph.screens.emplace_back();
     parent.stack = ScreenStack::Web;

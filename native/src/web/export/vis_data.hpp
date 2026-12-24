@@ -28,8 +28,8 @@ enum class ExportError : std::uint8_t { Graph, Taxonomy, EntryPoints, Serializat
 [[nodiscard]] std::string_view to_string(ExportError error) noexcept;
 
 using ColorMap = lapilli::OrderedMap<std::string, std::string>;
-extern const std::vector<std::string> kGroupPalette;
-extern const ColorMap kEdgeColors;
+extern const std::vector<std::string> group_palette;
+extern const ColorMap edge_colors;
 
 // Details used by graph inspection, including class and lifecycle evidence.
 struct VisNodeMeta {

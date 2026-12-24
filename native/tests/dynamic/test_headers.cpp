@@ -1,3 +1,4 @@
+#include "domains/core/detect.hpp"
 #include "dynamic/inject_cpp.hpp"
 #include "dynamic/inject_csharp.hpp"
 #include "dynamic/phase/signature.hpp"
@@ -28,6 +29,19 @@ static_assert(
 static_assert(std::is_nothrow_invocable_v<EncodeEvent&, const TraceEvent&>);
 static_assert(std::is_same_v<decltype(process_events(std::declval<std::vector<TraceEvent>&>())),
                              std::vector<DecodedFrame>>);
+static_assert(std::is_same_v<decltype(decode_stitched_frames),
+                             std::vector<FrameWithZones>(std::span<const TraceEvent>,
+                                                         std::span<const domains::DomainCard>)>);
+static_assert(std::is_same_v<decltype(trace_source_from_events),
+                             RecordedTraceSource(std::span<const TraceEvent>,
+                                                 std::span<const domains::DomainCard>)>);
+static_assert(
+    std::is_same_v<decltype(integral::scene_model_from_trace),
+                   Expected<integral::SceneModel, TraceError>(const TraceSource&, double)>);
+static_assert(
+    std::is_same_v<decltype(scene_model_from_trace_file),
+                   Expected<integral::SceneModel, TraceError>(
+                       std::string_view, std::span<const domains::DetectionResult>) noexcept>);
 static_assert(noexcept(parse_trace_jsonl("")));
 static_assert(noexcept(scene_model_from_trace_file("", {})));
 static_assert(std::is_same_v<decltype(scene_model_from_trace_file("", {})),
@@ -41,7 +55,9 @@ static_assert(std::is_same_v<decltype(RecordedTraceSource({}).current_frame()),
 static_assert(
     std::is_same_v<decltype(LiveTraceSource().recent_frames(1)), std::vector<StitchedFrame>>);
 
-LAPILLI_TEST("trace events retain all four tags, raw zone IDs and fractional timestamps") {
+constexpr auto kTraceEvents =
+    "trace events retain all four tags, raw zone IDs and fractional timestamps";
+LAPILLI_TEST(kTraceEvents) {
     const std::vector<TraceEvent> events{
         FrameBeginEvent{.frame_id = 17, .timestamp_us = 1.25},
         ZoneEnterEvent{.anchor_id = "0001", .timestamp_us = 2.25},
@@ -56,7 +72,9 @@ LAPILLI_TEST("trace events retain all four tags, raw zone IDs and fractional tim
     LAPILLI_CHECK(!state.current_frame.has_value());
 }
 
-LAPILLI_TEST("a copied trace frame retains activation order separately from duration totals") {
+constexpr auto kFrameCopy =
+    "a copied trace frame retains activation order separately from duration totals";
+LAPILLI_TEST(kFrameCopy) {
     FrameWithZones frame{};
     frame.active_zone_set = {"0001", "0002"};
     frame.stitched.domain_times.set("z", 4.25);

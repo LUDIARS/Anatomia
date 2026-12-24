@@ -34,7 +34,8 @@ static_assert(std::is_same_v<decltype(&detect_event_handler), Detector>);
 static_assert(std::is_same_v<decltype(&detect_scheduled), Detector>);
 static_assert(std::is_same_v<decltype(&detect_framework_lifecycle), Detector>);
 static_assert(std::is_same_v<decltype(&detect_screen), Detector>);
-static_assert(std::tuple_size_v<decltype(kDetectors)> == 9);
+static_assert(std::tuple_size_v<decltype(detectors)> == 9);
+static_assert(std::is_same_v<decltype(detectors), const std::array<Detector, 9>>);
 static_assert(std::is_same_v<decltype(&cli::run_entry_points), decltype(&cli::cmd_entrypoints)>);
 static_assert(std::is_same_v<decltype(nearest_entries_for(
                                  std::declval<const core::AnalysisContext&>(), std::nullopt)),
@@ -44,7 +45,8 @@ static_assert(std::is_same_v<decltype(captures("", std::declval<js::Regex&>())),
 static_assert(noexcept(load_entry_point_config("")));
 static_assert(noexcept(normalize_entry_point_config(std::declval<const Json&>())));
 
-LAPILLI_TEST("entry defaults are calls only at depth 64 without test files") {
+constexpr auto kEntryDefaults = "entry defaults are calls only at depth 64 without test files";
+LAPILLI_TEST(kEntryDefaults) {
     const EntryPointConfig config{};
     LAPILLI_CHECK(!config.include_tests);
     LAPILLI_CHECK(config.include.empty());
@@ -54,7 +56,9 @@ LAPILLI_TEST("entry defaults are calls only at depth 64 without test files") {
     LAPILLI_CHECK_EQ(EntryPointGraph::kSchemaVersion, 1);
 }
 
-LAPILLI_TEST("one symbol can retain independent distances, parents and a dropped edge") {
+constexpr auto kEntryPaths =
+    "one symbol can retain independent distances, parents and a dropped edge";
+LAPILLI_TEST(kEntryPaths) {
     EntryPointGraph graph;
     auto& node = graph.nodes.emplace_back();
     node.distance.set("from-z", 1);
