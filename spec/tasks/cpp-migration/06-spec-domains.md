@@ -3,23 +3,26 @@
 Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP・Web) を C++23 に移す仕事の、10 本のうちの 1 本。この文書とリポだけで始められるように書いてある。ほかの会話や人の PC は見えない前提でよい。
 
 - **目的**: spec の解析とリンク、コード検査、ontology とドメイン検出を移す。
-- **始める条件**: ヘッダは G0、実装は G1 のあと。便2 は G2 の要。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
+- **始める条件**: 便1 は G0 のあと。下記の対象ヘッダと実装は G1 のあと。便2 は G2 の要。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
 - **枝**: `feat/cpp-native` から切る。この文書もその枝にある。
 - **最初に読むもの**: [`../../plan/cpp-migration.md`](../../plan/cpp-migration.md) (全部)、[`../../feature/spec-linkage.md`](../../feature/spec-linkage.md)、[`../../feature/domain-detection.md`](../../feature/domain-detection.md)、[`../../feature/code-checks.md`](../../feature/code-checks.md)、[`../../feature/spec-review.md`](../../feature/spec-review.md)
 
 ## 担当ファイル
 
 - `native/src/{spec,spec_review,code_checks}/`、`native/src/domains/core/`、`native/src/knowledge/base/` (`analyze()` が使う identity・okf-parser・write-root の 3 つだけ) と、それぞれのテスト
+- `native/fuzz/knowledge/` の OKF 用ハーネスとシードだけ
 - `native/src/cli/cmd_{links,spec_review,code_check}.cpp`
 
 ## やること
 
 ### 便1: ヘッダ (`cpp/06-headers`)
 
-- [ ] 下の表の全ファイルの公開関数。
+- [ ] 下の表の全ファイルの公開契約を確定する。`spec/parse.hpp` が使う OKF のオプションと診断型を先に共有し、08 と文書型の受け渡しを確認する。
+- [ ] `native/src/` の `knowledge/base/okf_parser.hpp` は便2で本体と一緒に加える。便1では対象の公開契約を `native/registration/06.md` に記し、ほかの公開ヘッダをすべて揃え、対象ヘッダに依存せずコンパイルできることを確認する。
 
 ### 便2: `analyze()` に要る分 (`cpp/06-core`)。ここを先に
 
+- [ ] G1 後、G2 までに上記の対象ヘッダ・本体・実テストを同じ PR で統合する。[00 のデコーダの受入](./00-dots.md#デコーダの受入) に従い、OKF パーサを実際に呼ぶ fuzz ハーネス、シードと全件再生の CTest を揃える。
 - [ ] `spec` の parse・explicit・structural・semantic・harden・persist・cache、`domains` の ontology・detect・template・compile・cache・card・warnings・predicate・regex-source・matcher・assignment、`knowledge` の identity・okf-parser・write-root (OKF の解析は bit 一致)。
 - [ ] 判断 A により ontology は宣言型 `.json` だけを読み、`.mjs` / `.js` は読み込まず、実行せずに警告する。
 - [ ] 利用者の正規表現が不正な時の文面 (`src/domains/regex-source.ts`) は V8 の文面のまま。一覧を `golden/06/` に置く。
