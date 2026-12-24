@@ -33,9 +33,7 @@ function service(manager: ProjectManager, id: string) {
 export function mountScreenRoutes(app: Hono, source: WebContextSource, manager: ProjectManager | null): void {
   app.get("/scene-knowledge/:id", (c) => c.html(sceneKnowledgePage(c.req.param("id"))));
   app.get("/api/projects/:id/screens", async (c) => {
-    const id = c.req.param("id");
-    try { return c.json(await detectScreens(await source.resolve(id))); }
-    catch { return c.json({ error: `no such project "${id}"` }, 404); }
+    return c.json(await detectScreens(await source.resolve(c.req.param("id"))));
   });
 
   app.get("/api/projects/:id/scenes", async (c) => {

@@ -76,12 +76,7 @@ export function mountTestSuggestionRoutes(
       return c.json({ error: "body must be JSON" }, 400);
     }
 
-    let counts;
-    try {
-      counts = await source.summary(id, { stale: true });
-    } catch {
-      return c.json({ error: `no such project "${id}"` }, 404);
-    }
+    const counts = await source.summary(id, { stale: true });
 
     const project = source.projects().find((p) => p.id === id);
     const objective = parseObjective(body, project?.name ?? id);

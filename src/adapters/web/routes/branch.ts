@@ -10,7 +10,7 @@
  *     → { current, autoBase, candidates[] }: base refs the panel offers in its
  *       base selector (so the user can diff against any branch, not just auto).
  *
- * SRP: HTTP routing + 404 shaping. Diff + git access live in branch/*; the
+ * SRP: HTTP routing. Diff + git access live in branch/*; the
  * AnalysisContext (warm full analysis) is resolved through WebContextSource.
  */
 
@@ -22,12 +22,7 @@ import type { WebContextSource } from "../context.js";
 export function mountBranchRoutes(app: Hono, source: WebContextSource): void {
   app.get("/api/projects/:id/branch-diff", async (c) => {
     const id = c.req.param("id");
-    let ctx;
-    try {
-      ctx = await source.resolve(id);
-    } catch {
-      return c.json({ error: `no such project "${id}"` }, 404);
-    }
+    const ctx = await source.resolve(id);
     const base = c.req.query("base") || undefined;
     const diff = await computeBranchDiff(ctx, { base });
     return c.json(diff);
@@ -35,12 +30,7 @@ export function mountBranchRoutes(app: Hono, source: WebContextSource): void {
 
   app.get("/api/projects/:id/branches", async (c) => {
     const id = c.req.param("id");
-    let ctx;
-    try {
-      ctx = await source.resolve(id);
-    } catch {
-      return c.json({ error: `no such project "${id}"` }, 404);
-    }
+    const ctx = await source.resolve(id);
     const root = ctx.repoPath;
     const [current, candidates, resolved] = await Promise.all([
       currentBranch(root),
