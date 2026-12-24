@@ -1,17 +1,27 @@
 #include "../fs/test_tree.hpp"
 #include "cache/embedding.hpp"
+#include "cache/json_order.hpp"
 #include "cache/store.hpp"
+#include "core/analyze.hpp"
+#include "core/verdict.hpp"
 #include "plugins/loader.hpp"
 #include "reference.hpp"
 
 #include <lapilli/test/check.hpp>
 #include <lapilli/text.hpp>
 
+#include <concepts>
+#include <limits>
 #include <thread>
+#include <utility>
 
 namespace anatomia::cache::test {
 namespace {
 using fs::test::TestTree;
+
+static_assert(
+    std::same_as<decltype(create_memory_store()), decltype(core::VerifyOptions::embedding_cache)>);
+static_assert(std::same_as<decltype(create_file_store("")), std::shared_ptr<ICacheStore>>);
 
 LAPILLI_TEST("Node and native file stores read the same versioned keys and bytes") {
     const TestTree home;
@@ -58,6 +68,177 @@ LAPILLI_TEST(
     LAPILLI_CHECK(redis->set("unused", 42));
     LAPILLI_CHECK(!redis->get("unused"));
     LAPILLI_CHECK(!std::filesystem::exists(home.file("sub/cache/unused.json")));
+}
+
+LAPILLI_TEST("file reads require a complete JSON value and preserve JS object order") {
+    const TestTree home;
+    const auto store = create_file_store(home.root());
+    home.write("damaged.json", std::string("null") + '\0' + "false");
+    home.write("bom.json", "\xEF\xBB\xBF{}");
+    LAPILLI_CHECK(!store->get("damaged"));
+    LAPILLI_CHECK(!store->get("bom"));
+    home.write("valid.json", R"({"x":[{"k":"a\u0000b","17":1,"2":2}],"x2":0,"x2":1})");
+    const auto value = store->get("valid");
+    LAPILLI_CHECK(value);
+    LAPILLI_CHECK_EQ(lapilli::json::stringify(*value),
+                     R"({"x":[{"2":2,"17":1,"k":"a\u0000b"}],"x2":1})");
+}
+
+LAPILLI_TEST("file reads keep the Lapilli JSON nesting budget") {
+    const TestTree home;
+    const auto store = create_file_store(home.root());
+    const auto depth = lapilli::json::JsonLimits{}.max_depth;
+    const auto nested = std::string(depth, '[') + "1" + std::string(depth, ']');
+    home.write("limit.json", nested);
+    home.write("over.json", "[" + nested + "]");
+    LAPILLI_CHECK(store->get("limit"));
+    LAPILLI_CHECK(!store->get("over"));
+}
+
+LAPILLI_TEST("a Node card sliced halfway through an emoji remains a lossless file cache hit") {
+    const TestTree home;
+    const auto store = create_file_store(home.root());
+    const std::string prefix(279, 'a');
+    const auto bytes = R"({"summary":")" + prefix + R"(\ud83c","complexity":"medium"})";
+    home.write("card.json", bytes);
+    const auto card = store->get_value("card");
+    LAPILLI_CHECK(card);
+    const auto summary = card->member(u"summary");
+    LAPILLI_CHECK(summary);
+    LAPILLI_CHECK_EQ(summary->text(), lapilli::text::to_utf16(prefix + "🌱").substr(0, 280));
+    LAPILLI_CHECK_EQ(card->stringify(), bytes);
+    static_assert(noexcept(std::declval<const CacheValue&>().as_json()));
+    const auto normal = card->as_json();
+    LAPILLI_CHECK(!normal && normal.error() == CacheError::NotUtf8);
+    LAPILLI_CHECK(!store->get("card"));
+    LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(home.file("card.json"), lapilli::unlimited),
+                     bytes);
+    LAPILLI_CHECK(store->set_value("copy", *card));
+    LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(home.file("copy.json"), lapilli::unlimited),
+                     bytes);
+    const auto copy = store->get_value("copy");
+    LAPILLI_CHECK(copy && copy->stringify() == bytes);
+    home.write("blocked");
+    LAPILLI_CHECK(
+        !create_file_store(lapilli::fs::to_utf8(home.file("blocked")))->set_value("k", *card));
+}
+
+LAPILLI_TEST("UTF-16 names stay distinct from NUL, literal escapes and replacement characters") {
+    const std::string source =
+        R"({"\ud800":0,"\u0000d800":1,"\ufffd":2,"\\ud800":3,)"
+        R"("\uD800":4,"3":"i","\udc00":["\u0000","\uD800\ud83c\uDf31\udfff"]})";
+    const auto value = CacheValue::parse(source, {});
+    LAPILLI_CHECK(value);
+    const std::u16string high(1, static_cast<char16_t>(0xd800));
+    const std::u16string low(1, static_cast<char16_t>(0xdc00));
+    const std::u16string nul(1, u'\0');
+    const std::vector<std::u16string> names{u"3", high, nul + u"d800", u"�", u"\\ud800", low};
+    LAPILLI_CHECK_EQ(value->keys(), names);
+    const auto number = value->member(high);
+    LAPILLI_CHECK(number);
+    const auto scalar = number->as_json();
+    LAPILLI_CHECK(scalar && *scalar == 4);
+    const auto list = value->member(low);
+    LAPILLI_CHECK(list && !list->element(2));
+    const auto first = list->element(0);
+    LAPILLI_CHECK(first && first->text() == nul);
+    const auto second = list->element(1);
+    LAPILLI_CHECK(second && second->text() == high + u"🌱" + static_cast<char16_t>(0xdfff));
+    LAPILLI_CHECK_EQ(
+        value->stringify(),
+        R"({"3":"i","\ud800":4,"\u0000d800":1,"�":2,"\\ud800":3,"\udc00":["\u0000","\ud800🌱\udfff"]})");
+    const auto memory = create_memory_store();
+    LAPILLI_CHECK(memory->set_value("k", *value));
+    const auto copy = memory->get_value("k");
+    LAPILLI_CHECK(copy && copy->keys() == names && copy->stringify() == value->stringify());
+    LAPILLI_CHECK(memory->set("k", nullptr));
+    const auto hit = memory->get_value("k");
+    LAPILLI_CHECK(hit && hit->stringify() == "null");
+    LAPILLI_CHECK(memory->set_value("other", *hit));
+    LAPILLI_CHECK(memory->get("other").value().is_null());
+}
+
+LAPILLI_TEST("ordinary and typed memory reads enumerate nested JS indices identically") {
+    const auto store = create_memory_store();
+    const lapilli::Json input = {{"b", lapilli::Json::array({{{"q", 0}, {"17", 1}, {"2", 2}}})},
+                                 {"17", 3},
+                                 {"0", 4},
+                                 {"01", 5}};
+    const auto original = input;
+    LAPILLI_CHECK(store->set("data", input));
+    const auto ordinary = store->get("data");
+    const auto typed = store->get_value("data");
+    LAPILLI_CHECK(ordinary && typed);
+    LAPILLI_CHECK_EQ(*ordinary, ordered_json(input));
+    LAPILLI_CHECK_EQ(lapilli::json::stringify(*ordinary), typed->stringify());
+    LAPILLI_CHECK_EQ(input, original);
+    LAPILLI_CHECK(store->set_value("again", *typed));
+    LAPILLI_CHECK_EQ(store->get("again"), ordinary);
+}
+
+LAPILLI_TEST("cache decoders distinguish invalid input, size and depth without throwing") {
+    static_assert(noexcept(CacheValue::parse({}, {})));
+    const lapilli::Json invalid = std::numeric_limits<double>::infinity();
+    static_assert(noexcept(CacheValue::from_json(invalid)));
+    const auto bad = CacheValue::from_json(invalid);
+    LAPILLI_CHECK(!bad && bad.error() == CacheError::Invalid);
+    const auto syntax = CacheValue::parse("{", {});
+    LAPILLI_CHECK(!syntax && syntax.error() == CacheError::Invalid);
+    const std::string bytes = R"(["\ud83c",[1]])";
+    const auto size = CacheValue::parse(bytes, {.max_bytes = bytes.size() - 1});
+    const auto count = CacheValue::parse(bytes, {.max_elements = 3});
+    const auto depth = CacheValue::parse(bytes, {.max_depth = 1});
+    LAPILLI_CHECK(!size && size.error() == CacheError::TooLarge);
+    LAPILLI_CHECK(!count && count.error() == CacheError::TooLarge);
+    LAPILLI_CHECK(!depth && depth.error() == CacheError::TooDeep);
+}
+
+LAPILLI_TEST("lossless text does not relax JSON syntax, finite numbers or wire budgets") {
+    const std::string bytes = R"({"v":["\ud800"]})";
+    LAPILLI_CHECK(
+        CacheValue::parse(bytes, {.max_bytes = bytes.size(), .max_elements = 4, .max_depth = 2}));
+    LAPILLI_CHECK(!CacheValue::parse(bytes, {.max_bytes = bytes.size() - 1}));
+    LAPILLI_CHECK(!CacheValue::parse(bytes, {.max_depth = 1}));
+    LAPILLI_CHECK(!CacheValue::parse(bytes, {.max_elements = 3}));
+    LAPILLI_CHECK(!CacheValue::parse(R"({"v":"\ud800","bad":"\u12x4"})", {}));
+    LAPILLI_CHECK(!CacheValue::parse(R"({"v":"\ud800","bad":1e400})", {}));
+    LAPILLI_CHECK(!CacheValue::parse(R"({"v":"\ud800",})", {}));
+    LAPILLI_CHECK(!CacheValue::parse(R"({"\ud800" :1,"\ufffd":2,"bad":"\q"})", {}));
+    LAPILLI_CHECK(!CacheValue::parse(bytes + '\0', {}));
+    LAPILLI_CHECK(!CacheValue::parse("\xEF\xBB\xBF" + bytes, {}));
+    LAPILLI_CHECK(!CacheValue::parse(R"("\ud800)"
+                                     "\xff"
+                                     "\"",
+                                     {}));
+    const auto deep = std::string(256, '[') + R"("\udfff")" + std::string(256, ']');
+    LAPILLI_CHECK(CacheValue::parse(deep, {}));
+    LAPILLI_CHECK(!CacheValue::parse("[" + deep + "]", {}));
+    const auto shadowed = CacheValue::parse(R"({"a":"\ud800","a":"ok"})", {});
+    LAPILLI_CHECK(shadowed && shadowed->as_json() && shadowed->stringify() == R"({"a":"ok"})");
+}
+
+LAPILLI_TEST("invalid writes cannot silently replace an existing value with JSON null") {
+    const TestTree home;
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto inf = std::numeric_limits<double>::infinity();
+    auto nested = lapilli::Json(nullptr);
+    for (std::size_t i = 0; i < 256; ++i) {
+        auto parent = lapilli::Json::array();
+        parent.push_back(std::move(nested));
+        nested = std::move(parent);
+    }
+    LAPILLI_CHECK(CacheValue::from_json(nested));
+    const auto too_deep = lapilli::Json::array({nested});
+    for (const auto& store : {create_memory_store(), create_file_store(home.root())}) {
+        LAPILLI_CHECK(store->set("valid", 42));
+        LAPILLI_CHECK(!store->set("valid", nan));
+        LAPILLI_CHECK(!store->set("valid", {{"nested", inf}}));
+        LAPILLI_CHECK(!store->set("valid", std::string("\xff")));
+        LAPILLI_CHECK(!store->set("valid", too_deep));
+        LAPILLI_CHECK_EQ(store->get("valid").value(), 42);
+    }
+    const auto bytes = std::string(257, '[') + "0" + std::string(257, ']');
+    LAPILLI_CHECK(!CacheValue::parse(bytes, {.max_depth = 300}));
 }
 
 LAPILLI_TEST("concurrent writers leave a complete JSON value in memory and on disk") {

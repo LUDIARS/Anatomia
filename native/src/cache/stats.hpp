@@ -8,6 +8,8 @@
 
 namespace anatomia::cache {
 
+struct CostParams;
+
 // Count reads and their outcomes within one group.
 struct HitTally {
     double gets = 0;
@@ -27,6 +29,10 @@ struct CacheStatsReport {
     LlmUsage tokens;
     double estimated_calls_saved = 0;
     double estimated_tokens_saved = 0;
+
+    // Aggregate typed events and render the same text or JSON as the Node CLI.
+    [[nodiscard]] static Expected<std::string, CacheError> format_transcript(
+        std::span<const CacheValue> events, const CostParams& params, bool json) noexcept;
 };
 
 // Accumulate events in encounter order, then round savings at the mean call size.

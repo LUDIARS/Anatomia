@@ -10,7 +10,7 @@ namespace anatomia::cache {
 using lapilli::process::env_get;
 using lapilli::text::js_trim;
 
-std::shared_ptr<CacheStore> resolve_cache_store(const lapilli::process::EnvList& env) {
+std::shared_ptr<ICacheStore> resolve_cache_store(const lapilli::process::EnvList& env) {
     RedisOptions options;
     options.url = js_trim(env_get(env, "ANATOMIA_CACHE_REDIS").value_or(""));
     if (!options.url.empty()) {

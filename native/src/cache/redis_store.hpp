@@ -20,7 +20,7 @@ struct RedisStoreOptions {
 using RedisOptions = RedisStoreOptions;
 
 // The optional shared store degrades to misses and successful no-op writes.
-[[nodiscard]] std::shared_ptr<CacheStore> create_redis_store(
+[[nodiscard]] std::shared_ptr<ICacheStore> create_redis_store(
     const RedisOptions& options = RedisOptions{});
 
 } // namespace anatomia::cache

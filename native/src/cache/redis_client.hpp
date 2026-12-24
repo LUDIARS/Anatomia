@@ -29,6 +29,8 @@ public:
 
     // GET returns a missing value separately from a transport error.
     [[nodiscard]] virtual RedisRead get(std::string_view key) noexcept = 0;
+    // JSON consumers must validate the original bytes before any text replacement.
+    [[nodiscard]] virtual RedisRead get_bytes(std::string_view key) noexcept { return get(key); }
     // SET optionally applies the EX TTL in seconds.
     [[nodiscard]] virtual RedisWrite set(std::string_view key, std::string_view value,
                                          std::optional<double> ttl_seconds) noexcept = 0;

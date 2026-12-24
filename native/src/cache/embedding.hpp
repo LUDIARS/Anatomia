@@ -18,7 +18,7 @@ using Embedder = std::function<Expected<Embeddings, std::string>(std::span<const
 inline constexpr std::string_view kEmbedCacheVersion = "1";
 
 // Send only missing texts to the model in input order and scatter the vectors back.
-[[nodiscard]] Embedder create_cached_embedder(Embedder inner, std::shared_ptr<CacheStore> cache,
+[[nodiscard]] Embedder create_cached_embedder(Embedder inner, std::shared_ptr<ICacheStore> cache,
                                               std::string model_id);
 
 // Thread-safety: thread-safe, non-reentrant. One context per running application
@@ -26,11 +26,11 @@ inline constexpr std::string_view kEmbedCacheVersion = "1";
 class EmbeddingContext {
 public:
     // Reuse the same instrumented store for all models in this context.
-    [[nodiscard]] std::shared_ptr<CacheStore> shared_embedding_cache();
+    [[nodiscard]] std::shared_ptr<ICacheStore> shared_embedding_cache();
 
 private:
     obs::Mutex mutex_;
-    std::shared_ptr<CacheStore> shared_ __attribute__((guarded_by(mutex_)));
+    std::shared_ptr<ICacheStore> shared_ __attribute__((guarded_by(mutex_)));
 };
 
 } // namespace anatomia::cache

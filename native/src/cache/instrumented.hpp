@@ -19,14 +19,14 @@ using SessionSource = std::variant<std::string, std::function<std::string()>>;
 // Resolve the session on each lookup if the caller provides a function.
 struct InstrumentOptions {
     std::string ns;
-    std::shared_ptr<CacheTranscript> transcript;
+    std::shared_ptr<ICacheTranscript> transcript;
     SessionSource session;
     std::optional<std::string> model;
     std::shared_ptr<CacheCounters> counters;
 };
 // The wrapper and its shared counters have independent lifetimes.
 struct InstrumentedStore {
-    std::shared_ptr<CacheStore> store;
+    std::shared_ptr<ICacheStore> store;
     std::shared_ptr<CacheCounters> counters;
 };
 
@@ -35,6 +35,6 @@ struct InstrumentedStore {
 // Return zero before the first lookup.
 [[nodiscard]] double hit_rate(const CacheCounters& counters);
 // Record reads, including misses, without counting writes.
-[[nodiscard]] InstrumentedStore instrument_store(std::shared_ptr<CacheStore> inner,
+[[nodiscard]] InstrumentedStore instrument_store(std::shared_ptr<ICacheStore> inner,
                                                  InstrumentOptions options);
 } // namespace anatomia::cache

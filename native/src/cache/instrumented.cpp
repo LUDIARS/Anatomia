@@ -7,14 +7,35 @@
 
 namespace anatomia::cache {
 namespace {
-class Instrumented final : public CacheStore {
+class Instrumented final : public ICacheStore {
 public:
-    Instrumented(std::shared_ptr<CacheStore> inner, InstrumentOptions options)
+    Instrumented(std::shared_ptr<ICacheStore> inner, InstrumentOptions options)
         : inner_(std::move(inner)), options_(std::move(options)) {}
 
     std::optional<lapilli::Json> get(std::string_view key) const override {
         auto value = inner_->get(key);
-        const auto hit = value.has_value();
+        observe(key, value.has_value());
+        return value;
+    }
+
+    std::optional<CacheValue> get_value(std::string_view key) const override {
+        auto value = inner_->get_value(key);
+        observe(key, value.has_value());
+        return value;
+    }
+
+    Expected<bool, std::string> set_value(std::string_view key,
+                                          const CacheValue& value) const override {
+        return inner_->set_value(key, value);
+    }
+
+    Expected<bool, std::string> set(std::string_view key,
+                                    const lapilli::Json& value) const override {
+        return inner_->set(key, value);
+    }
+
+private:
+    void observe(std::string_view key, bool hit) const {
         ++options_.counters->gets;
         if (hit)
             ++options_.counters->hits;
@@ -35,16 +56,9 @@ public:
         }
         if (options_.transcript) options_.transcript->record(event);
         obs::vg_write("debug", hit ? "cache hit" : "cache miss", context);
-        return value;
     }
 
-    Expected<bool, std::string> set(std::string_view key,
-                                    const lapilli::Json& value) const override {
-        return inner_->set(key, value);
-    }
-
-private:
-    std::shared_ptr<CacheStore> inner_;
+    std::shared_ptr<ICacheStore> inner_;
     InstrumentOptions options_;
 };
 } // namespace
@@ -57,7 +71,7 @@ double hit_rate(const CacheCounters& counters) {
     return gets == 0 ? 0 : static_cast<double>(hits) / static_cast<double>(gets);
 }
 
-InstrumentedStore instrument_store(std::shared_ptr<CacheStore> inner, InstrumentOptions options) {
+InstrumentedStore instrument_store(std::shared_ptr<ICacheStore> inner, InstrumentOptions options) {
     if (!options.counters) options.counters = create_counters();
     auto counters = options.counters;
     return {.store = std::make_shared<Instrumented>(std::move(inner), std::move(options)),

@@ -2,15 +2,19 @@
 #include "cache/cost_estimate.hpp"
 #include "cache/instrumented.hpp"
 #include "cache/session_context.hpp"
+#include "core/analyze.hpp"
 #include "reference.hpp"
 
 #include <lapilli/test/check.hpp>
 
+#include <concepts>
 #include <stdexcept>
 #include <thread>
 
 namespace anatomia::cache::test {
 namespace {
+static_assert(std::same_as<decltype(create_null_transcript()), std::shared_ptr<ICacheTranscript>>);
+
 LAPILLI_TEST(
     "only reads are counted, cached null hits and a dynamic session is resolved per call") {
     const fs::test::TestTree home;
@@ -93,6 +97,112 @@ LAPILLI_TEST(
     const auto events = read_events(lapilli::fs::to_utf8(home.file("log")));
     LAPILLI_CHECK_EQ(events.size(), 1U);
     LAPILLI_CHECK_EQ(events.front(), event);
+}
+
+LAPILLI_TEST("JSONL skips only the damaged row and still trims a BOM before parsing") {
+    const fs::test::TestTree home;
+    const auto damaged = std::string(R"({"kind":"get"})") + '\0' + "ignored\r\n";
+    home.write("log", std::string("{\"kind\":\"get\"}\n") + damaged + "\xEF\xBB\xBF" +
+                          R"({"kind":"llm","key":"a\u0000b","meta":{"name":0,"1":1}})" + "\r\n");
+    const auto events = read_events(lapilli::fs::to_utf8(home.file("log")));
+    LAPILLI_CHECK_EQ(events.size(), 2U);
+    LAPILLI_CHECK_EQ(events.front().at("kind"), "get");
+    LAPILLI_CHECK_EQ(lapilli::json::stringify(events.back()),
+                     R"({"kind":"llm","key":"a\u0000b","meta":{"1":1,"name":0}})");
+}
+
+LAPILLI_TEST("JSONL retains split UTF-16 units, omits malformed rows and appends one line") {
+    const fs::test::TestTree home;
+    home.write("log", R"({"kind":"get","session":"朝\ud83c","\ud800":"\u0000"})"
+                      "\n"
+                      R"({"kind":"get","session":"\ud83c\q"})"
+                      "\n"
+                      R"({"kind":"get","session":"\ud83c\udf31"})");
+    const auto path = lapilli::fs::to_utf8(home.file("log"));
+    static_assert(noexcept(read_event_values(std::string_view{})));
+    const auto missing = read_event_values(lapilli::fs::to_utf8(home.file("missing")));
+    LAPILLI_CHECK(!missing && missing.error() == CacheError::ReadError);
+    const auto rows = read_event_values(path);
+    LAPILLI_CHECK(rows);
+    const auto& events = *rows;
+    LAPILLI_CHECK_EQ(events.size(), 2U);
+    const auto session = events.front().member(u"session");
+    LAPILLI_CHECK(session &&
+                  session->text() == std::u16string(u"朝") + static_cast<char16_t>(0xd83c));
+    const auto ordinary = read_events(path);
+    LAPILLI_CHECK_EQ(ordinary.size(), 1U);
+    LAPILLI_CHECK_EQ(ordinary.front().at("session"), "🌱");
+    const auto dest = lapilli::fs::to_utf8(home.file("copy"));
+    const auto sink = create_jsonl_transcript(dest);
+    sink->record_value(events.front());
+    sink->flush();
+    LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(home.file("copy"), lapilli::unlimited),
+                     events.front().stringify() + "\n");
+    const auto copy = read_event_values(dest);
+    LAPILLI_CHECK(copy);
+    LAPILLI_CHECK_EQ(copy->size(), 1U);
+    LAPILLI_CHECK_EQ(copy->front().stringify(), events.front().stringify());
+}
+
+LAPILLI_TEST("split session labels stay distinct through aggregation and JSON output") {
+    const fs::test::TestTree home;
+    home.write("sessions",
+               R"({"kind":"get","ns":"card","session":"朝\ud83c","hit":true})"
+               "\n"
+               R"({"kind":"get","ns":"card","session":"朝�","hit":false})"
+               "\n"
+               R"({"kind":"get","ns":"analysis","session":"朝\u0000d83c","hit":false})"
+               "\n"
+               R"({"kind":"get","ns":"card","session":"朝\u0000d83c","key":"\ud83c","hit":true})"
+               "\n"
+               R"({"kind":"get","ns":"phase","session":"朝\\ud83c","hit":false})");
+    const auto rows = read_event_values(lapilli::fs::to_utf8(home.file("sessions")));
+    LAPILLI_CHECK(rows && rows->size() == 5U);
+    const auto output = CacheStatsReport::format_transcript(*rows, {}, true);
+    LAPILLI_CHECK(output);
+    const auto report = CacheValue::parse(*output, {});
+    LAPILLI_CHECK(report);
+    const auto sessions = report->member(u"bySession");
+    LAPILLI_CHECK(sessions);
+    const auto split = std::u16string(u"朝") + static_cast<char16_t>(0xd83c);
+    const auto nul = std::u16string(u"朝") + u'\0' + u"d83c";
+    const std::vector<std::u16string> keys{split, u"朝�", nul, u"朝\\ud83c"};
+    LAPILLI_CHECK_EQ(sessions->keys(), keys);
+    const auto tallies = sessions->member(nul);
+    LAPILLI_CHECK(tallies);
+    const auto combined = tallies->as_json();
+    LAPILLI_CHECK(combined && combined->at("gets") == 2);
+    const auto first = sessions->member(split);
+    LAPILLI_CHECK(first);
+    const auto single = first->as_json();
+    LAPILLI_CHECK(single && single->at("hits") == 1);
+}
+
+LAPILLI_TEST("typed reads account for a miss, split string hit and null hit exactly once") {
+    const fs::test::TestTree home;
+    const auto path = lapilli::fs::to_utf8(home.file("log"));
+    auto sink = create_jsonl_transcript(path);
+    const auto measured = instrument_store(create_memory_store(), {.ns = "card",
+                                                                   .transcript = sink,
+                                                                   .session = "m",
+                                                                   .model = std::nullopt,
+                                                                   .counters = nullptr});
+    const auto value = CacheValue::parse(R"("\ud800")", {});
+    LAPILLI_CHECK(value);
+    LAPILLI_CHECK(!measured.store->get_value("k"));
+    LAPILLI_CHECK(measured.store->set_value("k", *value));
+    LAPILLI_CHECK(measured.store->get_value("k"));
+    LAPILLI_CHECK(measured.store->set("k", nullptr));
+    LAPILLI_CHECK(measured.store->get_value("k"));
+    LAPILLI_CHECK_EQ(measured.counters->gets.load(), 3U);
+    LAPILLI_CHECK_EQ(measured.counters->hits.load(), 2U);
+    LAPILLI_CHECK_EQ(measured.counters->misses.load(), 1U);
+    sink->flush();
+    const auto rows = read_events(path);
+    LAPILLI_CHECK_EQ(rows.size(), 3U);
+    LAPILLI_CHECK(!rows.at(0).at("hit").get<bool>());
+    LAPILLI_CHECK(rows.at(1).at("hit").get<bool>());
+    LAPILLI_CHECK(rows.at(2).at("hit").get<bool>());
 }
 
 LAPILLI_TEST(

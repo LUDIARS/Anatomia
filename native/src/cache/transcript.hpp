@@ -1,5 +1,7 @@
 #pragma once
 
+#include "json_order.hpp"
+
 #include <lapilli/json.hpp>
 #include <lapilli/process.hpp>
 
@@ -31,22 +33,23 @@ public:
     virtual ~ICacheTranscript() noexcept = default;
     // Append one event in JSONL format when the sink is enabled.
     virtual void record(const CacheEvent& event) noexcept = 0;
+    // Write a lossless JS event to a supporting sink. UTF-8-only sinks omit unsupported events.
+    virtual void record_value(const CacheValue& event) noexcept;
     // Wait for any append already in progress.
     virtual void flush() noexcept = 0;
 };
-using CacheTranscript = ICacheTranscript;
 
 // Keep the fallback session even when recording is disabled.
 struct ResolvedTranscript {
-    std::shared_ptr<CacheTranscript> transcript;
+    std::shared_ptr<ICacheTranscript> transcript;
     std::string session;
     bool enabled = false;
 };
 
 // Provide an inert sink when logging is disabled.
-[[nodiscard]] std::shared_ptr<CacheTranscript> create_null_transcript();
+[[nodiscard]] std::shared_ptr<ICacheTranscript> create_null_transcript();
 // Append to the requested file without creating a missing parent.
-[[nodiscard]] std::shared_ptr<CacheTranscript> create_jsonl_transcript(std::string_view path);
+[[nodiscard]] std::shared_ptr<ICacheTranscript> create_jsonl_transcript(std::string_view path);
 // Prefer the explicit session over the process and base-36 timestamp.
 [[nodiscard]] std::string resolve_session_id(
     const lapilli::process::EnvList& env = lapilli::process::current_environment());
@@ -55,5 +58,10 @@ struct ResolvedTranscript {
     const lapilli::process::EnvList& env = lapilli::process::current_environment());
 // Keep get and llm rows in file order while skipping malformed JSONL lines.
 [[nodiscard]] std::vector<CacheEvent> read_events(std::string_view path);
+
+// Preserve JS code units in event fields and property names.
+// Read errors are distinct from a readable, empty log and from malformed rows.
+[[nodiscard]] Expected<std::vector<CacheValue>, CacheError> read_event_values(
+    std::string_view path) noexcept;
 
 } // namespace anatomia::cache

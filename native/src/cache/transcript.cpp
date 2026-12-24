@@ -1,5 +1,6 @@
 #include "transcript.hpp"
 
+#include "json_order.hpp"
 #include "obs/mutex.hpp"
 
 #include <lapilli/fs.hpp>
@@ -21,15 +22,25 @@ namespace anatomia::cache {
 namespace {
 // Each append completes before the next one starts. Taking the same lock in
 // flush waits for outstanding writers, with no background thread at shutdown.
-class Transcript final : public CacheTranscript {
+class Transcript final : public ICacheTranscript {
 public:
     explicit Transcript(std::optional<std::filesystem::path> path) : path_(std::move(path)) {}
 
     void record(const CacheEvent& event) noexcept override {
         if (!path_) return;
         try {
+            const auto value = CacheValue::from_json(event);
+            if (value) record_value(*value);
+        } catch (...) {
+            return;
+        }
+    }
+
+    void record_value(const CacheValue& event) noexcept override {
+        if (!path_) return;
+        try {
             const obs::LockGuard lock(mutex_);
-            lapilli::fs::append_file(*path_, lapilli::json::stringify(event) + "\n", false);
+            lapilli::fs::append_file(*path_, event.stringify() + "\n", false);
         } catch (...) {
             // A read-only or missing log directory must not interrupt a cache lookup.
             return;
@@ -58,11 +69,11 @@ std::string ephemeral_id() {
 }
 } // namespace
 
-std::shared_ptr<CacheTranscript> create_null_transcript() {
+std::shared_ptr<ICacheTranscript> create_null_transcript() {
     return std::make_shared<Transcript>(std::nullopt);
 }
 
-std::shared_ptr<CacheTranscript> create_jsonl_transcript(std::string_view path) {
+std::shared_ptr<ICacheTranscript> create_jsonl_transcript(std::string_view path) {
     return std::make_shared<Transcript>(lapilli::fs::from_utf8(path));
 }
 
@@ -80,25 +91,68 @@ ResolvedTranscript resolve_transcript(const lapilli::process::EnvList& env) {
             .enabled = !path.empty()};
 }
 
-// Keep get and llm rows in file order while skipping malformed JSONL lines.
-std::vector<CacheEvent> read_events(std::string_view path) {
+void ICacheTranscript::record_value(const CacheValue& event) noexcept {
+    try {
+        const auto normal = event.as_json();
+        if (normal) record(*normal);
+    } catch (...) {
+        return;
+    }
+}
+
+namespace {
+void retain(std::vector<CacheEvent>& events, CacheValue&& value) {
+    auto normal = value.as_json();
+    if (normal) events.push_back(std::move(*normal));
+}
+
+void retain(std::vector<CacheValue>& events, CacheValue&& value) {
+    events.push_back(std::move(value));
+}
+
+// Only these two event types participate in Node's transcript.
+bool is_event(const CacheValue& row) {
+    const auto kind = row.member(u"kind");
+    if (!kind) return false;
+    const auto name = kind->text();
+    return name == u"get" || name == u"llm";
+}
+
+// Keep one row at a time, trim as Node does, and skip only the malformed rows.
+template <class Event>
+Expected<std::vector<Event>, CacheError> read_log(std::string_view path) {
     const auto raw = lapilli::fs::read_file(lapilli::fs::from_utf8(path), lapilli::unlimited);
-    std::vector<CacheEvent> events;
-    if (raw.status != lapilli::fs::ReadStatus::ok) return events;
+    if (raw.status != lapilli::fs::ReadStatus::ok) return Unexpected{CacheError::ReadError};
     std::string_view remaining(raw.bytes);
+    std::vector<Event> events;
     while (!remaining.empty()) {
         const auto end = remaining.find('\n');
-        const auto line =
-            lapilli::text::js_trim(lapilli::text::sanitize_utf8(remaining.substr(0, end)));
+        const auto bytes = remaining.substr(0, end);
         remaining = end == remaining.npos ? std::string_view{} : remaining.substr(end + 1);
+        if (!lapilli::text::is_valid_utf8(bytes)) continue;
+        const auto line = lapilli::text::js_trim(bytes);
         if (line.empty()) continue;
         auto event =
-            lapilli::json::try_parse(line, {.max_bytes = line.size(), .max_elements = line.size()});
-        if (!event || !event->is_object()) continue;
-        const auto kind = event->find("kind");
-        if (kind != event->end() && (*kind == "get" || *kind == "llm"))
-            events.push_back(std::move(*event));
+            CacheValue::parse(line, {.max_bytes = line.size(), .max_elements = line.size()});
+        if (!event && event.error() == CacheError::Internal) return Unexpected{event.error()};
+        if (event && is_event(*event)) retain(events, std::move(*event));
     }
     return events;
+}
+
+} // namespace
+
+Expected<std::vector<CacheValue>, CacheError> read_event_values(std::string_view path) noexcept {
+    try {
+        return read_log<CacheValue>(path);
+    } catch (...) {
+        return Unexpected{CacheError::Internal};
+    }
+}
+
+std::vector<CacheEvent> read_events(std::string_view path) {
+    auto events = read_log<CacheEvent>(path);
+    if (!events) return {};
+    return std::move(*events);
 }
 } // namespace anatomia::cache

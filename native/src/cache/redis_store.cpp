@@ -8,12 +8,13 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace anatomia::cache {
 namespace {
 
 // Thread-safety: thread-safe with a thread-safe injected client, non-reentrant.
-class RedisStore final : public CacheStore {
+class RedisStore final : public ICacheStore {
 public:
     explicit RedisStore(const RedisOptions& options)
         : prefix_(options.prefix), ttl_(options.ttl_seconds), client_(options.client) {
@@ -32,17 +33,26 @@ public:
 
     [[nodiscard]] std::optional<lapilli::Json> get(std::string_view key) const noexcept override {
         try {
-            if (!client_) {
-                return std::nullopt;
-            }
-            const auto raw = client_->get(prefix_ + std::string(key));
-            if (!raw || !*raw || (**raw).starts_with("\xEF\xBB\xBF")) {
-                return std::nullopt;
-            }
-            return lapilli::json::try_parse(
-                **raw, {.max_bytes = kRedisStringLimit, .max_elements = kRedisStringLimit});
+            const auto value = get_value(key);
+            if (!value) return std::nullopt;
+            auto normal = value->as_json();
+            if (!normal) return std::nullopt;
+            return std::move(*normal);
         } catch (...) {
-            // Unreadable cached data is a miss. Keep the analysis independent of Redis.
+            return std::nullopt;
+        }
+    }
+
+    std::optional<CacheValue> get_value(std::string_view key) const noexcept override {
+        try {
+            if (!client_) return std::nullopt;
+            const auto raw = client_->get_bytes(prefix_ + std::string(key));
+            if (!raw || !*raw) return std::nullopt;
+            auto value = CacheValue::parse(
+                **raw, {.max_bytes = kRedisStringLimit, .max_elements = kRedisStringLimit});
+            if (!value) return std::nullopt;
+            return std::move(*value);
+        } catch (...) {
             return std::nullopt;
         }
     }
@@ -50,17 +60,25 @@ public:
     [[nodiscard]] RedisWrite set(std::string_view key,
                                  const lapilli::Json& value) const noexcept override {
         try {
-            if (client_) {
-                const auto result =
-                    client_->set(prefix_ + std::string(key),
-                                 lapilli::json::stringify(ordered_json(value)), ttl_);
-                if (!result) {
-                    return true; // CacheStore treats a failed optional write as a no-op.
-                }
-            }
+            if (!client_) return true;
+            const auto checked = CacheValue::from_json(value);
+            if (!checked) return true;
+            return set_value(key, *checked);
+        } catch (...) {
+            return true;
+        }
+    }
+
+    RedisWrite set_value(std::string_view key, const CacheValue& value) const noexcept override {
+        try {
+            if (!client_) return true;
+            const auto bytes = value.stringify();
+            if (bytes.size() > kRedisStringLimit) return true;
+            const auto result = client_->set(prefix_ + std::string(key), bytes, ttl_);
+            if (!result) return true; // Optional Redis failures are no-ops.
             return true;
         } catch (...) {
-            return true; // Encoding errors have the same optional-cache contract.
+            return true;
         }
     }
 
@@ -72,7 +90,7 @@ private:
 
 } // namespace
 
-std::shared_ptr<CacheStore> create_redis_store(const RedisOptions& options) {
+std::shared_ptr<ICacheStore> create_redis_store(const RedisOptions& options) {
     return std::make_shared<RedisStore>(options);
 }
 

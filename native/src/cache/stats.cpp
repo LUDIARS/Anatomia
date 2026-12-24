@@ -1,5 +1,6 @@
 #include "stats.hpp"
 
+#include "cost_estimate.hpp"
 #include "json_order.hpp"
 
 #include <lapilli/js_math.hpp>
@@ -7,6 +8,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
 
 namespace anatomia::cache {
 namespace {
@@ -65,43 +67,58 @@ std::string tally_line(const std::string& name, const HitTally& tally) {
            "%)";
 }
 
-std::string group_lines(const Tallies& group) {
+template <class Decode>
+std::string group_lines(const Tallies& group, Decode decode) {
     auto keys = group.keys();
     // Object.entries(...).sort() compares the stringified [key, tally] pair.
-    std::ranges::sort(keys, lapilli::text::JsLess{},
-                      [](const std::string& key) { return key + ",[object Object]"; });
+    std::ranges::sort(keys, {}, [&](const auto& key) {
+        auto name = decode(key);
+        name.append(u",[object Object]");
+        return name;
+    });
     std::string out;
-    for (const auto& key : keys) out += "\n" + tally_line(key, *group.get(key));
+    // Only the terminal display encodes a lone unit as U+FFFD, just as Node stdout does.
+    for (const auto& key : keys)
+        out += "\n" + tally_line(lapilli::text::to_utf8(decode(key)), *group.get(key));
     return out;
 }
-} // namespace
 
-// Accumulate events in encounter order, then round savings at the mean call size.
-CacheStatsReport aggregate(std::span<const CacheEvent> events) {
-    CacheStatsReport report;
-    for (const auto& event : events) {
-        if (event.at("kind") == "get") {
-            const auto ns = label(event, "ns");
-            const bool hit = event.contains("hit") && event.at("hit") == true;
-            bump(report.global, hit);
-            bump(report.by_namespace, ns, hit);
-            bump(report.by_session, label(event, "session"), hit);
-            if (hit && (ns == "card" || ns == "phase" || ns == "embedding"))
-                ++report.estimated_calls_saved;
-        } else {
-            ++report.llm_calls;
-            const auto& usage = event.at("usage");
-            report.tokens.input_tokens += token_count(usage, "inputTokens");
-            report.tokens.output_tokens += token_count(usage, "outputTokens");
-            report.tokens.cache_read_tokens += token_count(usage, "cacheReadTokens");
-            report.tokens.cache_creation_tokens += token_count(usage, "cacheCreationTokens");
-        }
+template <class Labels>
+void accumulate(CacheStatsReport& report, const Json& event, Labels labels) {
+    if (event.at("kind") == "get") {
+        const auto [ns, session] = labels();
+        const bool hit = event.contains("hit") && event.at("hit") == true;
+        bump(report.global, hit);
+        bump(report.by_namespace, ns, hit);
+        bump(report.by_session, session, hit);
+        if (hit && (ns == "card" || ns == "phase" || ns == "embedding"))
+            ++report.estimated_calls_saved;
+    } else {
+        ++report.llm_calls;
+        const auto& usage = event.at("usage");
+        report.tokens.input_tokens += token_count(usage, "inputTokens");
+        report.tokens.output_tokens += token_count(usage, "outputTokens");
+        report.tokens.cache_read_tokens += token_count(usage, "cacheReadTokens");
+        report.tokens.cache_creation_tokens += token_count(usage, "cacheCreationTokens");
     }
+}
+
+void finalize(CacheStatsReport& report) {
     const auto mean =
         report.llm_calls == 0
             ? 0
             : (report.tokens.input_tokens + report.tokens.output_tokens) / report.llm_calls;
     report.estimated_tokens_saved = lapilli::js_math::js_round(report.estimated_calls_saved * mean);
+}
+} // namespace
+
+CacheStatsReport aggregate(std::span<const CacheEvent> events) {
+    CacheStatsReport report;
+    for (const auto& event : events) {
+        accumulate(report, event,
+                   [&] { return std::pair{label(event, "ns"), label(event, "session")}; });
+    }
+    finalize(report);
     return report;
 }
 
@@ -120,15 +137,17 @@ Json report_json(const CacheStatsReport& report) {
             {"estimatedTokensSaved", report.estimated_tokens_saved}};
 }
 
-std::string format_report(const CacheStatsReport& report) {
+namespace {
+template <class Decode>
+std::string format_text(const CacheStatsReport& report, Decode decode) {
     auto out =
         "Anatomia cache — hit rate (structural + LLM)\n\n" + tally_line("GLOBAL", report.global);
     if (report.global.gets == 0) {
         return out +
                "\n\n  (no cache events recorded — set ANATOMIA_CACHE_LOG and run analyze/verify)";
     }
-    out += "\n\nby namespace:" + group_lines(report.by_namespace);
-    out += "\n\nby session:" + group_lines(report.by_session);
+    out += "\n\nby namespace:" + group_lines(report.by_namespace, decode);
+    out += "\n\nby session:" + group_lines(report.by_session, decode);
     out += "\n\nLLM calls made:        " + number_to_js_string(report.llm_calls);
     out += "\n  calls saved (hits):  " + number_to_js_string(report.estimated_calls_saved);
     out += "\n  tokens in/out:       " + number_to_js_string(report.tokens.input_tokens) + " / " +
@@ -138,5 +157,36 @@ std::string format_report(const CacheStatsReport& report) {
     out += "\n  est. tokens saved:   ~" + number_to_js_string(report.estimated_tokens_saved) +
            " (hits × mean call size)";
     return out;
+}
+} // namespace
+
+std::string format_report(const CacheStatsReport& report) {
+    return format_text(report, lapilli::text::to_utf16);
+}
+
+Expected<std::string, CacheError> CacheStatsReport::format_transcript(
+    std::span<const CacheValue> events, const CostParams& params, bool json) noexcept {
+    try {
+        // The tagged grouping keys remain local. No metadata field needs a UTF-8 projection.
+        CacheStatsReport report;
+        for (const auto& row : events) {
+            accumulate(report, row.value_,
+                       [&] { return std::pair{row.group_key("ns"), row.group_key("session")}; });
+        }
+        finalize(report);
+        const auto cost = estimate_cost(report, {}, params);
+        if (json) {
+            auto data = report_json(report);
+            data["cost"] = cost_json(cost);
+            return CacheValue(std::move(data), true).stringify(2);
+        }
+        auto text = format_text(report, CacheValue::group_text);
+        if (cost) text += "\n\n" + format_cost(*cost, params);
+        return text;
+    } catch (const Json::exception&) {
+        return Unexpected{CacheError::Invalid};
+    } catch (...) {
+        return Unexpected{CacheError::Internal};
+    }
 }
 } // namespace anatomia::cache

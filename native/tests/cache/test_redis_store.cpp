@@ -91,5 +91,41 @@ LAPILLI_TEST("RedisStore corrupt JSON is a miss") {
     LAPILLI_CHECK(!store->get("bom"));
 }
 
+LAPILLI_TEST("RedisStore distinguishes literal NUL from an escaped character in a JSON string") {
+    const auto client = std::make_shared<FakeRedis>();
+    client->values.emplace("anatomia:bad", std::string("{} ") + '\0');
+    client->values.emplace("anatomia:extra", std::string("42") + '\0' + " trailing");
+    client->values.emplace("anatomia:valid", R"({"01":3,"0":"\u0000","x":4,"1":2})");
+    const auto store = create_redis_store({.client = client});
+    LAPILLI_CHECK(!store->get("bad"));
+    LAPILLI_CHECK(!store->get("extra"));
+    const auto value = store->get("valid");
+    LAPILLI_CHECK(value);
+    LAPILLI_CHECK_EQ(lapilli::json::stringify(*value), R"({"0":"\u0000","1":2,"01":3,"x":4})");
+}
+
+LAPILLI_TEST("Redis preserves paired escapes, split units, key identity and TTL") {
+    const auto client = std::make_shared<FakeRedis>();
+    client->values.emplace(
+        "anatomia:card",
+        R"({"text":["\uDC00","\ud83C\uDf31","\\ud800","\"x\ud800"],"\uD800":1,"�":2})");
+    const auto store = create_redis_store({.ttl_seconds = 120, .client = client});
+    const auto value = store->get_value("card");
+    LAPILLI_CHECK(value);
+    LAPILLI_CHECK(!store->get("card"));
+    const std::string expected =
+        R"({"text":["\udc00","🌱","\\ud800","\"x\ud800"],"\ud800":1,"�":2})";
+    LAPILLI_CHECK_EQ(value->stringify(), expected);
+    LAPILLI_CHECK(store->set_value("copy", *value));
+    LAPILLI_CHECK_EQ(client->values.at("anatomia:copy"), expected);
+    LAPILLI_CHECK_EQ(client->ttl, 120);
+    client->values.emplace("anatomia:invalid", "\"\xff\"");
+    LAPILLI_CHECK(!store->get_value("invalid"));
+    client->unavailable = true;
+    LAPILLI_CHECK(!store->get_value("copy"));
+    LAPILLI_CHECK(store->set_value("miss", *value));
+    LAPILLI_CHECK(!client->values.contains("anatomia:miss"));
+}
+
 } // namespace
 } // namespace anatomia::cache

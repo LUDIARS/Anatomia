@@ -2,32 +2,51 @@
 #include "store.hpp"
 
 #include <lapilli/fs.hpp>
-#include <lapilli/text.hpp>
 
 #include <filesystem>
+#include <utility>
 
 namespace anatomia::cache {
 namespace {
 using lapilli::Json;
+constexpr lapilli::json::JsonLimits kFileLimits{.max_bytes = lapilli::unlimited,
+                                                .max_elements = lapilli::unlimited};
 
-class FileStore final : public CacheStore {
+class FileStore final : public ICacheStore {
 public:
     explicit FileStore(std::string_view directory) : directory_(directory) {}
 
     std::optional<Json> get(std::string_view key) const override {
-        const auto raw = lapilli::fs::read_file(path_for(key), lapilli::unlimited);
-        if (raw.status != lapilli::fs::ReadStatus::ok || raw.bytes.starts_with("\xEF\xBB\xBF"))
-            return std::nullopt;
-        return lapilli::json::try_parse(
-            lapilli::text::sanitize_utf8(raw.bytes),
-            {.max_bytes = lapilli::unlimited, .max_elements = lapilli::unlimited});
+        const auto value = get_value(key);
+        if (!value) return std::nullopt;
+        auto normal = value->as_json();
+        if (!normal) return std::nullopt;
+        return std::move(*normal);
+    }
+
+    std::optional<CacheValue> get_value(std::string_view key) const override {
+        const auto raw = lapilli::fs::read_file(path_for(key), kFileLimits.max_bytes);
+        if (raw.status != lapilli::fs::ReadStatus::ok) return std::nullopt;
+        auto value = CacheValue::parse(raw.bytes, kFileLimits);
+        if (!value) return std::nullopt;
+        return std::move(*value);
+    }
+
+    Expected<bool, std::string> set_value(std::string_view key,
+                                          const CacheValue& value) const override {
+        try {
+            lapilli::fs::write_file_atomic(path_for(key), value.stringify());
+            return true;
+        } catch (const std::exception& error) {
+            return Unexpected(std::string(error.what()));
+        }
     }
 
     Expected<bool, std::string> set(std::string_view key, const Json& value) const override {
         try {
-            lapilli::fs::write_file_atomic(path_for(key),
-                                           lapilli::json::stringify(ordered_json(value)));
-            return true;
+            const auto checked = CacheValue::from_json(value);
+            if (!checked) return Unexpected(std::string(to_string(checked.error())));
+            return set_value(key, *checked);
         } catch (const std::exception& error) {
             return Unexpected(std::string(error.what()));
         }
@@ -42,7 +61,7 @@ private:
 };
 } // namespace
 
-std::shared_ptr<CacheStore> create_file_store(std::string_view directory) {
+std::shared_ptr<ICacheStore> create_file_store(std::string_view directory) {
     return std::make_shared<FileStore>(directory);
 }
 } // namespace anatomia::cache

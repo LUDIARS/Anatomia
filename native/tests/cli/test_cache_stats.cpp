@@ -50,6 +50,35 @@ LAPILLI_TEST("real CLI reproduces each Node cache-stats stdout byte, exit status
     LAPILLI_CHECK_EQ(count, 12U);
 }
 
+LAPILLI_TEST("an unused split string cannot change CLI counts, cost or display") {
+    const TestTree tree;
+    const auto path = lapilli::fs::to_utf8(tree.file("events"));
+    const auto input =
+        lapilli::json::parse(reference("stats.inputs")).at("mixed").get<std::string>();
+    std::string rows;
+    for (const auto& row : lapilli::text::split(input, '\n')) {
+        if (row.empty()) continue;
+        LAPILLI_CHECK(row.starts_with('{'));
+        rows += R"({"note":"朝\ud83c",)" + row.substr(1) + "\n";
+    }
+    tree.write("events", rows);
+    std::size_t compared = 0;
+    for (const auto& row : lapilli::text::split(reference("stats.golden"), '\n')) {
+        if (row.empty()) continue;
+        const auto sample = lapilli::json::parse(row);
+        if (sample.at("key") != "mixed") continue;
+        std::vector<std::string> args;
+        if (sample.at("json").get<bool>()) args.emplace_back("--json");
+        const auto result = run_stats(args, path);
+        LAPILLI_CHECK(result.ok() && result.err.empty());
+        LAPILLI_CHECK_EQ(result.out, sample.at("stdout").get<std::string>());
+        ++compared;
+    }
+    LAPILLI_CHECK_EQ(compared, 2U);
+    LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(tree.file("events"), lapilli::unlimited),
+                     rows);
+}
+
 LAPILLI_TEST("log precedence, aliases, missing value and unsupported flags follow Node parsing") {
     const TestTree tree;
     tree.write("large",

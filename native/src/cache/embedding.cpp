@@ -20,7 +20,7 @@ std::optional<CachedVector> cached_vector(const std::optional<lapilli::Json>& va
 } // namespace
 
 // Send only missing texts to the model in input order and scatter the vectors back.
-Embedder create_cached_embedder(Embedder inner, std::shared_ptr<CacheStore> cache,
+Embedder create_cached_embedder(Embedder inner, std::shared_ptr<ICacheStore> cache,
                                 std::string model_id) {
     return [inner = std::move(inner), cache = std::move(cache), model_id = std::move(model_id)](
                std::span<const std::string> texts) -> Expected<Embeddings, std::string> {
@@ -55,7 +55,7 @@ Embedder create_cached_embedder(Embedder inner, std::shared_ptr<CacheStore> cach
     };
 }
 
-std::shared_ptr<CacheStore> EmbeddingContext::shared_embedding_cache() {
+std::shared_ptr<ICacheStore> EmbeddingContext::shared_embedding_cache() {
     const obs::LockGuard lock(mutex_);
     if (!shared_) {
         const auto resolved = resolve_transcript();

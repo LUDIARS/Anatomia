@@ -243,6 +243,17 @@ LAPILLI_TEST("result Redis rejects malformed or oversized replies and masks serv
     });
 }
 
+LAPILLI_TEST("RESP JSON validates bytes before decoding and retains escaped UTF-16 units") {
+    const std::string get = "*2\r\n$3\r\nGET\r\n$10\r\nanatomia:k\r\n";
+    const Session steps{{get, "$3\r\n\"\xff\"\r\n"}, {get, "$8\r\n\"\\ud800\"\r\n"}};
+    exercise({steps}, [](const auto& address) {
+        const auto store = resolve_cache_store({{"ANATOMIA_CACHE_REDIS", "redis://" + address}});
+        LAPILLI_CHECK(!store->get_value("k"));
+        const auto hit = store->get_value("k");
+        LAPILLI_CHECK(hit && hit->stringify() == R"("\ud800")");
+    });
+}
+
 LAPILLI_TEST("optional card Redis uses prefixed keys and keeps command failures silent") {
     const Session steps{
         {"*3\r\n$3\r\nSET\r\n$10\r\nanatomia:k\r\n$2\r\n42\r\n", "-ERR unavailable\r\n"},

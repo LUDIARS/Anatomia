@@ -7,12 +7,14 @@
 
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
+#include <utility>
 
 namespace anatomia::cli {
 namespace {
 // Parse only cache-stats options and preserve the last --log value.
-Output cache_stats(Arguments args) {
+Result cache_stats(Arguments args) {
     bool json = false;
     std::optional<std::string_view> log;
     for (std::size_t i = 0; i < args.size(); ++i) {
@@ -27,22 +29,22 @@ Output cache_stats(Arguments args) {
     const auto path =
         log ? std::string(*log) : lapilli::process::env_get(env, "ANATOMIA_CACHE_LOG").value_or("");
     if (path.empty()) {
-        return {.output =
-                    "no transcript: set ANATOMIA_CACHE_LOG (and run verify/analyze via MCP) or "
-                    "pass --log <path.jsonl>",
-                .exit_code = 1};
+        return Output{
+            .output =
+                "no transcript: set ANATOMIA_CACHE_LOG (and run verify/analyze via MCP) or "
+                "pass --log <path.jsonl>",
+            .exit_code = 1};
     }
-    const auto report = cache::aggregate(cache::read_events(path));
-    const auto params = cache::resolve_cost_params(env);
-    const auto cost = cache::estimate_cost(report, {}, params);
-    if (json) {
-        auto value = cache::report_json(report);
-        value["cost"] = cache::cost_json(cost);
-        return {.output = lapilli::json::stringify(value, 2)};
-    }
-    auto text = cache::format_report(report);
-    if (cost) text += "\n\n" + cache::format_cost(*cost, params);
-    return {.output = std::move(text)};
+    const auto events = cache::read_event_values(path);
+    // Node treats a missing or unreadable file as an empty transcript.
+    if (!events && events.error() != cache::CacheError::ReadError)
+        return Unexpected{Error{.message = std::string(cache::to_string(events.error()))}};
+    const auto rows =
+        events ? std::span<const cache::CacheValue>(*events) : std::span<const cache::CacheValue>{};
+    auto text =
+        cache::CacheStatsReport::format_transcript(rows, cache::resolve_cost_params(env), json);
+    if (!text) return Unexpected{Error{.message = std::string(cache::to_string(text.error()))}};
+    return Output{.output = std::move(*text)};
 }
 
 struct Shutdown {
@@ -64,15 +66,14 @@ Result cmd_cache_stats(Arguments args) {
                              {"project_action", nullptr},
                              {"repo", lapilli::fs::to_utf8(std::filesystem::current_path())}};
     obs::vg_write("info", "anatomia cli start", context);
+    const auto run = [args] { return cache_stats(args); };
     auto result = obs::observe_request(
-        "cli", "cache-stats",
-        [&] {
-            return obs::with_vg_span("cli.cache-stats", context, [&] { return cache_stats(args); });
-        },
+        "cli", "cache-stats", [&] { return obs::with_vg_span("cli.cache-stats", context, run); },
         obs::caller_from_env(),
-        [](const Output& output) { return output.exit_code == 0 ? 200 : 500; });
-    context["exit_code"] = result.exit_code;
-    obs::vg_write(result.exit_code == 0 ? "info" : "warn", "anatomia cli exit", context);
+        [](const Result& output) { return output && output->exit_code == 0 ? 200 : 500; });
+    const auto status = result ? result->exit_code : result.error().exit_code;
+    context["exit_code"] = status;
+    obs::vg_write(status == 0 ? "info" : "warn", "anatomia cli exit", context);
     return result;
 }
 } // namespace anatomia::cli

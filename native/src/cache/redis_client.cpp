@@ -244,7 +244,7 @@ private:
         }
         if (reply.size() != framed || !reply.ends_with(kCrlf)) return false;
         reply.resize(size);
-        value = lapilli::text::sanitize_utf8(reply);
+        value = std::move(reply);
         return true;
     }
 
@@ -338,6 +338,17 @@ public:
           disabled_(false) {}
 
     [[nodiscard]] RedisRead get(std::string_view key) noexcept override {
+        try {
+            auto raw = get_bytes(key);
+            if (raw && *raw && !lapilli::text::is_valid_utf8(**raw))
+                **raw = lapilli::text::sanitize_utf8(**raw);
+            return raw;
+        } catch (...) {
+            return unavailable();
+        }
+    }
+
+    [[nodiscard]] RedisRead get_bytes(std::string_view key) noexcept override {
         return execute({"GET", key});
     }
 
