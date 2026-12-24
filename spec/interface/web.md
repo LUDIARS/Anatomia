@@ -135,7 +135,7 @@ proposal / inspect は read-only、apply は人間確認と解析 snapshot の�
 | POST | `/api/projects/:id/flow/orphan-proposals` | 選択した大群を LLM で詳細調査し、domain + feature spec draft を返す（保存しない） |
 | POST | `/api/projects/:id/flow/orphan-apply` | Gate B。人間補足済み候補だけを保存し、再解析した残余未所属一覧を返す |
 | GET | `/api/projects/:id/flow/drafts` | 現在保存されている editable domain definitions |
-| GET | `/api/flow/drafts` | `?dir=` のフォルダにある定義。project に縛られず、サーバの上の任意の場所を読める |
+| GET | `/api/flow/drafts` | `?dir=` のフォルダにある定義 |
 | POST | `/api/flow/draft` | `discordMessageUrl`（または `repoPath` / `specPath`）から proposal。Discord/global 時は `dir` 必須 |
 
 `minGroupFunctions` は正の整数（既定 3）。`snapshotId` が現在解析と異なる場合は

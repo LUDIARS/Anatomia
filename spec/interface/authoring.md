@@ -52,7 +52,7 @@ status: planned
 | `attachment` | `messageUrl:文字列, attachmentId?:文字列` | 任意 | Discord の添付から読むとき。省くと、project の仕様を使う |
 | `llm` | 真偽 | 必須 | `false` なら、決まった規則だけで作る |
 
-project を持たない道筋 (`repoPath`、`specPath`) は受けない。今の口は、サーバの上の任意の道筋を読めてしまう。
+project を持たない道筋 (`repoPath`、`specPath`) は受けず、登録済みの project だけを対象にする。
 
 ### チェーンの形
 
@@ -93,7 +93,7 @@ domain-draft
 |---|---|
 | 今の口 | `POST …/flow/draft` と `POST /api/flow/draft`。LLM が終わるまで答えず、時間の上限が無い |
 | 今の相手 | 管理パネル |
-| 変わること | 任意の道筋を読む形が無くなる。どの段で止まったかが分かる |
+| 変わること | project を登録してから使う形にそろう。どの段で止まったかが分かる |
 | 並べて動かす間 | 管理パネルが移るまで残し、呼び出しが 14 日間無くなったら、消す承認を求める |
 
 ## domain.orphan.propose
