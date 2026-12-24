@@ -1,0 +1,886 @@
+{
+  "messages": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "anatomia-fixture",
+            "version": "1.0"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "serverInfo": {
+            "name": "anatomia",
+            "version": "0.1.0"
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 1
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {}
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list",
+        "params": {}
+      },
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "anatomia.map.domains",
+              "description": "Read the prepared business and program domain catalog for a focused feature investigation. Global investigation and refactoring should use broader tools.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string"
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.map.functions",
+              "description": "Read one prepared domain function shard for a focused feature investigation without analysis. Use global tools for refactoring or broad research.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "domainId": {
+                    "type": "string"
+                  },
+                  "project": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "layer": {
+                    "type": "string",
+                    "enum": [
+                      "business",
+                      "program"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domainId"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.map.function",
+              "description": "Find prepared domains of a function anchor.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "anchor": {
+                    "type": "string"
+                  },
+                  "project": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "anchor"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.context",
+              "description": "Assemble a deterministic ContextBundle for an AI coding task.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "description": "Free-text task description"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "task"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.verify",
+              "description": "Run the 5-gate architectural verify pipeline on a code diff.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "diff": {
+                    "type": "string",
+                    "description": "C++/C#/TS source diff to verify"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "diff"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.where",
+              "description": "Resolve the landing point(s) for a coding task.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "description": "Task description to find landing for"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "task"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.find",
+              "description": "Find function symbols and call fan counts without reading source files.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Function name to find"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  },
+                  "mode": {
+                    "description": "Match mode; exact falls back to substring on zero hits",
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "prefix",
+                      "substring"
+                    ]
+                  },
+                  "limit": {
+                    "description": "Maximum hits to return",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.callers",
+              "description": "List callers of a function symbol or anchor without reading source files.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "Function name or 16-hex anchor id"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "description": "Maximum hits to return",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.callees",
+              "description": "List callees of a function symbol or anchor without reading source files.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "Function name or 16-hex anchor id"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "description": "Maximum hits to return",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.impact",
+              "description": "Return BFS-reachable anchors from a given code anchor (impact radius).",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "anchor": {
+                    "type": "string",
+                    "description": "AnchorId to start BFS from"
+                  },
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "anchor"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.domains.suggest",
+              "description": "Suggest coarse domains by analyzing the project's spec with an LLM.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  },
+                  "noLlm": {
+                    "description": "Use deterministic spec-heading seeds instead of the LLM",
+                    "type": "boolean"
+                  },
+                  "only": {
+                    "description": "Optional domain-name allowlist",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.scenes",
+              "description": "Read the revision-validated canonical scene manifest without mutating the repository.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.knowledge.status",
+              "description": "Read canonical knowledge head, source revision, and projection rebuild status.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.knowledge.migration.plan",
+              "description": "Dry-run legacy knowledge migration; reports inventory, conflicts, diff operations, and retained originals.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.projects.list",
+              "description": "List registered projects and the currently selected project id.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {}
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.projects.add",
+              "description": "Register a project by name and root path.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Human-readable project name"
+                  },
+                  "rootPath": {
+                    "type": "string",
+                    "description": "Absolute path to the project root"
+                  }
+                },
+                "required": [
+                  "name",
+                  "rootPath"
+                ]
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            },
+            {
+              "name": "anatomia.projects.analyze",
+              "description": "Analyze a project (cache-aware) and report file/function counts.",
+              "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "description": "Project id (defaults to selected)",
+                    "type": "string"
+                  }
+                }
+              },
+              "execution": {
+                "taskSupport": "forbidden"
+              }
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 2
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.map.domains",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"version\":1,\"projectId\":\"market\",\"fingerprint\":\"2a25e62efc5a81bcdcdaa5010fe4076c8241fb7f722a48afafc9e09174c4ee1a\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"market\",\"layer\":\"program\",\"name\":\"market\",\"functionCount\":1,\"shard\":\"71564a74da24066f348d48b3.json\"}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 3
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.map.functions",
+          "arguments": {
+            "domainId": "market"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"domain\":{\"id\":\"market\",\"layer\":\"program\",\"name\":\"market\",\"functionCount\":1,\"shard\":\"71564a74da24066f348d48b3.json\"},\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"2a25e62efc5a81bcdcdaa5010fe4076c8241fb7f722a48afafc9e09174c4ee1a\",\"freshness\":\"unchecked\",\"total\":1,\"offset\":0,\"truncated\":false,\"functions\":[{\"anchor\":\"f700f5d85a3c74a0\",\"name\":\"checkout\",\"path\":\"market/src/checkout.ts\",\"line\":2,\"comment\":null,\"specRefs\":[]}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 4
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.map.function",
+          "arguments": {
+            "anchor": "f700f5d85a3c74a0"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"anchor\":\"f700f5d85a3c74a0\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"2a25e62efc5a81bcdcdaa5010fe4076c8241fb7f722a48afafc9e09174c4ee1a\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"market\",\"layer\":\"program\"}],\"functions\":[{\"anchor\":\"f700f5d85a3c74a0\",\"name\":\"checkout\",\"path\":\"market/src/checkout.ts\",\"line\":2,\"comment\":null,\"specRefs\":[]}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 5
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.context",
+          "arguments": {
+            "task": "会計 checkout"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"landingAnchor\":\"037f2a7b6b900e2c\",\"applicableRules\":[{\"id\":\"market/preset#0\",\"scope\":\"domain\",\"description\":\"商品の代金を計算する\",\"predicate\":{\"type\":\"EdgeForbidden\",\"from\":{\"namePattern\":\"^checkout$\"},\"to\":{\"namePattern\":\"^discount$\"},\"kind\":\"calls\"},\"severity\":\"warn\"}],\"specClauses\":[{\"id\":\"spec:market/checkout#%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\"documentId\":\"spec:market/checkout\",\"explicitId\":false,\"sourceFile\":\"market/spec/feature/market.md\",\"heading\":\"会計 / 領収書\",\"text\":\"表示は円単位とする。\",\"unitKind\":\"paragraph\",\"structuralAddress\":\"%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\"sourceLines\":{\"start\":15,\"end\":15},\"revisionHash\":\"sha256:7e7717dd871991ba753c6c5cb43ff98e30f4fde90df1e73df8d2f5054db16522\",\"modality\":\"descriptive\",\"domainRefs\":[],\"symbolRefs\":[],\"codeReferences\":[],\"provenance\":{\"method\":\"markdown-ast\",\"sourceRevision\":\"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"},\"embedding\":null},{\"id\":\"spec:market/checkout#%E4%BC%9A%E8%A8%88/paragraph[0]\",\"documentId\":\"spec:market/checkout\",\"explicitId\":false,\"sourceFile\":\"market/spec/feature/market.md\",\"heading\":\"会計\",\"text\":\"checkout.ts で値引きを適用する。\",\"unitKind\":\"paragraph\",\"structuralAddress\":\"%E4%BC%9A%E8%A8%88/paragraph[0]\",\"sourceLines\":{\"start\":11,\"end\":11},\"revisionHash\":\"sha256:876144c2a45db4e9d9927568c89ff77ba581d835e1301676462a0c63014caa8f\",\"modality\":\"descriptive\",\"domainRefs\":[],\"symbolRefs\":[],\"codeReferences\":[],\"provenance\":{\"method\":\"markdown-ast\",\"sourceRevision\":\"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"},\"embedding\":null}],\"exemplars\":[{\"id\":\"f700f5d85a3c74a0\",\"name\":\"checkout\",\"signature\":\"function checkout(price: number)\",\"lexicalContext\":[\"function:checkout\"],\"params\":[{\"name\":\"price\",\"type\":null}],\"returnType\":\"checkout()\",\"sourceRange\":{\"start\":{\"line\":2,\"column\":7},\"end\":{\"line\":5,\"column\":1},\"filePath\":\"market/src/checkout.ts\"},\"signatureShape\":\"(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))\",\"structuralHash\":\"f686e3406577a730\",\"edgeInfo\":{\"anchorId\":\"f700f5d85a3c74a0\",\"calls\":[{\"name\":\"discount\",\"receiver\":null}],\"readFieldNames\":[],\"writeFieldNames\":[],\"symbolTypes\":{},\"containerElem\":{},\"callLocals\":[],\"rangeFors\":[]},\"templateMatches\":{\"cpp\\u0000fee($PRICE)\":null}}],\"impactRadius\":[\"1b726c2af82c1abd\"],\"existingDomains\":[\"market\"],\"nearestEntries\":[]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 6
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.verify",
+          "arguments": {
+            "diff": "--- a/src/checkout.ts\n+++ b/src/checkout.ts\n@@ -5 +5 @@\n-  return { label, total: discount(price) };\n+  return { label, total: discount(price + 1) };\n"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"pass\":true,\"gates\":[{\"gate\":\"rule_conformance\",\"pass\":true,\"anchors\":[],\"suggestion\":null},{\"gate\":\"duplication\",\"pass\":true,\"anchors\":[],\"suggestion\":null},{\"gate\":\"spec_linkage\",\"pass\":true,\"anchors\":[],\"suggestion\":null},{\"gate\":\"coupling_delta\",\"pass\":true,\"anchors\":[],\"suggestion\":null},{\"gate\":\"convention_drift\",\"pass\":true,\"anchors\":[],\"suggestion\":null}],\"anchors\":[],\"suggestion\":null}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 7
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.where",
+          "arguments": {
+            "task": "会計 checkout"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"landings\":[{\"domain\":\"market\",\"anchor\":\"037f2a7b6b900e2c\",\"layer\":\"src\",\"confidence\":0.9}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 8
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.find",
+          "arguments": {
+            "name": "checkout"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"hits\":[{\"name\":\"checkout\",\"signature\":\"function checkout(price: number)\",\"filePath\":\"market/src/checkout.ts\",\"startLine\":2,\"endLine\":5,\"anchor\":\"f700f5d85a3c74a0\",\"fanIn\":2,\"fanOut\":1}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 9
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.callers",
+          "arguments": {
+            "symbol": "checkout"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"hits\":[{\"name\":\"start\",\"signature\":\"function start()\",\"filePath\":\"market/src/entry.js\",\"startLine\":0,\"endLine\":0,\"anchor\":\"2534a82ef08cead1\",\"fanIn\":0,\"fanOut\":1},{\"name\":\"Receipt\",\"signature\":\"function Receipt({ price }: { price: number })\",\"filePath\":\"market/src/Receipt.tsx\",\"startLine\":1,\"endLine\":3,\"anchor\":\"d0d3c0211ed2260a\",\"fanIn\":0,\"fanOut\":1}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 10
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.callees",
+          "arguments": {
+            "symbol": "checkout"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"hits\":[{\"name\":\"discount\",\"signature\":\"function discount(price: number): number\",\"filePath\":\"market/src/discount.ts\",\"startLine\":0,\"endLine\":0,\"anchor\":\"c0d0afc635095f19\",\"fanIn\":1,\"fanOut\":0}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 11
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.impact",
+          "arguments": {
+            "anchor": "f700f5d85a3c74a0"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"anchors\":[\"c0d0afc635095f19\"]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 12
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.domains.suggest",
+          "arguments": {
+            "noLlm": false
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"drafts\":[{\"name\":\"checkout\",\"description\":\"商品会計\",\"pathPatterns\":[\"(^|/)src/\"],\"namePatterns\":[\"^checkout$\"],\"specRefs\":[\"会計\"],\"mechanics\":[],\"rationale\":\"レシートの合計を計算する\"}]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 13
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.scenes",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"manifest\":{\"definitionFingerprint\":\"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"knowledgeHead\":\"sha256:a83875cf7047b56e5b1fd96123386a6e2778fbff05f423d0111bef3118fdd2cd\",\"projectId\":\"market\",\"projectionSchema\":1,\"scenes\":[],\"schemaVersion\":1,\"sourceRevision\":\"sha256:3c0d9825e65df2e5339f03559b0c796ca06736970665483e10e4a304320791e6\"},\"scenes\":[],\"observations\":[],\"stale\":false,\"staleReasons\":[]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 14
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.knowledge.status",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"projectId\":\"market\",\"knowledgeHead\":\"sha256:a83875cf7047b56e5b1fd96123386a6e2778fbff05f423d0111bef3118fdd2cd\",\"sourceRevision\":\"sha256:3c0d9825e65df2e5339f03559b0c796ca06736970665483e10e4a304320791e6\",\"rebuildRequired\":false,\"sceneProjection\":\"current\",\"staleReasons\":[]}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 15
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.knowledge.migration.plan",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"schemaVersion\":1,\"projectId\":\"market\",\"expectedHead\":\"sha256:a83875cf7047b56e5b1fd96123386a6e2778fbff05f423d0111bef3118fdd2cd\",\"sourceFingerprint\":\"sha256:d210fdd58b16f14557a59049c15e70ead02886e45da8e3861a3a8037d46a2c7e\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/Market.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/Market.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/Market.scenes.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null}],\"transactionDraft\":{\"transactionId\":\"tx:migration/3bfd5b6814f15b28911d9f6f\",\"analysisSnapshotId\":\"migration:sha256:d210fdd58b16f14557a59049c15e70ead02886e45da8e3861a3a8037d46a2c7e\",\"sourceRevisions\":{\"legacy\":\"sha256:d210fdd58b16f14557a59049c15e70ead02886e45da8e3861a3a8037d46a2c7e\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[],\"warnings\":[],\"canApply\":true,\"originalsRetained\":true}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 16
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.projects.list",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"projects\":[{\"id\":\"market\",\"name\":\"Market\",\"rootPath\":\"market\",\"addedAt\":\"2026-01-02T03:04:05.000Z\",\"specDirs\":[\"market/spec\"]}],\"selected\":\"market\"}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 17
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.projects.add",
+          "arguments": {
+            "name": "Counter",
+            "rootPath": "<CASE>/counter"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"project\":{\"id\":\"counter\",\"name\":\"Counter\",\"rootPath\":\"<CASE>/counter\",\"addedAt\":\"<TIME>\"}}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 18
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "tools/call",
+        "params": {
+          "name": "anatomia.projects.analyze",
+          "arguments": {
+            "project": "market"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"project\":\"market\",\"files\":18,\"functions\":16,\"cacheHit\":true}"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 19
+      }
+    }
+  ],
+  "responses": [
+    "card",
+    "draft"
+  ]
+}

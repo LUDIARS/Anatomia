@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "domain-review"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "Domain review of <CASE>/market\n  domains=1 functions=16 assigned=16 coverage=100.0% unassigned=0 overlap=0 isolated=6 specIntegrity=0 boundaryDrift=0 uxCritical=0\n\n# Domains (cohesion = internal / (internal + boundary) calls edges)\n  market  implementors=16 internal=6 boundary=0 cohesion=100.0%  [violations]\n      isolated members:\n        - adjust (src/adjust.cxx:1)\n        - count (src/count.cjs:1)\n        - format (src/format.cts:1)\n        - limit (src/limit.hh:1)\n        - quote (src/price.cc:3)\n        - sum (src/sum.hxx:1)\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "domain-review",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"project\": \"<CASE>/market\",\n  \"summary\": {\n    \"domains\": 1,\n    \"functions\": 16,\n    \"assigned\": 16,\n    \"coverage\": 1,\n    \"unassigned\": 0,\n    \"overlap\": 0,\n    \"isolated\": 6,\n    \"specIntegrity\": 0,\n    \"boundaryDrift\": 0,\n    \"uxCritical\": 0\n  },\n  \"domains\": [\n    {\n      \"domain\": \"market\",\n      \"uxCritical\": false,\n      \"implementors\": 16,\n      \"conforms\": false,\n      \"internalEdges\": 6,\n      \"boundaryEdges\": 0,\n      \"cohesion\": 1,\n      \"isolatedCount\": 6,\n      \"isolated\": [\n        {\n          \"anchor\": \"c0617f29b6917fd1\",\n          \"name\": \"adjust\",\n          \"file\": \"src/adjust.cxx\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"6f35e5b5a3692fa6\",\n          \"name\": \"count\",\n          \"file\": \"src/count.cjs\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"b585ef0bbc94ea3d\",\n          \"name\": \"format\",\n          \"file\": \"src/format.cts\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"7b623bc9dd1e8920\",\n          \"name\": \"limit\",\n          \"file\": \"src/limit.hh\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"3879c2ad1c120d8a\",\n          \"name\": \"quote\",\n          \"file\": \"src/price.cc\",\n          \"line\": 3\n        },\n        {\n          \"anchor\": \"24435c622119680f\",\n          \"name\": \"sum\",\n          \"file\": \"src/sum.hxx\",\n          \"line\": 1\n        }\n      ]\n    }\n  ],\n  \"unassigned\": [],\n  \"overlap\": [],\n  \"specIntegrity\": [],\n  \"boundaryDrift\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "domain-review",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

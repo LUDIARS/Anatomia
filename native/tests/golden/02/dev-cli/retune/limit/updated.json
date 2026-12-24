@@ -1,0 +1,7 @@
+[
+  {
+    "path": ".anatomia/retune-state.json",
+    "before": "{\n  \"version\": 1,\n  \"project\": \"market\",\n  \"iterations\": 1,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 1,\n      \"modules\": 1,\n      \"unassigned\": 0\n    }\n  ]\n}\n",
+    "after": "{\n  \"version\": 1,\n  \"project\": \"market\",\n  \"iterations\": 2,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 1,\n      \"modules\": 1,\n      \"unassigned\": 0\n    },\n    {\n      \"iteration\": 2,\n      \"domains\": 1,\n      \"modules\": 1,\n      \"unassigned\": 0\n    }\n  ],\n  \"lastRunAt\": \"<TIME>\"\n}\n"
+  }
+]

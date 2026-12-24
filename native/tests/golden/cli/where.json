@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "where",
+      "--task",
+      "会計 checkout"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"landings\": [\n    {\n      \"domain\": \"market\",\n      \"anchor\": \"037f2a7b6b900e2c\",\n      \"layer\": \"src\",\n      \"confidence\": 0.9\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "where",
+      "--task",
+      "会計 checkout",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"landings\": [\n    {\n      \"domain\": \"market\",\n      \"anchor\": \"037f2a7b6b900e2c\",\n      \"layer\": \"src\",\n      \"confidence\": 0.9\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "where",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

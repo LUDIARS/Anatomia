@@ -1,0 +1,11 @@
+{
+  "mode": "invalid",
+  "argv": [
+    "unknown"
+  ],
+  "stdin": "",
+  "responses": [],
+  "stdout": "",
+  "stderr": "anatomia: Unknown subcommand \"unknown\". Expected: verify | context | where | find | callers | callees | review | spec-review | domain-review | pr-review | project | export-graph | web | cache-stats | integral | domains | trace | screens | scenes | entrypoints | knowledge | links | plan | map\n",
+  "exitCode": 1
+}

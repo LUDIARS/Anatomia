@@ -1,0 +1,39 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "domains",
+      "list"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "market\t[manual]\t1 rules\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "domains",
+      "list",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"dir\": \"<CASE>/market/spec/domains\",\n  \"domains\": [\n    {\n      \"name\": \"market\",\n      \"description\": \"商品の代金を計算する\",\n      \"presetRules\": [\n        {\n          \"preset\": \"forbiddenCall\",\n          \"params\": {\n            \"callerPattern\": \"^checkout$\",\n            \"calleePattern\": \"^discount$\"\n          }\n        }\n      ],\n      \"templateRules\": [\n        {\n          \"id\": \"fee-call\",\n          \"pattern\": \"fee($PRICE)\",\n          \"metavars\": [\n            \"PRICE\"\n          ],\n          \"language\": \"cpp\",\n          \"positive\": false\n        }\n      ],\n      \"membership\": [\n        {\n          \"pathPattern\": \"(^|/)src/\"\n        }\n      ],\n      \"specRefs\": [\n        \"spec/feature/market.md\"\n      ],\n      \"source\": \"manual\"\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "domains",
+      "unknown"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Unknown domains action \"unknown\". Expected: draft | list | reconstruct | suggest | program\n",
+    "exitCode": 1
+  }
+]

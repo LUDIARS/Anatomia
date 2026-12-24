@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "scenes"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "シーン: 0 scenes (derived 0, manual 0) — 0 transitions, 0 domains covered\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "scenes",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"derived\": {\n    \"version\": 1,\n    \"scenes\": [],\n    \"summary\": {\n      \"total\": 0,\n      \"withEntries\": 0,\n      \"transitions\": 0,\n      \"domainsCovered\": 0\n    }\n  },\n  \"manual\": [],\n  \"merged\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "scenes",
+      "--max-depth",
+      "0"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: --max-depth expects a positive integer\n",
+    "exitCode": 1
+  }
+]

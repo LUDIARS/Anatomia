@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "callees",
+      "checkout"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "discount  <CASE>/market/src/discount.ts:0  fanIn=1 fanOut=0  c0d0afc635095f19\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "callees",
+      "checkout",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"discount\",\n      \"signature\": \"function discount(price: number): number\",\n      \"filePath\": \"<CASE>/market/src/discount.ts\",\n      \"startLine\": 0,\n      \"endLine\": 0,\n      \"anchor\": \"c0d0afc635095f19\",\n      \"fanIn\": 1,\n      \"fanOut\": 0\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "callees",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

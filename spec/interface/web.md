@@ -2,16 +2,16 @@
 
 `anatomia web --port <n>`（既定 4200）→ `src/adapters/web/server.ts`（Hono）。常駐 HTTP。
 ProjectManager を背後に持つ（multi-project）か bare AnalysisContext（single-project）で起動。
-**single-project モードでは mutation 系ルートは 501** を返す。
+プロジェクト管理を必要とするルートでは、単一コンテキストで 501 を返すものがある。
 
-ルートグループは `src/adapters/web/routes/`（analysis / projects / cache / cost / harness /
-branch / domain-view）。
+実装は `src/adapters/web/server.ts`、`request-usage.ts` と `routes/` に分かれる。
+[実装から生成した台帳](#ルート台帳)でメソッド・パス・状態コードから定義元を引ける。
 
 ## 静的 / 解析系 read
 
 | メソッド | パス | 返り |
 |---|---|---|
-| GET | `/api/graph` | 関数グラフ互換 payload + `defaultView` + `views.function` / `views.class`（`?project=<id>`） |
+| GET | `/api/graph` | 関数グラフの `{ nodes, edges }`（`?project=<id>`） |
 | GET | `/api/metrics` | `NodeMetrics[]`（`?project=<id>`） |
 | GET | `/api/domains` | `{ domains: string[], cards: [] }`（`?project=<id>`） |
 | GET | `/` | 管理パネル SPA（index.html） |
@@ -23,7 +23,7 @@ branch / domain-view）。
 | GET | `/api/projects` | list + selected |
 | POST | `/api/projects` | add + analyze（body `{ name, rootPath }`） |
 | DELETE | `/api/projects/:id` | remove |
-| POST | `/api/projects/:id/analyze` | (再)解析 |
+| POST | `/api/projects/:id/analyze` | (再)解析をキューへ追加。202 で jobId を返し、`GET /api/analyze-jobs` で完了を確認 |
 
 ## per-project データ
 
@@ -148,6 +148,112 @@ neco 2026-10-13「Web で指定のコードをビジュアライズする実装�
 - 本文は文字列として返し、画面は `textContent` で描く（HTML として解釈しない）。UTF-8 として
   読めないファイルは `not-utf8` で断る。読み取り専用で、転送経由の閲覧も許可する（起動を
   伴わないため。サーバ自体の公開範囲は loopback 既定 / `ANATOMIA_WEB_TOKEN` に従う）。
+
+## ルート台帳
+
+Node 22 のサーバーへ実際に送った要求と応答を [routes.json](../../native/tests/golden/web/routes.json) に実行順で記録する。単独の登録88件とループで登録する静的 JavaScript 5件を区別し、全93件を照合する。状態欄はこの入力で観測した値であり、各ルートが返し得る状態を列挙したものではない。
+
+テスト用の登録プロジェクトで解析と画面の準備を完了させ、変更要求にテスト用の Bearer 値を付ける。認証なしの確認、空の索引とデータを持つ索引、承認を伴わない要求、Tela 未設定時の応答も収録する。旧 adjust の直接書き込みは 410。HTML と JavaScript は内容種別、バイト数、SHA-256 を記録する。
+
+`node scripts/native/entry-inventory.mjs --write` でこの表と環境変数表を更新する。照合には `--check` を使う。
+
+<!-- begin scripts/native/entry-inventory.mjs -->
+| メソッド | パス | 実測した HTTP 状態 | 定義元（src/adapters/web/） |
+|---|---|---|---|
+| DELETE | `/api/projects/:id` | 200 | `routes/projects.ts` |
+| GET | `/` | 200 | `server.ts` |
+| GET | `/api/analysis-cache` | 200 | `routes/cache.ts` |
+| GET | `/api/analyze-jobs` | 200 | `routes/projects.ts` |
+| GET | `/api/cache-stats` | 200 | `routes/cache.ts` |
+| GET | `/api/context` | 200 | `routes/harness.ts` |
+| GET | `/api/cost-feed` | 200 | `routes/cost.ts` |
+| GET | `/api/domain-map/:project` | 200 | `routes/domain-map.ts` |
+| GET | `/api/domain-map/search` | 200 | `routes/domain-map.ts` |
+| GET | `/api/domains` | 200 | `server.ts` |
+| GET | `/api/flow/drafts` | 200 | `routes/flow.ts` |
+| GET | `/api/graph` | 200 | `server.ts` |
+| GET | `/api/metrics` | 200 | `server.ts` |
+| GET | `/api/prepare-jobs` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects` | 200 | `routes/projects.ts` |
+| GET | `/api/projects/:id/access-patterns` | 200 | `routes/patterns.ts` |
+| GET | `/api/projects/:id/adjust/model` | 200 | `routes/adjust.ts` |
+| GET | `/api/projects/:id/branch-diff` | 200 | `routes/branch.ts` |
+| GET | `/api/projects/:id/branches` | 200 | `routes/branch.ts` |
+| GET | `/api/projects/:id/business-domain-view` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/domain-organization` | 200 | `routes/domain-organization.ts` |
+| GET | `/api/projects/:id/domain-view` | 200 | `routes/domain-view.ts` |
+| GET | `/api/projects/:id/domains` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/entrypoint-graph` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/entrypoint-graph/:entryId` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/flow/drafts` | 200 | `routes/flow.ts` |
+| GET | `/api/projects/:id/flow/orphans` | 409 | `routes/flow.ts` |
+| GET | `/api/projects/:id/hotspots` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/knowledge/status` | 200 | `routes/domain-organization.ts` |
+| GET | `/api/projects/:id/map/domains` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/map/function/:anchor` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/map/functions/:domainId` | 200, 404 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/modules` | 200 | `routes/integral.ts` |
+| GET | `/api/projects/:id/program-domain-view` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/review` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/scene-view` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/scenes` | 200 | `routes/screens.ts` |
+| GET | `/api/projects/:id/screens` | 200 | `routes/screens.ts` |
+| GET | `/api/projects/:id/source-view/candidates` | 200 | `routes/source-view.ts` |
+| GET | `/api/projects/:id/source-view/content` | 200 | `routes/source-view.ts` |
+| GET | `/api/projects/:id/source-view/status` | 200 | `routes/source-view.ts` |
+| GET | `/api/projects/:id/spec-config` | 200 | `routes/projects.ts` |
+| GET | `/api/projects/:id/spec-links` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/spec-links/candidates` | 200 | `routes/spec-links.ts` |
+| GET | `/api/projects/:id/summary` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/vis-data` | 200 | `routes/analysis.ts` |
+| GET | `/api/projects/:id/web/:view` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/web/graph-slice/:mode/:key` | 200 | `routes/web-cache.ts` |
+| GET | `/api/projects/:id/web/manifest` | 200 | `routes/web-cache.ts` |
+| GET | `/api/request-usage` | 200 | `request-usage.ts` |
+| GET | `/api/trace/active` | 200 | `server.ts` |
+| GET | `/api/trace/timeline` | 200 | `server.ts` |
+| GET | `/api/trace/where` | 200 | `server.ts` |
+| GET | `/deeplink-logic.js` | 200 | `server.ts` |
+| GET | `/domain-organization/:id` | 200 | `routes/domain-organization.ts` |
+| GET | `/domain-view-logic.js` | 200 | `server.ts` |
+| GET | `/scene-knowledge/:id` | 200 | `routes/screens.ts` |
+| GET | `/source-view-logic.js` | 200 | `server.ts` |
+| GET | `/source-view-panel.js` | 200 | `server.ts` |
+| GET | `/web-views-logic.js` | 200 | `server.ts` |
+| POST | `/api/cost-feed` | 200 | `routes/cost.ts` |
+| POST | `/api/flow/draft` | 200 | `routes/flow.ts` |
+| POST | `/api/integral` | 200 | `routes/integral.ts` |
+| POST | `/api/plan` | 200 | `routes/plan.ts` |
+| POST | `/api/projects` | 201 | `routes/projects.ts` |
+| POST | `/api/projects/:id/adjust/domain` | 410 | `routes/adjust.ts` |
+| POST | `/api/projects/:id/adjust/domain-organization` | 410 | `routes/adjust.ts` |
+| POST | `/api/projects/:id/adjust/module` | 410 | `routes/adjust.ts` |
+| POST | `/api/projects/:id/adjust/retune` | 410 | `routes/adjust.ts` |
+| POST | `/api/projects/:id/adjust/scene` | 410 | `routes/adjust.ts` |
+| POST | `/api/projects/:id/analyze` | 202 | `routes/projects.ts` |
+| POST | `/api/projects/:id/domain-organization/gate-a` | 400 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/gate-b` | 400 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/gate-c` | 400 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/proposals/assignment` | 200 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/proposals/reconciliation` | 200 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/proposals/review-notes` | 400 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/domain-organization/proposals/spec` | 200 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/flow/apply` | 409 | `routes/flow.ts` |
+| POST | `/api/projects/:id/flow/draft` | 200 | `routes/flow.ts` |
+| POST | `/api/projects/:id/flow/orphan-apply` | 409 | `routes/flow.ts` |
+| POST | `/api/projects/:id/flow/orphan-proposals` | 409 | `routes/flow.ts` |
+| POST | `/api/projects/:id/knowledge/migration/apply` | 400 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/knowledge/migration/plan` | 200 | `routes/domain-organization.ts` |
+| POST | `/api/projects/:id/prepare-web-cache` | 202 | `routes/web-cache.ts` |
+| POST | `/api/projects/:id/refactoring-tasks` | 409 | `routes/refactoring-tasks.ts` |
+| POST | `/api/projects/:id/scenes/sync` | 200 | `routes/screens.ts` |
+| POST | `/api/projects/:id/source-view/launch` | 503 | `routes/source-view.ts` |
+| POST | `/api/projects/:id/spec-links/ratify` | 400 | `routes/spec-links.ts` |
+| POST | `/api/projects/:id/test-suggestions` | 400 | `routes/test-suggestions.ts` |
+| POST | `/api/projects/:id/web/search` | 200 | `routes/web-cache.ts` |
+| POST | `/api/verify` | 200, 401 | `routes/harness.ts` |
+| PUT | `/api/projects/:id/spec-config` | 200 | `routes/projects.ts` |
+<!-- end scripts/native/entry-inventory.mjs -->
 
 ## 関連
 
