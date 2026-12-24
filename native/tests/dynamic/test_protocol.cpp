@@ -17,7 +17,7 @@ LAPILLI_TEST(kWire) {
     std::ifstream file("07/protocol.json", std::ios::binary);
     LAPILLI_CHECK(file.is_open());
     const auto cases = lapilli::json::parse(std::string{std::istreambuf_iterator<char>{file}, {}});
-    LAPILLI_CHECK(cases.size() >= 16);
+    LAPILLI_CHECK(cases.size() >= 31);
     for (const auto& item : cases) {
         const auto input = item.at("input").get<std::vector<std::uint8_t>>();
         const auto event = decode_event(std::as_bytes(std::span{input}));

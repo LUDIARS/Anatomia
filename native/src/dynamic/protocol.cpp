@@ -1,6 +1,7 @@
 #include "dynamic/protocol.hpp"
 
 #include "dynamic/event_fields.hpp"
+#include "dynamic/wire_text.hpp"
 
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -51,11 +52,13 @@ std::string anchor(const Json& value) {
 // Wire extensions can contain indexed properties. Preserve the insertion order of all other
 // properties and of array elements. Sorting iterators avoids comparing or copying JSON subtrees.
 std::uint32_t rank_key(std::string_view key) {
-    constexpr auto last = std::numeric_limits<std::uint32_t>::max();
-    if (key.empty() || (key.front() == '0' && key.size() != 1)) return last;
+    constexpr auto kLast = std::numeric_limits<std::uint32_t>::max();
+    if (key.empty() || (key.front() == '0' && key.size() != 1)) return kLast;
+    // The integer parser accepts ASCII only. UTF-8 property names are ordinary JS keys.
+    if (!std::ranges::all_of(key, [](char c) { return c >= '0' && c <= '9'; })) return kLast;
     std::uint32_t index{};
     const auto parsed = std::from_chars(key.begin(), key.end(), index);
-    return parsed.ec == std::errc{} && parsed.ptr == key.end() ? index : last;
+    return parsed.ec == std::errc{} && parsed.ptr == key.end() ? index : kLast;
 }
 
 void order_members(Json& value) {
@@ -154,8 +157,8 @@ std::string_view to_string(TraceError error) noexcept {
 
 Expected<std::vector<std::byte>, TraceError> encode_event(const TraceEvent& event) noexcept {
     try {
-        const auto text = lapilli::json::stringify(
-            std::visit([](const auto& item) { return pack(item); }, event));
+        const auto text =
+            detail::wire_bytes(std::visit([](const auto& item) { return pack(item); }, event));
         const auto bytes = std::as_bytes(std::span{text});
         return std::vector<std::byte>(bytes.begin(), bytes.end());
     } catch (...) {
@@ -165,14 +168,14 @@ Expected<std::vector<std::byte>, TraceError> encode_event(const TraceEvent& even
 
 Expected<TraceEvent, TraceError> decode_event(std::span<const std::byte> bytes) noexcept {
     try {
-        constexpr lapilli::json::JsonLimits limits{.max_depth = 1024};
-        if (bytes.size() > limits.max_bytes) return Unexpected{TraceError::Decode};
+        constexpr lapilli::json::JsonLimits kLimits{.max_depth = 1024};
+        if (bytes.size() > kLimits.max_bytes) return Unexpected{TraceError::Decode};
         std::string text;
         text.reserve(bytes.size());
         for (const auto byte : bytes) text.push_back(std::bit_cast<char>(byte));
         // Lapilli accepts one initial BOM. A literal NUL is not a JSON terminator.
         if (text.contains('\0')) return Unexpected{TraceError::Decode};
-        auto value = lapilli::json::try_parse(lapilli::text::sanitize_utf8(text), limits);
+        auto value = detail::read_wire(lapilli::text::sanitize_utf8(text), kLimits);
         if (!value) return Unexpected{TraceError::Decode};
         order_wire_records(*value);
         return unpack(std::move(*value));

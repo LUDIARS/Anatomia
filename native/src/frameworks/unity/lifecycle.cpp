@@ -70,10 +70,10 @@ const RuleView* rule_for(std::string_view name) {
 
 // The static token must be bounded by ECMAScript whitespace or a string boundary.
 bool is_static(std::string_view signature) {
-    constexpr std::string_view word = "static";
-    for (auto at = signature.find(word); at != std::string_view::npos;
-         at = signature.find(word, at + word.size())) {
-        const auto end = at + word.size();
+    constexpr std::string_view kWord = "static";
+    for (auto at = signature.find(kWord); at != std::string_view::npos;
+         at = signature.find(kWord, at + kWord.size())) {
+        const auto end = at + kWord.size();
         const auto prefix = signature.substr(0, at);
         const auto suffix = signature.substr(end);
         if ((prefix.empty() || lapilli::text::js_trim_end(prefix).size() != prefix.size()) &&

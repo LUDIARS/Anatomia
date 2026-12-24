@@ -23,15 +23,15 @@ WhereLabel build_where(double frame_id, std::span<const std::string> active_zone
             }
         }
     }
-    constexpr auto display_length = 12;
+    constexpr auto kDisplayLength = 12;
     const auto name = out.function_anchor_id && !out.function_anchor_id->empty()
-                          ? lapilli::text::js_slice(*out.function_anchor_id, 0, display_length)
+                          ? lapilli::text::js_slice(*out.function_anchor_id, 0, kDisplayLength)
                           : "?";
     out.label = "frame " + lapilli::json::number_to_js_string(frame_id) +
                 " -> domain=" + out.domain.value_or("?") + " / function=" + name;
     if (phase) {
         out.phase = *phase;
-        out.label += " / phase=" + lapilli::text::js_slice(*phase, 0, display_length);
+        out.label += " / phase=" + lapilli::text::js_slice(*phase, 0, kDisplayLength);
     }
     return out;
 }

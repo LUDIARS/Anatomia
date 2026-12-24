@@ -1,4 +1,4 @@
-add_library(anatomia_trace_input OBJECT protocol.cpp event_fields.hpp)
+add_library(anatomia_trace_input OBJECT protocol.cpp wire_text.cpp wire_text.hpp event_fields.hpp)
 anatomia_configure_target(anatomia_trace_input)
 target_link_libraries(anatomia_trace_input PRIVATE anatomia_types)
 ludiars_cxx_enable_strict_warnings(anatomia_trace_input)

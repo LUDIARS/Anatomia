@@ -118,18 +118,18 @@ std::string assemble_judge_prompt(const IntegralQuery& query, const IntegralResu
     }
     lines.push_back("  surfaced functions (" + std::to_string(result.anchors.size()) +
                     ", by layer):");
-    constexpr std::size_t max_functions = 40;
-    for (std::size_t i = 0; i < std::min(max_functions, result.anchors.size()); ++i) {
+    constexpr std::size_t kMaxFunctions = 40;
+    for (std::size_t i = 0; i < std::min(kMaxFunctions, result.anchors.size()); ++i) {
         const auto& anchor = result.anchors.at(i);
         lines.push_back("    - " + anchor.name + " [" + detail::via_name(anchor.via) + "] @ " +
                         anchor.file + ":" + std::to_string(anchor.line));
     }
-    if (result.anchors.size() > max_functions)
-        lines.push_back("    … and " + std::to_string(result.anchors.size() - max_functions) +
+    if (result.anchors.size() > kMaxFunctions)
+        lines.push_back("    … and " + std::to_string(result.anchors.size() - kMaxFunctions) +
                         " more");
     lines.push_back("  spec clauses (" + std::to_string(result.spec_clauses.size()) + "):");
-    constexpr std::size_t max_clauses = 8;
-    for (std::size_t i = 0; i < std::min(max_clauses, result.spec_clauses.size()); ++i)
+    constexpr std::size_t kMaxClauses = 8;
+    for (std::size_t i = 0; i < std::min(kMaxClauses, result.spec_clauses.size()); ++i)
         lines.push_back("    - " + result.spec_clauses.at(i).heading);
     lines.insert(
         lines.end(),

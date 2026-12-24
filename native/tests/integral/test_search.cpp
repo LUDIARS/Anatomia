@@ -1,6 +1,7 @@
 #include "context/load_context.hpp"
 #include "integral/agent.hpp"
 #include "integral/query_json.hpp"
+#include "integral/report_json.hpp"
 #include "integral/search.hpp"
 
 #include <lapilli/test/check.hpp>
@@ -112,6 +113,9 @@ void check_judge(const IntegralQuery& query, const IntegralResult& result, const
             });
         LAPILLI_CHECK(response);
         const auto& decision = fixture.at("decisions").at(index);
+        LAPILLI_CHECK(detail::decision_json(*response) == decision);
+        auto replay = detail::read_decision(decision);
+        LAPILLI_CHECK(replay && detail::decision_json(*replay) == decision);
         LAPILLI_CHECK(ids(response->keep_anchors) == decision.at("keepAnchors"));
         LAPILLI_CHECK(decision.at("keepDomains") == response->keep_domains);
         LAPILLI_CHECK(decision.at("reason") == response->reason);
@@ -155,6 +159,9 @@ LAPILLI_TEST(kSnapshots) {
             const auto result = integral_search(input, query, scenes);
             LAPILLI_CHECK(result);
             check_bundle(*result, expected);
+            auto bundle = detail::result_json(*result);
+            LAPILLI_CHECK(bundle.erase("elapsedMs") == 1);
+            LAPILLI_CHECK_EQ(lapilli::json::stringify(bundle), lapilli::json::stringify(expected));
             check_judge(query, *result, fixture);
         }
     }

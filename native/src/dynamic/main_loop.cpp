@@ -9,10 +9,10 @@ namespace {
 
 bool matches(std::string_view name, std::optional<std::string_view> hint) {
     if (!hint || hint->empty()) {
-        constexpr std::array<std::string_view, 10> names{
+        constexpr std::array<std::string_view, 10> kNames{
             "main",     "run",      "Run",      "loop",     "Loop",
             "gameLoop", "GameLoop", "mainLoop", "MainLoop", "tick"};
-        return std::ranges::find(names, name) != names.end();
+        return std::ranges::find(kNames, name) != kNames.end();
     }
     const auto lower = js::to_lower(name);
     const auto wanted = js::to_lower(*hint);

@@ -20,10 +20,30 @@ LAPILLI_TEST(kReplay) {
         LAPILLI_CHECK(entry.is_regular_file());
         seeds.insert(entry.path().lexically_normal());
     }
-    for (const auto* required :
-         {"begin.seed", "end.seed", "enter.seed", "exit.seed", "extended.seed", "unknown.seed",
-          "truncated.seed", "duplicate.seed", "primitive.seed", "array.seed", "bom.seed",
-          "ill_formed.seed", "empty.seed", "bad_utf8.seed", "deep.seed", "nul.seed"}) {
+    for (const auto* required : {"begin.seed",
+                                 "end.seed",
+                                 "enter.seed",
+                                 "exit.seed",
+                                 "extended.seed",
+                                 "unknown.seed",
+                                 "truncated.seed",
+                                 "duplicate.seed",
+                                 "primitive.seed",
+                                 "array.seed",
+                                 "bom.seed",
+                                 "ill_formed.seed",
+                                 "empty.seed",
+                                 "bad_utf8.seed",
+                                 "deep.seed",
+                                 "nul.seed",
+                                 "non_ascii_key.seed",
+                                 "surrogate.seed",
+                                 "overflow.seed",
+                                 "overflow_event.seed",
+                                 "surrogate_zone.seed",
+                                 "surrogate_duplicate.seed",
+                                 "invalid_number.seed",
+                                 "invalid_escape.seed"}) {
         LAPILLI_CHECK(seeds.contains(required));
     }
     for (const auto& path : seeds) {

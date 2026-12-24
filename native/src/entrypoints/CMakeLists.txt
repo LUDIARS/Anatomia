@@ -1,6 +1,9 @@
-add_library(anatomia_entrypoints INTERFACE)
-target_link_libraries(anatomia_entrypoints INTERFACE ludiars_cxx_usage anatomia_types anatomia_screens)
-target_sources(anatomia_entrypoints INTERFACE FILE_SET HEADERS
+anatomia_add_library(entrypoints coloring.cpp definition.cpp definition.hpp symbols.cpp config.cpp detect.cpp context.cpp names.hpp detectors/evidence.hpp
+  detectors/cli_command.cpp detectors/event_handler.cpp detectors/explicit.cpp
+  detectors/framework_lifecycle.cpp detectors/http_route.cpp detectors/index.cpp
+  detectors/process_main.cpp detectors/scan.cpp detectors/scheduled.cpp detectors/screen.cpp)
+target_link_libraries(anatomia_entrypoints PUBLIC anatomia_screens PRIVATE anatomia_frameworks Lapilli::crypto)
+target_sources(anatomia_entrypoints PUBLIC FILE_SET HEADERS
   BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES
     coloring.hpp

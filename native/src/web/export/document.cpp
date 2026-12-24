@@ -19,10 +19,10 @@ std::string html_title(std::string_view title) {
 }
 std::string safe_json(const Json& view) {
     auto bytes = lapilli::json::stringify(view);
-    constexpr std::string_view end = "</script>";
+    constexpr std::string_view kEnd = "</script>";
     for (auto at = bytes.find('<'); at != std::string::npos; at = bytes.find('<', at + 1)) {
-        if (lapilli::text::ascii_iequals(std::string_view(bytes).substr(at, end.size()), end)) {
-            bytes.replace(at, end.size(), "<\\/script>");
+        if (lapilli::text::ascii_iequals(std::string_view(bytes).substr(at, kEnd.size()), kEnd)) {
+            bytes.replace(at, kEnd.size(), "<\\/script>");
         }
     }
     return bytes;
