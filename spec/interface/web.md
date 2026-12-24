@@ -18,7 +18,7 @@ branch / domain-view）。
 | 大きさ | 要求の本文に上限が無い (`/api/domain-map/search` の `q` だけ 4096 文字)。応答にも上限が無い |
 | 時間 | 時間の上限が無い。内容が変わっていれば、解析が終わるまで答えない |
 | エラー | 基本は `{ error: 文 }`。`error` が決まった語のもの、`{ ok: false, reason, message }`、本文だけの 500 が混ざる。文の中身で見分けない |
-| project が無い | 404。ただし `/api/graph`、`/api/metrics`、`/api/domains`、`/api/trace/*` は 500 の本文だけの文になる。解析の失敗も 404 になる口がある |
+| project が無い | 404。ただし `/api/graph`、`/api/metrics`、`/api/domains`、`/api/trace/*` は 500 の本文だけの文になる。解析の失敗も 404 になる口がある。この 2 点は [#32](https://github.com/LUDIARS/Anatomia/pull/32) で直し、未登録は 404、解析の失敗は 500 にそろえる |
 | 単一の project で起動したとき | 書く口と、登録簿が要る口は 501 |
 
 これらの不ぞろいは、新しい操作 ([common.md](./common.md)) で一つの形にする。今の口の形は、相手が移るまで変えない。
