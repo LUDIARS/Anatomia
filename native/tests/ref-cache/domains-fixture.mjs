@@ -9,18 +9,89 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
+assert.equal(filters.length,114,'requires 102 G0 rules, 5 parser, 3 JS, 1 DAG and 3 domain contract registrations');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
 assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
 
+// Identify each added column by its definition and owner. Keep the order
+// from the domain files in the final matrix, even for interleaved rules.
+const parserExamples=[
+  ['domain-modeling','^native/src/domains/focused_testing/focused_testing\\.hpp$',
+    'native/src/domains/focused_testing/focused_testing.hpp'],
+  ['platform-foundation','^native/registration/04\\.md$','native/registration/04.md'],
+  ['platform-foundation','^native/cmake/(deps/tree-sitter\\.cmake|grammar-pins/c_sharp\\.sha256)$',
+    'native/cmake/deps/tree-sitter.cmake','native/cmake/grammar-pins/c_sharp.sha256'],
+  ['static-anatomy','^native/tests/dag/(CMakeLists\\.txt|test_parser(_corpus)?\\.cpp|test_public_contract\\.cpp)$',
+    'native/tests/dag/CMakeLists.txt','native/tests/dag/test_parser.cpp','native/tests/dag/test_parser_corpus.cpp',
+    'native/tests/dag/test_public_contract.cpp'],
+  ['static-anatomy','^native/fuzz/dag/(fuzz_parser\\.cpp|corpus/parser/[^/]+\\.seed)$',
+    'native/fuzz/dag/fuzz_parser.cpp',
+    ...['c_sharp','cpp_raw','empty','recovery','tsx','typescript','unicode']
+      .map(name=>'native/fuzz/dag/corpus/parser/'+name+'.seed')],
+];
+const jsExamples=[
+  ['platform-foundation','^native/src/common/js/(gzip|node_path|object|regex|text)\\.hpp$',
+    ...['gzip','node_path','object','regex','text'].map(name=>'native/src/common/js/'+name+'.hpp')],
+  ['platform-foundation','^native/tests/common/js/test_headers\\.cpp$','native/tests/common/js/test_headers.cpp'],
+  ['platform-foundation','^native/registration/03\\.md$','native/registration/03.md'],
+];
+const dagExamples=[
+  ['static-anatomy','^native/tests/dag/(check_self\\.mjs|dag_cases\\.hpp|test_(analysis|context|projection|reference)\\.cpp)$',
+    'native/tests/dag/check_self.mjs','native/tests/dag/dag_cases.hpp',
+    ...['analysis','context','projection','reference'].map(name=>'native/tests/dag/test_'+name+'.cpp')],
+];
+const domainContractExamples=[
+  ['domain-modeling','^native/src/domains/core/[^/]+\\.hpp$',
+    ...['detect','engine','error','matcher','ontology','predicate','presets','template']
+      .map(name=>'native/src/domains/core/'+name+'.hpp')],
+  ['domain-modeling','^native/tests/domains/core/(CMakeLists\\.txt|test_public_contract\\.cpp)$',
+    'native/tests/domains/core/CMakeLists.txt','native/tests/domains/core/test_public_contract.cpp'],
+  ['platform-foundation','^native/registration/06\\.md$','native/registration/06.md'],
+];
+function selectColumns(groups){
+  const selected=new Map();
+  for(const [owner,pathPattern,...files] of groups){
+    const found=defs.find(d=>d.name===owner).membership.filter(f=>f.pathPattern===pathPattern);
+    assert.deepEqual(found,[{pathPattern}],owner);
+    assert.ok(files.length);
+    selected.set(found[0],files);
+  }
+  return selected;
+}
+const parser=selectColumns(parserExamples);
+const js=selectColumns(jsExamples);
+const dag=selectColumns(dagExamples);
+const domainContract=selectColumns(domainContractExamples);
+assert.equal(parser.size,5);
+assert.equal(js.size,3);
+assert.equal(dag.size,1);
+assert.equal(domainContract.size,3);
+const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+const withDag=without(defs,domainContract);
+const dagFilters=withDag.flatMap(d=>d.membership);
+assert.equal(dagFilters.length,111);
+const withJs=without(withDag,dag);
+const jsFilters=withJs.flatMap(d=>d.membership);
+assert.equal(jsFilters.length,110);
+const withParser=without(withJs,js);
+const parserFilters=withParser.flatMap(d=>d.membership);
+assert.equal(parserFilters.length,107);
+const g0=without(withParser,parser);
+const g0Filters=g0.flatMap(d=>d.membership);
+assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
+
 // Keep the original columns and inputs independently reproducible. The native
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
-const frame = defs.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
+assert.equal(parserFilters.filter(isNative).length,14);
+assert.equal(jsFilters.filter(isNative).length,17);
+assert.equal(dagFilters.filter(isNative).length,18);
+assert.equal(filters.filter(isNative).length,21);
+const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
-const native = defs.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
+const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
 const legacy = original.flatMap(d=>d.membership);
 assert.equal(legacy.length,92);
 assert.equal(native.length,9);
@@ -119,6 +190,43 @@ for(const name of ['analysis','js','ref','ref-git','regen','regex-inputs','test-
     paths.add(other);
   }
 }
+// Reproduce the complete Node output at 5e7a2ec before adding any paths.
+assert.equal(paths.size,647);
+assert.equal(createHash('sha256').update(render(g0,g0Filters)).digest('hex'),
+  '89f165a913523cdbb9cf6b049e4aa0c610bc9818f703f61a50b78dff8a92355f');
+function addExamples(additions){
+  for(const path of paths){
+    for(const filter of additions.keys()) assert.equal(matches(path,filter),false,path);
+  }
+  for(const [filter,files] of additions){
+    for(const path of files){
+      assert.ok(statSync(resolve(repo,path)).isFile(),path);
+      assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
+      paths.add(path);
+      for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
+        assert.deepEqual(filters.filter(f=>matches(other,f)),[],other);
+        paths.add(other);
+      }
+    }
+  }
+}
+addExamples(parser);
+// Reproduce the merged parser snapshot at c23d9ad before testing the JS rules.
+assert.equal(paths.size,727);
+assert.equal(createHash('sha256').update(render(withParser,parserFilters)).digest('hex'),
+  'd0593400eb7126d3d5cb29bd655eed2653d340ccc0538458dbbfd93e343506e5');
+addExamples(js);
+// Keep the full JS snapshot at ddfeccbf before adding the DAG test paths.
+assert.equal(paths.size,762);
+assert.equal(createHash('sha256').update(render(withJs,jsFilters)).digest('hex'),
+  '618f22cce4ceadc1f61b02fea2ac37b8cf2b6a973a0a1d61efaa01a7efc6835b');
+addExamples(dag);
+// Reproduce the entire DAG snapshot at f0af0dd3 before testing the domain contract.
+assert.equal(paths.size,792);
+assert.equal(createHash('sha256').update(render(withDag,dagFilters)).digest('hex'),
+  'c1af8fef4f8bd627cb366fa992f06f316b8c8704e7d36bd44d4a91de3aaa126c');
+addExamples(domainContract);
+assert.equal(paths.size,847);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

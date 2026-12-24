@@ -1,0 +1,1 @@
+export const Row = ({id}: Props) => <li key={id}>{id}</li>;

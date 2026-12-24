@@ -3,13 +3,14 @@
 Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP・Web) を C++23 に移す仕事の、10 本のうちの 1 本。この文書とリポだけで始められるように書いてある。ほかの会話や人の PC は見えない前提でよい。
 
 - **目的**: knowledge log を Node 版と互いに読み書きできる形で移し、シーンとドメインの編集を移す。
-- **始める条件**: ヘッダは G0、実装は G1 のあと。サブコマンドの仕上げは G2 のあと。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
+- **始める条件**: 便1 は G0 のあと。下記の対象ヘッダと実装は G1 のあと。サブコマンドの仕上げは G2 のあと。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
 - **枝**: `feat/cpp-native` から切る。この文書もその枝にある。
 - **最初に読むもの**: [`../../plan/cpp-migration.md`](../../plan/cpp-migration.md) (全部)、[`../../data/domain-knowledge-log.md`](../../data/domain-knowledge-log.md)、[`../../feature/okf-generation.md`](../../feature/okf-generation.md)、[`../../feature/scene-derivation.md`](../../feature/scene-derivation.md)、[`../../feature/domain-authoring.md`](../../feature/domain-authoring.md)
 
 ## 担当ファイル
 
 - `native/src/{knowledge,scenes}/` (`knowledge/base/` は担当 06)、`native/src/domains/{authoring,program,workflow}/` と、それぞれのテスト
+- `native/fuzz/knowledge/` の reader 3 件用ハーネスとシードだけ
 - `native/src/cli/cmd_{knowledge,scenes,domains}.cpp`、`native/src/mcp/tool_{scenes,knowledge_status,knowledge_migration_plan,domains_suggest}.cpp`
 
 ## やること
@@ -18,7 +19,8 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 ### 便1: ヘッダ (`cpp/08-headers`)
 
-- [ ] 下の表の全ファイルの公開関数。
+- [ ] 下の表の全ファイルの公開契約を確定する。entrypoint と scene の読み取り結果、診断、06 との受け渡しに必要な型を先に共有する。
+- [ ] `native/src/` の `knowledge/entrypoint/project_reader.hpp`、`knowledge/scene/project_reader.hpp`、`knowledge/scene/reader.hpp` は便3で本体と一緒に加える。便1では対象の公開契約を `native/registration/08.md` に記し、ほかの公開ヘッダをすべて揃え、対象ヘッダに依存せずコンパイルできることを確認する。
 
 ### 便2: log と OKF (`cpp/08-log`)
 
@@ -27,6 +29,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 ### 便3: 導出と編集 (`cpp/08-derive`)
 
+- [ ] G1 後、G3 までに上記の対象ヘッダ・本体・実テストを同じ PR で統合する。[00 のデコーダの受入](./00-dots.md#デコーダの受入) に従い、各 reader を実際に呼ぶ fuzz ハーネス、シードと全件再生の CTest を揃える。3 件それぞれの呼び出しと入力を確認し、06 の OKF 用とは分ける。
 - [ ] `knowledge` の entrypoint・scene・domain・domain-correspondence・migration・application、`scenes`、`domains` の authoring・program・workflow。
 - [ ] dots の `native/knowledge/` は合成した記録だけを読む作りなので写さない。`native/tests/ref-knowledge/` の golden (`knowledge`・`scenes` の Node 版の出力) は確かめに使う。
 
