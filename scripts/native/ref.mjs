@@ -22,6 +22,13 @@ export async function references(root, scratch, env) {
   for (const name of ["bin", "dist", "node_modules", "spec"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
   }
+  // The 03 dumper writes relative to import.meta.url. Run a staged copy so
+  // the domain fixture sees fresh output even without a checked-in js.json.
+  const dump = "scripts/native/dump/03-js.mjs";
+  const staged = join(scratch, dump);
+  mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
+  copyFileSync(join(root, dump), staged);
+  await run(process.execPath, [staged], { cwd: scratch, env });
   for (const name of refDirs) {
     const dir = join(root, "native/tests", name);
     mkdirSync(join(tests, name), { recursive: true });
