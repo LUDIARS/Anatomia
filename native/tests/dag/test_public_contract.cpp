@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include "dag/context_labels.hpp"
 #include "dag/diff.hpp"
 #include "dag/extract.hpp"

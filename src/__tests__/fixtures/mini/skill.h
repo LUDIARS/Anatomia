@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 // Mini fixture domain: a tiny Skill -> Action chain for e2e wiring tests.
 #pragma once
 #include <vector>

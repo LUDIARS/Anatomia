@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #pragma once
 
 #include "common/types.hpp"

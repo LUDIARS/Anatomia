@@ -1,3 +1,4 @@
+// Domain: delivery-surface
 #include "registry.hpp"
 
 #include <iostream>

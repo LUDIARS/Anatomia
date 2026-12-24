@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 #include "common/types.hpp"
 
 #include <lapilli/test/check.hpp>

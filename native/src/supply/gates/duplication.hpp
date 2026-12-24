@@ -1,3 +1,4 @@
+// Domain: supply-verify
 #pragma once
 
 #include "supply/gates/types.hpp"

@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 // Contract of anatomia::Expected: the subset shared with std::expected (AIFormat RULE_CODE_CPP C5.1).
 #include "../../src/common/expected.hpp"
 

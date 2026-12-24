@@ -1,3 +1,4 @@
+// Domain: code-checks
 #pragma once
 
 #include "common/types.hpp"

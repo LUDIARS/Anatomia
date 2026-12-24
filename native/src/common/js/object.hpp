@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 // API adapted from LUDIARS/Excubitor native/src/common/js_object.hpp at efcba3e.
 #pragma once
 

@@ -1,3 +1,4 @@
+// Domain: integral-search
 #include "core/analyze.hpp"
 #include "integral/agent.hpp"
 #include "integral/cache.hpp"

@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 #pragma once
 
 #include <lapilli/json.hpp>

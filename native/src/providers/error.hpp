@@ -1,3 +1,4 @@
+// Domain: deterministic-cache
 #pragma once
 
 #include "common/expected.hpp"

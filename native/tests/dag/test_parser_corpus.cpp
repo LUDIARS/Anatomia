@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include <lapilli/test/check.hpp>
 
 #include <bit>

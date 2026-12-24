@@ -1,3 +1,4 @@
+// Domain: supply-verify
 #include "core/bundle.hpp"
 #include "core/verdict.hpp"
 #include "providers/types.hpp"

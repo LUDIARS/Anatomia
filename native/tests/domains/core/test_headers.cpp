@@ -1,3 +1,4 @@
+// Domain: domain-modeling
 #include "core/analyze.hpp"
 #include "core/verdict.hpp"
 #include "domains/core/assignment.hpp"
