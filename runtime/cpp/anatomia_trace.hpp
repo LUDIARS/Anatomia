@@ -32,16 +32,19 @@ namespace anatomia {
 
   // Process-wide JSONL sink. Opened lazily from $ANATOMIA_TRACE_FILE; recording
   // is a no-op when the env var is unset (a measurement build still runs clean).
+  // Thread-safety: thread-safe (file_ and flushEachLine_ are set only by the
+  // constructor; mu_ keeps each output line whole).
   class Recorder {
   public:
+    // ANATOMIA_ALLOW_GLOBAL: the macros below need one process-wide sink, and it exists only in measurement builds.
     static Recorder& instance() { static Recorder r; return r; }
 
     bool enabled() const { return file_ != nullptr; }
 
     std::uint64_t nowUs() const {
-      using namespace std::chrono;
       return static_cast<std::uint64_t>(
-        duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count());
+        std::chrono::duration_cast<std::chrono::microseconds>(
+          std::chrono::steady_clock::now().time_since_epoch()).count());
     }
 
     void frameBegin(std::uint64_t id, std::uint64_t ts) {
@@ -76,14 +79,15 @@ namespace anatomia {
       if (!file_) return;
       std::lock_guard<std::mutex> lk(mu_);
       std::fprintf(file_, "{\"type\":\"%s\",\"frameId\":%llu,\"timestampUs\":%llu}\n",
-                   type, (unsigned long long)frameId, (unsigned long long)ts);
+                   type, static_cast<unsigned long long>(frameId),
+                   static_cast<unsigned long long>(ts));
       if (flushEachLine_) std::fflush(file_);
     }
     void writeZone(const char* type, const char* anchorId, std::uint64_t ts) {
       if (!file_) return;
       std::lock_guard<std::mutex> lk(mu_);
       std::fprintf(file_, "{\"type\":\"%s\",\"anchorId\":\"%s\",\"timestampUs\":%llu}\n",
-                   type, anchorId, (unsigned long long)ts);
+                   type, anchorId, static_cast<unsigned long long>(ts));
       if (flushEachLine_) std::fflush(file_);
     }
   };
