@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,117,'requires 102 G0 rules, 5 parser, 3 JS, 1 DAG, 3 domain contract and 3 context registrations');
+assert.equal(filters.length,125,'requires 102 G0 rules, 5 parser, 3 JS, 1 DAG, 3 domain contract, 3 context and 8 structure registrations');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
@@ -59,6 +59,24 @@ const contextExamples=[
     ...['decode','fields','load_context'].map(name=>'native/tests/context/'+name+'.hpp'),
     ...['domains','files','graph','load_context','spec','test_load_context'].map(name=>'native/tests/context/'+name+'.cpp')],
 ];
+function headerTests(...layers){
+  return layers.flatMap(layer=>['CMakeLists.txt','test_headers.cpp'].map(file=>'native/tests/'+layer+'/'+file));
+}
+const structureExamples=[
+  ['delivery-surface','^native/src/web/export/(CMakeLists\\.txt|[^/]+\\.hpp)$',
+    'native/src/web/export/CMakeLists.txt',
+    ...['entrypoint_vis','export','vis_data'].map(name=>'native/src/web/export/'+name+'.hpp')],
+  ['delivery-surface','^native/tests/web/export/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('web/export')],
+  ['domain-modeling','^native/tests/(modules|screens)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('modules','screens')],
+  ['dynamic-analysis','^native/tests/dynamic/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('dynamic')],
+  ['integral-search','^native/tests/integral/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('integral')],
+  ['platform-foundation','^native/registration/07\\.md$','native/registration/07.md'],
+  ['static-anatomy','^native/src/frameworks/CMakeLists\\.txt$','native/src/frameworks/CMakeLists.txt'],
+  ['static-anatomy','^native/tests/(entrypoints|frameworks|patterns)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('entrypoints','frameworks','patterns')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -74,13 +92,18 @@ const js=selectColumns(jsExamples);
 const dag=selectColumns(dagExamples);
 const domainContract=selectColumns(domainContractExamples);
 const context=selectColumns(contextExamples);
+const structure=selectColumns(structureExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
 assert.equal(domainContract.size,3);
 assert.equal(context.size,3);
+assert.equal(structure.size,8);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withDomainContract=without(defs,context);
+const withContext=without(defs,structure);
+const contextFilters=withContext.flatMap(d=>d.membership);
+assert.equal(contextFilters.length,117);
+const withDomainContract=without(withContext,context);
 const domainContractFilters=withDomainContract.flatMap(d=>d.membership);
 assert.equal(domainContractFilters.length,114);
 const withDag=without(withDomainContract,domainContract);
@@ -103,7 +126,8 @@ assert.equal(parserFilters.filter(isNative).length,14);
 assert.equal(jsFilters.filter(isNative).length,17);
 assert.equal(dagFilters.filter(isNative).length,18);
 assert.equal(domainContractFilters.filter(isNative).length,21);
-assert.equal(filters.filter(isNative).length,24);
+assert.equal(contextFilters.filter(isNative).length,24);
+assert.equal(filters.filter(isNative).length,32);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -246,7 +270,12 @@ assert.equal(paths.size,847);
 assert.equal(createHash('sha256').update(render(withDomainContract,domainContractFilters)).digest('hex'),
   '8e14c7ad2188fa5f29777938df849510fff806d72424ad797c83f936b9f1324f');
 addExamples(context);
+// Retain every decision at 6a9da807 before testing the structure and search headers.
 assert.equal(paths.size,907);
+assert.equal(createHash('sha256').update(render(withContext,contextFilters)).digest('hex'),
+  '9d96926ae0d191f08a12f1fb762998df70829dbe1acfc341e1b41df1b223d158');
+addExamples(structure);
+assert.equal(paths.size,1017);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
