@@ -17,8 +17,8 @@ struct Posting {
 // Posting and exact alias lists in first-seen order across all projects.
 struct DomainMapIndex {
     std::vector<DomainMapRecord> records;
-    lapilli::OrderedMap<std::string, std::vector<Posting>> postings;
-    lapilli::OrderedMap<std::string, std::vector<std::size_t>> alias_exact;
+    lapilli::OrderedMap<TextKey, std::vector<Posting>> postings;
+    lapilli::OrderedMap<TextKey, std::vector<std::size_t>> alias_exact;
     std::vector<std::string> projects;
 };
 // Highest field weight containing a contiguous normalized phrase.

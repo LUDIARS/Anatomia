@@ -14,7 +14,7 @@ namespace anatomia::map {
 namespace {
 struct Score {
     double value{};
-    std::set<std::string, lapilli::text::JsLess> matched;
+    std::set<std::string, detail::Utf16Less> matched;
 };
 using Scores = lapilli::OrderedMap<std::size_t, Score>;
 constexpr double kMinScore = 0.3;
@@ -35,7 +35,8 @@ void bump(Scores& scores, std::size_t record, double amount, const std::string& 
 }
 void score_aliases(const DomainMapIndex& index, const std::string& query, Scores& scores) {
     const auto normalized = detail::require(normalize_alias(query));
-    for (const auto& [alias, records] : index.alias_exact) {
+    for (const auto& [key, records] : index.alias_exact) {
+        const auto& alias = key.text;
         const auto length = lapilli::text::js_length(alias);
         if (length < kMinAliasLength || normalized.find(alias) == std::string::npos) continue;
         for (const auto record : records)
@@ -45,7 +46,7 @@ void score_aliases(const DomainMapIndex& index, const std::string& query, Scores
 void score_tokens(const DomainMapIndex& index, const std::vector<std::string>& tokens, double share,
                   Scores& scores) {
     for (const auto& token : tokens) {
-        const auto* postings = index.postings.get(token);
+        const auto* postings = index.postings.get({token});
         if (!postings) continue;
         const auto rarity = idf(postings->size(), index.records.size());
         for (const auto& posting : *postings)
@@ -74,8 +75,8 @@ void score_pair(const DomainMapIndex& index, const std::vector<Posting>& left,
 void score_phrases(const DomainMapIndex& index, const std::string& query, double share,
                    Scores& scores) {
     for (const auto& pair : detail::require(query_bigram_pairs(query))) {
-        const auto* left = index.postings.get(pair.first);
-        const auto* right = index.postings.get(pair.second);
+        const auto* left = index.postings.get({pair.first});
+        const auto* right = index.postings.get({pair.second});
         if (!left || !right) continue;
         score_pair(index, *left, *right, pair, share, scores);
     }

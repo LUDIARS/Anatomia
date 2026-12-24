@@ -46,11 +46,11 @@ T take(map::MapResult<T> result) {
 // Capture only the *input layer's* tokens. The map implementation must derive
 // every index key, posting, matched term, score and result independently.
 map::Tokenizer node_tokens(const Json& data) {
-    std::map<std::string, Strings, std::less<>> tokens;
+    std::map<map::TextKey, Strings> tokens;
     for (const auto& row : data.at("tokenInputs"))
-        tokens.emplace(row.at(0).get<std::string>(), row.at(1).get<Strings>());
+        tokens.emplace(map::TextKey{row.at(0).get<std::string>()}, row.at(1).get<Strings>());
     return [tokens = std::move(tokens)](std::string_view text) {
-        const auto it = tokens.find(text);
+        const auto it = tokens.find({std::string(text)});
         if (it == tokens.end())
             throw std::runtime_error("Unexpected tokenizer input: " + std::string(text));
         return it->second;
@@ -81,12 +81,12 @@ void check_postings(const map::DomainMapIndex& index, const Json& expected) {
         auto rows = Json::array();
         for (const auto& posting : entries)
             rows.push_back({{"record", posting.record}, {"weight", posting.weight}});
-        postings.push_back(Json::array({token, rows}));
+        postings.push_back(Json::array({token.text, rows}));
     }
     LAPILLI_CHECK_EQ(postings, expected.at("postings"));
     auto aliases = Json::array();
     for (const auto& [alias, records] : index.alias_exact)
-        aliases.push_back(Json::array({alias, records}));
+        aliases.push_back(Json::array({alias.text, records}));
     LAPILLI_CHECK_EQ(aliases, expected.at("aliases"));
 }
 void check_queries(const map::DomainMapIndex& index, const Json& expected,

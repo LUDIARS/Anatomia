@@ -16,7 +16,7 @@
 namespace anatomia::map {
 namespace {
 namespace fs = std::filesystem;
-using Paths = std::set<std::string, lapilli::text::JsLess>;
+using Paths = std::set<std::string, detail::Utf16Less>;
 constexpr std::size_t kMaxSourceBytes = 256U << 20U;
 void list_dir(const fs::path& dir, Paths& paths) {
     std::error_code error;

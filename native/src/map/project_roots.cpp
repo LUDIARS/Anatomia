@@ -52,14 +52,14 @@ void note(NormalizedSources& result, const std::string& label,
         result.notes.push_back(label + " (" + std::to_string(ids.size()) +
                                " 件: " + lapilli::text::js_join(ids, ", ") + ")。");
 }
-void add_live(lapilli::OrderedMap<std::string, std::vector<Entry>>& groups,
+void add_live(lapilli::OrderedMap<TextKey, std::vector<Entry>>& groups,
               const ProjectRootProbe& probe, Entry entry) {
-    if (auto* group = groups.get(probe.key))
+    if (auto* group = groups.get({probe.key}))
         group->push_back(std::move(entry));
     else
-        groups.set(probe.key, {entry});
+        groups.set({probe.key}, {entry});
 }
-void choose_roots(lapilli::OrderedMap<std::string, std::vector<Entry>>& groups,
+void choose_roots(lapilli::OrderedMap<TextKey, std::vector<Entry>>& groups,
                   NormalizedSources& result, std::vector<std::string>& folded) {
     for (auto& pair : groups) {
         auto& group = pair.second;
@@ -76,7 +76,7 @@ MapResult<NormalizedSources> normalize_map_sources(std::span<const MapProjectSou
     return detail::checked([&] {
         NormalizedSources result;
         std::vector<std::string> missing, empty, folded;
-        lapilli::OrderedMap<std::string, std::vector<Entry>> groups;
+        lapilli::OrderedMap<TextKey, std::vector<Entry>> groups;
         for (std::size_t at = 0; at < sources.size(); ++at) {
             const auto& source = sources[at];
             const auto probe =

@@ -17,10 +17,10 @@ void add(DomainMapIndex& index, std::size_t record, const std::vector<std::strin
          int weight) {
     for (const auto& token : tokens) {
         if (lapilli::text::js_length(token) < 2) continue;
-        auto* postings = index.postings.get(token);
+        auto* postings = index.postings.get({token});
         // A record is indexed in one pass, so only the last posting can refer to it.
         if (!postings)
-            index.postings.set(token, {{record, weight}});
+            index.postings.set({token}, {{record, weight}});
         else if (postings->back().record != record)
             postings->push_back({record, weight});
         else
@@ -34,10 +34,10 @@ void append_project(DomainMapIndex& index, const ProjectDomainMap& project,
         const auto at = index.records.size();
         index.records.push_back(record);
         for (const auto& alias : record.aliases) {
-            if (auto* records = index.alias_exact.get(alias))
+            if (auto* records = index.alias_exact.get({alias}))
                 records->push_back(at);
             else
-                index.alias_exact.set(alias, {at});
+                index.alias_exact.set({alias}, {at});
         }
         add(index, at, detail::require(index_tokens(record.name, tokenize)), kName);
         if (record.core_domain)

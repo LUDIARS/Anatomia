@@ -91,7 +91,7 @@ std::vector<Rule> load_rules(const fs::path& root) {
     return out;
 }
 
-using Paths = std::set<std::string, lapilli::text::JsLess>;
+using Paths = std::set<std::string, detail::Utf16Less>;
 void match_rules(std::vector<Rule>& rules, Paths& files, const std::string& rel, bool directory) {
     for (auto& rule : rules) {
         if (directory != rule.directory) continue;

@@ -12,6 +12,18 @@
 namespace anatomia::map {
 inline constexpr std::string_view kDomainMapVersion = "domain-map-v2";
 
+// Identity key for insertion-ordered JS collections. Comparing length first
+// avoids libstdc++ 13 subtracting unequal unsigned lengths for prefix keys.
+// The tree lookup order never determines iteration order.
+struct TextKey {
+    std::string text;
+    [[nodiscard]] bool operator<(const TextKey& other) const noexcept {
+        if (text.size() != other.text.size()) return text.size() < other.text.size();
+        return text < other.text;
+    }
+    bool operator==(const TextKey& other) const = default;
+};
+
 // The enum order is the secondary sort key from map/search.ts.
 enum class DomainMapKind : std::uint8_t {
     Content,

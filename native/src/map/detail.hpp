@@ -2,6 +2,9 @@
 #include "common/js/text.hpp"
 #include "map/types.hpp"
 
+#include <lapilli/text.hpp>
+
+#include <algorithm>
 #include <concepts>
 #include <exception>
 #include <functional>
@@ -11,6 +14,15 @@
 #include <utility>
 
 namespace anatomia::map::detail {
+// JS default sort compares UTF-16 units. Treat a proper prefix as the
+// shorter string without subtracting unsigned lengths in string_view::compare.
+struct Utf16Less {
+    [[nodiscard]] bool operator()(std::string_view left, std::string_view right) const {
+        if (right.starts_with(left)) return left.size() < right.size();
+        if (left.starts_with(right)) return false;
+        return lapilli::text::js_compare(left, right) < 0;
+    }
+};
 // Keep conversion, I/O and dependency exceptions behind the Expected boundary.
 template <class Operation, class... Inputs>
     requires std::invocable<Operation, Inputs...>

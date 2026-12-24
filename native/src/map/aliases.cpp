@@ -75,18 +75,24 @@ std::string strip_task(std::string_view text) {
     }
     return out;
 }
+std::vector<std::string> strings(const lapilli::OrderedSet<TextKey>& keys) {
+    std::vector<std::string> values;
+    values.reserve(keys.size());
+    for (const auto& key : keys) values.push_back(key.text);
+    return values;
+}
 std::vector<std::string> tokens(std::string_view text, const Tokenizer& tokenize) {
     if (text.empty()) return {};
     auto normalized = detail::text_value(js::normalize_nfkc(text));
-    lapilli::OrderedSet<std::string> out;
+    lapilli::OrderedSet<TextKey> out;
     for (const auto& variant : {normalized, fold(normalized)}) {
         for (const auto& token : tokenize(variant)) {
-            if (fold(token) == token) out.add(token);
+            if (fold(token) == token) out.add({token});
         }
     }
-    return out.values();
+    return strings(out);
 }
-void append_keys(std::set<std::string, lapilli::text::JsLess>& keys, std::string_view name) {
+void append_keys(std::set<std::string, detail::Utf16Less>& keys, std::string_view name) {
     const auto whole = normalize(name);
     if (lapilli::text::js_length(whole) >= 2) keys.insert(whole);
     const auto units = lapilli::text::to_utf16(name);
@@ -105,18 +111,20 @@ void append_keys(std::set<std::string, lapilli::text::JsLess>& keys, std::string
         previous = std::move(part);
     }
 }
-void append_path(lapilli::OrderedSet<std::string>& out, std::string_view segment) {
-    const auto dot = segment.rfind('.');
+void append_path(lapilli::OrderedSet<TextKey>& out, std::string_view segment) {
+    auto dot = segment.npos;
+    for (std::size_t at = 0; at < segment.size(); ++at)
+        if (segment[at] == '.') dot = at;
     if (dot != segment.npos && dot + 1 < segment.size() &&
         segment.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
                                   dot + 1) == segment.npos)
         segment = segment.substr(0, dot);
     if (lapilli::text::js_length(segment) < 2) return;
-    out.add(detail::text_value(js::to_lower(segment)));
+    out.add({detail::text_value(js::to_lower(segment))});
     while (!segment.empty()) {
         const auto at = segment.find_first_of("-_.");
         auto word = segment.substr(0, at);
-        if (lapilli::text::js_length(word) >= 2) out.add(detail::text_value(js::to_lower(word)));
+        if (lapilli::text::js_length(word) >= 2) out.add({detail::text_value(js::to_lower(word))});
         if (at == segment.npos) break;
         segment.remove_prefix(at + 1);
     }
@@ -131,7 +139,7 @@ MapResult<std::string> katakana_to_hiragana(std::string_view text) noexcept {
 }
 MapResult<std::vector<std::string>> alias_keys(std::span<const std::string> names) noexcept {
     return detail::checked([&] {
-        std::set<std::string, lapilli::text::JsLess> keys;
+        std::set<std::string, detail::Utf16Less> keys;
         for (const auto& name : names)
             if (!name.empty()) append_keys(keys, name);
         return std::vector<std::string>(keys.begin(), keys.end());
@@ -172,9 +180,9 @@ MapResult<std::vector<BigramPair>> query_bigram_pairs(std::string_view text) noe
 }
 MapResult<std::vector<std::string>> path_tokens(std::string_view path) noexcept {
     return detail::checked([&] {
-        lapilli::OrderedSet<std::string> out;
+        lapilli::OrderedSet<TextKey> out;
         for (const auto& segment : lapilli::text::js_split(path, "/")) append_path(out, segment);
-        return out.values();
+        return strings(out);
     });
 }
 } // namespace anatomia::map
