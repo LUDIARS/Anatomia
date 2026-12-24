@@ -30,7 +30,7 @@ struct Decomposition {
     std::vector<std::string> questions;
 };
 
-extern const std::string_view kDependencyLimitNote;
+extern const std::string_view dependency_limit_note;
 // Assign work from repository evidence when model decomposition is unavailable.
 [[nodiscard]] Decomposition decompose_deterministically(
     std::string_view task, std::span<const PlanRepo> repos,

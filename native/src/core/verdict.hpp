@@ -2,33 +2,29 @@
 
 #include "common/types.hpp"
 #include "providers/types.hpp"
-#include "supply/cache.hpp"
 #include "supply/error.hpp"
 #include "supply/plan/types.hpp"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 
 namespace anatomia::cache {
-struct CachedVector;
+class ICacheStore;
 } // namespace anatomia::cache
-
-namespace anatomia::domains {
-struct DomainCard;
-} // namespace anatomia::domains
 
 namespace anatomia::core {
 
 struct AnalysisContext;
 
-// All injected dependencies are borrowed from the caller for the entire diff.
+// Borrow the providers, card store and plan for the diff. The cached embedder retains its store.
 struct VerifyOptions {
     const providers::Providers* providers = nullptr;
-    cache::CacheStore<domains::DomainCard>* card_cache = nullptr;
-    cache::CacheStore<cache::CachedVector>* embedding_cache = nullptr;
+    cache::ICacheStore* card_cache = nullptr;
+    std::shared_ptr<cache::ICacheStore> embedding_cache{};
     const supply::Plan* plan = nullptr;
-    std::optional<std::string> plan_repo;
+    std::optional<std::string> plan_repo{};
 };
 
 // Evaluate a diff in the current analysis, optionally restricting its target path.

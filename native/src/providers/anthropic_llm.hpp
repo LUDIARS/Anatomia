@@ -16,7 +16,7 @@ struct AnthropicLlmConfig {
     UsageHook on_usage{};
 };
 
-extern const std::string_view kCardDistillerSystemPrompt;
+extern const std::string_view card_distiller_system_prompt;
 
 // Resolve a Claude alias to the model identifier sent to Anthropic.
 [[nodiscard]] ProviderResult<std::string> resolve_anthropic_model(std::string_view model = "opus");

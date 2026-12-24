@@ -83,7 +83,7 @@ struct ReviewReport {
             std::size_t column = 0;
         };
         ReviewLocation target;
-        ReferenceKind kind;
+        ReferenceKind kind{};
         Source source;
         std::optional<AnchorId> owner;
     };
@@ -91,7 +91,7 @@ struct ReviewReport {
         enum class DispatchVia { BaseCall, AbstractCall, UnresolvedCall };
         ReviewLocation target;
         std::optional<ReviewLocation> base;
-        DispatchVia via;
+        DispatchVia via{};
         std::optional<std::string> receiver_type;
     };
 

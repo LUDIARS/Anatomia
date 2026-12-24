@@ -11,7 +11,7 @@
 
 namespace anatomia::supply {
 
-extern const std::string kPlanModel;
+extern const std::string plan_model;
 inline constexpr int kPlanLlmTimeoutMs = 60000;
 
 // Model and CLI overrides or an injected client for task decomposition.

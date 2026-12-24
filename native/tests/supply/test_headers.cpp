@@ -1,6 +1,8 @@
 #include "core/bundle.hpp"
 #include "core/verdict.hpp"
+#include "providers/types.hpp"
 #include "supply/bundle.hpp"
+#include "supply/cache.hpp"
 #include "supply/detectors.hpp"
 #include "supply/gates/convention_drift.hpp"
 #include "supply/gates/coupling_delta.hpp"
@@ -22,18 +24,28 @@
 #include <concepts>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
 namespace anatomia::supply {
 
+static_assert(kBundleCacheVersion == "4");
+static_assert(std::same_as<BundleCache, cache::ICacheStore>);
+static_assert(std::same_as<decltype(core::VerifyOptions::card_cache), cache::ICacheStore*>);
+static_assert(std::same_as<decltype(core::VerifyOptions::embedding_cache),
+                           std::shared_ptr<cache::ICacheStore>>);
+
 // These are unevaluated consumer calls. No business implementation is linked by the header tests.
 static_assert(requires(const core::AnalysisContext& ctx, const core::BundleRequest& req,
-                       const core::VerifyOptions& opts, const DiffInput& input,
-                       const DuplicationDeps& deps, const LandingTask& task,
+                       const core::VerifyOptions& opts, cache::ICacheStore* bundle_store,
+                       const DiffInput& input, const DuplicationDeps& deps, const LandingTask& task,
                        const LandingInjections& injections, const Plan& plan,
                        const BundleInputs& bundle, const std::vector<NodeMetrics>& metrics) {
     { core::build_context_bundle(ctx, req) } -> std::same_as<SupplyResult<ContextBundle>>;
+    {
+        core::build_context_bundle(ctx, req, bundle_store)
+    } -> std::same_as<SupplyResult<ContextBundle>>;
     { core::build_verdict(ctx, "diff") } -> std::same_as<SupplyResult<Verdict>>;
     { core::build_verdict(ctx, "diff", "file.cpp", opts) } -> std::same_as<SupplyResult<Verdict>>;
     { shared_bundle_cache() } -> std::same_as<SupplyResult<std::shared_ptr<BundleCache>>>;
@@ -137,7 +149,27 @@ static_assert(requires(const PlanRepo& repo, const PlanItem& item,
     { has_knowledge_log(repo.repo_path, repo.id) } -> std::same_as<SupplyResult<bool>>;
 });
 
-LAPILLI_TEST("a blocking verdict and a computation error remain distinguishable") {
+constexpr auto kEmbeddingDiagnostic =
+    "duplication dependencies preserve the provider error and its full diagnostic";
+LAPILLI_TEST(kEmbeddingDiagnostic) {
+    providers::Providers clients;
+    clients.embed = [](std::span<const std::string> texts)
+        -> providers::ProviderResult<std::vector<std::vector<double>>> {
+        return Unexpected(providers::ProviderFailure{.code = providers::ProviderError::Embedding,
+                                                     .message = texts.front()});
+    };
+    const DuplicationDeps dependencies{.embed = clients.embed,
+                                       .similarity_threshold = std::nullopt};
+    const std::vector<std::string> texts{std::string{"埋め込み失敗"} + '\0' + "model-id"};
+    const auto result = dependencies.embed(texts);
+    LAPILLI_CHECK(!result);
+    LAPILLI_CHECK(result.error().code == providers::ProviderError::Embedding);
+    LAPILLI_CHECK_EQ(result.error().message, texts.front());
+}
+
+constexpr auto kBlockingVerdict =
+    "a blocking verdict and a computation error remain distinguishable";
+LAPILLI_TEST(kBlockingVerdict) {
     Verdict blocked;
     auto& result = blocked.gates.emplace_back();
     result.gate = GateResult::Gate::Duplication;
@@ -149,10 +181,12 @@ LAPILLI_TEST("a blocking verdict and a computation error remain distinguishable"
     const SupplyResult<Verdict> failed =
         Unexpected(SupplyFailure{.code = SupplyError::Embedding, .message = "diagnostic"});
     LAPILLI_CHECK(!failed);
+    LAPILLI_CHECK(failed.error().code == SupplyError::Embedding);
     LAPILLI_CHECK_EQ(failed.error().message, "diagnostic");
 }
 
-LAPILLI_TEST("plan dependency ids and missing exemplars survive copying") {
+constexpr auto kPlanCopy = "plan dependency ids and missing exemplars survive copying";
+LAPILLI_TEST(kPlanCopy) {
     Plan plan;
     plan.items.emplace_back().id = "repo/search";
     auto& second = plan.items.emplace_back();
@@ -166,8 +200,9 @@ LAPILLI_TEST("plan dependency ids and missing exemplars survive copying") {
     LAPILLI_CHECK(!copy.stored_for_repo);
 }
 
-LAPILLI_TEST(
-    "membership replacement keeps insertion order and threshold slots follow metric keys") {
+constexpr auto kMembershipAndThresholds =
+    "membership replacement keeps insertion order and threshold slots follow metric keys";
+LAPILLI_TEST(kMembershipAndThresholds) {
     DomainMembership membership;
     membership.set("z", {AnchorId{"a"}});
     membership.set("a", {});

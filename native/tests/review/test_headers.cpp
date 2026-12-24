@@ -66,7 +66,9 @@ static_assert(requires(const ReviewViolation& violation, const ReviewDup& dup,
     } -> std::same_as<ReviewResult<std::vector<BoundaryDrift>>>;
 });
 
-LAPILLI_TEST("ephemeral PR evidence retains duplicate identities and optional results") {
+constexpr auto kPrEvidence =
+    "ephemeral PR evidence retains duplicate identities and optional results";
+LAPILLI_TEST(kPrEvidence) {
     PrDiffReview review;
     auto& rows = review.quality.function_complexity.emplace().functions;
     rows.push_back({.key = "duplicate", .structural_hash = std::nullopt, .value = 2});
@@ -83,7 +85,9 @@ LAPILLI_TEST("ephemeral PR evidence retains duplicate identities and optional re
     LAPILLI_CHECK_EQ(kept.at(1).value, 3U);
 }
 
-LAPILLI_TEST("baseline identities preserve embedded NUL and insertion order") {
+constexpr auto kBaselineIdentities =
+    "baseline identities preserve embedded NUL and insertion order";
+LAPILLI_TEST(kBaselineIdentities) {
     ReviewBaseline baseline;
     baseline.violations.add(std::string{"rule\0second", 11});
     baseline.violations.add(std::string{"rule\0first", 10});

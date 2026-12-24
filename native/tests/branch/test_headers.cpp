@@ -29,7 +29,9 @@ static_assert(requires(const core::AnalysisContext& ctx, std::string_view path,
     { compute_branch_diff(ctx) } -> std::same_as<BranchResult<BranchDiff>>;
 });
 
-LAPILLI_TEST("branch metadata distinguishes unavailable comparisons from detached HEAD") {
+constexpr auto kBranchMetadata =
+    "branch metadata distinguishes unavailable comparisons from detached HEAD";
+LAPILLI_TEST(kBranchMetadata) {
     BranchDiff diff;
     diff.reason = "no merge base";
     const BranchResult<BranchDiff> unavailable = diff;

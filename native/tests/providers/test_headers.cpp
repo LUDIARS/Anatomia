@@ -32,7 +32,9 @@ static_assert(requires(const Providers& clients, const ProviderConfig& config,
     { contract(resolver, spec) } -> std::same_as<ModelResolver>;
 });
 
-LAPILLI_TEST("configuration omission and explicit offline selection stay distinct") {
+constexpr auto kOfflineSelection =
+    "configuration omission and explicit offline selection stay distinct";
+LAPILLI_TEST(kOfflineSelection) {
     ProviderConfig config;
     LAPILLI_CHECK(!config.llm_backend);
     config.llm_backend = LlmBackend::Stub;
@@ -43,7 +45,9 @@ LAPILLI_TEST("configuration omission and explicit offline selection stay distinc
     LAPILLI_CHECK_EQ(*selected->embed_dim, 0.0);
 }
 
-LAPILLI_TEST("cost observations preserve absent, null and zero values independently") {
+constexpr auto kCostObservations =
+    "cost observations preserve absent, null and zero values independently";
+LAPILLI_TEST(kCostObservations) {
     ConcordiaCostOneShot event;
     event.exit_code = nullptr;
     event.duration_ms = 0.0;
