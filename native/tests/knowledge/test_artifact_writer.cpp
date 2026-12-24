@@ -51,11 +51,12 @@ LAPILLI_TEST(kPublish) {
     LAPILLI_CHECK_EQ(first->written.size(), fixture.at("files").size());
     for (std::size_t i = 0; i < first->written.size(); ++i) {
         const auto& file = fixture.at("files").at(i);
-        LAPILLI_CHECK_EQ(first->written[i], file.at(0));
+        LAPILLI_CHECK_EQ(first->written[i], file.at(0).get<std::string>());
         const auto bytes = cases::read(root / lapilli::fs::from_utf8(first->written[i]));
-        LAPILLI_CHECK_EQ(lapilli::crypto::to_hex(bytes), file.at(1));
+        LAPILLI_CHECK_EQ(lapilli::crypto::to_hex(bytes), file.at(1).get<std::string>());
     }
-    LAPILLI_CHECK_EQ(cases::read(root / "manifest.json"), fixture.at("manifest"));
+    LAPILLI_CHECK_EQ(cases::read(root / "manifest.json"),
+                     fixture.at("manifest").get<std::string>());
     request.artifacts.at(0).content = "a\nb\n";
     const auto second = detail::publish(request, less);
     LAPILLI_CHECK(second && second->written.empty());
@@ -91,8 +92,9 @@ LAPILLI_TEST(kRestore) {
         failed = error.code() == std::errc::no_such_file_or_directory;
     }
     LAPILLI_CHECK(failed);
-    LAPILLI_CHECK_EQ(cases::read(root / "a/2"), fixture.at("restored"));
-    LAPILLI_CHECK_EQ(cases::read(root / "manifest.json"), fixture.at("manifest"));
+    LAPILLI_CHECK_EQ(cases::read(root / "a/2"), fixture.at("restored").get<std::string>());
+    LAPILLI_CHECK_EQ(cases::read(root / "manifest.json"),
+                     fixture.at("manifest").get<std::string>());
     LAPILLI_CHECK(!std::filesystem::exists(root / ".anatomia.lock"));
 }
 

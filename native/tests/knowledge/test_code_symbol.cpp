@@ -22,16 +22,20 @@ LAPILLI_TEST(kSymbols) {
                 detail::symbol_metadata(source, input.at("path").get<std::string>(),
                                         input.at("extension").get<std::string>(), "git:a");
             LAPILLI_CHECK(result);
-            LAPILLI_CHECK_EQ(result->anchor_id, evidence.at("anchorId"));
-            LAPILLI_CHECK_EQ(result->language, evidence.at("language"));
-            LAPILLI_CHECK_EQ(result->qualified_name, evidence.at("qualifiedName"));
-            LAPILLI_CHECK_EQ(result->source_path, evidence.at("sourcePath"));
-            LAPILLI_CHECK_EQ(result->start_line, evidence.at("startLine"));
-            LAPILLI_CHECK_EQ(result->end_line, evidence.at("endLine"));
-            LAPILLI_CHECK_EQ(result->signature, evidence.at("signature"));
-            LAPILLI_CHECK_EQ(result->signature_shape, evidence.at("signatureShape"));
-            LAPILLI_CHECK_EQ(result->source_revision, evidence.at("sourceRevision"));
-            LAPILLI_CHECK_EQ(result->content_fingerprint, evidence.at("contentFingerprint"));
+            LAPILLI_CHECK_EQ(result->anchor_id, evidence.at("anchorId").get<std::string>());
+            LAPILLI_CHECK_EQ(result->language, evidence.at("language").get<std::string>());
+            LAPILLI_CHECK_EQ(result->qualified_name,
+                             evidence.at("qualifiedName").get<std::string>());
+            LAPILLI_CHECK_EQ(result->source_path, evidence.at("sourcePath").get<std::string>());
+            LAPILLI_CHECK_EQ(result->start_line, evidence.at("startLine").get<std::size_t>());
+            LAPILLI_CHECK_EQ(result->end_line, evidence.at("endLine").get<std::size_t>());
+            LAPILLI_CHECK_EQ(result->signature, evidence.at("signature").get<std::string>());
+            LAPILLI_CHECK_EQ(result->signature_shape,
+                             evidence.at("signatureShape").get<std::string>());
+            LAPILLI_CHECK_EQ(result->source_revision,
+                             evidence.at("sourceRevision").get<std::string>());
+            LAPILLI_CHECK_EQ(result->content_fingerprint,
+                             evidence.at("contentFingerprint").get<std::string>());
         }
     }
 }
