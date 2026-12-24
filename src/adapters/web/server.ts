@@ -2,7 +2,8 @@
  * src/adapters/web/server.ts -- Web viz HTTP server (Hono).
  *
  * Static routes:
- *   GET /api/graph     -- { nodes: CodeNode[], edges: Edge[] }   (?project=<id>)
+ *   GET /api/health    -- { ok: true, service: "anatomia", version } (liveness; no auth/usage/idle)
+ *   GET /api/graph    -- { nodes: CodeNode[], edges: Edge[] }   (?project=<id>)
  *   GET /api/metrics   -- NodeMetrics[]                          (?project=<id>)
  *   GET /api/domains   -- { domains: string[], cards: [] }       (?project=<id>)
  *   GET /api/cache-stats -- { enabled, logPath?, report? }       (A-3 cache hit rate)
@@ -66,6 +67,7 @@ import { computeMetrics } from "../../supply/metrics.js";
 import { ProjectManager } from "../../project/manager.js";
 import { initVestigium, installCrashLogging, vgShutdown, vgWrite } from "../../obs/vestigium.js";
 import { mountRequestUsage } from "./request-usage.js";
+import { mountHealthRoute } from "./routes/health.js";
 import { webContextSourceFrom } from "./context.js";
 import { resolveWebToken, mutationAuth, assertBindAllowed } from "./auth.js";
 import { mountProjectRoutes } from "./routes/projects.js";
@@ -184,6 +186,9 @@ export function createApp(
   const manager = src instanceof ProjectManager ? src : null;
   const trace: TraceSource = traceSource ?? new RecordedTraceSource([]);
   const app = new Hono();
+  // Before request usage, access tracking and auth: a liveness probe is never
+  // recorded, never keeps an idle warm server alive and never needs a token.
+  mountHealthRoute(app);
   mountRequestUsage(app);
 
   // ── Access tracking (warm-server idle shutdown) ──────────────────────────

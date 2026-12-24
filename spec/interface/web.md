@@ -11,6 +11,7 @@ branch / domain-view）。
 
 | メソッド | パス | 返り |
 |---|---|---|
+| GET | `/api/health` | 死活応答 `{ ok: true, service: "anatomia", version }`（`version` は `EXCUBITOR_SERVICE_VERSION`、空なら `"unknown"`）。認証・利用記録・アイドル計測の対象外（AIFormat RULE_SRE §2） |
 | GET | `/api/graph` | 関数グラフ互換 payload + `defaultView` + `views.function` / `views.class`（`?project=<id>`） |
 | GET | `/api/metrics` | `NodeMetrics[]`（`?project=<id>`） |
 | GET | `/api/domains` | `{ domains: string[], cards: [] }`（`?project=<id>`） |
