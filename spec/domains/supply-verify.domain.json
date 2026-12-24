@@ -4,6 +4,7 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
+    { "pathPattern": "^scripts/qs-lock/(contracts/qs-lock\\.contract|tests/verify)\\.ts$" },
     { "pathPattern": "^scripts/qs-lock/verify\\.ts$" },
     { "pathPattern": "^eval/[^/]+\\.mjs$" },
     { "pathPattern": "^eval/lib/[^/]+\\.mjs$" },

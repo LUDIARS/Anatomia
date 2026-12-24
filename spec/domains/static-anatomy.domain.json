@@ -5,6 +5,12 @@
   "templateRules": [],
   "membership": [
     {
+      "pathPattern": "^native/tests/ref-dag/[^/]+\\.mjs$"
+    },
+    {
+      "pathPattern": "^src/contracts/(cpp-header-analysis\\.contract|runtime)\\.ts$"
+    },
+    {
       "pathPattern": "(^|/)src/frameworks/unity/[^/]+$"
     },
     {

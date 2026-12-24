@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,147,'requires 142 rules through G1 and 5 JS implementation registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,22);
+assert.equal(filters.length,155,'requires 147 rules through the JS implementation and 8 reference registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,23);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -129,6 +129,39 @@ const jsImplementationExamples=[
   ['supply-verify','^scripts/native/dump/03-js\\.mjs$','scripts/native/dump/03-js.mjs'],
   ['supply-verify','^native/tests/golden/03/js\\.json$','native/tests/golden/03/js.json'],
 ];
+// Owners of the Node reference scripts, the trace runtimes and the runtime contracts.
+const referenceExamples=[
+  ['delivery-surface','^native/tests/ref-mcp/[^/]+\\.mjs$',
+    ...['analyze','find','graph','map_anchor','map_domains','map_functions','projects','registered','roots',
+      'snapshots']
+      .map(name=>'native/tests/ref-mcp/'+name+'.mjs')],
+  ['delivery-surface','^src/(adapters/web|project)/contracts/[^/]+\\.ts$',
+    ...['adapters/web/contracts/launch-host.contract','adapters/web/contracts/runtime',
+      'adapters/web/contracts/source-target.contract','project/contracts/fingerprint-source-extensions.contract',
+      'project/contracts/runtime'].map(name=>'src/'+name+'.ts')],
+  ['deterministic-cache',
+    '^native/tests/ref-cache/((all|card|cosine|git|hunks|membership|multi|subtree|target|verify)-fixture|delta|mixed|stats)\\.mjs$',
+    ...['all-fixture','card-fixture','cosine-fixture','delta','git-fixture','hunks-fixture',
+      'membership-fixture','mixed','multi-fixture','stats','subtree-fixture','target-fixture',
+      'verify-fixture']
+      .map(name=>'native/tests/ref-cache/'+name+'.mjs')],
+  ['domain-modeling','^native/tests/(ref-knowledge/[^/]+|ref-cache/domains-fixture)\\.mjs$',
+    'native/tests/ref-cache/domains-fixture.mjs',
+    ...['annotations-fixture','chain-fixture','code-cli','current-fixture','direct-cli','knowledge-cli',
+      'mcp-fixture','plan-cli','plan-fixture','recovery-fixture','replay-fixture','revision-fixture',
+      'scene-fixture','scenes-cli','stale-fixture']
+      .map(name=>'native/tests/ref-knowledge/'+name+'.mjs')],
+  ['dynamic-analysis','^runtime/(cpp/anatomia_trace\\.hpp|csharp/AnatomiaTrace\\.cs)$',
+    'runtime/cpp/anatomia_trace.hpp','runtime/csharp/AnatomiaTrace.cs'],
+  ['static-anatomy','^native/tests/ref-dag/[^/]+\\.mjs$',
+    ...['git','golden','imports','methods','normalize','parity','projection','repo','signature',
+      'typescript','unit']
+      .map(name=>'native/tests/ref-dag/'+name+'.mjs')],
+  ['static-anatomy','^src/contracts/(cpp-header-analysis\\.contract|runtime)\\.ts$',
+    'src/contracts/cpp-header-analysis.contract.ts','src/contracts/runtime.ts'],
+  ['supply-verify','^scripts/qs-lock/(contracts/qs-lock\\.contract|tests/verify)\\.ts$',
+    'scripts/qs-lock/contracts/qs-lock.contract.ts','scripts/qs-lock/tests/verify.ts'],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -149,6 +182,7 @@ const knowledge=selectColumns(knowledgeExamples);
 const supply=selectColumns(supplyExamples);
 const publicContract=selectColumns(publicContractExamples);
 const jsImplementation=selectColumns(jsImplementationExamples);
+const reference=selectColumns(referenceExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -159,8 +193,13 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
+assert.equal(reference.size,8);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const g1=without(defs,jsImplementation);
+const withJsImplementation=without(defs,reference);
+const jsImplementationFilters=withJsImplementation.flatMap(d=>d.membership);
+assert.equal(jsImplementationFilters.length,147);
+assert.equal(withJsImplementation.find(d=>d.name==='supply-verify').membership.length,22);
+const g1=without(withJsImplementation,jsImplementation);
 const g1Filters=g1.flatMap(d=>d.membership);
 assert.equal(g1Filters.length,142);
 assert.equal(g1.find(d=>d.name==='supply-verify').membership.length,20);
@@ -209,7 +248,8 @@ assert.equal(structureFilters.filter(isNative).length,32);
 assert.equal(knowledgeFilters.filter(isNative).length,35);
 assert.equal(supplyFilters.filter(isNative).length,41);
 assert.equal(g1Filters.filter(isNative).length,49);
-assert.equal(filters.filter(isNative).length,53);
+assert.equal(jsImplementationFilters.filter(isNative).length,53);
+assert.equal(filters.filter(isNative).length,57);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -379,7 +419,12 @@ assert.equal(paths.size,1312);
 assert.equal(createHash('sha256').update(render(g1,g1Filters)).digest('hex'),
   '3c4eda99ae0a08de74d52d8a830748ed139a4880f99d000fc7a5546e09d6aaf9');
 addExamples(jsImplementation);
+// Keep every decision of the JS implementation snapshot before adding the reference owners.
 assert.equal(paths.size,1407);
+assert.equal(createHash('sha256').update(render(withJsImplementation,jsImplementationFilters)).digest('hex'),
+  '6050aee2c52745bd6bf27cd479f1fb8d0a9b9637a80031cd530b53878d4dd01e');
+addExamples(reference);
+assert.equal(paths.size,1712);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

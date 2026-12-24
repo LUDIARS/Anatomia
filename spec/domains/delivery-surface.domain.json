@@ -4,6 +4,8 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
+    { "pathPattern": "^native/tests/ref-mcp/[^/]+\\.mjs$" },
+    { "pathPattern": "^src/(adapters/web|project)/contracts/[^/]+\\.ts$" },
     { "pathPattern": "^native/src/(cli|mcp)/(main|registry|cmd_[a-z_]+|tool_[a-z_]+)\\.cpp$" },
     { "pathPattern": "^native/src/(cli|mcp)/registry\\.hpp$" },
     { "pathPattern": "^native/tests/(cli|mcp)/(test_registry\\.cpp|CMakeLists\\.txt)$" },

@@ -5,6 +5,9 @@
   "templateRules": [],
   "membership": [
     {
+      "pathPattern": "^native/tests/(ref-knowledge/[^/]+|ref-cache/domains-fixture)\\.mjs$"
+    },
+    {
       "pathPattern": "(^|/)src/domains/__tests__/[^/]+$"
     },
     {
