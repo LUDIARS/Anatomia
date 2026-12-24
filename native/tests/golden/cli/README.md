@@ -35,8 +35,15 @@ node --test scripts/native/test-regen.mjs scripts/native/test-entry.mjs
 
 `measure` の multiple では2つのルートと spec を渡す。defaults では Linux 上のコピー内に旧スクリプトのドライブ表記を相対パスとして用意する。`retune` は登録更新と反復上限到達の2通り。古いドメイン定義の削除も比較する。`self-analyze` はコピー内の src を自分の入力として解決する。
 
+`self-analyze` の `input.json` は次の2つを区別する。
+
+- `inputs` は market の20ファイル、入口設定、旧スクリプトの計22件。プロジェクト内では実ディレクトリだけをたどる。実行用の `dist` リンクは実行前後にビルド先と照合する。ほかのリンクがあれば停止する。
+- `runtime` は実行時依存の記録。子プロセスだけに `NODE_V8_COVERAGE` を設定し、ビルド先から実際に読み込んだスクリプトを重複なく列挙する。直接 import する6本の存在を確認し、`dist` 相対パス順の `[パス, ファイルの SHA-256]` の配列を `JSON.stringify` した文字列の SHA-256、件数、`package-lock.json` の SHA-256 を保存する。V8 の記録は作業コピー外の一時領域で処理して破棄する。
+
 ## HTTP と MCP
 
-[entry-http.mjs](../../../../scripts/native/entry-http.mjs) は Hono のアプリを 127.0.0.1 の一時ポートで動かす。[Web 応答](../web/routes.json) は `calls` 順に再生する。各行はメソッド、パステンプレート、具体的な URL、認証の有無、任意の body と、状態コード・内容種別・JSON または静的バイトの長さと SHA-256 を持つ。解析・準備ジョブは完了後の状態を採取する。空の所属索引に対する応答を残し、続いて Node 版の索引作成器と書き込み処理を使って checkout のあるプログラムドメインを用意し、3つの map 経路を再度呼ぶ。認証なしの verify は別に確認する。
+[entry-http.mjs](../../../../scripts/native/entry-http.mjs) は Hono のアプリを 127.0.0.1 の一時ポートで動かす。[Web 応答](../web/routes.json) は `calls` 順に再生する。各行はメソッド、パステンプレート、具体的な URL、認証の有無、任意の body と、状態コード・内容種別・JSON または本文のバイト数と SHA-256 を持つ。解析・準備ジョブは完了後の状態を採取する。空の所属索引に対する応答を残し、続いて Node 版の索引作成器と書き込み処理を使って checkout のあるプログラムドメインを用意し、3つの map 経路を再度呼ぶ。認証なしの verify は別に確認する。
+
+非 JSON の8件には静的ファイル6件（HTML 1件と JavaScript 5件）と、プロジェクト ID から生成する HTML 2件（`/domain-organization/:id` と `/scene-knowledge/:id`）が含まれる。どちらもバイト数と SHA-256 を照合する。
 
 [entry-servers.mjs](../../../../scripts/native/entry-servers.mjs) はその登録とキャッシュを引き継いで `bin/anatomia-mcp.mjs` を起動する。[stdio.json](../mcp/stdio.json) は JSON-RPC の要求と応答の対を送信順に保持する。`notifications/initialized` は通知のため応答がない。ツール結果は `content[].text` を文字列のまま格納する。

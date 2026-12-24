@@ -70,13 +70,19 @@ test("MCP stdio handshake and every advertised tool return JSON content", () => 
   assert.ok(responses.includes("draft") && responses.includes("card"));
 });
 
-test("all Hono routes, queued work, real static bytes and mutation auth", () => {
+test("all Hono routes, queued work, static and rendered bytes and mutation auth", async () => {
   const { calls, responses } = read("web/routes.json");
   const keys = new Set(calls.map(row => row.method + " " + row.path));
   assert.equal(keys.size, 93);
   assert.equal(calls.length, 97);
   assert.equal(calls.filter(row => row.response.json !== undefined).length, 89);
-  for (const { path, response: r } of calls) {
+  const { domainOrganizationPage } = await import("../../dist/adapters/web/domain-organization-page.js");
+  const { sceneKnowledgePage } = await import("../../dist/adapters/web/scene-knowledge-page.js");
+  const pages = new Map([
+    ["/domain-organization/:id", domainOrganizationPage], ["/scene-knowledge/:id", sceneKnowledgePage],
+  ]);
+  const rendered = new Set(), assets = new Set();
+  for (const { path, url, response: r } of calls) {
     assert.ok(r.status < 500 || (path.endsWith("/source-view/launch") && r.status === 503), path);
     if (path.endsWith("-jobs")) assert.equal(r.json.jobs[0].state, "done");
     if (path.endsWith(".js") || path === "/") {
@@ -84,8 +90,18 @@ test("all Hono routes, queued work, real static bytes and mutation auth", () => 
       const bytes = readFileSync(join("src/adapters/web/public", asset));
       assert.equal(r.bytes, bytes.length);
       assert.equal(r.sha256, sha(bytes));
+      assets.add(asset);
+    } else if (pages.has(path)) {
+      const bytes = Buffer.from(pages.get(path)(decodeURIComponent(url.split("/").at(-1))));
+      assert.equal(r.status, 200);
+      assert.match(r.contentType, /^text\/html/);
+      assert.equal(r.bytes, bytes.length);
+      assert.equal(r.sha256, sha(bytes));
+      rendered.add(path);
     }
   }
+  assert.equal(assets.size, 6);
+  assert.deepEqual(rendered, new Set(pages.keys()));
   assert.equal(calls.filter(row => row.response.status === 410 && row.path.includes("/adjust/")).length, 5);
   assert.deepEqual(calls.filter(row => row.path === "/api/verify").map(row => row.response.status), [200, 401]);
   assert.deepEqual(calls.filter(row => row.path.endsWith("/map/functions/:domainId")).map(row => row.response.status), [404, 200]);
@@ -151,6 +167,31 @@ test("measure covers both root modes, self-analyze collects TypeScript from its 
     assert.deepEqual(part("updated"), []);
     assert.deepEqual(part("deleted"), []);
   }
+});
+
+test("self-analyze preserves the 22 project inputs and records runtime dependencies separately", () => {
+  const { inputs, runtime } = read("02/dev-cli/self-analyze/src/input.json");
+  const prefix = "  native/tests/fixtures/market/";
+  const fixture = readFileSync("native/tests/fixtures/SHA256SUMS", "utf8").split("\n")
+    .filter(row => row.includes(prefix)).map(row => row.split(prefix));
+  const script = "scripts/self-analyze.mjs";
+  const paths = [...fixture.map(([, path]) => path), ".anatomia/entrypoints.json", script];
+  assert.equal(paths.length, 22);
+  assert.deepEqual(Object.keys(inputs), paths.sort());
+  const header = "---\ntype: feature\ntitle: Market\nservice: market\nx-anatomia:\n  kind: specification\n  id: spec:market/checkout\n---\n";
+  for (const [hash, path] of fixture) {
+    if (path === "spec/feature/market.md") {
+      const source = readFileSync(join("native/tests/fixtures/market", path + ".fixture"));
+      assert.equal(sha(source), hash);
+      assert.equal(inputs[path], sha(Buffer.concat([Buffer.from(header), source])));
+    } else assert.equal(inputs[path], hash, path);
+  }
+  const entrypoints = JSON.stringify({ include: [{ namePattern: "^start$" }] }, null, 2) + "\n";
+  assert.equal(inputs[".anatomia/entrypoints.json"], sha(entrypoints));
+  assert.equal(inputs[script], sha(readFileSync(script)));
+  assert.equal(runtime.lockSha256, sha(readFileSync("package-lock.json")));
+  assert.ok(Number.isInteger(runtime.modules) && runtime.modules >= 6);
+  assert.match(runtime.modulesSha256, /^[a-f0-9]{64}$/);
 });
 
 test("each new generator and test has one owner and an infrastructure layer", async () => {

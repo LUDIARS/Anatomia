@@ -2,17 +2,31 @@
 // accept a caller-supplied target, registry, home, cwd or provider settings.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
+import { copyFileSync, cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { capture, isolated, mask, projectRecord, replayed, root, save } from "./entry-fixture.mjs";
 
-function snapshot({ repo, dir }) {
+// Recursive readdir can descend into a symlink before returning its Dirent.
+// Walk real directories only, and admit exactly the verified runtime mount.
+function* projectFiles(folder) {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.isDirectory()) yield* projectFiles(join(folder, entry.name));
+    else yield entry;
+  }
+}
+
+function snapshot({ repo, dir }, name) {
   const files = new Map();
-  for (const item of readdirSync(repo, { recursive: true, withFileTypes: true })) {
-    if (item.isDirectory()) continue;
+  const mount = name === "self-analyze" ? join(repo, "dist") : null;
+  if (mount) {
+    assert.ok(lstatSync(mount).isSymbolicLink(), mount);
+    assert.equal(realpathSync(mount), realpathSync(join(root, "dist")));
+  }
+  for (const item of projectFiles(repo)) {
     const full = join(item.parentPath, item.name);
+    if (full === mount) continue;
     const path = relative(repo, full).replaceAll("\\", "/");
-    if (path === "dist" && item.isSymbolicLink()) continue;
     assert.ok(item.isFile(), path);
     const bytes = readFileSync(full);
     const text = bytes.toString("utf8");
@@ -20,6 +34,28 @@ function snapshot({ repo, dir }) {
     files.set(path, mask(text, dir));
   }
   return new Map([...files.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
+
+const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+
+// V8 reports scripts loaded by the real child process. Keep the executable
+// closure separate from the project and discard coverage counters and times.
+function runtimeInfo(folder) {
+  const dist = realpathSync(join(root, "dist"));
+  const prefix = pathToFileURL(dist + "/").href;
+  const loaded = new Set();
+  for (const file of readdirSync(folder)) {
+    const { result } = JSON.parse(readFileSync(join(folder, file), "utf8"));
+    for (const { url } of result) {
+      if (url.startsWith(prefix)) loaded.add(relative(dist, fileURLToPath(url)).replaceAll("\\", "/"));
+    }
+  }
+  for (const name of ["core", "dag/parser", "dag/extract", "dag/normalize", "dag/hash", "dag/measure"]) {
+    assert.ok(loaded.has(name + ".js"), "missing runtime dependency " + name);
+  }
+  const entries = [...loaded].sort().map(path => [path, sha(readFileSync(join(dist, path)))]);
+  return { modules: entries.length, modulesSha256: sha(JSON.stringify(entries)),
+    lockSha256: sha(readFileSync(join(root, "package-lock.json"))) };
 }
 
 function changes(before, after) {
@@ -74,11 +110,11 @@ function prepare({ repo, dir }, name, variant) {
   return { script, argv, env };
 }
 
-function saveCase(folder, { dir, argv, env, before, responses, result, delta }) {
+function saveCase(folder, { dir, argv, env, before, runtime, responses, result, delta }) {
   const inputs = Object.fromEntries([...before].map(([path, content]) =>
-    [path, createHash("sha256").update(content).digest("hex")]));
+    [path, sha(content)]));
   const input = { fixture: "market", cwd: "<CASE>/market", argv,
-    env: JSON.parse(mask(JSON.stringify(env), dir)), inputs, responses };
+    env: JSON.parse(mask(JSON.stringify(env), dir)), inputs, runtime, responses };
   for (const [key, value] of Object.entries({ input, ...result, ...delta })) {
     save(join(folder, key + ".json"), value);
   }
@@ -87,20 +123,22 @@ function saveCase(folder, { dir, argv, env, before, responses, result, delta }) 
 async function collect(dest, name, variant) {
   await isolated(async box => {
     const { script, argv, env } = prepare(box, name, variant);
-    const before = snapshot(box);
+    const before = snapshot(box, name);
     Object.assign(box.env, env);
+    if (name === "self-analyze") box.env.NODE_V8_COVERAGE = join(box.dir, "coverage");
     const result = await capture(box, script, argv);
     const responses = replayed(box.dir);
     assert.equal(result.exitCode, 0, result.stderr);
     const report = JSON.parse(result.stdout);
-    const delta = changes(before, snapshot(box));
+    const delta = changes(before, snapshot(box, name));
+    const runtime = name === "self-analyze" ? runtimeInfo(box.env.NODE_V8_COVERAGE) : undefined;
     if (name === "retune") {
       assert.ok(responses.includes("taxonomy") && responses.includes("assignment"));
       assert.equal(report.haltForHuman, variant === "limit");
       assert.ok(delta.created.length && delta.deleted.some(f => f.path === "spec/domains/market.domain.json"));
       assert.ok(delta.updated.length);
     }
-    saveCase(join(dest, name, variant), { dir: box.dir, argv, env, before, responses, result, delta });
+    saveCase(join(dest, name, variant), { dir: box.dir, argv, env, before, runtime, responses, result, delta });
   });
 }
 
