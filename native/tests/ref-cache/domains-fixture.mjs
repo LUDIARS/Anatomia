@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,134,'requires 128 rules through the knowledge contract and 6 supply registrations');
+assert.equal(filters.length,142,'requires 134 rules through the supply contract and 8 public contract registrations');
 assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,20);
 
 // Identify each added column by its definition and owner. Keep the order
@@ -91,6 +91,28 @@ const supplyExamples=[
   ['supply-verify','^native/src/core/(bundle|verdict)\\.hpp$','native/src/core/bundle.hpp','native/src/core/verdict.hpp'],
   ['supply-verify','^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('review','supply')],
 ];
+const publicContractExamples=[
+  ['code-checks',
+    '^native/src/code_checks/(CMakeLists\\.txt|(cognitive_complexity|config|families|format|locals|run|syntax|types)\\.hpp)$',
+    'native/src/code_checks/CMakeLists.txt',
+    ...['cognitive_complexity','config','families','format','locals','run','syntax','types']
+      .map(name=>'native/src/code_checks/'+name+'.hpp')],
+  ['code-checks','^native/src/code_checks/rules/(comment|complexity|declaration|memory|obfuscation|placement)\\.hpp$',
+    ...['comment','complexity','declaration','memory','obfuscation','placement']
+      .map(name=>'native/src/code_checks/rules/'+name+'.hpp')],
+  ['code-checks','^native/tests/code_checks/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('code_checks')],
+  ['delivery-surface','^native/src/code_checks/code_check_cli\\.hpp$','native/src/code_checks/code_check_cli.hpp'],
+  ['domain-modeling',
+    '^native/src/(domains/core/CMakeLists\\.txt|knowledge/base/(CMakeLists\\.txt|(identity|okf_types|write_root)\\.hpp))$',
+    'native/src/domains/core/CMakeLists.txt','native/src/knowledge/base/CMakeLists.txt',
+    ...['identity','okf_types','write_root'].map(name=>'native/src/knowledge/base/'+name+'.hpp')],
+  ['domain-modeling','^native/tests/(domains/core/test_headers\\.cpp|knowledge/base/(CMakeLists\\.txt|test_headers\\.cpp))$',
+    'native/tests/domains/core/test_headers.cpp',...headerTests('knowledge/base')],
+  ['spec-linkage','^native/src/spec_review/(CMakeLists\\.txt|(format|review)\\.hpp)$',
+    'native/src/spec_review/CMakeLists.txt','native/src/spec_review/format.hpp','native/src/spec_review/review.hpp'],
+  ['spec-linkage','^native/tests/(spec|spec_review)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('spec','spec_review')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -109,6 +131,7 @@ const context=selectColumns(contextExamples);
 const structure=selectColumns(structureExamples);
 const knowledge=selectColumns(knowledgeExamples);
 const supply=selectColumns(supplyExamples);
+const publicContract=selectColumns(publicContractExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -117,8 +140,12 @@ assert.equal(context.size,3);
 assert.equal(structure.size,8);
 assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
+assert.equal(publicContract.size,8);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withKnowledge=without(defs,supply);
+const withSupply=without(defs,publicContract);
+const supplyFilters=withSupply.flatMap(d=>d.membership);
+assert.equal(supplyFilters.length,134);
+const withKnowledge=without(withSupply,supply);
 const knowledgeFilters=withKnowledge.flatMap(d=>d.membership);
 assert.equal(knowledgeFilters.length,128);
 // The generator closed the original 18 supply rules, before the two 09 additions.
@@ -158,7 +185,8 @@ assert.equal(domainContractFilters.filter(isNative).length,21);
 assert.equal(contextFilters.filter(isNative).length,24);
 assert.equal(structureFilters.filter(isNative).length,32);
 assert.equal(knowledgeFilters.filter(isNative).length,35);
-assert.equal(filters.filter(isNative).length,41);
+assert.equal(supplyFilters.filter(isNative).length,41);
+assert.equal(filters.filter(isNative).length,49);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -316,7 +344,12 @@ assert.equal(paths.size,1082);
 assert.equal(createHash('sha256').update(render(withKnowledge,knowledgeFilters)).digest('hex'),
   '60ca30f72c9fddafe41f896c170ac091723b6521023fa5f7fbf06a5f805d929d');
 addExamples(supply);
+// Reproduce all 153,698 decisions at 487108cd before adding the remaining 06 contracts.
 assert.equal(paths.size,1147);
+assert.equal(createHash('sha256').update(render(withSupply,supplyFilters)).digest('hex'),
+  '1cab622a8a25fced980f511c10c21723b475d590f6cb31a7a54ee3700d16cdef');
+addExamples(publicContract);
+assert.equal(paths.size,1312);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
