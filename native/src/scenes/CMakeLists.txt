@@ -1,0 +1,12 @@
+add_library(anatomia_scenes_headers INTERFACE)
+target_link_libraries(anatomia_scenes_headers INTERFACE
+  ludiars_cxx_usage anatomia_types anatomia_knowledge_headers)
+target_sources(anatomia_scenes_headers INTERFACE FILE_SET HEADERS
+  BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES
+    canonical.hpp
+    derive.hpp
+    error.hpp
+    from_screens.hpp
+    store.hpp
+)

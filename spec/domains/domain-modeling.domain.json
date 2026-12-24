@@ -84,6 +84,30 @@
     },
     {
       "pathPattern": "(^|/)scripts/retune.mjs$"
+    },
+    {
+      "pathPattern": "^native/src/domains/focused_testing/focused_testing\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/src/domains/core/[^/]+\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/domains/core/(CMakeLists\\.txt|test_public_contract\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/(modules|screens)/(CMakeLists\\.txt|test_headers\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/src/knowledge/domain_correspondence/(derive|types)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/(domains/(authoring|program|workflow)|knowledge|scenes)/(test_headers\\.cpp|CMakeLists\\.txt)$"
+    },
+    {
+      "pathPattern": "^native/src/(domains/core/CMakeLists\\.txt|knowledge/base/(CMakeLists\\.txt|(identity|okf_types|write_root)\\.hpp))$"
+    },
+    {
+      "pathPattern": "^native/tests/(domains/core/test_headers\\.cpp|knowledge/base/(CMakeLists\\.txt|test_headers\\.cpp))$"
     }
   ],
   "cardTemplate": "Summarise the \"domain-modeling\" domain: コードを top-level 目的（ドメイン）と凝集サブ単位（module）へ分類する。検出・オントロジー・仕様シードの authoring・自己調整(re-tune)を含む建築規約の中心。",

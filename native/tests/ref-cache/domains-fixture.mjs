@@ -9,18 +9,187 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
-const supply=defs.find(d=>d.name==='supply-verify').membership;
-assert.equal(supply.length,18);
-const generator=supply.at(-1);
+assert.equal(filters.length,142,'requires 134 rules through the supply contract and 8 public contract registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,20);
+
+// Identify each added column by its definition and owner. Keep the order
+// from the domain files in the final matrix, even for interleaved rules.
+const parserExamples=[
+  ['domain-modeling','^native/src/domains/focused_testing/focused_testing\\.hpp$',
+    'native/src/domains/focused_testing/focused_testing.hpp'],
+  ['platform-foundation','^native/registration/04\\.md$','native/registration/04.md'],
+  ['platform-foundation','^native/cmake/(deps/tree-sitter\\.cmake|grammar-pins/c_sharp\\.sha256)$',
+    'native/cmake/deps/tree-sitter.cmake','native/cmake/grammar-pins/c_sharp.sha256'],
+  ['static-anatomy','^native/tests/dag/(CMakeLists\\.txt|test_parser(_corpus)?\\.cpp|test_public_contract\\.cpp)$',
+    'native/tests/dag/CMakeLists.txt','native/tests/dag/test_parser.cpp','native/tests/dag/test_parser_corpus.cpp',
+    'native/tests/dag/test_public_contract.cpp'],
+  ['static-anatomy','^native/fuzz/dag/(fuzz_parser\\.cpp|corpus/parser/[^/]+\\.seed)$',
+    'native/fuzz/dag/fuzz_parser.cpp',
+    ...['c_sharp','cpp_raw','empty','recovery','tsx','typescript','unicode']
+      .map(name=>'native/fuzz/dag/corpus/parser/'+name+'.seed')],
+];
+const jsExamples=[
+  ['platform-foundation','^native/src/common/js/(gzip|node_path|object|regex|text)\\.hpp$',
+    ...['gzip','node_path','object','regex','text'].map(name=>'native/src/common/js/'+name+'.hpp')],
+  ['platform-foundation','^native/tests/common/js/test_headers\\.cpp$','native/tests/common/js/test_headers.cpp'],
+  ['platform-foundation','^native/registration/03\\.md$','native/registration/03.md'],
+];
+const dagExamples=[
+  ['static-anatomy','^native/tests/dag/(check_self\\.mjs|dag_cases\\.hpp|test_(analysis|context|projection|reference)\\.cpp)$',
+    'native/tests/dag/check_self.mjs','native/tests/dag/dag_cases.hpp',
+    ...['analysis','context','projection','reference'].map(name=>'native/tests/dag/test_'+name+'.cpp')],
+];
+const domainContractExamples=[
+  ['domain-modeling','^native/src/domains/core/[^/]+\\.hpp$',
+    ...['detect','engine','error','matcher','ontology','predicate','presets','template']
+      .map(name=>'native/src/domains/core/'+name+'.hpp')],
+  ['domain-modeling','^native/tests/domains/core/(CMakeLists\\.txt|test_public_contract\\.cpp)$',
+    'native/tests/domains/core/CMakeLists.txt','native/tests/domains/core/test_public_contract.cpp'],
+  ['platform-foundation','^native/registration/06\\.md$','native/registration/06.md'],
+];
+const contextExamples=[
+  ['platform-foundation','^native/registration/05\\.md$','native/registration/05.md'],
+  ['static-anatomy','^native/src/core/analyze\\.hpp$','native/src/core/analyze.hpp'],
+  ['static-anatomy',
+    '^native/tests/context/(CMakeLists\\.txt|(decode|fields|load_context)\\.hpp|(domains|files|graph|load_context|spec|test_load_context)\\.cpp)$',
+    'native/tests/context/CMakeLists.txt',
+    ...['decode','fields','load_context'].map(name=>'native/tests/context/'+name+'.hpp'),
+    ...['domains','files','graph','load_context','spec','test_load_context'].map(name=>'native/tests/context/'+name+'.cpp')],
+];
+function headerTests(...layers){
+  return layers.flatMap(layer=>['CMakeLists.txt','test_headers.cpp'].map(file=>'native/tests/'+layer+'/'+file));
+}
+const structureExamples=[
+  ['delivery-surface','^native/src/web/export/(CMakeLists\\.txt|[^/]+\\.hpp)$',
+    'native/src/web/export/CMakeLists.txt',
+    ...['entrypoint_vis','export','vis_data'].map(name=>'native/src/web/export/'+name+'.hpp')],
+  ['delivery-surface','^native/tests/web/export/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('web/export')],
+  ['domain-modeling','^native/tests/(modules|screens)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('modules','screens')],
+  ['dynamic-analysis','^native/tests/dynamic/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('dynamic')],
+  ['integral-search','^native/tests/integral/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('integral')],
+  ['platform-foundation','^native/registration/07\\.md$','native/registration/07.md'],
+  ['static-anatomy','^native/src/frameworks/CMakeLists\\.txt$','native/src/frameworks/CMakeLists.txt'],
+  ['static-anatomy','^native/tests/(entrypoints|frameworks|patterns)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('entrypoints','frameworks','patterns')],
+];
+const knowledgeExamples=[
+  ['domain-modeling','^native/src/knowledge/domain_correspondence/(derive|types)\\.hpp$',
+    'native/src/knowledge/domain_correspondence/derive.hpp','native/src/knowledge/domain_correspondence/types.hpp'],
+  ['domain-modeling',
+    '^native/tests/(domains/(authoring|program|workflow)|knowledge|scenes)/(test_headers\\.cpp|CMakeLists\\.txt)$',
+    ...headerTests('domains/authoring','domains/program','domains/workflow','knowledge','scenes')],
+  ['platform-foundation','^native/registration/08\\.md$','native/registration/08.md'],
+];
+const supplyExamples=[
+  ['delivery-surface','^native/tests/branch/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('branch')],
+  ['deterministic-cache','^native/src/providers/contracts/(anthropic_model\\.contract|runtime)\\.hpp$',
+    'native/src/providers/contracts/anthropic_model.contract.hpp','native/src/providers/contracts/runtime.hpp'],
+  ['deterministic-cache','^native/tests/providers/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('providers')],
+  ['platform-foundation','^native/registration/09\\.md$','native/registration/09.md'],
+  ['supply-verify','^native/src/core/(bundle|verdict)\\.hpp$','native/src/core/bundle.hpp','native/src/core/verdict.hpp'],
+  ['supply-verify','^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('review','supply')],
+];
+const publicContractExamples=[
+  ['code-checks',
+    '^native/src/code_checks/(CMakeLists\\.txt|(cognitive_complexity|config|families|format|locals|run|syntax|types)\\.hpp)$',
+    'native/src/code_checks/CMakeLists.txt',
+    ...['cognitive_complexity','config','families','format','locals','run','syntax','types']
+      .map(name=>'native/src/code_checks/'+name+'.hpp')],
+  ['code-checks','^native/src/code_checks/rules/(comment|complexity|declaration|memory|obfuscation|placement)\\.hpp$',
+    ...['comment','complexity','declaration','memory','obfuscation','placement']
+      .map(name=>'native/src/code_checks/rules/'+name+'.hpp')],
+  ['code-checks','^native/tests/code_checks/(CMakeLists\\.txt|test_headers\\.cpp)$',...headerTests('code_checks')],
+  ['delivery-surface','^native/src/code_checks/code_check_cli\\.hpp$','native/src/code_checks/code_check_cli.hpp'],
+  ['domain-modeling',
+    '^native/src/(domains/core/CMakeLists\\.txt|knowledge/base/(CMakeLists\\.txt|(identity|okf_types|write_root)\\.hpp))$',
+    'native/src/domains/core/CMakeLists.txt','native/src/knowledge/base/CMakeLists.txt',
+    ...['identity','okf_types','write_root'].map(name=>'native/src/knowledge/base/'+name+'.hpp')],
+  ['domain-modeling','^native/tests/(domains/core/test_headers\\.cpp|knowledge/base/(CMakeLists\\.txt|test_headers\\.cpp))$',
+    'native/tests/domains/core/test_headers.cpp',...headerTests('knowledge/base')],
+  ['spec-linkage','^native/src/spec_review/(CMakeLists\\.txt|(format|review)\\.hpp)$',
+    'native/src/spec_review/CMakeLists.txt','native/src/spec_review/format.hpp','native/src/spec_review/review.hpp'],
+  ['spec-linkage','^native/tests/(spec|spec_review)/(CMakeLists\\.txt|test_headers\\.cpp)$',
+    ...headerTests('spec','spec_review')],
+];
+function selectColumns(groups){
+  const selected=new Map();
+  for(const [owner,pathPattern,...files] of groups){
+    const found=defs.find(d=>d.name===owner).membership.filter(f=>f.pathPattern===pathPattern);
+    assert.deepEqual(found,[{pathPattern}],owner);
+    assert.ok(files.length);
+    selected.set(found[0],files);
+  }
+  return selected;
+}
+const parser=selectColumns(parserExamples);
+const js=selectColumns(jsExamples);
+const dag=selectColumns(dagExamples);
+const domainContract=selectColumns(domainContractExamples);
+const context=selectColumns(contextExamples);
+const structure=selectColumns(structureExamples);
+const knowledge=selectColumns(knowledgeExamples);
+const supply=selectColumns(supplyExamples);
+const publicContract=selectColumns(publicContractExamples);
+assert.equal(parser.size,5);
+assert.equal(js.size,3);
+assert.equal(dag.size,1);
+assert.equal(domainContract.size,3);
+assert.equal(context.size,3);
+assert.equal(structure.size,8);
+assert.equal(knowledge.size,3);
+assert.equal(supply.size,6);
+assert.equal(publicContract.size,8);
+const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+const withSupply=without(defs,publicContract);
+const supplyFilters=withSupply.flatMap(d=>d.membership);
+assert.equal(supplyFilters.length,134);
+const withKnowledge=without(withSupply,supply);
+const knowledgeFilters=withKnowledge.flatMap(d=>d.membership);
+assert.equal(knowledgeFilters.length,128);
+// The generator closed the original 18 supply rules, before the two 09 additions.
+const previousSupply=withKnowledge.find(d=>d.name==='supply-verify').membership;
+assert.equal(previousSupply.length,18);
+const generator=previousSupply.at(-1);
 assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
+const withStructure=without(withKnowledge,knowledge);
+const structureFilters=withStructure.flatMap(d=>d.membership);
+assert.equal(structureFilters.length,125);
+const withContext=without(withStructure,structure);
+const contextFilters=withContext.flatMap(d=>d.membership);
+assert.equal(contextFilters.length,117);
+const withDomainContract=without(withContext,context);
+const domainContractFilters=withDomainContract.flatMap(d=>d.membership);
+assert.equal(domainContractFilters.length,114);
+const withDag=without(withDomainContract,domainContract);
+const dagFilters=withDag.flatMap(d=>d.membership);
+assert.equal(dagFilters.length,111);
+const withJs=without(withDag,dag);
+const jsFilters=withJs.flatMap(d=>d.membership);
+assert.equal(jsFilters.length,110);
+const withParser=without(withJs,js);
+const parserFilters=withParser.flatMap(d=>d.membership);
+assert.equal(parserFilters.length,107);
+const g0=without(withParser,parser);
+const g0Filters=g0.flatMap(d=>d.membership);
+assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 original + 9 frame + 1 generator)');
 
 // Keep the original columns and inputs independently reproducible. The native
 // rules are interleaved with the older ones in three different domains.
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
-const frame = defs.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
+assert.equal(parserFilters.filter(isNative).length,14);
+assert.equal(jsFilters.filter(isNative).length,17);
+assert.equal(dagFilters.filter(isNative).length,18);
+assert.equal(domainContractFilters.filter(isNative).length,21);
+assert.equal(contextFilters.filter(isNative).length,24);
+assert.equal(structureFilters.filter(isNative).length,32);
+assert.equal(knowledgeFilters.filter(isNative).length,35);
+assert.equal(supplyFilters.filter(isNative).length,41);
+assert.equal(filters.filter(isNative).length,49);
+const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
-const native = defs.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
+const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
 const legacy = original.flatMap(d=>d.membership);
 assert.equal(legacy.length,92);
 assert.equal(native.length,9);
@@ -119,6 +288,68 @@ for(const name of ['analysis','js','ref','ref-git','regen','regex-inputs','test-
     paths.add(other);
   }
 }
+// Reproduce the complete Node output at 5e7a2ec before adding any paths.
+assert.equal(paths.size,647);
+assert.equal(createHash('sha256').update(render(g0,g0Filters)).digest('hex'),
+  '89f165a913523cdbb9cf6b049e4aa0c610bc9818f703f61a50b78dff8a92355f');
+function addExamples(additions){
+  for(const path of paths){
+    for(const filter of additions.keys()) assert.equal(matches(path,filter),false,path);
+  }
+  for(const [filter,files] of additions){
+    for(const path of files){
+      assert.ok(statSync(resolve(repo,path)).isFile(),path);
+      assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
+      paths.add(path);
+      for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
+        assert.deepEqual(filters.filter(f=>matches(other,f)),[],other);
+        paths.add(other);
+      }
+    }
+  }
+}
+addExamples(parser);
+// Reproduce the merged parser snapshot at c23d9ad before testing the JS rules.
+assert.equal(paths.size,727);
+assert.equal(createHash('sha256').update(render(withParser,parserFilters)).digest('hex'),
+  'd0593400eb7126d3d5cb29bd655eed2653d340ccc0538458dbbfd93e343506e5');
+addExamples(js);
+// Keep the full JS snapshot at ddfeccbf before adding the DAG test paths.
+assert.equal(paths.size,762);
+assert.equal(createHash('sha256').update(render(withJs,jsFilters)).digest('hex'),
+  '618f22cce4ceadc1f61b02fea2ac37b8cf2b6a973a0a1d61efaa01a7efc6835b');
+addExamples(dag);
+// Reproduce the entire DAG snapshot at f0af0dd3 before testing the domain contract.
+assert.equal(paths.size,792);
+assert.equal(createHash('sha256').update(render(withDag,dagFilters)).digest('hex'),
+  'c1af8fef4f8bd627cb366fa992f06f316b8c8704e7d36bd44d4a91de3aaa126c');
+addExamples(domainContract);
+// Reproduce the full domain contract snapshot at 447115a7 before adding context paths.
+assert.equal(paths.size,847);
+assert.equal(createHash('sha256').update(render(withDomainContract,domainContractFilters)).digest('hex'),
+  '8e14c7ad2188fa5f29777938df849510fff806d72424ad797c83f936b9f1324f');
+addExamples(context);
+// Retain every decision at 6a9da807 before testing the structure and search headers.
+assert.equal(paths.size,907);
+assert.equal(createHash('sha256').update(render(withContext,contextFilters)).digest('hex'),
+  '9d96926ae0d191f08a12f1fb762998df70829dbe1acfc341e1b41df1b223d158');
+addExamples(structure);
+// Reproduce the complete snapshot at 354cff8b before adding the knowledge paths.
+assert.equal(paths.size,1017);
+assert.equal(createHash('sha256').update(render(withStructure,structureFilters)).digest('hex'),
+  '12e82e430fd71bfa4e7c13f84cdbf5027cc7107919156106be85a461c5bc0c7d');
+addExamples(knowledge);
+// Check all 138,496 decisions at 660ebc66 before introducing the supply paths.
+assert.equal(paths.size,1082);
+assert.equal(createHash('sha256').update(render(withKnowledge,knowledgeFilters)).digest('hex'),
+  '60ca30f72c9fddafe41f896c170ac091723b6521023fa5f7fbf06a5f805d929d');
+addExamples(supply);
+// Reproduce all 153,698 decisions at 487108cd before adding the remaining 06 contracts.
+assert.equal(paths.size,1147);
+assert.equal(createHash('sha256').update(render(withSupply,supplyFilters)).digest('hex'),
+  '1cab622a8a25fced980f511c10c21723b475d590f6cb31a7a54ee3700d16cdef');
+addExamples(publicContract);
+assert.equal(paths.size,1312);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
