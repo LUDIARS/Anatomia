@@ -1,0 +1,62 @@
+[
+  {
+    "source": "(?i)log|logger",
+    "problem": "Invalid regular expression: /(?i)log|logger/: Invalid group — インラインフラグ ((?i)) は JavaScript では使えません。大文字小文字を無視したい場合は [Aa] 形式の文字クラスへ展開してください"
+  },
+  {
+    "source": "(?im)hello",
+    "problem": "Invalid regular expression: /(?im)hello/: Invalid group — インラインフラグ ((?im)) は JavaScript では使えません。大文字小文字を無視したい場合は [Aa] 形式の文字クラスへ展開してください"
+  },
+  {
+    "source": "[unclosed",
+    "problem": "Invalid regular expression: /[unclosed/: Unterminated character class"
+  },
+  {
+    "source": "(",
+    "problem": "Invalid regular expression: /(/: Unterminated group"
+  },
+  {
+    "source": ")",
+    "problem": "Invalid regular expression: /)/: Unmatched ')'"
+  },
+  {
+    "source": "*",
+    "problem": "Invalid regular expression: /*/: Nothing to repeat"
+  },
+  {
+    "source": "[z-a]",
+    "problem": "Invalid regular expression: /[z-a]/: Range out of order in character class"
+  },
+  {
+    "source": "a{3,2}",
+    "problem": "Invalid regular expression: /a{3,2}/: numbers out of order in {} quantifier"
+  },
+  {
+    "source": "a\\",
+    "problem": "Invalid regular expression: /a\\/: \\ at end of pattern"
+  },
+  {
+    "source": "(?<a>x)(?<a>y)",
+    "problem": "Invalid regular expression: /(?<a>x)(?<a>y)/: Duplicate capture group name"
+  },
+  {
+    "source": "(?P<x>a)",
+    "problem": "Invalid regular expression: /(?P<x>a)/: Invalid group"
+  },
+  {
+    "source": "a**",
+    "problem": "Invalid regular expression: /a**/: Nothing to repeat"
+  },
+  {
+    "source": "[Aa]uth",
+    "problem": null
+  },
+  {
+    "source": "(?<=a)b",
+    "problem": null
+  },
+  {
+    "source": ".*",
+    "problem": null
+  }
+]
