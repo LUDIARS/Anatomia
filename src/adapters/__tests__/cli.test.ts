@@ -95,6 +95,16 @@ describe("parseArgs", () => {
     expect(parseArgs(["pr-review", "--repo", "/r", "--enforce-dual-layer-domain-gate"]).enforceDualLayerDomainGate).toBe(true);
   });
 
+  it("reads --caller-depth for pr-review and rejects anything but a non-negative integer", () => {
+    expect(parseArgs(["pr-review", "--repo", "/r"]).callerDepth).toBeUndefined();
+    expect(parseArgs(["pr-review", "--repo", "/r", "--caller-depth", "2"]).callerDepth).toBe(2);
+    expect(parseArgs(["pr-review", "--caller-depth", "0"]).callerDepth).toBe(0);
+    for (const bad of ["-1", "1.5", "x"]) {
+      expect(() => parseArgs(["pr-review", "--caller-depth", bad])).toThrow(/non-negative integer/);
+    }
+    expect(() => parseArgs(["pr-review", "--caller-depth"])).toThrow(/non-negative integer/);
+  });
+
   it("defaults repoPath to cwd when --repo is absent", () => {
     const args = parseArgs(["context"]);
     expect(args.repoPath).toBe(process.cwd());

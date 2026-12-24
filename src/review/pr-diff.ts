@@ -10,6 +10,7 @@ import type { AnalysisContext } from "../core.js";
 import { buildVerdict } from "../core.js";
 import { computeBranchDiff, type BranchDiff } from "../branch/diff.js";
 import { branchDiffText } from "../branch/git.js";
+import { callerClosure } from "../graph/caller-closure.js";
 import { changedFiles as changedBranchPaths } from "../branch/git.js";
 import { domainsDir, loadEditableDomains } from "../domains/authoring/index.js";
 import { resolveCommittedOntologyDir } from "../domains/ontology.js";
@@ -83,11 +84,21 @@ export interface PrDiffReview {
     /** New semantic business-domain gate; legacy field above remains during migration. */
     dualLayer: DualLayerReview["business"];
   };
+  /** Present only when `callerDepth` was requested, so the default report shape is unchanged. */
+  impact?: PrCallerImpact;
+}
+
+export interface PrCallerImpact {
+  callerDepth: number;
+  /** Every added / changed anchor → its transitive callers within `callerDepth`, sorted. */
+  callers: Record<AnchorId, AnchorId[]>;
 }
 
 export interface PrDiffReviewOptions {
   base?: string;
   dualLayerMode?: DualLayerGateMode;
+  /** Also report callers of the changed functions, this many levels up. */
+  callerDepth?: number;
 }
 
 export function summarizeComplexity(metrics: readonly Pick<NodeMetrics, "cyclomatic">[]): PrComplexitySummary {
@@ -210,5 +221,15 @@ export async function buildPrDiffReview(
       changedFilesWithoutSpec: review.specGaps.filter((file) => changedFiles.has(file)),
       dualLayer: dualLayer.business,
     },
+    ...(options.callerDepth === undefined ? {} : {
+      impact: {
+        callerDepth: options.callerDepth,
+        callers: await callerClosure(
+          ctx.graph,
+          [...diff.anchors.added, ...diff.anchors.changed] as AnchorId[],
+          options.callerDepth,
+        ),
+      },
+    }),
   };
 }

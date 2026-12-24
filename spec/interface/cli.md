@@ -81,6 +81,7 @@ anatomia <verify|context|where|plan|find|callers|callees|review|spec-review|doma
 |---|---|
 | `--repo <path>` | 対象 worktree（既定 cwd） |
 | `--base <ref>` | 差分の base ref（既定: origin/main → main → origin/master → master） |
+| `--caller-depth <n>` | 変更関数の呼び出し元を `n` 段まで辿り、`impact` として足す（0 以上の整数。→ feature/pr-diff-review.md） |
 | `--json` | JSON 出力（本サブコマンドは常に JSON） |
 
 `--project` は**受け付けない**（一時解析であって登録プロジェクトのキャッシュを使わない）。

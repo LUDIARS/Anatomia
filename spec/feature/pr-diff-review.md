@@ -9,7 +9,7 @@ CI から「この PR ブランチが merge-base に対して何を変えたか�
 ## 振る舞い
 
 ```sh
-anatomia pr-review --repo <worktree> [--base <ref>] --json
+anatomia pr-review --repo <worktree> [--base <ref>] [--caller-depth <n>] --json
 ```
 
 `buildPrDiffReview(ctx, { base? })`（`src/review/pr-diff.ts`）：
@@ -44,6 +44,15 @@ buildComplexitySnapshot            … 関数ごとの複雑度スナップシ�
 | `quality` | 複雑度サマリ + 関数ごとの複雑度スナップショット + 変更関数のメトリクス + 変更 orphan 関数 |
 | `architecture` | 5 ゲート検証結果、違反 / 循環 / 構造重複 / ドメイン間結合 / overlap / drift / isolation |
 | `spec` | 変更ファイルのうち spec リンクが無いもの |
+| `impact` | `--caller-depth <n>` を付けたときだけ出る。`{ callerDepth, callers }`。`callers` は、追加・変更した Anchor ごとに、呼び出し元を `n` 段まで辿った AnchorId の一覧（昇順） |
+
+### 呼び出し元の一覧（`impact`）
+
+変更の影響範囲を使う側（Augur）が、変更関数の数だけ `callers` を起動し、そのたびに全体を
+解析し直さなくて済むようにする。`callerClosure`（`src/graph/caller-closure.ts`）が、
+差分の解析で作ったグラフの `calls` 辺だけを逆に辿る。結果は `callers <anchor>` を `n` 段
+繰り返したときと同じで、再帰する関数は自分自身を含む。`callers` の `--limit` に当たる打ち切りは
+しない。付けなければ `impact` は出ず、ほかの項目は変わらない。
 
 ### 複雑度スコア
 
