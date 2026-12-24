@@ -9,11 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,128,'requires 125 rules through the structure contract and 3 knowledge registrations');
-const supply=defs.find(d=>d.name==='supply-verify').membership;
-assert.equal(supply.length,18);
-const generator=supply.at(-1);
-assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
+assert.equal(filters.length,134,'requires 128 rules through the knowledge contract and 6 supply registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,20);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -85,6 +82,15 @@ const knowledgeExamples=[
     ...headerTests('domains/authoring','domains/program','domains/workflow','knowledge','scenes')],
   ['platform-foundation','^native/registration/08\\.md$','native/registration/08.md'],
 ];
+const supplyExamples=[
+  ['delivery-surface','^native/tests/branch/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('branch')],
+  ['deterministic-cache','^native/src/providers/contracts/(anthropic_model\\.contract|runtime)\\.hpp$',
+    'native/src/providers/contracts/anthropic_model.contract.hpp','native/src/providers/contracts/runtime.hpp'],
+  ['deterministic-cache','^native/tests/providers/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('providers')],
+  ['platform-foundation','^native/registration/09\\.md$','native/registration/09.md'],
+  ['supply-verify','^native/src/core/(bundle|verdict)\\.hpp$','native/src/core/bundle.hpp','native/src/core/verdict.hpp'],
+  ['supply-verify','^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$',...headerTests('review','supply')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -102,6 +108,7 @@ const domainContract=selectColumns(domainContractExamples);
 const context=selectColumns(contextExamples);
 const structure=selectColumns(structureExamples);
 const knowledge=selectColumns(knowledgeExamples);
+const supply=selectColumns(supplyExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -109,8 +116,17 @@ assert.equal(domainContract.size,3);
 assert.equal(context.size,3);
 assert.equal(structure.size,8);
 assert.equal(knowledge.size,3);
+assert.equal(supply.size,6);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withStructure=without(defs,knowledge);
+const withKnowledge=without(defs,supply);
+const knowledgeFilters=withKnowledge.flatMap(d=>d.membership);
+assert.equal(knowledgeFilters.length,128);
+// The generator closed the original 18 supply rules, before the two 09 additions.
+const previousSupply=withKnowledge.find(d=>d.name==='supply-verify').membership;
+assert.equal(previousSupply.length,18);
+const generator=previousSupply.at(-1);
+assert.deepEqual(generator,{pathPattern:'^scripts/native/[^/]+\\.mjs$'});
+const withStructure=without(withKnowledge,knowledge);
 const structureFilters=withStructure.flatMap(d=>d.membership);
 assert.equal(structureFilters.length,125);
 const withContext=without(withStructure,structure);
@@ -141,7 +157,8 @@ assert.equal(dagFilters.filter(isNative).length,18);
 assert.equal(domainContractFilters.filter(isNative).length,21);
 assert.equal(contextFilters.filter(isNative).length,24);
 assert.equal(structureFilters.filter(isNative).length,32);
-assert.equal(filters.filter(isNative).length,35);
+assert.equal(knowledgeFilters.filter(isNative).length,35);
+assert.equal(filters.filter(isNative).length,41);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -294,7 +311,12 @@ assert.equal(paths.size,1017);
 assert.equal(createHash('sha256').update(render(withStructure,structureFilters)).digest('hex'),
   '12e82e430fd71bfa4e7c13f84cdbf5027cc7107919156106be85a461c5bc0c7d');
 addExamples(knowledge);
+// Check all 138,496 decisions at 660ebc66 before introducing the supply paths.
 assert.equal(paths.size,1082);
+assert.equal(createHash('sha256').update(render(withKnowledge,knowledgeFilters)).digest('hex'),
+  '60ca30f72c9fddafe41f896c170ac091723b6521023fa5f7fbf06a5f805d929d');
+addExamples(supply);
+assert.equal(paths.size,1147);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
