@@ -201,6 +201,14 @@
     { "source": "native/src/dag/extract.cpp", "tests": ["native/tests/dag/test_analysis.cpp", "native/tests/dag/test_context.cpp", "native/tests/dag/test_projection.cpp", "native/tests/dag/test_reference.cpp"] },
     { "source": "native/src/dag/freeze.cpp", "tests": ["native/tests/dag/test_analysis.cpp", "native/tests/dag/test_projection.cpp"] },
     { "source": "native/src/dag/normalize.cpp", "tests": ["native/tests/dag/test_analysis.cpp", "native/tests/dag/test_context.cpp", "native/tests/dag/test_projection.cpp", "native/tests/dag/test_reference.cpp"] },
-    { "source": "native/src/dag/script_types.cpp", "tests": ["native/tests/dag/test_analysis.cpp", "native/tests/dag/test_context.cpp", "native/tests/dag/test_reference.cpp"] }
+    { "source": "native/src/dag/script_types.cpp", "tests": ["native/tests/dag/test_analysis.cpp", "native/tests/dag/test_context.cpp", "native/tests/dag/test_reference.cpp"] },
+    { "source": "native/src/domains/core/detect.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/engine.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/error.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/matcher.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/ontology.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/predicate.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/presets.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] },
+    { "source": "native/src/domains/core/template.hpp", "tests": ["native/tests/domains/core/test_public_contract.cpp"] }
   ]
 }

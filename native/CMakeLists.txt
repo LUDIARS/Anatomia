@@ -60,6 +60,14 @@ target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
     src/common/js/object.hpp
     src/common/js/regex.hpp
     src/common/js/text.hpp
+    src/domains/core/detect.hpp
+    src/domains/core/engine.hpp
+    src/domains/core/error.hpp
+    src/domains/core/matcher.hpp
+    src/domains/core/ontology.hpp
+    src/domains/core/predicate.hpp
+    src/domains/core/presets.hpp
+    src/domains/core/template.hpp
     src/domains/discovery/investigate_orphans.hpp
     src/domains/focused_testing/focused_testing.hpp
     src/domains/retune/error.hpp
@@ -120,5 +128,6 @@ if(BUILD_TESTING)
   anatomia_require_tests(tests/mcp mcp.registry)
   anatomia_require_tests(tests/dag dag.parser dag.public_contract fuzz_corpus_parser
     dag.analysis dag.context dag.projection dag.reference)
+  anatomia_require_tests(tests/domains/core domains.public_contract)
 endif()
 ludiars_cxx_check_targets(PREFIX anatomia MODE FATAL_ERROR)

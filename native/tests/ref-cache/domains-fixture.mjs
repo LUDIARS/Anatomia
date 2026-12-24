@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,111,'requires 102 G0 rules, 5 parser, 3 JS and 1 DAG registration');
+assert.equal(filters.length,114,'requires 102 G0 rules, 5 parser, 3 JS, 1 DAG and 3 domain contract registrations');
 const supply=defs.find(d=>d.name==='supply-verify').membership;
 assert.equal(supply.length,18);
 const generator=supply.at(-1);
@@ -42,6 +42,14 @@ const dagExamples=[
     'native/tests/dag/check_self.mjs','native/tests/dag/dag_cases.hpp',
     ...['analysis','context','projection','reference'].map(name=>'native/tests/dag/test_'+name+'.cpp')],
 ];
+const domainContractExamples=[
+  ['domain-modeling','^native/src/domains/core/[^/]+\\.hpp$',
+    ...['detect','engine','error','matcher','ontology','predicate','presets','template']
+      .map(name=>'native/src/domains/core/'+name+'.hpp')],
+  ['domain-modeling','^native/tests/domains/core/(CMakeLists\\.txt|test_public_contract\\.cpp)$',
+    'native/tests/domains/core/CMakeLists.txt','native/tests/domains/core/test_public_contract.cpp'],
+  ['platform-foundation','^native/registration/06\\.md$','native/registration/06.md'],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -55,11 +63,16 @@ function selectColumns(groups){
 const parser=selectColumns(parserExamples);
 const js=selectColumns(jsExamples);
 const dag=selectColumns(dagExamples);
+const domainContract=selectColumns(domainContractExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
+assert.equal(domainContract.size,3);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withJs=without(defs,dag);
+const withDag=without(defs,domainContract);
+const dagFilters=withDag.flatMap(d=>d.membership);
+assert.equal(dagFilters.length,111);
+const withJs=without(withDag,dag);
 const jsFilters=withJs.flatMap(d=>d.membership);
 assert.equal(jsFilters.length,110);
 const withParser=without(withJs,js);
@@ -74,7 +87,8 @@ assert.equal(g0Filters.length,102,'requires the 01 and 02 registrations (92 orig
 const isNative = f => f.pathPattern.startsWith('^native/') || f.pathPattern === '^praesidium\\.json$';
 assert.equal(parserFilters.filter(isNative).length,14);
 assert.equal(jsFilters.filter(isNative).length,17);
-assert.equal(filters.filter(isNative).length,18);
+assert.equal(dagFilters.filter(isNative).length,18);
+assert.equal(filters.filter(isNative).length,21);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -207,7 +221,12 @@ assert.equal(paths.size,762);
 assert.equal(createHash('sha256').update(render(withJs,jsFilters)).digest('hex'),
   '618f22cce4ceadc1f61b02fea2ac37b8cf2b6a973a0a1d61efaa01a7efc6835b');
 addExamples(dag);
+// Reproduce the entire DAG snapshot at f0af0dd3 before testing the domain contract.
 assert.equal(paths.size,792);
+assert.equal(createHash('sha256').update(render(withDag,dagFilters)).digest('hex'),
+  'c1af8fef4f8bd627cb366fa992f06f316b8c8704e7d36bd44d4a91de3aaa126c');
+addExamples(domainContract);
+assert.equal(paths.size,847);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
