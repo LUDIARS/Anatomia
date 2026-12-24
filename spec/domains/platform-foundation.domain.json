@@ -50,6 +50,15 @@
     },
     {
       "pathPattern": "^native/registration/09\\.md$"
+    },
+    {
+      "pathPattern": "^native/cmake/deps/(icu|js-regexp)\\.cmake$"
+    },
+    {
+      "pathPattern": "^native/src/common/js/(CMakeLists\\.txt|(gzip|node_path|object|regex|regex_syntax|text)\\.cpp|regex_syntax\\.hpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/common/js/(CMakeLists\\.txt|golden\\.hpp|test_(gzip|node_path|object|regex|text)\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"platform-foundation\" domain: Foundational filesystem access used across analyzers: directory walking and extension-based file collection (collectFilesByExt) plus its unit tests.",
