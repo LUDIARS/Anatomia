@@ -1,0 +1,1014 @@
+{
+  "domains": {
+    "domain": {
+      "id": "domain:demo/料金 1",
+      "name": "Original",
+      "purpose": "Before",
+      "responsibilities": [],
+      "boundary": {
+        "inScope": [
+          "料金"
+        ],
+        "outOfScope": []
+      },
+      "assignable": true,
+      "uxCritical": true,
+      "aliases": [],
+      "revision": {
+        "sourceRevision": "rev",
+        "contentFingerprint": "digest"
+      }
+    },
+    "patch": {
+      "name": "Café",
+      "purpose": "First\r\nSecond\rThird",
+      "responsibilities": [
+        "\"見積\"",
+        "Café"
+      ],
+      "uxCritical": false
+    },
+    "edited": {
+      "id": "domain:demo/料金 1",
+      "name": "Café",
+      "purpose": "First\r\nSecond\rThird",
+      "responsibilities": [
+        "\"見積\"",
+        "Café"
+      ],
+      "boundary": {
+        "inScope": [
+          "料金"
+        ],
+        "outOfScope": []
+      },
+      "assignable": true,
+      "uxCritical": false,
+      "aliases": [],
+      "revision": {
+        "sourceRevision": "rev",
+        "contentFingerprint": "digest"
+      }
+    },
+    "content": "---\ntype: data\ntitle: \"Café\"\nservice: \"Demo\"\nstatus: implemented\nx-anatomia:\n  kind: domain\n  id: \"domain:demo/料金 1\"\n  assignable: true\n  ux-critical: false\n  parent-id: \"domain:demo/parent\"\n---\n\n# Café\n\n## Purpose\n\nFirst\nSecond\nThird\n\n## Responsibilities\n\n- \"\\\"見積\\\"\"\n- \"Café\"\n\n## Boundary\n\n### In scope\n\n- \"料金\"\n\n### Out of scope\n\n[]\n",
+    "digest": "sha256:000b44e6a04696e5597af669ef34fb34c8627aeb7be1d4ac0c40f4e1c048b5ac",
+    "binary": "sha256:47ffa3ea45a70b8a41c2c0825df323c00a8b7a01c1ea06083cc41dddcc001123",
+    "file": "-1-7da114c05d.md",
+    "errors": [
+      "domain id is immutable",
+      "aggregate domain domain:demo/parent cannot own code",
+      "assignment references unknown domain missing",
+      "subdomain-of cycle includes domain:demo/料金 1"
+    ],
+    "samples": [
+      {
+        "domainId": " domain:demo/料金 1 ",
+        "note": " 修正 ",
+        "reviewRef": " Ref ",
+        "kind": "description"
+      },
+      {
+        "domainId": null,
+        "note": "  clarify  ",
+        "reviewRef": "R2"
+      },
+      {
+        "domainId": 123
+      },
+      {
+        "domainId": "missing"
+      },
+      {},
+      {
+        "note": "x"
+      },
+      {
+        "note": "x",
+        "reviewRef": "Ref",
+        "kind": "bad"
+      }
+    ],
+    "validation": [
+      {
+        "ok": true,
+        "input": {
+          "domainId": "domain:demo/料金 1",
+          "note": "修正",
+          "reviewRef": "Ref",
+          "kind": "description"
+        }
+      },
+      {
+        "ok": true,
+        "input": {
+          "domainId": null,
+          "note": "clarify",
+          "reviewRef": "R2",
+          "kind": "other"
+        }
+      },
+      {
+        "ok": false,
+        "reason": "domainId must be a string or null"
+      },
+      {
+        "ok": false,
+        "reason": "unknown domain missing"
+      },
+      {
+        "ok": false,
+        "reason": "note is required"
+      },
+      {
+        "ok": false,
+        "reason": "reviewRef is required"
+      },
+      {
+        "ok": false,
+        "reason": "kind must be one of description, assignment, other"
+      }
+    ],
+    "proposals": [
+      {
+        "proposalId": "proposal:domain-review-note/b8be401def0c4a6c2a43",
+        "kind": "review-note",
+        "noteKind": "description",
+        "affectedDomainIds": [
+          "domain:demo/料金 1"
+        ],
+        "note": "修正",
+        "reviewRef": "Ref",
+        "evidence": {
+          "human": [
+            {
+              "field": "note",
+              "value": "修正",
+              "reviewRef": "Ref"
+            }
+          ]
+        },
+        "unresolvedQuestions": [
+          "Should the domain's purpose or responsibilities be rewritten as this note says?"
+        ],
+        "analysisSnapshotId": "snapshot",
+        "sourceRevision": "rev",
+        "expectedHead": null,
+        "requiresGate": "gate-a"
+      },
+      {
+        "proposalId": "proposal:domain-review-note/cef57acfc5d6da3dcce5",
+        "kind": "review-note",
+        "noteKind": "other",
+        "affectedDomainIds": [],
+        "note": "clarify",
+        "reviewRef": "R2",
+        "evidence": {
+          "human": [
+            {
+              "field": "note",
+              "value": "clarify",
+              "reviewRef": "R2"
+            }
+          ]
+        },
+        "unresolvedQuestions": [
+          "Which domain, if any, does this note concern? It was sent without naming one.",
+          "What change to the domain definition, if any, does this note ask for?"
+        ],
+        "analysisSnapshotId": "snapshot",
+        "sourceRevision": "rev",
+        "expectedHead": null,
+        "requiresGate": "gate-a"
+      }
+    ]
+  },
+  "fingerprint": "e3b0c44298fc1c149afbf4c8996fb924",
+  "config": "sha256:769b8995b8bf4407c89e906d67601a46266d34922a63ab1754440eecb0657aab",
+  "entry": {
+    "revision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+    "missing": {
+      "manifest": null,
+      "knowledgeHead": null,
+      "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+      "stale": true,
+      "staleReasons": [
+        "entry-point graph not derived"
+      ]
+    },
+    "before": {
+      "manifest": {
+        "definitionFingerprint": "def",
+        "diagnostics": [
+          {
+            "entryId": "anchor",
+            "kind": "max-depth",
+            "message": "limit"
+          }
+        ],
+        "entries": [
+          {
+            "activatesDomains": {
+              "business": [
+                "known",
+                "unknown"
+              ],
+              "program": [
+                "lib"
+              ]
+            },
+            "classes": [
+              "process",
+              "explicit"
+            ],
+            "detector": [
+              "process-main",
+              "explicit-config"
+            ],
+            "frontierCount": 1,
+            "id": "anchor",
+            "maxDistance": 1,
+            "phase": "init",
+            "reached": 2,
+            "symbol": {
+              "anchor": "anchor",
+              "line": 2,
+              "name": "start",
+              "path": "src/start.ts"
+            }
+          }
+        ],
+        "graphEdges": [
+          {
+            "from": "anchor",
+            "kind": "calls",
+            "onTreeOf": [
+              "anchor"
+            ],
+            "to": "next"
+          }
+        ],
+        "graphNodes": [
+          {
+            "anchor": "next",
+            "distance": {
+              "anchor": 1
+            },
+            "frontier": [
+              {
+                "calleeName": "f",
+                "reason": "external-type",
+                "receiverType": "Lib"
+              }
+            ],
+            "name": "run",
+            "owner": "known",
+            "path": "src/run.ts",
+            "programDomain": "lib",
+            "reachedFrom": [
+              "anchor"
+            ],
+            "via": {
+              "anchor": "anchor"
+            }
+          }
+        ],
+        "knowledgeHead": "sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d",
+        "projectId": "demo",
+        "projectionSchema": 1,
+        "schemaVersion": 1,
+        "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+        "unrooted": [
+          {
+            "anchor": "extra",
+            "name": "orphan",
+            "path": "src/orphan.ts"
+          }
+        ]
+      },
+      "knowledgeHead": null,
+      "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+      "stale": false,
+      "staleReasons": []
+    },
+    "current": {
+      "manifest": {
+        "definitionFingerprint": "def",
+        "diagnostics": [
+          {
+            "entryId": "anchor",
+            "kind": "max-depth",
+            "message": "limit"
+          }
+        ],
+        "entries": [
+          {
+            "activatesDomains": {
+              "business": [
+                "known",
+                "unknown"
+              ],
+              "program": [
+                "lib"
+              ]
+            },
+            "classes": [
+              "process",
+              "explicit"
+            ],
+            "detector": [
+              "process-main",
+              "explicit-config"
+            ],
+            "frontierCount": 1,
+            "id": "anchor",
+            "maxDistance": 1,
+            "phase": "init",
+            "reached": 2,
+            "symbol": {
+              "anchor": "anchor",
+              "line": 2,
+              "name": "start",
+              "path": "src/start.ts"
+            }
+          }
+        ],
+        "graphEdges": [
+          {
+            "from": "anchor",
+            "kind": "calls",
+            "onTreeOf": [
+              "anchor"
+            ],
+            "to": "next"
+          }
+        ],
+        "graphNodes": [
+          {
+            "anchor": "next",
+            "distance": {
+              "anchor": 1
+            },
+            "frontier": [
+              {
+                "calleeName": "f",
+                "reason": "external-type",
+                "receiverType": "Lib"
+              }
+            ],
+            "name": "run",
+            "owner": "known",
+            "path": "src/run.ts",
+            "programDomain": "lib",
+            "reachedFrom": [
+              "anchor"
+            ],
+            "via": {
+              "anchor": "anchor"
+            }
+          }
+        ],
+        "knowledgeHead": "sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d",
+        "projectId": "demo",
+        "projectionSchema": 1,
+        "schemaVersion": 1,
+        "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+        "unrooted": [
+          {
+            "anchor": "extra",
+            "name": "orphan",
+            "path": "src/orphan.ts"
+          }
+        ]
+      },
+      "knowledgeHead": "sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d",
+      "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+      "stale": false,
+      "staleReasons": []
+    },
+    "stale": {
+      "manifest": {
+        "schemaVersion": 1,
+        "projectionSchema": 1,
+        "projectId": "demo",
+        "knowledgeHead": "old",
+        "sourceRevision": "old",
+        "definitionFingerprint": "def",
+        "entries": [
+          {
+            "id": "anchor",
+            "classes": [
+              "process",
+              "explicit"
+            ],
+            "detector": [
+              "process-main",
+              "explicit-config"
+            ],
+            "symbol": {
+              "anchor": "anchor",
+              "name": "start",
+              "path": "src/start.ts",
+              "line": 2
+            },
+            "phase": "init",
+            "reached": 2,
+            "maxDistance": 1,
+            "frontierCount": 1,
+            "activatesDomains": {
+              "business": [
+                "known",
+                "unknown"
+              ],
+              "program": [
+                "lib"
+              ]
+            }
+          }
+        ],
+        "graphNodes": [
+          {
+            "anchor": "next",
+            "name": "run",
+            "path": "src/run.ts",
+            "reachedFrom": [
+              "anchor"
+            ],
+            "distance": {
+              "anchor": 1
+            },
+            "via": {
+              "anchor": "anchor"
+            },
+            "owner": "known",
+            "programDomain": "lib",
+            "frontier": [
+              {
+                "calleeName": "f",
+                "receiverType": "Lib",
+                "reason": "external-type"
+              }
+            ]
+          }
+        ],
+        "graphEdges": [
+          {
+            "from": "anchor",
+            "to": "next",
+            "kind": "calls",
+            "onTreeOf": [
+              "anchor"
+            ]
+          }
+        ],
+        "unrooted": [
+          {
+            "anchor": "extra",
+            "name": "orphan",
+            "path": "src/orphan.ts"
+          }
+        ],
+        "diagnostics": [
+          {
+            "kind": "max-depth",
+            "message": "limit",
+            "entryId": "anchor"
+          }
+        ]
+      },
+      "knowledgeHead": "sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d",
+      "sourceRevision": "sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156",
+      "stale": true,
+      "staleReasons": [
+        "source changed since derivation",
+        "knowledge head moved"
+      ]
+    },
+    "errors": [
+      "entry-point graph manifest must be an object",
+      "entry-point graph manifest must be an object",
+      "entry-point graph manifest has an invalid schema",
+      "entry-point graph manifest has an invalid schema"
+    ],
+    "artifacts": [
+      {
+        "path": "entrypoint-graph.json",
+        "content": "{\"definitionFingerprint\":\"def\",\"diagnostics\":[{\"entryId\":\"anchor\",\"kind\":\"max-depth\",\"message\":\"limit\"}],\"entries\":[{\"activatesDomains\":{\"business\":[\"known\",\"unknown\"],\"program\":[\"lib\"]},\"classes\":[\"process\",\"explicit\"],\"detector\":[\"process-main\",\"explicit-config\"],\"frontierCount\":1,\"id\":\"anchor\",\"maxDistance\":1,\"phase\":\"init\",\"reached\":2,\"symbol\":{\"anchor\":\"anchor\",\"line\":2,\"name\":\"start\",\"path\":\"src/start.ts\"}}],\"graphEdges\":[{\"from\":\"anchor\",\"kind\":\"calls\",\"onTreeOf\":[\"anchor\"],\"to\":\"next\"}],\"graphNodes\":[{\"anchor\":\"next\",\"distance\":{\"anchor\":1},\"frontier\":[{\"calleeName\":\"f\",\"reason\":\"external-type\",\"receiverType\":\"Lib\"}],\"name\":\"run\",\"owner\":\"known\",\"path\":\"src/run.ts\",\"programDomain\":\"lib\",\"reachedFrom\":[\"anchor\"],\"via\":{\"anchor\":\"anchor\"}}],\"knowledgeHead\":\"sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d\",\"projectId\":\"demo\",\"projectionSchema\":1,\"schemaVersion\":1,\"sourceRevision\":\"sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156\",\"unrooted\":[{\"anchor\":\"extra\",\"name\":\"orphan\",\"path\":\"src/orphan.ts\"}]}\n",
+        "entityId": "entrypoint-graph:demo"
+      }
+    ],
+    "nodes": "[{\"data\":{\"anchorId\":\"anchor\",\"contentFingerprint\":\"anchor:anchor\",\"derivedOwner\":\"entry-point:demo\",\"endLine\":5,\"language\":\"typescript\",\"qualifiedName\":\"start\",\"signature\":\"start()\",\"signatureShape\":\"start()\",\"sourcePath\":\"src/start.ts\",\"sourceRevision\":\"sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156\",\"startLine\":2,\"symbolId\":\"code:demo/typescript-969545dde158/start-src-start.ts-1a67579d45a8\"},\"id\":\"code:demo/typescript-969545dde158/start-src-start.ts-1a67579d45a8\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:anchor\",\"sourcePath\":\"src/start.ts\",\"sourceRange\":{\"endLine\":5,\"startLine\":2},\"sourceRevision\":\"sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156\"}},{\"data\":{\"anchorId\":\"anchor\",\"classes\":[\"process\",\"explicit\"],\"derivedOwner\":\"entry-point:demo\",\"detector\":[\"process-main\",\"explicit-config\"],\"frontierCount\":1,\"maxDistance\":1,\"name\":\"start\",\"path\":\"src/start.ts\",\"phase\":\"init\",\"reached\":2},\"id\":\"entry-point:demo/anchor-79bfb0e2ba76\",\"kind\":\"entry-point\",\"revision\":{\"contentFingerprint\":\"anchor:anchor\",\"sourcePath\":\"src/start.ts\",\"sourceRange\":{\"endLine\":2,\"startLine\":2},\"sourceRevision\":\"sha256:2265792141181c182ada08ea0b85187d11ad7f89cf075002dd525a48c629b156\"}}]",
+    "edges": "[{\"evidence\":{\"derivedOwner\":\"entry-point:demo\"},\"from\":\"entry-point:demo/anchor-79bfb0e2ba76\",\"id\":\"entry-point-activates-domain:entry-point:demo/anchor-79bfb0e2ba76->known\",\"kind\":\"entry-point-activates-domain\",\"to\":\"known\"},{\"evidence\":{\"classes\":[\"process\",\"explicit\"],\"derivedOwner\":\"entry-point:demo\"},\"from\":\"entry-point:demo/anchor-79bfb0e2ba76\",\"id\":\"entry-point-has-symbol:entry-point:demo/anchor-79bfb0e2ba76->code:demo/typescript-969545dde158/start-src-start.ts-1a67579d45a8\",\"kind\":\"entry-point-has-symbol\",\"to\":\"code:demo/typescript-969545dde158/start-src-start.ts-1a67579d45a8\"}]"
+  },
+  "scene": {
+    "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+    "withLinks": "sha256:6a19a8e4da35a231a19ade62722fd24038103a240ee33cd9ca19b2b69a32b66f",
+    "definitions": [
+      {
+        "sceneId": "scene:demo/route-id-cafe-7734e40aaa00",
+        "nativeIdentity": "/cafe",
+        "identityBasis": "route-id",
+        "referenceKeys": [
+          "/cafe"
+        ],
+        "label": "Café",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/ui.ts",
+          "startLine": 1,
+          "endLine": 2,
+          "detector": "test",
+          "reason": "route"
+        },
+        "aliases": [],
+        "tombstone": false,
+        "entryAnchorIds": [
+          "a"
+        ],
+        "containsRefs": [
+          "/item"
+        ],
+        "transitionRefs": [
+          "/item"
+        ]
+      },
+      {
+        "sceneId": "scene:demo/route-id-item-a45a2ba80dff",
+        "nativeIdentity": "/item",
+        "identityBasis": "route-id",
+        "referenceKeys": [
+          "/item"
+        ],
+        "label": "商品",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/ui.ts",
+          "startLine": 1,
+          "endLine": 2,
+          "detector": "test",
+          "reason": "route"
+        },
+        "aliases": [],
+        "tombstone": false,
+        "entryAnchorIds": [
+          "b"
+        ],
+        "containsRefs": [],
+        "transitionRefs": []
+      }
+    ],
+    "screenInventory": [
+      {
+        "sceneId": "scene:demo/route-id-other-a33253a0c4ed",
+        "nativeIdentity": "/other",
+        "identityBasis": "route-id",
+        "label": "Other (/other)",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "",
+          "startLine": 2,
+          "endLine": 2,
+          "detector": "screen:web",
+          "reason": "route"
+        },
+        "entryAnchorIds": [],
+        "referenceKeys": [
+          "/other",
+          "Other"
+        ],
+        "containsRefs": [],
+        "transitionRefs": [],
+        "aliases": [],
+        "tombstone": false
+      },
+      {
+        "sceneId": "scene:demo/route-id-same-src-a.ts-32c99d5cdf88",
+        "nativeIdentity": "/same@src/a.ts",
+        "identityBasis": "route-id",
+        "label": "Overview (/same)",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/a.ts",
+          "startLine": 2,
+          "endLine": 2,
+          "detector": "screen:web",
+          "reason": "route"
+        },
+        "entryAnchorIds": [
+          "a"
+        ],
+        "referenceKeys": [
+          "/same@src/a.ts",
+          "Overview",
+          "src/a.ts",
+          "src/a.ts#Overview"
+        ],
+        "containsRefs": [],
+        "transitionRefs": [],
+        "aliases": [],
+        "tombstone": false
+      },
+      {
+        "sceneId": "scene:demo/route-id-same-src-b.ts-8ef4939a997e",
+        "nativeIdentity": "/same@src/b.ts",
+        "identityBasis": "route-id",
+        "label": "Overview (/same)",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/b.ts",
+          "startLine": 2,
+          "endLine": 2,
+          "detector": "screen:web",
+          "reason": "route"
+        },
+        "entryAnchorIds": [
+          "b"
+        ],
+        "referenceKeys": [
+          "/same@src/b.ts",
+          "Overview",
+          "src/b.ts",
+          "src/b.ts#Overview"
+        ],
+        "containsRefs": [],
+        "transitionRefs": [],
+        "aliases": [],
+        "tombstone": false
+      }
+    ],
+    "reconciled": [
+      {
+        "sceneId": "scene:demo/route-id-item-a45a2ba80dff",
+        "nativeIdentity": "/item",
+        "identityBasis": "route-id",
+        "label": "商品",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/ui.ts",
+          "startLine": 1,
+          "endLine": 2,
+          "detector": "test",
+          "reason": "route"
+        },
+        "entryAnchorIds": [],
+        "referenceKeys": [
+          "/item"
+        ],
+        "containsRefs": [],
+        "transitionRefs": [],
+        "aliases": [],
+        "tombstone": true
+      },
+      {
+        "sceneId": "updated",
+        "nativeIdentity": "/cafe",
+        "identityBasis": "route-id",
+        "label": "Café",
+        "kind": "page",
+        "origin": "route",
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+        "sourceAnchor": {
+          "path": "src/ui.ts",
+          "startLine": 1,
+          "endLine": 2,
+          "detector": "test",
+          "reason": "route"
+        },
+        "entryAnchorIds": [],
+        "referenceKeys": [
+          "/cafe"
+        ],
+        "containsRefs": [
+          "scene:demo/route-id-item-a45a2ba80dff"
+        ],
+        "transitionRefs": [
+          "scene:demo/route-id-item-a45a2ba80dff"
+        ],
+        "aliases": [
+          "scene:demo/route-id-cafe-7734e40aaa00"
+        ],
+        "tombstone": false
+      }
+    ],
+    "files": [
+      "---\ntype: data\ntitle: \"Note\"\nservice: demo\nx-anatomia:\n  kind: scene-annotation\n  scene-id: \"scene:demo/route-id-cafe-7734e40aaa00\"\n  label: \"旧\"\n  description: \"補足\"\n  review-note: \"確認\"\n---\n\n# Note\n",
+      "---\ntype: data\ntitle: \"Note\"\nservice: demo\nx-anatomia:\n  kind: scene-annotation\n  scene-id: \"scene:demo/route-id-cafe-7734e40aaa00\"\n  label: \"新\"\n  description: \"補足\"\n  review-note: \"確認\"\n---\n\n# Note\n"
+    ],
+    "annotations": [
+      {
+        "sceneId": "scene:demo/route-id-cafe-7734e40aaa00",
+        "label": "旧",
+        "description": "補足",
+        "reviewNote": "確認"
+      },
+      {
+        "sceneId": "scene:demo/route-id-cafe-7734e40aaa00",
+        "label": "新",
+        "description": "補足",
+        "reviewNote": "確認"
+      }
+    ],
+    "current": {
+      "manifest": {
+        "definitionFingerprint": "sha256:382b563f5241b531eeb33e795c0c5e74051d474866133d852f8f78dcc5134504",
+        "knowledgeHead": "sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d",
+        "projectId": "demo",
+        "projectionSchema": 1,
+        "scenes": [
+          {
+            "activeDomainIds": [],
+            "aliases": [],
+            "containedSceneIds": [
+              "scene:demo/route-id-item-a45a2ba80dff"
+            ],
+            "elements": [
+              {
+                "id": "scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba",
+                "label": "商品",
+                "realizedByCodeSymbolIds": [
+                  "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+                ],
+                "sourceAnchor": {
+                  "detector": "test",
+                  "endLine": 2,
+                  "path": "src/ui.ts",
+                  "reason": "route",
+                  "startLine": 1
+                }
+              }
+            ],
+            "entryCodeSymbolIds": [
+              "code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee"
+            ],
+            "id": "scene:demo/route-id-cafe-7734e40aaa00",
+            "identityBasis": "route-id",
+            "kind": "page",
+            "label": "Café",
+            "nativeIdentity": "/cafe",
+            "origin": "route",
+            "reachedCodeSymbolIds": [
+              "code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee",
+              "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+            ],
+            "referenceKeys": [
+              "/cafe"
+            ],
+            "relatedSpecClauseIds": [
+              "spec:1"
+            ],
+            "sourceAnchor": {
+              "detector": "test",
+              "endLine": 2,
+              "path": "src/ui.ts",
+              "reason": "route",
+              "startLine": 1
+            },
+            "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+            "tombstone": false,
+            "transitionSceneIds": [
+              "scene:demo/route-id-item-a45a2ba80dff"
+            ]
+          },
+          {
+            "activeDomainIds": [],
+            "aliases": [],
+            "containedSceneIds": [],
+            "elements": [],
+            "entryCodeSymbolIds": [
+              "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+            ],
+            "id": "scene:demo/route-id-item-a45a2ba80dff",
+            "identityBasis": "route-id",
+            "kind": "page",
+            "label": "商品",
+            "nativeIdentity": "/item",
+            "origin": "route",
+            "reachedCodeSymbolIds": [
+              "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+            ],
+            "referenceKeys": [
+              "/item"
+            ],
+            "relatedSpecClauseIds": [
+              "spec:1"
+            ],
+            "sourceAnchor": {
+              "detector": "test",
+              "endLine": 2,
+              "path": "src/ui.ts",
+              "reason": "route",
+              "startLine": 1
+            },
+            "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+            "tombstone": false,
+            "transitionSceneIds": []
+          }
+        ],
+        "schemaVersion": 1,
+        "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0"
+      },
+      "scenes": [
+        {
+          "activeDomainIds": [],
+          "aliases": [],
+          "containedSceneIds": [
+            "scene:demo/route-id-item-a45a2ba80dff"
+          ],
+          "elements": [
+            {
+              "id": "scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba",
+              "label": "商品",
+              "realizedByCodeSymbolIds": [
+                "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+              ],
+              "sourceAnchor": {
+                "detector": "test",
+                "endLine": 2,
+                "path": "src/ui.ts",
+                "reason": "route",
+                "startLine": 1
+              }
+            }
+          ],
+          "entryCodeSymbolIds": [
+            "code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee"
+          ],
+          "id": "scene:demo/route-id-cafe-7734e40aaa00",
+          "identityBasis": "route-id",
+          "kind": "page",
+          "label": "Café",
+          "nativeIdentity": "/cafe",
+          "origin": "route",
+          "reachedCodeSymbolIds": [
+            "code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee",
+            "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+          ],
+          "referenceKeys": [
+            "/cafe"
+          ],
+          "relatedSpecClauseIds": [
+            "spec:1"
+          ],
+          "sourceAnchor": {
+            "detector": "test",
+            "endLine": 2,
+            "path": "src/ui.ts",
+            "reason": "route",
+            "startLine": 1
+          },
+          "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+          "tombstone": false,
+          "transitionSceneIds": [
+            "scene:demo/route-id-item-a45a2ba80dff"
+          ],
+          "annotation": {
+            "sceneId": "scene:demo/route-id-cafe-7734e40aaa00",
+            "label": "新",
+            "description": "補足",
+            "reviewNote": "確認"
+          }
+        },
+        {
+          "activeDomainIds": [],
+          "aliases": [],
+          "containedSceneIds": [],
+          "elements": [],
+          "entryCodeSymbolIds": [
+            "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+          ],
+          "id": "scene:demo/route-id-item-a45a2ba80dff",
+          "identityBasis": "route-id",
+          "kind": "page",
+          "label": "商品",
+          "nativeIdentity": "/item",
+          "origin": "route",
+          "reachedCodeSymbolIds": [
+            "code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab"
+          ],
+          "referenceKeys": [
+            "/item"
+          ],
+          "relatedSpecClauseIds": [
+            "spec:1"
+          ],
+          "sourceAnchor": {
+            "detector": "test",
+            "endLine": 2,
+            "path": "src/ui.ts",
+            "reason": "route",
+            "startLine": 1
+          },
+          "sourceRevision": "sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0",
+          "tombstone": false,
+          "transitionSceneIds": [],
+          "annotation": null
+        }
+      ],
+      "observations": [],
+      "stale": false,
+      "staleReasons": []
+    },
+    "errors": [
+      "scene manifest must be an object",
+      "scene manifest schema is unsupported",
+      "scene manifest metadata is incomplete",
+      "scene manifest scenes must be an array"
+    ],
+    "invalid": [
+      "scene annotation requires sceneId",
+      "scene annotation cannot override authoritative field kind",
+      "value.sceneId?.trim is not a function"
+    ],
+    "override": "scene annotation cannot override authoritative field origin",
+    "staleReasons": [
+      "project-id-mismatch",
+      "knowledge-head-mismatch",
+      "source-revision-mismatch",
+      "definition-fingerprint-mismatch"
+    ],
+    "artifacts": [
+      {
+        "path": "scene-manifest.json",
+        "content": "{\"definitionFingerprint\":\"sha256:382b563f5241b531eeb33e795c0c5e74051d474866133d852f8f78dcc5134504\",\"knowledgeHead\":\"sha256:e90ae68a6b35779a7ab72a4a7837f40041ef14f29a630de6c75988518e2ed53d\",\"projectId\":\"demo\",\"projectionSchema\":1,\"scenes\":[{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[\"scene:demo/route-id-item-a45a2ba80dff\"],\"elements\":[{\"id\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"label\":\"商品\",\"realizedByCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1}}],\"entryCodeSymbolIds\":[\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"],\"id\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"Café\",\"nativeIdentity\":\"/cafe\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"referenceKeys\":[\"/cafe\"],\"relatedSpecClauseIds\":[\"spec:1\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:demo/route-id-item-a45a2ba80dff\"]},{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"id\":\"scene:demo/route-id-item-a45a2ba80dff\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"商品\",\"nativeIdentity\":\"/item\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"referenceKeys\":[\"/item\"],\"relatedSpecClauseIds\":[\"spec:1\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\",\"tombstone\":false,\"transitionSceneIds\":[]}],\"schemaVersion\":1,\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}\n",
+        "entityId": "scene-manifest:demo"
+      },
+      {
+        "path": "scene-edges.jsonl",
+        "content": "{\"evidence\":{\"confidence\":1,\"derivedOwner\":\"scene-definition:demo\",\"linkEvidence\":\"explicit\",\"ratified\":false},\"from\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"id\":\"code-relates-spec:code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab->spec:1\",\"kind\":\"code-relates-spec\",\"to\":\"spec:1\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"direct\",\"sourceAnchor\":\"src/a.ts:2\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-activates-code:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"reached\",\"sourceAnchor\":\"src/b.ts:2\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-activates-code:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"direct\",\"sourceAnchor\":\"src/b.ts:2\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-activates-code:scene:demo/route-id-item-a45a2ba80dff->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-contains:scene:demo/route-id-cafe-7734e40aaa00->scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"kind\":\"scene-contains\",\"to\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"id\":\"scene-element-realized-by:scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-element-realized-by\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-has-entry:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"kind\":\"scene-has-entry\",\"to\":\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-has-entry:scene:demo/route-id-item-a45a2ba80dff->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-has-entry\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"}\n{\"evidence\":{\"derivedFrom\":\"reached-code-spec-link\",\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-relates-spec:scene:demo/route-id-cafe-7734e40aaa00->spec:1\",\"kind\":\"scene-relates-spec\",\"to\":\"spec:1\"}\n{\"evidence\":{\"derivedFrom\":\"reached-code-spec-link\",\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-relates-spec:scene:demo/route-id-item-a45a2ba80dff->spec:1\",\"kind\":\"scene-relates-spec\",\"to\":\"spec:1\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-transitions-to:scene:demo/route-id-cafe-7734e40aaa00->scene:demo/route-id-item-a45a2ba80dff\",\"kind\":\"scene-transitions-to\",\"to\":\"scene:demo/route-id-item-a45a2ba80dff\"}\n{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"subscene-of:scene:demo/route-id-item-a45a2ba80dff->scene:demo/route-id-cafe-7734e40aaa00\",\"kind\":\"subscene-of\",\"to\":\"scene:demo/route-id-cafe-7734e40aaa00\"}\n",
+        "entityId": "scene-edges:demo"
+      },
+      {
+        "path": "scenes/route-id-cafe-7734e40aaa00-adec0ad57e.md",
+        "content": "---\ntype: data\ntitle: \"Café\"\nservice: \"demo\"\nstatus: implemented\nx-anatomia:\n  kind: scene\n  id: \"scene:demo/route-id-cafe-7734e40aaa00\"\n  generated: true\n  source-revision: \"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"\n  source-fingerprint: \"sha256:382b563f5241b531eeb33e795c0c5e74051d474866133d852f8f78dcc5134504\"\n  generator-schema: 1\n---\n\n# Café\n\nDefinition origin: route; identity: route-id.\nSource: src/ui.ts:1 (route)\n\n## Entry CodeSymbols\n\n- code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\n\n## Reached CodeSymbols (non-entry)\n\n- code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\n\n## Elements\n\n- scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba -> code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\n\n## Transitions\n\n- scene:demo/route-id-item-a45a2ba80dff\n\n## Active Domains\n\n- (none)\n\n## Related SpecClauses\n\n- spec:1\n\nComplete relations: `../scene-edges.jsonl`.\n",
+        "entityId": "scene:demo/route-id-cafe-7734e40aaa00"
+      },
+      {
+        "path": "scenes/route-id-item-a45a2ba80dff-25aa6957a0.md",
+        "content": "---\ntype: data\ntitle: \"商品\"\nservice: \"demo\"\nstatus: implemented\nx-anatomia:\n  kind: scene\n  id: \"scene:demo/route-id-item-a45a2ba80dff\"\n  generated: true\n  source-revision: \"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"\n  source-fingerprint: \"sha256:382b563f5241b531eeb33e795c0c5e74051d474866133d852f8f78dcc5134504\"\n  generator-schema: 1\n---\n\n# 商品\n\nDefinition origin: route; identity: route-id.\nSource: src/ui.ts:1 (route)\n\n## Entry CodeSymbols\n\n- code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\n\n## Reached CodeSymbols (non-entry)\n\n- (none)\n\n## Elements\n\n- (none)\n\n## Transitions\n\n- (none)\n\n## Active Domains\n\n- (none)\n\n## Related SpecClauses\n\n- spec:1\n\nComplete relations: `../scene-edges.jsonl`.\n",
+        "entityId": "scene:demo/route-id-item-a45a2ba80dff"
+      }
+    ],
+    "nodes": "[{\"data\":{\"derivedOwner\":\"scene-definition:demo\",\"language\":\"typescript\",\"qualifiedName\":\"a\",\"signature\":\"a()\",\"signatureShape\":\"a()\"},\"id\":\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:a\",\"sourcePath\":\"src/a.ts\",\"sourceRange\":{\"endLine\":4,\"startLine\":2},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}},{\"data\":{\"derivedOwner\":\"scene-definition:demo\",\"language\":\"typescript\",\"qualifiedName\":\"b\",\"signature\":\"b()\",\"signatureShape\":\"b()\"},\"id\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:b\",\"sourcePath\":\"src/b.ts\",\"sourceRange\":{\"endLine\":4,\"startLine\":2},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}},{\"data\":{\"derivedOwner\":\"scene-definition:demo\",\"label\":\"商品\",\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1}},\"id\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"kind\":\"scene-element\",\"revision\":{\"contentFingerprint\":\"sha256:b6152fccf9f21d53482bd738bb671c2783915c5b02b149f3800d72bffd4d8354\",\"sourcePath\":\"src/ui.ts\",\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}},{\"aliases\":[],\"data\":{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[\"scene:demo/route-id-item-a45a2ba80dff\"],\"derivedOwner\":\"scene-definition:demo\",\"elements\":[{\"id\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"label\":\"商品\",\"realizedByCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1}}],\"entryCodeSymbolIds\":[\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"],\"id\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"Café\",\"nativeIdentity\":\"/cafe\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"referenceKeys\":[\"/cafe\"],\"relatedSpecClauseIds\":[\"spec:1\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:demo/route-id-item-a45a2ba80dff\"]},\"id\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"kind\":\"scene\",\"revision\":{\"contentFingerprint\":\"sha256:0695e5fd66f14e5ef4aeaa6763fbd0471d4bff63342dfc47c201a04554d87501\",\"sourcePath\":\"src/ui.ts\",\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}},{\"aliases\":[],\"data\":{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"derivedOwner\":\"scene-definition:demo\",\"elements\":[],\"entryCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"id\":\"scene:demo/route-id-item-a45a2ba80dff\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"商品\",\"nativeIdentity\":\"/item\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"],\"referenceKeys\":[\"/item\"],\"relatedSpecClauseIds\":[\"spec:1\"],\"sourceAnchor\":{\"detector\":\"test\",\"endLine\":2,\"path\":\"src/ui.ts\",\"reason\":\"route\",\"startLine\":1},\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\",\"tombstone\":false,\"transitionSceneIds\":[]},\"id\":\"scene:demo/route-id-item-a45a2ba80dff\",\"kind\":\"scene\",\"revision\":{\"contentFingerprint\":\"sha256:7ef51ad01ccc58d70e3655c75845abf057c6b95406f52129e63a0bb3a2dd068f\",\"sourcePath\":\"src/ui.ts\",\"sourceRevision\":\"sha256:855f7a3a1a39c42bd29cea65c69515fa8fb9591694586d8d847994c44ea6e3a0\"}},{\"data\":{\"derivedOwner\":\"scene-definition:demo\",\"documentId\":\"doc\",\"heading\":\"Item\"},\"id\":\"spec:1\",\"kind\":\"spec-clause\",\"revision\":{\"contentFingerprint\":\"rev\",\"sourcePath\":\"spec/item.md\",\"sourceRevision\":\"rev\"}}]",
+    "edges": "[{\"evidence\":{\"confidence\":1,\"derivedOwner\":\"scene-definition:demo\",\"linkEvidence\":\"explicit\",\"ratified\":false},\"from\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"id\":\"code-relates-spec:code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab->spec:1\",\"kind\":\"code-relates-spec\",\"to\":\"spec:1\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"direct\",\"sourceAnchor\":\"src/a.ts:2\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-activates-code:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"reached\",\"sourceAnchor\":\"src/b.ts:2\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-activates-code:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\",\"reachability\":\"direct\",\"sourceAnchor\":\"src/b.ts:2\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-activates-code:scene:demo/route-id-item-a45a2ba80dff->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-activates-code\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-contains:scene:demo/route-id-cafe-7734e40aaa00->scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"kind\":\"scene-contains\",\"to\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba\",\"id\":\"scene-element-realized-by:scene-element:demo/scene-demo-route-id-cafe-7734e40aaa00-adec0ad57e3e/scene-demo-route-id-item-a45a2ba80dff-25aa6957a0ba->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-element-realized-by\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-has-entry:scene:demo/route-id-cafe-7734e40aaa00->code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\",\"kind\":\"scene-has-entry\",\"to\":\"code:demo/typescript-969545dde158/a-src-a.ts-4cd6e3305bee\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-has-entry:scene:demo/route-id-item-a45a2ba80dff->code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\",\"kind\":\"scene-has-entry\",\"to\":\"code:demo/typescript-969545dde158/b-src-b.ts-ae2f20fe77ab\"},{\"evidence\":{\"derivedFrom\":\"reached-code-spec-link\",\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-relates-spec:scene:demo/route-id-cafe-7734e40aaa00->spec:1\",\"kind\":\"scene-relates-spec\",\"to\":\"spec:1\"},{\"evidence\":{\"derivedFrom\":\"reached-code-spec-link\",\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"scene-relates-spec:scene:demo/route-id-item-a45a2ba80dff->spec:1\",\"kind\":\"scene-relates-spec\",\"to\":\"spec:1\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-cafe-7734e40aaa00\",\"id\":\"scene-transitions-to:scene:demo/route-id-cafe-7734e40aaa00->scene:demo/route-id-item-a45a2ba80dff\",\"kind\":\"scene-transitions-to\",\"to\":\"scene:demo/route-id-item-a45a2ba80dff\"},{\"evidence\":{\"derivedOwner\":\"scene-definition:demo\"},\"from\":\"scene:demo/route-id-item-a45a2ba80dff\",\"id\":\"subscene-of:scene:demo/route-id-item-a45a2ba80dff->scene:demo/route-id-cafe-7734e40aaa00\",\"kind\":\"subscene-of\",\"to\":\"scene:demo/route-id-cafe-7734e40aaa00\"}]"
+  },
+  "manual": {
+    "screens": [
+      {
+        "id": "Overview@src/a.ts",
+        "label": "Overview (/same)",
+        "domains": [
+          "core",
+          "ui"
+        ]
+      },
+      {
+        "id": "Overview@src/b.ts",
+        "label": "Overview (/same)",
+        "domains": [
+          "core",
+          "ui"
+        ]
+      },
+      {
+        "id": "Other",
+        "label": "Other (/other)",
+        "domains": []
+      }
+    ],
+    "loaded": [
+      {
+        "id": "Other",
+        "label": "Other (/other)",
+        "domains": []
+      },
+      {
+        "id": "Overview@src/a.ts",
+        "label": "Overview (/same)",
+        "domains": [
+          "core",
+          "ui"
+        ]
+      },
+      {
+        "id": "Overview@src/b.ts",
+        "label": "Overview (/same)",
+        "domains": [
+          "core",
+          "ui"
+        ]
+      }
+    ],
+    "bytes": "{\n  \"version\": 1,\n  \"project\": \"demo\",\n  \"scenes\": [\n    {\n      \"id\": \"Other\",\n      \"label\": \"Other (/other)\",\n      \"domains\": []\n    },\n    {\n      \"id\": \"Overview@src/a.ts\",\n      \"label\": \"Overview (/same)\",\n      \"domains\": [\n        \"core\",\n        \"ui\"\n      ]\n    },\n    {\n      \"id\": \"Overview@src/b.ts\",\n      \"label\": \"Overview (/same)\",\n      \"domains\": [\n        \"core\",\n        \"ui\"\n      ]\n    }\n  ]\n}\n"
+  }
+}

@@ -10,3 +10,6 @@ target_sources(anatomia_scenes_headers INTERFACE FILE_SET HEADERS
     from_screens.hpp
     store.hpp
 )
+
+anatomia_add_library(scenes canonical.cpp from_screens.cpp store.cpp)
+target_link_libraries(anatomia_scenes PUBLIC anatomia_scenes_headers PRIVATE anatomia_js)
