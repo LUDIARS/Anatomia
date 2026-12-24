@@ -84,6 +84,15 @@
     },
     {
       "pathPattern": "(^|/)scripts/retune.mjs$"
+    },
+    {
+      "pathPattern": "^native/src/domains/focused_testing/focused_testing\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/src/domains/core/[^/]+\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/domains/core/(CMakeLists\\.txt|test_public_contract\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"domain-modeling\" domain: コードを top-level 目的（ドメイン）と凝集サブ単位（module）へ分類する。検出・オントロジー・仕様シードの authoring・自己調整(re-tune)を含む建築規約の中心。",

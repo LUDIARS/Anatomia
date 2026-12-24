@@ -10,6 +10,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 ## 担当ファイル
 
 - `native/src/dag/`、`native/cmake/deps/tree-sitter.cmake`、`native/cmake/grammar-pins/`、`native/tests/dag/`
+- `native/fuzz/dag/fuzz_parser.cpp` と DAG パーサ用シード
 - `native/src/domains/{retune,discovery,focused_testing}/` と、そのテスト
 - `native/src/cli/cmd_{measure,retune,self_analyze}.cpp` の本体 (判断 C、便3)。表・配線・CLI 実行テストは 01。
 
@@ -17,12 +18,13 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 
 ### 便1: 構文解析から Anchor ID まで (`cpp/04-headers`、`cpp/04-dag`)
 
-- [ ] 先に `dag` と `domains/{retune,discovery,focused_testing}` の公開関数のヘッダだけを 1 つの PR で出す。判断 C の `domains/retune/types.ts` の型もここで共有する。
+- [ ] `cpp/04-headers` の Draft PR で `dag` と `domains/{retune,discovery,focused_testing}` の公開ヘッダを先に提示し、判断 C の `domains/retune/types.ts` の型も共有する。司令塔がこの時点の SHA で公開契約を独立に確認する。
+- [ ] 確認後、G1 前に同じ PR で `dag/parser.hpp` とパーサ本体、以下の固定依存・スキャナ、AST 比較と実テストを揃えて統合する。[00 のデコーダの受入](./00-dots.md#デコーダの受入) に従い、実際の `parse` を呼ぶ fuzz ハーネス・シードと `fuzz_corpus_parser` を含める。
 - [ ] ランタイム 0.25.10 (`da6fe9b`) と文法 4 つを、計画の「tree-sitter の文法の版」の表のハッシュで固定して取り、C としてビルドする。`native/cmake/grammar-pins/*.sha256` は cpp・typescript・tsx のファイルごとのハッシュで、計画の版と一致することを確かめてある。c_sharp の分を足す。
 - [ ] cpp の外部スキャナは `native/src/dag/scanner_adapter.c` を挟む (UBSan で見つかる `memcpy(NULL, 0)` を避けるもの)。使い方は dots の枝の `native/parser.cmake`。
 - [ ] `anatomia::dag::parse(std::u16string_view, Lang)`。**入力は UTF-16LE** (`TSInputEncodingUTF16LE`)。UTF-8 で渡すと、構文エラーのあるファイルで AST と Anchor ID が変わる。
 - [ ] `golden/ast/` と全ファイルで一致。
-- [ ] `extract`・`normalize`・`script-types`・`diff`・`freeze` を **TS のコードから一般の形で**移す。dots の `native/dag/{normalize,signature,typescript,source}.cpp` は写さない。許可した構文だけを通す作りで、Anatomia の `src/` 439 本のうち 1 本しか受け付けない (2026-12-22 に実測)。
+- [ ] 便1の残りは `cpp/04-dag` で G2 までに仕上げる。`extract`・`normalize`・`script-types`・`diff`・`freeze` を **TS のコードから一般の形で**移す。dots の `native/dag/{normalize,signature,typescript,source}.cpp` は写さない。許可した構文だけを通す作りで、Anatomia の `src/` 439 本のうち 1 本しか受け付けない (2026-12-22 に実測)。
 - [ ] `native/tests/ref-dag/` の `.data` と `.golden` に、入力と Node 版の正規化本体・署名・Anchor ID がある (入力は約 1,100 行)。`reject`・`rejected` は「dots の実装が断った」という意味で、Node 版の ID も一緒に入っている。C++ は断らずに、その ID と一致させる。
 - [ ] 分かっている癖: 数値リテラルは `(number)` に潰れる。名前の対応は関数ごとに 1 つで、ブロックごとではない。クラスのフィールドの矢印関数は `<anonymous>` になる。
 
@@ -63,7 +65,7 @@ Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP�
 **枝と PR**
 
 - リポは `https://github.com/LUDIARS/Anatomia`。統合ブランチ `feat/cpp-native` から枝を切り、PR の base も `feat/cpp-native` にする。`main` には PR も push もしない。
-- ブランチ名は `cpp/04-<話題>`。1 便 = 1 PR。自分で PR をマージしない (dots が確かめてから入れる)。
+- ブランチ名は `cpp/04-<話題>`。便1 の先行 PR には公開ヘッダと実パーサをまとめる。残りの DAG、便2、便3 は各 1 PR。自分で PR をマージしない (dots が確かめてから入れる)。
 - 環境から push できない時は、その環境の「PR を作る」機能で base に `feat/cpp-native` を選ぶ。それもできなければ `git format-patch` の中身を報告に付ける。
 - 作業の前と PR の前に `feat/cpp-native` を取り込み直す。履歴の書き換え (force push) はしない。
 
