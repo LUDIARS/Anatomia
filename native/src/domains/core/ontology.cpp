@@ -224,6 +224,19 @@ void load_dir(DomainOntology& result, const std::string& dir, const LoadOntology
         insert_definitions(result, file, options);
     }
 }
+// Resolve only the plugin search root here. Each root still has its own builtin selection.
+std::string resolve_plugin_dir(std::optional<std::string_view> requested) {
+    if (!requested || requested->empty()) {
+        const auto* env = std::getenv("ANATOMIA_PLUGIN_DIR");
+        if (!env || *env == '\0') return {};
+        requested = env;
+    }
+    auto resolved = host::resolve(*requested);
+    if (!resolved)
+        throw DomainDiagnostic{DomainError::ReadFailed,
+                               std::string(node_path::to_string(resolved.error()))};
+    return std::move(*resolved);
+}
 } // namespace
 const std::vector<DomainDef> builtin_domains{
     {"transition-guard-example",
@@ -286,18 +299,7 @@ Expected<DomainOntology, DomainDiagnostic> load_ontology(
     std::optional<std::string_view> plugin_dir, const LoadOntologyOptions& options) noexcept {
     try {
         DomainOntology result;
-        std::string dir;
-        if (!plugin_dir || plugin_dir->empty()) {
-            const auto* env = std::getenv("ANATOMIA_PLUGIN_DIR");
-            if (env) plugin_dir = env;
-        }
-        if (plugin_dir && !plugin_dir->empty()) {
-            auto resolved = host::resolve(*plugin_dir);
-            if (!resolved)
-                return Unexpected(DomainDiagnostic{
-                    DomainError::ReadFailed, std::string(node_path::to_string(resolved.error()))});
-            dir = std::move(*resolved);
-        }
+        const auto dir = resolve_plugin_dir(plugin_dir);
         for (const auto& def : resolve_builtin_selection(select_builtins(dir, options)))
             result.domains.set(def.name, def);
         if (!dir.empty()) load_dir(result, dir, options);

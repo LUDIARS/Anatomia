@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
+
 namespace anatomia::domains {
 namespace {
 using Strings = std::vector<std::string>;
@@ -74,6 +76,11 @@ Json card_record(const DomainCard& card, const Strings& anchors) {
                 {"complexity", kComplexity.at(static_cast<std::size_t>(card.complexity))},
                 {"cacheKey", card.cache_key}};
 }
+// Digest failures have only a category. Preserve cache diagnostics, including empty messages.
+Unexpected<DomainDiagnostic> card_failure(DomainError code,
+                                          std::optional<std::string_view> detail = std::nullopt) {
+    return Unexpected(DomainDiagnostic{code, std::string(detail ? *detail : to_string(code))});
+}
 } // namespace
 std::shared_ptr<CardCache> create_card_cache() { return cache::create_memory_store(); }
 Expected<std::string, DomainError> merkle_hash(std::span<const AnchorId> anchors) {
@@ -89,22 +96,24 @@ Expected<std::string, DomainDiagnostic> assemble_prompt(std::string_view domain,
                                                         const graph::CodeGraphQuery& graph) {
     if (auto valid = assert_semantic_detection_result(result); !valid)
         return Unexpected(valid.error());
-    Strings lines{"Domain: " + std::string(domain),
-                  "Implementing functions (" + std::to_string(result.implementors.size()) + "):"};
+    Strings lines{std::format("Domain: {}", domain),
+                  std::format("Implementing functions ({}):", result.implementors.size())};
     for (const auto& id : sorted_anchors(result.implementors)) {
         const auto* node = graph.get_node({id});
-        const auto location = node ? " @ " + node->source_range.file_path + ":" +
-                                         std::to_string(node->source_range.start.line)
-                                   : "";
-        lines.push_back("  - " + (node ? node->name : "<unknown>") + " [anchor=" + id + "]" +
-                        location);
+        if (node) {
+            lines.push_back(std::format("  - {} [anchor={}] @ {}:{}", node->name, id,
+                                        node->source_range.file_path,
+                                        node->source_range.start.line));
+        } else {
+            lines.push_back(std::format("  - <unknown> [anchor={}]", id));
+        }
     }
-    lines.push_back("Violations (" + std::to_string(result.violations.size()) + "):");
+    lines.push_back(std::format("Violations ({}):", result.violations.size()));
     constexpr std::array<std::string_view, 3> kLevels{"error", "warning", "info"};
     for (const auto& violation : result.violations)
-        lines.push_back("  - [" +
-                        std::string(kLevels.at(static_cast<std::size_t>(violation.severity))) +
-                        "] " + violation.rule_id + ": " + violation.evidence);
+        lines.push_back(std::format("  - [{}] {}: {}",
+                                    kLevels.at(static_cast<std::size_t>(violation.severity)),
+                                    violation.rule_id, violation.evidence));
     lines.push_back(result.conforms ? "Conforms: true" : "Conforms: false");
     lines.emplace_back();
     lines.emplace_back(
@@ -121,8 +130,7 @@ Expected<DomainCard, DomainDiagnostic> generate_card(std::string_view domain,
     if (auto valid = assert_semantic_detection_result(result); !valid)
         return Unexpected(valid.error());
     const auto hash = merkle_hash(result.implementors);
-    if (!hash)
-        return Unexpected(DomainDiagnostic{hash.error(), std::string(to_string(hash.error()))});
+    if (!hash) return card_failure(hash.error());
     try {
         const auto key =
             cache::versioned_key(std::string(domain) + '\0' + *hash,
@@ -143,12 +151,11 @@ Expected<DomainCard, DomainDiagnostic> generate_card(std::string_view domain,
         for (const auto& id : anchors) card.key_anchors.push_back({id});
         if (cache) {
             const auto saved = cache->set(key, card_record(card, anchors));
-            if (!saved)
-                return Unexpected(DomainDiagnostic{DomainError::CacheFailed, saved.error()});
+            if (!saved) return card_failure(DomainError::CacheFailed, saved.error());
         }
         return card;
     } catch (const std::exception& error) {
-        return Unexpected(DomainDiagnostic{DomainError::CacheFailed, error.what()});
+        return card_failure(DomainError::CacheFailed, error.what());
     }
 }
 } // namespace anatomia::domains

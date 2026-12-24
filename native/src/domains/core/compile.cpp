@@ -3,7 +3,9 @@
 #include "domains/core/assignment.hpp"
 #include "domains/core/regex_source.hpp"
 
+#include <format>
 #include <iostream>
+
 namespace anatomia::domains {
 // Keep the original preset index even when a malformed regular expression is skipped.
 Expected<std::vector<Rule>, DomainDiagnostic> compile_domain_rules(const DomainOntology& ontology) {
@@ -13,7 +15,7 @@ Expected<std::vector<Rule>, DomainDiagnostic> compile_domain_rules(const DomainO
         if (!valid) return Unexpected(valid.error());
         std::size_t index = 0;
         for (const auto& config : def.preset_rules) {
-            const auto id = def.name + "/preset#" + std::to_string(index++);
+            const auto id = std::format("{}/preset#{}", def.name, index++);
             const auto invalid = invalid_regex_params(&config.params);
             for (const auto& entry : invalid)
                 std::cerr << "[anatomia/domains] " << id << " を無視しました: " << entry.key

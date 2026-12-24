@@ -5,7 +5,9 @@
 #include "graph/query.hpp"
 
 #include <algorithm>
+#include <format>
 #include <map>
+
 namespace anatomia::domains {
 namespace {
 using Filters = std::vector<NodeFilter>;
@@ -107,7 +109,7 @@ Expected<DetectionResult, DomainDiagnostic> detect_domain(const DomainDef& defin
         const auto predicate = build_preset_predicate(cfg.preset, cfg.params);
         if (!predicate) return Unexpected(predicate.error());
         collect_filters(*predicate, filters);
-        options.rule_id = definition.name + "/preset#" + std::to_string(index++);
+        options.rule_id = std::format("{}/preset#{}", definition.name, index++);
         const auto violations = evaluate_predicate(*predicate, graph, options);
         if (!violations) return Unexpected(violations.error());
         result.violations.insert(result.violations.end(), violations->begin(), violations->end());

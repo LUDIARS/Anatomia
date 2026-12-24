@@ -7,8 +7,10 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
 #include <map>
 #include <set>
+
 namespace anatomia::domains {
 namespace {
 using Violations = std::vector<Violation>;
@@ -125,10 +127,10 @@ struct Evaluation {
                             [&](const Edge& edge) { return !pred.kind || pred.kind == edge.kind; })
                       : 0;
             if (static_cast<double>(count) > pred.max)
-                result.push_back(
-                    make_violation({id}, node.name + " fan-" + (incoming ? "in" : "out") + "=" +
-                                             std::to_string(count) + " exceeds cap " +
-                                             lapilli::json::number_to_js_string(pred.max)));
+                result.push_back(make_violation(
+                    {id},
+                    std::format("{} fan-{}={} exceeds cap {}", node.name, incoming ? "in" : "out",
+                                count, lapilli::json::number_to_js_string(pred.max))));
         }
         return result;
     }
