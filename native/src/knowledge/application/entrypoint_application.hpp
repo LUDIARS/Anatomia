@@ -1,8 +1,8 @@
 #pragma once
 
 #include "knowledge/application/domain_application.hpp"
-#include "knowledge/entrypoint/project_reader.hpp"
 #include "knowledge/entrypoint/sync.hpp"
+#include "knowledge/entrypoint/types.hpp"
 
 namespace anatomia::knowledge {
 

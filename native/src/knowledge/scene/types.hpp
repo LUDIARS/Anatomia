@@ -1,11 +1,19 @@
 #pragma once
 
+#include "common/types.hpp"
+#include "knowledge/error.hpp"
 #include "knowledge/types.hpp"
 
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
+
+namespace anatomia::project {
+struct Project;
+} // namespace anatomia::project
 
 namespace anatomia::knowledge {
 
@@ -129,5 +137,35 @@ struct SceneInspection {
     bool stale = false;
     std::vector<std::string> stale_reasons;
 };
+
+// Locate the project log and the generated scene manifest under their shared write root.
+struct SceneKnowledgePaths {
+    std::string write_root;
+    std::string knowledge_log_path;
+    std::string generated_root;
+    std::string manifest_path;
+};
+
+// Omit any freshness criterion that the caller cannot supply.
+struct SceneManifestExpectation {
+    std::optional<std::string> project_id;
+    // Missing skips the check. Explicit null requires an empty log.
+    OptionalNullable<std::string> knowledge_head;
+    std::optional<std::string> source_revision;
+    std::optional<std::string> definition_fingerprint;
+};
+
+// Function types describe the scene reader contract without defining a reader.
+using ResolveSceneKnowledgePaths = KnowledgeResult<SceneKnowledgePaths>(const project::Project&);
+using ComputeSceneSourceRevision = KnowledgeResult<std::string>(const project::Project&) noexcept;
+using ReadProjectSceneInspection =
+    KnowledgeResult<SceneInspection>(const project::Project&) noexcept;
+using ValidateSceneAnnotationJson = KnowledgeResult<SceneAnnotation>(const Json&) noexcept;
+using ValidateSceneAnnotation = KnowledgeResult<SceneAnnotation>(const SceneAnnotation&) noexcept;
+using ReadSceneAnnotations =
+    KnowledgeResult<std::vector<SceneAnnotation>>(std::string_view) noexcept;
+using ReadSceneManifest = KnowledgeResult<SceneInspection>(
+    std::string_view, const SceneManifestExpectation&, std::span<const SceneAnnotation>,
+    std::span<const SceneObservation>) noexcept;
 
 } // namespace anatomia::knowledge

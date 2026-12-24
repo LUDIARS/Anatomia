@@ -29,7 +29,6 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
     domain_correspondence/derive.hpp
     domain_correspondence/types.hpp
     entrypoint/derive.hpp
-    entrypoint/project_reader.hpp
     entrypoint/projection.hpp
     entrypoint/sync.hpp
     entrypoint/types.hpp
@@ -42,9 +41,7 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
     refactoring_tasks.hpp
     scene/derive.hpp
     scene/inventory.hpp
-    scene/project_reader.hpp
     scene/projection.hpp
-    scene/reader.hpp
     scene/sync.hpp
     scene/types.hpp
     types.hpp

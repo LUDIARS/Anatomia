@@ -23,7 +23,6 @@
 #include "knowledge/domain_correspondence/derive.hpp"
 #include "knowledge/domain_correspondence/types.hpp"
 #include "knowledge/entrypoint/derive.hpp"
-#include "knowledge/entrypoint/project_reader.hpp"
 #include "knowledge/entrypoint/projection.hpp"
 #include "knowledge/entrypoint/sync.hpp"
 #include "knowledge/entrypoint/types.hpp"
@@ -36,9 +35,7 @@
 #include "knowledge/refactoring_tasks.hpp"
 #include "knowledge/scene/derive.hpp"
 #include "knowledge/scene/inventory.hpp"
-#include "knowledge/scene/project_reader.hpp"
 #include "knowledge/scene/projection.hpp"
-#include "knowledge/scene/reader.hpp"
 #include "knowledge/scene/sync.hpp"
 #include "knowledge/scene/types.hpp"
 #include "knowledge/types.hpp"
@@ -47,7 +44,9 @@
 
 #include <concepts>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -56,7 +55,41 @@ namespace anatomia::knowledge {
 
 static_assert(std::same_as<decltype(replay_knowledge_log("")), KnowledgeResult<KnowledgeGraph>>);
 static_assert(noexcept(replay_knowledge_log("")));
-static_assert(noexcept(read_scene_manifest("")));
+static_assert(
+    std::same_as<decltype(EntryPointInspection::manifest), std::optional<EntryPointGraphManifest>>);
+static_assert(
+    std::same_as<decltype(EntryPointInspection::knowledge_head), std::optional<std::string>>);
+static_assert(std::same_as<decltype(SceneManifestExpectation::knowledge_head),
+                           OptionalNullable<std::string>>);
+// Check the function type at G1. Batch 3 also checks the actual one-argument call with defaults.
+static_assert(std::is_nothrow_default_constructible_v<SceneManifestExpectation>);
+static_assert(noexcept(std::declval<ReadSceneManifest&>()("", SceneManifestExpectation{}, {}, {})));
+static_assert(std::same_as<ReadSceneManifest, KnowledgeResult<SceneInspection>(
+                                                  std::string_view, const SceneManifestExpectation&,
+                                                  std::span<const SceneAnnotation>,
+                                                  std::span<const SceneObservation>) noexcept>);
+static_assert(std::same_as<ReadSceneAnnotations, KnowledgeResult<std::vector<SceneAnnotation>>(
+                                                     std::string_view) noexcept>);
+static_assert(std::same_as<ValidateSceneAnnotationJson,
+                           KnowledgeResult<SceneAnnotation>(const Json&) noexcept>);
+static_assert(std::same_as<ValidateSceneAnnotation,
+                           KnowledgeResult<SceneAnnotation>(const SceneAnnotation&) noexcept>);
+static_assert(std::same_as<ResolveEntryPointKnowledgePaths,
+                           KnowledgeResult<EntryPointKnowledgePaths>(const project::Project&)>);
+static_assert(std::same_as<ResolveSceneKnowledgePaths,
+                           KnowledgeResult<SceneKnowledgePaths>(const project::Project&)>);
+static_assert(std::same_as<ComputeEntryPointSourceRevision,
+                           KnowledgeResult<std::string>(const project::Project&) noexcept>);
+static_assert(std::same_as<ComputeSceneSourceRevision,
+                           KnowledgeResult<std::string>(const project::Project&) noexcept>);
+static_assert(std::same_as<ReadProjectEntryPointInspection, KnowledgeResult<EntryPointInspection>(
+                                                                const project::Project&) noexcept>);
+static_assert(std::same_as<ReadProjectSceneInspection,
+                           KnowledgeResult<SceneInspection>(const project::Project&) noexcept>);
+static_assert(std::same_as<decltype(std::declval<const SceneKnowledgeApplication&>().query()),
+                           KnowledgeResult<SceneInspection>>);
+static_assert(std::same_as<decltype(std::declval<const EntryPointKnowledgeApplication&>().query()),
+                           KnowledgeResult<EntryPointInspection>>);
 static_assert(std::same_as<decltype(std::declval<const KnowledgeApplicationService&>().status()),
                            KnowledgeResult<KnowledgeStatusReport>>);
 static_assert(std::same_as<decltype(std::declval<const DomainKnowledgeApplication&>().query()),
