@@ -1,0 +1,48 @@
+#include "code_symbol.hpp"
+
+#include "common/js/node_path.hpp"
+#include "common/js/text.hpp"
+#include "generation.hpp"
+#include "knowledge/base/identity.hpp"
+#include "persistence.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace anatomia::knowledge {
+namespace {
+#ifdef _WIN32
+namespace paths = node_path::win32;
+#else
+namespace paths = node_path::posix;
+#endif
+
+} // namespace
+
+KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_view project_id,
+                                                                 std::string_view project_root,
+                                                                 const CodeSymbolSource& node,
+                                                                 std::string_view source_revision) {
+    if (!node.id || node.id->value.empty()) {
+        return detail::failure(KnowledgeError::InvalidInput,
+                               "analyzed function has no anchor: " + node.name);
+    }
+    auto path = paths::relative(project_root, node.source_range.file_path);
+    if (!path)
+        return detail::failure(KnowledgeError::Io, std::string{node_path::to_string(path.error())});
+    std::ranges::replace(*path, '\\', '/');
+    auto extension = js::to_lower(paths::extname(*path));
+    if (!extension)
+        return detail::failure(KnowledgeError::Analysis,
+                               std::string{js::to_string(extension.error())});
+    auto result =
+        detail::symbol_metadata(node, std::move(*path), std::move(*extension), source_revision);
+    if (!result) return result;
+    auto id = code_symbol_entity_id(project_id, result->language, result->signature_shape,
+                                    result->source_path);
+    if (!id)
+        return detail::failure(KnowledgeError::InvalidInput, std::string{to_string(id.error())});
+    result->symbol_id = std::move(*id);
+    return result;
+}
+} // namespace anatomia::knowledge
