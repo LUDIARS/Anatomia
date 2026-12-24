@@ -34,7 +34,8 @@ public:
     std::optional<double> ttl;
 };
 
-LAPILLI_TEST("RedisStore round trips JSON using only the injected client") {
+constexpr auto kJsonRoundTrip = "RedisStore round trips JSON using only the injected client";
+LAPILLI_TEST(kJsonRoundTrip) {
     const auto client = std::make_shared<FakeRedis>();
     const auto store = create_redis_store({.url = "ignored", .client = client});
     const lapilli::Json value = {{"n", 7}, {"s", "card"}};
@@ -44,7 +45,8 @@ LAPILLI_TEST("RedisStore round trips JSON using only the injected client") {
     LAPILLI_CHECK(!client->ttl);
 }
 
-LAPILLI_TEST("RedisStore distinguishes a missing key from cached JSON null") {
+constexpr auto kCachedNull = "RedisStore distinguishes a missing key from cached JSON null";
+LAPILLI_TEST(kCachedNull) {
     const auto client = std::make_shared<FakeRedis>();
     const auto store = create_redis_store({.client = client});
     LAPILLI_CHECK(!store->get("nope"));
@@ -53,7 +55,9 @@ LAPILLI_TEST("RedisStore distinguishes a missing key from cached JSON null") {
     LAPILLI_CHECK(present && present->is_null());
 }
 
-LAPILLI_TEST("RedisStore namespaces keys, orders index keys and forwards positive EX only") {
+constexpr auto kRedisKeys =
+    "RedisStore namespaces keys, orders index keys and forwards positive EX only";
+LAPILLI_TEST(kRedisKeys) {
     const auto client = std::make_shared<FakeRedis>();
     const auto store =
         create_redis_store({.prefix = "anatomia:card:", .ttl_seconds = 120, .client = client});
@@ -68,7 +72,9 @@ LAPILLI_TEST("RedisStore namespaces keys, orders index keys and forwards positiv
     LAPILLI_CHECK(!client->ttl);
 }
 
-LAPILLI_TEST("RedisStore ignores failed operations and unavailable configuration") {
+constexpr auto kFailedCommands =
+    "RedisStore ignores failed operations and unavailable configuration";
+LAPILLI_TEST(kFailedCommands) {
     const auto client = std::make_shared<FakeRedis>();
     client->unavailable = true;
     const auto store = create_redis_store({.client = client});
@@ -82,7 +88,8 @@ LAPILLI_TEST("RedisStore ignores failed operations and unavailable configuration
     LAPILLI_CHECK(absent->set("k", 1));
 }
 
-LAPILLI_TEST("RedisStore corrupt JSON is a miss") {
+constexpr auto kCorruptJson = "RedisStore corrupt JSON is a miss";
+LAPILLI_TEST(kCorruptJson) {
     const auto client = std::make_shared<FakeRedis>();
     client->values.emplace("anatomia:bad", "{ not json");
     client->values.emplace("anatomia:bom", "\xEF\xBB\xBF{}");
@@ -91,7 +98,9 @@ LAPILLI_TEST("RedisStore corrupt JSON is a miss") {
     LAPILLI_CHECK(!store->get("bom"));
 }
 
-LAPILLI_TEST("RedisStore distinguishes literal NUL from an escaped character in a JSON string") {
+constexpr auto kRedisEscapes =
+    "RedisStore distinguishes literal NUL from an escaped character in a JSON string";
+LAPILLI_TEST(kRedisEscapes) {
     const auto client = std::make_shared<FakeRedis>();
     client->values.emplace("anatomia:bad", std::string("{} ") + '\0');
     client->values.emplace("anatomia:extra", std::string("42") + '\0' + " trailing");
@@ -104,7 +113,8 @@ LAPILLI_TEST("RedisStore distinguishes literal NUL from an escaped character in 
     LAPILLI_CHECK_EQ(lapilli::json::stringify(*value), R"({"0":"\u0000","1":2,"01":3,"x":4})");
 }
 
-LAPILLI_TEST("Redis preserves paired escapes, split units, key identity and TTL") {
+constexpr auto kRedisStrings = "Redis preserves paired escapes, split units, key identity and TTL";
+LAPILLI_TEST(kRedisStrings) {
     const auto client = std::make_shared<FakeRedis>();
     client->values.emplace(
         "anatomia:card",

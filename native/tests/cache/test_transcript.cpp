@@ -15,8 +15,9 @@ namespace anatomia::cache::test {
 namespace {
 static_assert(std::same_as<decltype(create_null_transcript()), std::shared_ptr<ICacheTranscript>>);
 
-LAPILLI_TEST(
-    "only reads are counted, cached null hits and a dynamic session is resolved per call") {
+constexpr auto kReadCounters =
+    "only reads are counted, cached null hits and a dynamic session is resolved per call";
+LAPILLI_TEST(kReadCounters) {
     const fs::test::TestTree home;
     const auto path = lapilli::fs::to_utf8(home.file("history.jsonl"));
     const auto config = resolve_transcript(
@@ -53,7 +54,9 @@ LAPILLI_TEST(
     LAPILLI_CHECK_EQ(hit_rate(*observed.counters), 0.5);
 }
 
-LAPILLI_TEST("session attribution is isolated between workers sharing a transcript") {
+constexpr auto kSessionIsolation =
+    "session attribution is isolated between workers sharing a transcript";
+LAPILLI_TEST(kSessionIsolation) {
     const fs::test::TestTree home;
     const auto path = lapilli::fs::to_utf8(home.file("log"));
     const auto sink = create_jsonl_transcript(path);
@@ -76,8 +79,9 @@ LAPILLI_TEST("session attribution is isolated between workers sharing a transcri
     for (const auto& event : events) LAPILLI_CHECK_EQ(event.at("session"), event.at("ns"));
 }
 
-LAPILLI_TEST(
-    "null and failed transcripts are silent, damaged lines are skipped without a byte ceiling") {
+constexpr auto kFailedTranscripts =
+    "null and failed transcripts are silent, damaged lines are skipped without a byte ceiling";
+LAPILLI_TEST(kFailedTranscripts) {
     const fs::test::TestTree home;
     const auto config = resolve_transcript({{"ANATOMIA_CACHE_LOG", "  "}});
     LAPILLI_CHECK(!config.enabled);
@@ -99,7 +103,9 @@ LAPILLI_TEST(
     LAPILLI_CHECK_EQ(events.front(), event);
 }
 
-LAPILLI_TEST("JSONL skips only the damaged row and still trims a BOM before parsing") {
+constexpr auto kDamagedRows =
+    "JSONL skips only the damaged row and still trims a BOM before parsing";
+LAPILLI_TEST(kDamagedRows) {
     const fs::test::TestTree home;
     const auto damaged = std::string(R"({"kind":"get"})") + '\0' + "ignored\r\n";
     home.write("log", std::string("{\"kind\":\"get\"}\n") + damaged + "\xEF\xBB\xBF" +
@@ -111,7 +117,9 @@ LAPILLI_TEST("JSONL skips only the damaged row and still trims a BOM before pars
                      R"({"kind":"llm","key":"a\u0000b","meta":{"1":1,"name":0}})");
 }
 
-LAPILLI_TEST("JSONL retains split UTF-16 units, omits malformed rows and appends one line") {
+constexpr auto kSplitEvents =
+    "JSONL retains split UTF-16 units, omits malformed rows and appends one line";
+LAPILLI_TEST(kSplitEvents) {
     const fs::test::TestTree home;
     home.write("log", R"({"kind":"get","session":"朝\ud83c","\ud800":"\u0000"})"
                       "\n"
@@ -144,7 +152,9 @@ LAPILLI_TEST("JSONL retains split UTF-16 units, omits malformed rows and appends
     LAPILLI_CHECK_EQ(copy->front().stringify(), events.front().stringify());
 }
 
-LAPILLI_TEST("split session labels stay distinct through aggregation and JSON output") {
+constexpr auto kSessionLabels =
+    "split session labels stay distinct through aggregation and JSON output";
+LAPILLI_TEST(kSessionLabels) {
     const fs::test::TestTree home;
     home.write("sessions",
                R"({"kind":"get","ns":"card","session":"朝\ud83c","hit":true})"
@@ -178,7 +188,9 @@ LAPILLI_TEST("split session labels stay distinct through aggregation and JSON ou
     LAPILLI_CHECK(single && single->at("hits") == 1);
 }
 
-LAPILLI_TEST("typed reads account for a miss, split string hit and null hit exactly once") {
+constexpr auto kTypedCounters =
+    "typed reads account for a miss, split string hit and null hit exactly once";
+LAPILLI_TEST(kTypedCounters) {
     const fs::test::TestTree home;
     const auto path = lapilli::fs::to_utf8(home.file("log"));
     auto sink = create_jsonl_transcript(path);
@@ -205,8 +217,9 @@ LAPILLI_TEST("typed reads account for a miss, split string hit and null hit exac
     LAPILLI_CHECK(rows.at(2).at("hit").get<bool>());
 }
 
-LAPILLI_TEST(
-    "JS index ordering, UTF-16 padding, pricing overrides and per-session totals match Node") {
+constexpr auto kReportFormatting =
+    "JS index ordering, UTF-16 padding, pricing overrides and per-session totals match Node";
+LAPILLI_TEST(kReportFormatting) {
     const auto sample = reference().at("stats");
     lapilli::process::EnvList env;
     for (const auto& [k, v] : sample.at("env").items()) env.emplace_back(k, v.get<std::string>());

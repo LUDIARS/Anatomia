@@ -7,7 +7,8 @@
 
 namespace obs = anatomia::obs;
 
-LAPILLI_TEST("completed CLI results have one payload-free event matching Node") {
+constexpr auto kCliUsage = "completed CLI results have one payload-free event matching Node";
+LAPILLI_TEST(kCliUsage) {
     const auto golden = obs::test::reference();
     auto events = lapilli::Json::array();
     const auto emit = [&](const obs::RequestEvent& event) {
@@ -42,7 +43,9 @@ LAPILLI_TEST("completed CLI results have one payload-free event matching Node") 
                      1);
 }
 
-LAPILLI_TEST("unknown callers remain unknown and member invocations keep the receiver") {
+constexpr auto kUnknownCallers =
+    "unknown callers remain unknown and member invocations keep the receiver";
+LAPILLI_TEST(kUnknownCallers) {
     const auto golden = obs::test::reference();
     for (const auto& item : golden.at("callers")) {
         LAPILLI_CHECK_EQ(obs::caller_label(item.at(0).get<std::string>()),
@@ -60,7 +63,8 @@ LAPILLI_TEST("unknown callers remain unknown and member invocations keep the rec
     LAPILLI_CHECK_EQ(call("read", &Handlers::read, 1), 6);
 }
 
-LAPILLI_TEST("a backwards clock never yields negative duration") {
+constexpr auto kBackwardsClock = "a backwards clock never yields negative duration";
+LAPILLI_TEST(kBackwardsClock) {
     int tick = 2;
     obs::RequestEvent result;
     obs::observe_request(

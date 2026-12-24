@@ -18,7 +18,8 @@ lapilli::Json as_node(const Verdict& verdict) {
     return true;
 }
 
-LAPILLI_TEST("all three contract predicates reproduce the Node verdicts") {
+constexpr auto kContractPredicates = "all three contract predicates reproduce the Node verdicts";
+LAPILLI_TEST(kContractPredicates) {
     const auto data = cache::test::reference().at("contracts");
     for (const auto& row : data.at("hosts")) {
         LAPILLI_CHECK_EQ(as_node(launch_host(true, row[0].get<std::string>())), row[1]);
@@ -45,7 +46,9 @@ LAPILLI_TEST("all three contract predicates reproduce the Node verdicts") {
     LAPILLI_CHECK(!cpp_header_analysis(headers, present));
 }
 
-LAPILLI_TEST("verdicts log metadata only, preserve result and propagate operation failure") {
+constexpr auto kLogMetadata =
+    "verdicts log metadata only, preserve result and propagate operation failure";
+LAPILLI_TEST(kLogMetadata) {
     const TestTree tree;
     ContractLog log(lapilli::process::EnvList{{"VESTIGIUM_LOGS_DIR", tree.root()}});
     const ContractSpec spec{.contract_id = "contract", .id = "id", .where = "source"};
@@ -80,7 +83,9 @@ LAPILLI_TEST("verdicts log metadata only, preserve result and propagate operatio
     LAPILLI_CHECK_EQ(contract(blocked, spec, fn), fn());
 }
 
-LAPILLI_TEST("JST rotation appends to an existing day and prunes only expired contract archives") {
+constexpr auto kDailyRotation =
+    "JST rotation appends to an existing day and prunes only expired contract archives";
+LAPILLI_TEST(kDailyRotation) {
     const TestTree tree;
     const auto today = floor<days>(system_clock::now() + hours{9});
     const auto yesterday = today - days{1};

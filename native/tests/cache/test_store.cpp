@@ -23,7 +23,8 @@ static_assert(
     std::same_as<decltype(create_memory_store()), decltype(core::VerifyOptions::embedding_cache)>);
 static_assert(std::same_as<decltype(create_file_store("")), std::shared_ptr<ICacheStore>>);
 
-LAPILLI_TEST("Node and native file stores read the same versioned keys and bytes") {
+constexpr auto kNodeFileKeys = "Node and native file stores read the same versioned keys and bytes";
+LAPILLI_TEST(kNodeFileKeys) {
     const TestTree home;
     const auto dir = home.file(".anatomia/cache");
     const auto store = create_file_store(lapilli::fs::to_utf8(dir));
@@ -46,8 +47,9 @@ LAPILLI_TEST("Node and native file stores read the same versioned keys and bytes
     }
 }
 
-LAPILLI_TEST(
-    "file store lazily creates directories, replaces atomically and ignores corrupt reads") {
+constexpr auto kAtomicFileStore =
+    "file store lazily creates directories, replaces atomically and ignores corrupt reads";
+LAPILLI_TEST(kAtomicFileStore) {
     const TestTree home;
     const auto dir = lapilli::fs::to_utf8(home.file("sub/cache"));
     const auto store = resolve_cache_store(
@@ -70,7 +72,8 @@ LAPILLI_TEST(
     LAPILLI_CHECK(!std::filesystem::exists(home.file("sub/cache/unused.json")));
 }
 
-LAPILLI_TEST("file reads require a complete JSON value and preserve JS object order") {
+constexpr auto kJsonOrder = "file reads require a complete JSON value and preserve JS object order";
+LAPILLI_TEST(kJsonOrder) {
     const TestTree home;
     const auto store = create_file_store(home.root());
     home.write("damaged.json", std::string("null") + '\0' + "false");
@@ -84,7 +87,8 @@ LAPILLI_TEST("file reads require a complete JSON value and preserve JS object or
                      R"({"x":[{"2":2,"17":1,"k":"a\u0000b"}],"x2":1})");
 }
 
-LAPILLI_TEST("file reads keep the Lapilli JSON nesting budget") {
+constexpr auto kNestingLimit = "file reads keep the Lapilli JSON nesting budget";
+LAPILLI_TEST(kNestingLimit) {
     const TestTree home;
     const auto store = create_file_store(home.root());
     const auto depth = lapilli::json::JsonLimits{}.max_depth;
@@ -95,7 +99,9 @@ LAPILLI_TEST("file reads keep the Lapilli JSON nesting budget") {
     LAPILLI_CHECK(!store->get("over"));
 }
 
-LAPILLI_TEST("a Node card sliced halfway through an emoji remains a lossless file cache hit") {
+constexpr auto kSplitCard =
+    "a Node card sliced halfway through an emoji remains a lossless file cache hit";
+LAPILLI_TEST(kSplitCard) {
     const TestTree home;
     const auto store = create_file_store(home.root());
     const std::string prefix(279, 'a');
@@ -123,7 +129,9 @@ LAPILLI_TEST("a Node card sliced halfway through an emoji remains a lossless fil
         !create_file_store(lapilli::fs::to_utf8(home.file("blocked")))->set_value("k", *card));
 }
 
-LAPILLI_TEST("UTF-16 names stay distinct from NUL, literal escapes and replacement characters") {
+constexpr auto kUtf16Names =
+    "UTF-16 names stay distinct from NUL, literal escapes and replacement characters";
+LAPILLI_TEST(kUtf16Names) {
     const std::string source =
         R"({"\ud800":0,"\u0000d800":1,"\ufffd":2,"\\ud800":3,)"
         R"("\uD800":4,"3":"i","\udc00":["\u0000","\uD800\ud83c\uDf31\udfff"]})";
@@ -158,7 +166,9 @@ LAPILLI_TEST("UTF-16 names stay distinct from NUL, literal escapes and replaceme
     LAPILLI_CHECK(memory->get("other").value().is_null());
 }
 
-LAPILLI_TEST("ordinary and typed memory reads enumerate nested JS indices identically") {
+constexpr auto kMemoryOrder =
+    "ordinary and typed memory reads enumerate nested JS indices identically";
+LAPILLI_TEST(kMemoryOrder) {
     const auto store = create_memory_store();
     const lapilli::Json input = {{"b", lapilli::Json::array({{{"q", 0}, {"17", 1}, {"2", 2}}})},
                                  {"17", 3},
@@ -176,7 +186,9 @@ LAPILLI_TEST("ordinary and typed memory reads enumerate nested JS indices identi
     LAPILLI_CHECK_EQ(store->get("again"), ordinary);
 }
 
-LAPILLI_TEST("cache decoders distinguish invalid input, size and depth without throwing") {
+constexpr auto kCacheErrors =
+    "cache decoders distinguish invalid input, size and depth without throwing";
+LAPILLI_TEST(kCacheErrors) {
     static_assert(noexcept(CacheValue::parse({}, {})));
     const lapilli::Json invalid = std::numeric_limits<double>::infinity();
     static_assert(noexcept(CacheValue::from_json(invalid)));
@@ -193,7 +205,9 @@ LAPILLI_TEST("cache decoders distinguish invalid input, size and depth without t
     LAPILLI_CHECK(!depth && depth.error() == CacheError::TooDeep);
 }
 
-LAPILLI_TEST("lossless text does not relax JSON syntax, finite numbers or wire budgets") {
+constexpr auto kLosslessLimits =
+    "lossless text does not relax JSON syntax, finite numbers or wire budgets";
+LAPILLI_TEST(kLosslessLimits) {
     const std::string bytes = R"({"v":["\ud800"]})";
     LAPILLI_CHECK(
         CacheValue::parse(bytes, {.max_bytes = bytes.size(), .max_elements = 4, .max_depth = 2}));
@@ -217,7 +231,9 @@ LAPILLI_TEST("lossless text does not relax JSON syntax, finite numbers or wire b
     LAPILLI_CHECK(shadowed && shadowed->as_json() && shadowed->stringify() == R"({"a":"ok"})");
 }
 
-LAPILLI_TEST("invalid writes cannot silently replace an existing value with JSON null") {
+constexpr auto kInvalidWrites =
+    "invalid writes cannot silently replace an existing value with JSON null";
+LAPILLI_TEST(kInvalidWrites) {
     const TestTree home;
     const auto nan = std::numeric_limits<double>::quiet_NaN();
     const auto inf = std::numeric_limits<double>::infinity();
@@ -241,7 +257,9 @@ LAPILLI_TEST("invalid writes cannot silently replace an existing value with JSON
     LAPILLI_CHECK(!CacheValue::parse(bytes, {.max_depth = 300}));
 }
 
-LAPILLI_TEST("concurrent writers leave a complete JSON value in memory and on disk") {
+constexpr auto kConcurrentWriters =
+    "concurrent writers leave a complete JSON value in memory and on disk";
+LAPILLI_TEST(kConcurrentWriters) {
     const TestTree home;
     for (const auto& store : {resolve_cache_store({}), create_file_store(home.root())}) {
         std::atomic<bool> intact{true};
@@ -261,8 +279,9 @@ LAPILLI_TEST("concurrent writers leave a complete JSON value in memory and on di
     }
 }
 
-LAPILLI_TEST(
-    "cached embedder preserves ordering, batches misses and reuses Node vectors by model") {
+constexpr auto kEmbeddingOrder =
+    "cached embedder preserves ordering, batches misses and reuses Node vectors by model";
+LAPILLI_TEST(kEmbeddingOrder) {
     const TestTree home;
     const auto store = create_file_store(home.root());
     auto batch = lapilli::Json::array();
@@ -297,7 +316,9 @@ LAPILLI_TEST(
     LAPILLI_CHECK(context.shared_embedding_cache() == context.shared_embedding_cache());
 }
 
-LAPILLI_TEST("plugin directory resolution preserves literal spaces and normalizes relative paths") {
+constexpr auto kPluginDirectory =
+    "plugin directory resolution preserves literal spaces and normalizes relative paths";
+LAPILLI_TEST(kPluginDirectory) {
     LAPILLI_CHECK(!plugins::resolve_plugin_dir({}));
     LAPILLI_CHECK(!plugins::resolve_plugin_dir({{"ANATOMIA_PLUGIN_DIR", ""}}));
     const auto resolved = plugins::resolve_plugin_dir({{"ANATOMIA_PLUGIN_DIR", "./dir/../a b/"}});

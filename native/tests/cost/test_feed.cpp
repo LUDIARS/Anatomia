@@ -21,7 +21,8 @@ cost::CostFeedEntry entry(std::string_view session, double amount = 0.01) {
 }
 } // namespace
 
-LAPILLI_TEST("memory snapshots are independent and ordered") {
+constexpr auto kSnapshotOrder = "memory snapshots are independent and ordered";
+LAPILLI_TEST(kSnapshotOrder) {
     const auto feed = cost::create_memory_cost_feed();
     feed->record(entry("A"));
     auto copy = feed->read();
@@ -34,7 +35,8 @@ LAPILLI_TEST("memory snapshots are independent and ordered") {
     LAPILLI_CHECK_EQ(rows[1], entry("B"));
 }
 
-LAPILLI_TEST("JSONL appends interoperate across handles and skip malformed lines") {
+constexpr auto kJsonLines = "JSONL appends interoperate across handles and skip malformed lines";
+LAPILLI_TEST(kJsonLines) {
     const fixture::Scratch dir;
     const auto path = dir.root / "cost.jsonl";
     LAPILLI_CHECK(cost::read_cost_entries(path).empty());
@@ -60,7 +62,8 @@ LAPILLI_TEST("JSONL appends interoperate across handles and skip malformed lines
     LAPILLI_CHECK(!std::filesystem::exists(missing.parent_path()));
 }
 
-LAPILLI_TEST("ANATOMIA_COST_LOG is trimmed and re-read only after reset") {
+constexpr auto kCostLog = "ANATOMIA_COST_LOG is trimmed and re-read only after reset";
+LAPILLI_TEST(kCostLog) {
     const fixture::Scratch dir;
     const auto path = dir.root / "env.jsonl";
     fixture::set_env("ANATOMIA_COST_LOG", " \t");
@@ -78,7 +81,8 @@ LAPILLI_TEST("ANATOMIA_COST_LOG is trimmed and re-read only after reset") {
     cost::reset_cost_feed();
 }
 
-LAPILLI_TEST("parallel writers append complete rows") {
+constexpr auto kParallelWriters = "parallel writers append complete rows";
+LAPILLI_TEST(kParallelWriters) {
     const fixture::Scratch dir;
     const auto feed = cost::create_jsonl_cost_feed(dir.root / "parallel.jsonl");
     const auto write = [feed](std::string session) {

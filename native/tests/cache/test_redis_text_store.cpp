@@ -100,8 +100,9 @@ void exercise(const std::vector<Session>& sessions,
     LAPILLI_CHECK(matched);
 }
 
-LAPILLI_TEST(
-    "result Redis requires independent, valid configuration and does not expose credentials") {
+constexpr auto kResultSettings =
+    "result Redis requires independent, valid configuration and does not expose credentials";
+LAPILLI_TEST(kResultSettings) {
     const auto disabled = resolve_result_redis({{"ANATOMIA_CACHE_REDIS", "redis://card"}});
     LAPILLI_CHECK(disabled && !*disabled);
     const auto blank = resolve_result_redis({{"ANATOMIA_RESULT_CACHE_REDIS", " \t\n"}});
@@ -126,8 +127,9 @@ LAPILLI_TEST(
     LAPILLI_CHECK(secure && *secure); // No network activity at configuration time.
 }
 
-LAPILLI_TEST(
-    "result Redis authenticates, selects a database and shares the same socket for EX and nil") {
+constexpr auto kAuthentication =
+    "result Redis authenticates, selects a database and shares the same socket for EX and nil";
+LAPILLI_TEST(kAuthentication) {
     const Session steps{
         {"*3\r\n$4\r\nAUTH\r\n$3\r\nu@r\r\n$3\r\np:w\r\n", "+OK\r\n"},
         {"*2\r\n$6\r\nSELECT\r\n$1\r\n2\r\n", "+OK\r\n"},
@@ -148,7 +150,8 @@ LAPILLI_TEST(
     });
 }
 
-LAPILLI_TEST("result Redis uses byte lengths, default EX and incremental reads") {
+constexpr auto kExpiration = "result Redis uses byte lengths, default EX and incremental reads";
+LAPILLI_TEST(kExpiration) {
     const std::string bytes{"あ\0\r\n", 6};
     const std::string payload(1'048'577, 'p');
     const Session steps{
@@ -172,7 +175,9 @@ LAPILLI_TEST("result Redis uses byte lengths, default EX and incremental reads")
     });
 }
 
-LAPILLI_TEST("concurrent result lookups on one connection receive complete distinct replies") {
+constexpr auto kConcurrentLookups =
+    "concurrent result lookups on one connection receive complete distinct replies";
+LAPILLI_TEST(kConcurrentLookups) {
     const std::string get = "*2\r\n$3\r\nGET\r\n$1\r\na\r\n";
     const Session steps{{get, "$1\r\n1\r\n"}, {get, "$1\r\n2\r\n"}};
     exercise({steps}, [](const auto& address) {
@@ -193,7 +198,9 @@ LAPILLI_TEST("concurrent result lookups on one connection receive complete disti
     });
 }
 
-LAPILLI_TEST("result Redis expires a stuck command, closes it and reconnects on the next request") {
+constexpr auto kCommandTimeout =
+    "result Redis expires a stuck command, closes it and reconnects on the next request";
+LAPILLI_TEST(kCommandTimeout) {
     const std::string get = "*2\r\n$3\r\nGET\r\n$1\r\na\r\n";
     exercise({{{get, std::nullopt}}, {{get, "$7\r\npayload\r\n"}}}, [](const auto& address) {
         const auto store =
@@ -207,7 +214,8 @@ LAPILLI_TEST("result Redis expires a stuck command, closes it and reconnects on 
     });
 }
 
-LAPILLI_TEST("result Redis expires AUTH before any late command can run") {
+constexpr auto kAuthTimeout = "result Redis expires AUTH before any late command can run";
+LAPILLI_TEST(kAuthTimeout) {
     const Session steps{{"*2\r\n$4\r\nAUTH\r\n$3\r\npwd\r\n", std::nullopt}};
     exercise({steps}, [](const auto& address) {
         const auto store =
@@ -219,7 +227,9 @@ LAPILLI_TEST("result Redis expires AUTH before any late command can run") {
     });
 }
 
-LAPILLI_TEST("result Redis rejects malformed or oversized replies and masks server errors") {
+constexpr auto kInvalidResp =
+    "result Redis rejects malformed or oversized replies and masks server errors";
+LAPILLI_TEST(kInvalidResp) {
     const std::string get = "*2\r\n$3\r\nGET\r\n$1\r\na\r\n";
     const std::vector<std::string> invalid = {"-ERR secret\r\n",
                                               "+OK\r\n",
@@ -243,7 +253,9 @@ LAPILLI_TEST("result Redis rejects malformed or oversized replies and masks serv
     });
 }
 
-LAPILLI_TEST("RESP JSON validates bytes before decoding and retains escaped UTF-16 units") {
+constexpr auto kResponseDecoding =
+    "RESP JSON validates bytes before decoding and retains escaped UTF-16 units";
+LAPILLI_TEST(kResponseDecoding) {
     const std::string get = "*2\r\n$3\r\nGET\r\n$10\r\nanatomia:k\r\n";
     const Session steps{{get, "$3\r\n\"\xff\"\r\n"}, {get, "$8\r\n\"\\ud800\"\r\n"}};
     exercise({steps}, [](const auto& address) {
@@ -254,7 +266,9 @@ LAPILLI_TEST("RESP JSON validates bytes before decoding and retains escaped UTF-
     });
 }
 
-LAPILLI_TEST("optional card Redis uses prefixed keys and keeps command failures silent") {
+constexpr auto kCardPrefix =
+    "optional card Redis uses prefixed keys and keeps command failures silent";
+LAPILLI_TEST(kCardPrefix) {
     const Session steps{
         {"*3\r\n$3\r\nSET\r\n$10\r\nanatomia:k\r\n$2\r\n42\r\n", "-ERR unavailable\r\n"},
         {"*2\r\n$3\r\nGET\r\n$10\r\nanatomia:k\r\n", "$2\r\n42\r\n"},

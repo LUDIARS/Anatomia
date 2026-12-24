@@ -24,9 +24,10 @@ void git(const TestTree& tree, Strings command) {
     LAPILLI_CHECK(result.ok());
 }
 
-LAPILLI_TEST(
+constexpr auto kGitRules =
     "Git reports anchored, globbed, nested and local rules, including ignored children of "
-    "untracked directories") {
+    "untracked directories";
+LAPILLI_TEST(kGitRules) {
     TestTree tree;
     git(tree, {"git", "init", "-q", "--template="});
     tree.write(".gitignore", "/build\n*.log\ngenerated/\n");
@@ -56,7 +57,8 @@ LAPILLI_TEST(
     LAPILLI_CHECK(warnings.empty());
 }
 
-LAPILLI_TEST("a later ignore rule never hides a tracked file") {
+constexpr auto kTrackedFiles = "a later ignore rule never hides a tracked file";
+LAPILLI_TEST(kTrackedFiles) {
     TestTree tree;
     git(tree, {"git", "init", "-q", "--template="});
     tree.write("tracked.log");
@@ -73,7 +75,9 @@ LAPILLI_TEST("a later ignore rule never hides a tracked file") {
     LAPILLI_CHECK_EQ(tree.relative(files), Strings{"tracked.log"});
 }
 
-LAPILLI_TEST("no Git work tree means unavailable; bare names and built-ins are pruned quietly") {
+constexpr auto kNoRepository =
+    "no Git work tree means unavailable; bare names and built-ins are pruned quietly";
+LAPILLI_TEST(kNoRepository) {
     TestTree tree;
     LAPILLI_CHECK(!list_git_ignored_paths(tree.root()));
     const auto query = query_git_ignored_paths(tree.root());
@@ -92,7 +96,9 @@ LAPILLI_TEST("no Git work tree means unavailable; bare names and built-ins are p
     LAPILLI_CHECK(warnings.empty());
 }
 
-LAPILLI_TEST("the fallback preserves unsupported rules in input order, including duplicates") {
+constexpr auto kFallbackOrder =
+    "the fallback preserves unsupported rules in input order, including duplicates";
+LAPILLI_TEST(kFallbackOrder) {
     TestTree tree;
     tree.write(".gitignore",
                "/build*/\n/.deps/\n/runtime/\nout/\n*.onnx\n# comment\n"
@@ -103,7 +109,8 @@ LAPILLI_TEST("the fallback preserves unsupported rules in input order, including
                                             "nested/name", "?abc", "[ab]", "*.onnx"}));
 }
 
-LAPILLI_TEST("a refused Git query warns even when no rules are lost") {
+constexpr auto kRefusedQuery = "a refused Git query warns even when no rules are lost";
+LAPILLI_TEST(kRefusedQuery) {
     TestTree tree;
     git(tree, {"git", "init", "-q", "--template="});
     tree.write(".git/config", "[core\n");
@@ -121,7 +128,9 @@ LAPILLI_TEST("a refused Git query warns even when no rules are lost") {
     LAPILLI_CHECK(!warnings.front().contains("rule(s)"));
 }
 
-LAPILLI_TEST("lossy fallback warns once with a sanitized basename, no path or rule disclosure") {
+constexpr auto kSafeWarning =
+    "lossy fallback warns once with a sanitized basename, no path or rule disclosure";
+LAPILLI_TEST(kSafeWarning) {
     TestTree tree;
     const std::string project = "project\u2028forged-warning\u2029\u200B";
     tree.write(project + "/.gitignore", "/vendor/\n");

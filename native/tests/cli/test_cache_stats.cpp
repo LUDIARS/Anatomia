@@ -29,7 +29,9 @@ std::string reference(std::string_view name) {
                                            lapilli::unlimited);
 }
 
-LAPILLI_TEST("real CLI reproduces each Node cache-stats stdout byte, exit status and stderr") {
+constexpr auto kNodeCli =
+    "real CLI reproduces each Node cache-stats stdout byte, exit status and stderr";
+LAPILLI_TEST(kNodeCli) {
     const TestTree tree;
     const auto path = lapilli::fs::to_utf8(tree.file("使用 記録.jsonl"));
     const auto cases = lapilli::json::parse(reference("stats.inputs"));
@@ -50,7 +52,8 @@ LAPILLI_TEST("real CLI reproduces each Node cache-stats stdout byte, exit status
     LAPILLI_CHECK_EQ(count, 12U);
 }
 
-LAPILLI_TEST("an unused split string cannot change CLI counts, cost or display") {
+constexpr auto kSplitString = "an unused split string cannot change CLI counts, cost or display";
+LAPILLI_TEST(kSplitString) {
     const TestTree tree;
     const auto path = lapilli::fs::to_utf8(tree.file("events"));
     const auto input =
@@ -79,7 +82,9 @@ LAPILLI_TEST("an unused split string cannot change CLI counts, cost or display")
                      rows);
 }
 
-LAPILLI_TEST("log precedence, aliases, missing value and unsupported flags follow Node parsing") {
+constexpr auto kLogSelection =
+    "log precedence, aliases, missing value and unsupported flags follow Node parsing";
+LAPILLI_TEST(kLogSelection) {
     const TestTree tree;
     tree.write("large",
                std::string(1'100'000, ' ') + "\n" +

@@ -14,8 +14,9 @@ namespace {
 
 using Files = std::vector<std::string>;
 
-LAPILLI_TEST(
-    "walk filters recursively by lower-case extension without treating dotfiles as extensions") {
+constexpr auto kExtensionFilter =
+    "walk filters recursively by lower-case extension without treating dotfiles as extensions";
+LAPILLI_TEST(kExtensionFilter) {
     TestTree tree;
     tree.write("a.ts");
     tree.write("sub/b.cpp");
@@ -27,7 +28,8 @@ LAPILLI_TEST(
     LAPILLI_CHECK(collect_files_by_ext(lapilli::fs::to_utf8(tree.file("absent")), {".ts"}).empty());
 }
 
-LAPILLI_TEST("walk prunes built-ins and allows a replacement exclusion set") {
+constexpr auto kDirectoryFilter = "walk prunes built-ins and allows a replacement exclusion set";
+LAPILLI_TEST(kDirectoryFilter) {
     TestTree tree;
     tree.write("keep.ts");
     tree.write("node_modules/pkg/index.ts");
@@ -41,7 +43,9 @@ LAPILLI_TEST("walk prunes built-ins and allows a replacement exclusion set") {
     LAPILLI_CHECK_EQ(tree.relative(custom), (Files{"dist/out.ts", "keep.ts"}));
 }
 
-LAPILLI_TEST("walk skips separate checkouts, keeps submodules and walks a worktree root") {
+constexpr auto kCheckouts =
+    "walk skips separate checkouts, keeps submodules and walks a worktree root";
+LAPILLI_TEST(kCheckouts) {
     TestTree tree;
     tree.write(".git", "gitdir: E:/repo/.git/worktrees/root\n");
     tree.write("src/keep.ts");
@@ -62,8 +66,9 @@ LAPILLI_TEST("walk skips separate checkouts, keeps submodules and walks a worktr
                      (Files{"lib/sub/module.ts", "src/keep.ts", "unrecognized/keep.ts"}));
 }
 
-LAPILLI_TEST(
-    "predicate sees root-relative paths and never sees descendants of a pruned directory") {
+constexpr auto kPredicatePaths =
+    "predicate sees root-relative paths and never sees descendants of a pruned directory";
+LAPILLI_TEST(kPredicatePaths) {
     TestTree tree;
     tree.write("a/skip/file.ts");
     tree.write("a/keep/file.ts");
@@ -78,7 +83,9 @@ LAPILLI_TEST(
     LAPILLI_CHECK_EQ(visited.size(), 5U);
 }
 
-LAPILLI_TEST("Unix scandir uses byte order, a LIFO stack and skips symbolic links") {
+constexpr auto kScandirOrder =
+    "Unix scandir uses byte order, a LIFO stack and skips symbolic links";
+LAPILLI_TEST(kScandirOrder) {
     if constexpr (std::filesystem::path::preferred_separator == '/') {
         TestTree tree;
         tree.write("z/b.ts");

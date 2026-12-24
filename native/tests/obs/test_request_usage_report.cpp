@@ -7,7 +7,8 @@
 namespace obs = anatomia::obs;
 using lapilli::json::stringify;
 
-LAPILLI_TEST("strict UTC dates and inclusive range errors match Node") {
+constexpr auto kUtcRange = "strict UTC dates and inclusive range errors match Node";
+LAPILLI_TEST(kUtcRange) {
     const auto golden = obs::test::reference();
     for (const auto& item : golden.at("ranges")) {
         const auto days =
@@ -22,7 +23,9 @@ LAPILLI_TEST("strict UTC dates and inclusive range errors match Node") {
     LAPILLI_CHECK(!obs::usage_days("2026-2-01", "2026-02-01"));
 }
 
-LAPILLI_TEST("aggregate retained completed calls only, with stable ties and no extra keys") {
+constexpr auto kCompletedCalls =
+    "aggregate retained completed calls only, with stable ties and no extra keys";
+LAPILLI_TEST(kCompletedCalls) {
     const auto golden = obs::test::reference();
     obs::UsageTotals totals;
     for (const auto& line : golden.at("lines")) totals.add(line.get<std::string>());
@@ -31,7 +34,8 @@ LAPILLI_TEST("aggregate retained completed calls only, with stable ties and no e
     LAPILLI_CHECK(result.find("secret") == std::string::npos);
 }
 
-LAPILLI_TEST("1000 distinct groups cap, existing groups continue to count") {
+constexpr auto kGroupLimit = "1000 distinct groups cap, existing groups continue to count";
+LAPILLI_TEST(kGroupLimit) {
     obs::UsageTotals totals;
     const auto add = [&](int index) {
         totals.add(stringify({{"msg", obs::kRequestEvent},
@@ -52,8 +56,9 @@ LAPILLI_TEST("1000 distinct groups cap, existing groups continue to count") {
     LAPILLI_CHECK_EQ(continued.at("groups").at(0).at("operation"), "op999");
 }
 
-LAPILLI_TEST(
-    "stream reports count CR, LF, and CRLF, reject traversal and skip only missing files") {
+constexpr auto kStreamLines =
+    "stream reports count CR, LF, and CRLF, reject traversal and skip only missing files";
+LAPILLI_TEST(kStreamLines) {
     const obs::test::Scratch scratch;
     const auto root = scratch.root / "anatomia";
     const auto line = obs::test::reference().at("lines").at(0).get<std::string>();

@@ -6,14 +6,18 @@
 namespace cost = anatomia::cost;
 using lapilli::json::stringify;
 
-LAPILLI_TEST("empty and populated reports preserve Node number formatting and key order") {
+constexpr auto kReports =
+    "empty and populated reports preserve Node number formatting and key order";
+LAPILLI_TEST(kReports) {
     const auto golden = anatomia::obs::test::reference();
     const auto rows = golden.at("entries").get<std::vector<cost::CostFeedEntry>>();
     LAPILLI_CHECK_EQ(stringify(cost::aggregate_cost_feed({})), stringify(golden.at("empty")));
     LAPILLI_CHECK_EQ(stringify(cost::aggregate_cost_feed(rows)), stringify(golden.at("aggregate")));
 }
 
-LAPILLI_TEST("cumulative summaries deduplicate by model and backend, keeping distinct sessions") {
+constexpr auto kDeduplication =
+    "cumulative summaries deduplicate by model and backend, keeping distinct sessions";
+LAPILLI_TEST(kDeduplication) {
     const auto golden = anatomia::obs::test::reference();
     auto rows = golden.at("entries").get<std::vector<cost::CostFeedEntry>>();
     rows.resize(4);

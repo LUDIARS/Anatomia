@@ -19,8 +19,9 @@ lapilli::Json reference() {
                                 limits);
 }
 
-LAPILLI_TEST(
-    "repo path separators, drive, UNC, case, traversal and synthetic identities match Node") {
+constexpr auto kPathNormalization =
+    "repo path separators, drive, UNC, case, traversal and synthetic identities match Node";
+LAPILLI_TEST(kPathNormalization) {
     const auto golden = reference();
     LAPILLI_CHECK_EQ(golden.at("paths").size(), 38U);
     for (const auto& row : golden.at("paths")) {
@@ -38,7 +39,9 @@ LAPILLI_TEST(
     }
 }
 
-LAPILLI_TEST("checkout-independent file identities reproduce Node anchors and single-file stamps") {
+constexpr auto kCheckoutIdentity =
+    "checkout-independent file identities reproduce Node anchors and single-file stamps";
+LAPILLI_TEST(kCheckoutIdentity) {
     const auto golden = reference();
     const auto& checkouts = golden.at("checkouts");
     LAPILLI_CHECK_EQ(checkouts.size(), 2U);
@@ -62,7 +65,9 @@ LAPILLI_TEST("checkout-independent file identities reproduce Node anchors and si
     LAPILLI_CHECK(checkouts.at(0).at("absoluteKey") != checkouts.at(1).at("absoluteKey"));
 }
 
-LAPILLI_TEST("source and directory sets preserve Node membership and insertion order") {
+constexpr auto kSourceSets =
+    "source and directory sets preserve Node membership and insertion order";
+LAPILLI_TEST(kSourceSets) {
     const auto golden = reference();
     const auto& sets = golden.at("extensions");
     LAPILLI_CHECK_EQ(cpp_source_exts().values(), sets.at("cpp").get<std::vector<std::string>>());

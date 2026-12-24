@@ -24,7 +24,9 @@ void configure(const fs::path& root) {
 }
 } // namespace
 
-LAPILLI_TEST("optional logger failures are one sanitized line and paths use component boundaries") {
+constexpr auto kSafeFailure =
+    "optional logger failures are one sanitized line and paths use component boundaries";
+LAPILLI_TEST(kSafeFailure) {
     const auto golden = obs::test::reference();
     for (const auto& item : golden.at("notices")) {
         LAPILLI_CHECK_EQ(obs::vestigium_disabled_notice(item.at(0).get<std::string>()),
@@ -40,7 +42,9 @@ LAPILLI_TEST("optional logger failures are one sanitized line and paths use comp
     }
 }
 
-LAPILLI_TEST("before init, when disabled, and on initialization failure logging remains optional") {
+constexpr auto kDisabledLogger =
+    "before init, when disabled, and on initialization failure logging remains optional";
+LAPILLI_TEST(kDisabledLogger) {
     const obs::test::Scratch scratch;
     configure(scratch.root);
     obs::vg_write("info", "ignored");
@@ -61,7 +65,9 @@ LAPILLI_TEST("before init, when disabled, and on initialization failure logging 
     LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(obstacle, 16), "keep");
 }
 
-LAPILLI_TEST("Vestigium writer, completion observer, spans and usage reader interoperate") {
+constexpr auto kObserver =
+    "Vestigium writer, completion observer, spans and usage reader interoperate";
+LAPILLI_TEST(kObserver) {
     const obs::test::Scratch scratch;
     configure(scratch.root);
     const auto root = scratch.root / "anatomia";
@@ -121,7 +127,8 @@ LAPILLI_TEST("Vestigium writer, completion observer, spans and usage reader inte
     LAPILLI_CHECK_EQ(report->at("malformedLines"), 0);
 }
 
-LAPILLI_TEST("parallel completion notifications write whole lines") {
+constexpr auto kParallelCompletion = "parallel completion notifications write whole lines";
+LAPILLI_TEST(kParallelCompletion) {
     const obs::test::Scratch scratch;
     configure(scratch.root);
     obs::init_vestigium();
