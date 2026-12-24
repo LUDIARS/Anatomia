@@ -1,3 +1,4 @@
+// Domain: platform-foundation
 // Mini fixture runtime: emits actions from a skill each tick.
 #include "skill.h"
 

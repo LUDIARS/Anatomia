@@ -1,3 +1,4 @@
+// Domain: delivery-surface
 #include "cli/registry.hpp"
 
 #include <lapilli/process.hpp>

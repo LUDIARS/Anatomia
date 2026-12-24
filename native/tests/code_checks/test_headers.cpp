@@ -1,3 +1,4 @@
+// Domain: code-checks
 #include "code_checks/code_check_cli.hpp"
 #include "code_checks/cognitive_complexity.hpp"
 #include "code_checks/config.hpp"

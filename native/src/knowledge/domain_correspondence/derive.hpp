@@ -1,3 +1,4 @@
+// Domain: domain-modeling
 #pragma once
 
 #include "knowledge/domain_correspondence/types.hpp"

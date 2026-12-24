@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include "patterns/detect.hpp"
 
 #include <lapilli/test/check.hpp>

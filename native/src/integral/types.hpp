@@ -1,3 +1,4 @@
+// Domain: integral-search
 #pragma once
 
 #include "common/types.hpp"

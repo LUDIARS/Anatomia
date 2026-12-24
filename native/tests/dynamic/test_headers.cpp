@@ -1,3 +1,4 @@
+// Domain: dynamic-analysis
 #include "domains/core/detect.hpp"
 #include "dynamic/inject_cpp.hpp"
 #include "dynamic/inject_csharp.hpp"

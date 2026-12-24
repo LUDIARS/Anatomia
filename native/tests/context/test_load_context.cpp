@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include "context/load_context.hpp"
 #include "domains/core/detect.hpp"
 #include "domains/core/ontology.hpp"

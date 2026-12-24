@@ -1,3 +1,4 @@
+// Domain: code-checks
 #pragma once
 
 #include "code_checks/config.hpp"

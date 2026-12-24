@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include "hash.hpp"
 
 #include "normalize.hpp"

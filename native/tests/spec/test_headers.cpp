@@ -1,3 +1,4 @@
+// Domain: spec-linkage
 #include "spec/cache.hpp"
 #include "spec/embed_cache.hpp"
 #include "spec/error.hpp"

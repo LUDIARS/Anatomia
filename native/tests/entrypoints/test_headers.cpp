@@ -1,3 +1,4 @@
+// Domain: static-anatomy
 #include "entrypoints/coloring.hpp"
 #include "entrypoints/config.hpp"
 #include "entrypoints/context.hpp"

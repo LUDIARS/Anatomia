@@ -1,3 +1,4 @@
+// Domain: supply-verify
 #pragma once
 
 #include "supply/plan/build.hpp"

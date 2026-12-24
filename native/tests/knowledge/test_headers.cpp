@@ -1,3 +1,4 @@
+// Domain: domain-modeling
 #include "knowledge/application/domain_application.hpp"
 #include "knowledge/application/entrypoint_application.hpp"
 #include "knowledge/application/manager_port.hpp"

@@ -1,3 +1,4 @@
+// Domain: spec-linkage
 #pragma once
 
 #include "common/expected.hpp"

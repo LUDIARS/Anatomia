@@ -1,3 +1,4 @@
+// Domain: supply-verify
 #pragma once
 
 #include "cli/registry.hpp"

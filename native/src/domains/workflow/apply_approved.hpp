@@ -1,3 +1,4 @@
+// Domain: domain-modeling
 #pragma once
 
 #include "domains/workflow/gate_state.hpp"

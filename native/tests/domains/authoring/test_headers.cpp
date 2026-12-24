@@ -1,3 +1,4 @@
+// Domain: domain-modeling
 #include "domains/authoring/draft.hpp"
 #include "domains/authoring/error.hpp"
 #include "domains/authoring/reconcile.hpp"
