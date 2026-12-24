@@ -1,6 +1,6 @@
-add_library(anatomia_integral INTERFACE)
-target_link_libraries(anatomia_integral INTERFACE ludiars_cxx_usage anatomia_types)
-target_sources(anatomia_integral INTERFACE FILE_SET HEADERS
+anatomia_add_library(integral agent.cpp query_json.cpp query_json.hpp resolve.cpp scene.cpp search.cpp)
+target_link_libraries(anatomia_integral PRIVATE anatomia_dynamic Lapilli::crypto)
+target_sources(anatomia_integral PUBLIC FILE_SET HEADERS
   BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES
     agent.hpp

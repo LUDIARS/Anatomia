@@ -1,6 +1,6 @@
-add_library(anatomia_web_export INTERFACE)
-target_link_libraries(anatomia_web_export INTERFACE ludiars_cxx_usage anatomia_types anatomia_entrypoints)
-target_sources(anatomia_web_export INTERFACE FILE_SET HEADERS
+anatomia_add_library(web_export entrypoint_vis.cpp export.cpp payload.cpp document.cpp document.hpp styles.cpp)
+target_link_libraries(anatomia_web_export PUBLIC anatomia_entrypoints)
+target_sources(anatomia_web_export PUBLIC FILE_SET HEADERS
   BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES
     entrypoint_vis.hpp
