@@ -20,11 +20,11 @@ std::string_view to_string(KnowledgeError error) noexcept {
 
 namespace detail {
 
-Unexpected<KnowledgeFailure> failure(KnowledgeError code, std::string message) {
+Unexpected<KnowledgeFailure> knowledge_failure(KnowledgeError code, std::string message) {
     return Unexpected{KnowledgeFailure{code, std::move(message), std::nullopt}};
 }
 
-std::string digest(std::string_view bytes) {
+std::string sha256_digest(std::string_view bytes) {
     return "sha256:" + lapilli::crypto::sha256_hex(bytes);
 }
 
@@ -55,6 +55,17 @@ FileLock::~FileLock() noexcept {
         std::error_code ignored;
         std::filesystem::remove(path_, ignored);
     }
+}
+
+StagingDirectory::StagingDirectory(const std::filesystem::path& root)
+    : path_(root.parent_path() / (".anatomia-stage-" + lapilli::crypto::random_hex(16))) {
+    if (!std::filesystem::create_directory(path_))
+        throw std::runtime_error("generated stage already exists");
+}
+
+StagingDirectory::~StagingDirectory() noexcept {
+    std::error_code ignored;
+    std::filesystem::remove_all(path_, ignored);
 }
 
 } // namespace detail

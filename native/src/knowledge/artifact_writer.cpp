@@ -18,11 +18,11 @@ bool path_less(std::string_view left, std::string_view right) {
 KnowledgeResult<GeneratedWriteResult> write_generated_artifacts(
     const GeneratedWriteRequest& request) noexcept {
     try {
-        return detail::publish(request, path_less);
+        return detail::publish_artifacts(request, path_less);
     } catch (const std::exception& error) {
-        return detail::failure(KnowledgeError::Io, error.what());
+        return detail::knowledge_failure(KnowledgeError::Io, error.what());
     } catch (...) {
-        return detail::failure(KnowledgeError::Io, "generated artifact write failed");
+        return detail::knowledge_failure(KnowledgeError::Io, "generated artifact write failed");
     }
 }
 

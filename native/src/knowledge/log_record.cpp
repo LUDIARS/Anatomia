@@ -111,6 +111,14 @@ KnowledgeEdge read_edge(const Json& value) {
     return edge;
 }
 
+ReplaceDerivedSet read_derived_set(const Json& value) {
+    ReplaceDerivedSet set;
+    value.at("owner").get_to(set.owner);
+    for (const auto& node : value.at("nodes")) set.nodes.push_back(read_node(node));
+    for (const auto& edge : value.at("edges")) set.edges.push_back(read_edge(edge));
+    return set;
+}
+
 // Replay wire operations in order. Only the graph gets derived owner tags.
 KnowledgeStatus read_operation(const Json& value, Draft& draft) {
     const auto op = value.value("op", "undefined");
@@ -124,13 +132,9 @@ KnowledgeStatus read_operation(const Json& value, Draft& draft) {
     else if (op == "remove-edge")
         ops.emplace_back(RemoveEdge{value.at("id").get<std::string>()});
     else if (op == "replace-derived-set") {
-        ReplaceDerivedSet set;
-        value.at("owner").get_to(set.owner);
-        for (const auto& node : value.at("nodes")) set.nodes.push_back(read_node(node));
-        for (const auto& edge : value.at("edges")) set.edges.push_back(read_edge(edge));
-        ops.emplace_back(std::move(set));
+        ops.emplace_back(read_derived_set(value));
     } else {
-        return failure(KnowledgeError::InvalidLog, "unknown knowledge operation " + op);
+        return knowledge_failure(KnowledgeError::InvalidLog, "unknown knowledge operation " + op);
     }
     return std::monostate{};
 }

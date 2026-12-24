@@ -14,13 +14,14 @@ KnowledgeStatus check_endpoints(const KnowledgeGraph& state) {
         const auto* from = state.nodes.get(edge.from);
         const auto* to = state.nodes.get(edge.to);
         if (!from || !to)
-            return detail::failure(KnowledgeError::InvalidGraph, "dangling edge " + edge.id);
+            return detail::knowledge_failure(KnowledgeError::InvalidGraph,
+                                             "dangling edge " + edge.id);
         const auto index = static_cast<std::size_t>(edge.kind);
         const auto& rules = detail::kEdgeRules;
         if (index >= rules.size() || from->kind != rules[index].from ||
             to->kind != rules[index].to) {
-            return detail::failure(KnowledgeError::InvalidGraph,
-                                   "edge " + edge.id + " has invalid endpoint kinds");
+            return detail::knowledge_failure(KnowledgeError::InvalidGraph,
+                                             "edge " + edge.id + " has invalid endpoint kinds");
         }
     }
     return std::monostate{};
@@ -33,8 +34,8 @@ KnowledgeStatus check_cycles(const Relations& parents, std::string_view kind) {
         const auto* current = &entry.first;
         while (current && !done.contains(*current)) {
             if (!seen.insert(*current).second) {
-                return detail::failure(KnowledgeError::InvalidGraph,
-                                       std::string{kind} + " cycle includes " + *current);
+                return detail::knowledge_failure(KnowledgeError::InvalidGraph,
+                                                 std::string{kind} + " cycle includes " + *current);
             }
             current = parents.get(*current);
         }
@@ -49,16 +50,17 @@ KnowledgeStatus check_cardinality(const KnowledgeEdge& edge, Relations& relation
         const auto* previous = relation.get(edge.from);
         if (previous && !previous->empty() && *previous != edge.to) {
             const auto kind = detail::kEdgeRules.at(static_cast<std::size_t>(edge.kind)).name;
-            return detail::failure(KnowledgeError::InvalidGraph,
-                                   edge.from + " has multiple " + std::string{kind} + " parents");
+            return detail::knowledge_failure(
+                KnowledgeError::InvalidGraph,
+                edge.from + " has multiple " + std::string{kind} + " parents");
         }
         relation.set(edge.from, edge.to);
     }
     if (edge.kind == Kind::DomainOwnsSpec || edge.kind == Kind::DomainOwnsCode) {
         const auto* previous = relation.get(edge.to);
         if (previous && !previous->empty() && *previous != edge.from) {
-            return detail::failure(KnowledgeError::InvalidGraph,
-                                   edge.to + " has multiple semantic owners");
+            return detail::knowledge_failure(KnowledgeError::InvalidGraph,
+                                             edge.to + " has multiple semantic owners");
         }
         relation.set(edge.to, edge.from);
     }

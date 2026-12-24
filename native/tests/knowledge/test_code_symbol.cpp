@@ -6,7 +6,7 @@ namespace anatomia::knowledge {
 namespace {
 constexpr auto kSymbols = "match symbol metadata for both Node AnalysisContext snapshots";
 LAPILLI_TEST(kSymbols) {
-    const auto fixtures = cases::oracle();
+    const auto fixtures = cases::node_fixture();
     for (const std::string name : {"market", "recovery"}) {
         const auto context = tests::context::load_context("../context/" + name + ".json");
         LAPILLI_CHECK(context);

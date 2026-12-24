@@ -3,7 +3,6 @@
 #include "canonical_json.hpp"
 #include "persistence.hpp"
 
-#include <lapilli/crypto.hpp>
 #include <lapilli/fs.hpp>
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -33,25 +32,6 @@ struct BeforeImage {
     std::optional<std::string> bytes;
 };
 
-class StagingDirectory {
-public:
-    explicit StagingDirectory(const fs::path& root)
-        : path_(root.parent_path() / (".anatomia-stage-" + lapilli::crypto::random_hex(16))) {
-        if (!fs::create_directory(path_))
-            throw std::runtime_error("generated stage already exists");
-    }
-    ~StagingDirectory() noexcept {
-        std::error_code ignored;
-        fs::remove_all(path_, ignored);
-    }
-    StagingDirectory(const StagingDirectory&) = delete;
-    StagingDirectory& operator=(const StagingDirectory&) = delete;
-    [[nodiscard]] fs::path path() const { return path_; }
-
-private:
-    fs::path path_;
-};
-
 // Only text normalizes CR and CRLF. Binary artifacts are byte-preserving.
 std::string artifact_bytes(const GeneratedArtifact& input) {
     std::string bytes;
@@ -69,7 +49,7 @@ std::string artifact_bytes(const GeneratedArtifact& input) {
     return bytes;
 }
 
-bool reserved(const std::string& path) {
+bool reserved_path(const std::string& path) {
     return path == "manifest.json" || path == ".anatomia.lock" ||
            (path.starts_with(".manifest-") && path.ends_with(".tmp") &&
             path.find_first_of("\n\r") == std::string::npos && !path.contains("\u2028") &&
@@ -82,20 +62,23 @@ KnowledgeResult<std::string> safe_path(const std::string& raw) {
     if (path.starts_with("./")) path.erase(0, 2);
     const auto parts = lapilli::text::split(path, '/');
     const auto local = from_utf8(path);
-    if (path.empty() || reserved(path) || local.has_root_path() || path.contains('\0') ||
+    if (path.empty() || reserved_path(path) || local.has_root_path() || path.contains('\0') ||
         std::ranges::any_of(parts, [](const auto& part) { return part.empty() || part == ".."; })) {
-        return failure(KnowledgeError::InvalidInput, "generated artifact path is unsafe: " + raw);
+        return knowledge_failure(KnowledgeError::InvalidInput,
+                                 "generated artifact path is unsafe: " + raw);
     }
     const auto child = lapilli::fs::to_posix(local.lexically_normal());
-    if (reserved(child))
-        return failure(KnowledgeError::InvalidInput, "generated artifact path is unsafe: " + path);
+    if (reserved_path(child))
+        return knowledge_failure(KnowledgeError::InvalidInput,
+                                 "generated artifact path is unsafe: " + path);
     if (child.starts_with(".."))
-        return failure(KnowledgeError::InvalidInput, "generated artifact escapes root: " + path);
+        return knowledge_failure(KnowledgeError::InvalidInput,
+                                 "generated artifact escapes root: " + path);
     return path;
 }
 
-KnowledgeResult<std::vector<Artifact>> prepare(const GeneratedWriteRequest& request,
-                                               const PathLess& less) {
+KnowledgeResult<std::vector<Artifact>> prepare_artifacts(const GeneratedWriteRequest& request,
+                                                         const PathLess& less) {
     std::vector<Artifact> artifacts;
     for (const auto& input : request.artifacts) {
         auto path = safe_path(input.path);
@@ -108,7 +91,8 @@ KnowledgeResult<std::vector<Artifact>> prepare(const GeneratedWriteRequest& requ
     std::set<std::string> paths;
     for (const auto& artifact : artifacts) {
         if (!paths.insert(artifact.path).second) {
-            return failure(KnowledgeError::InvalidInput, "generated artifact paths must be unique");
+            return knowledge_failure(KnowledgeError::InvalidInput,
+                                     "generated artifact paths must be unique");
         }
     }
     return artifacts;
@@ -121,7 +105,7 @@ KnowledgeResult<std::string> stage_files(const GeneratedWriteRequest& request,
     Json entries = Json::array();
     for (const auto& item : artifacts) {
         lapilli::fs::write_file(stage / from_utf8(item.path), item.bytes);
-        const auto hash = digest(item.bytes);
+        const auto hash = sha256_digest(item.bytes);
         manifest.files.push_back({item.path, hash, item.entity_id});
         entries.push_back(
             {{"path", item.path}, {"contentHash", hash}, {"entityId", item.entity_id}});
@@ -133,7 +117,7 @@ KnowledgeResult<std::string> stage_files(const GeneratedWriteRequest& request,
     manifest.source_fingerprint = request.source_fingerprint;
     manifest.generator_schema = request.generator_schema;
     manifest.projection_schema = request.projection_schema;
-    manifest.output_fingerprint = digest(*encoded);
+    manifest.output_fingerprint = sha256_digest(*encoded);
     Json record = {{"schemaVersion", GeneratedManifest::kSchemaVersion},
                    {"generatorSchema", manifest.generator_schema},
                    {"projectionSchema", manifest.projection_schema},
@@ -152,15 +136,17 @@ KnowledgeStatus check_revisions(const GeneratedWriteRequest& request) {
         auto head = request.read_current_knowledge_head();
         if (!head) return Unexpected{head.error()};
         if (*head != request.knowledge_head)
-            return failure(KnowledgeError::StaleRevision,
-                           "knowledge head changed while generated artifacts were staged");
+            return knowledge_failure(
+                KnowledgeError::StaleRevision,
+                "knowledge head changed while generated artifacts were staged");
     }
     if (request.read_current_source_revision) {
         auto revision = request.read_current_source_revision();
         if (!revision) return Unexpected{revision.error()};
         if (*revision != request.source_revision)
-            return failure(KnowledgeError::StaleRevision,
-                           "source revision changed while generated artifacts were staged");
+            return knowledge_failure(
+                KnowledgeError::StaleRevision,
+                "source revision changed while generated artifacts were staged");
     }
     return std::monostate{};
 }
@@ -171,10 +157,7 @@ struct Changes {
     std::vector<BeforeImage> before;
 };
 
-// Validate every prior ownership claim before touching any managed file.
-KnowledgeResult<Changes> plan_changes(const fs::path& root, const GeneratedWriteRequest& request,
-                                      const std::vector<Artifact>& artifacts) {
-    const auto path = root / "manifest.json";
+KnowledgeResult<Json> read_previous_files(const fs::path& path) {
     const auto bytes = read_optional(path);
     Json files = Json::array();
     if (bytes) {
@@ -182,17 +165,26 @@ KnowledgeResult<Changes> plan_changes(const fs::path& root, const GeneratedWrite
         if (!record.contains("schemaVersion") ||
             record.at("schemaVersion") != GeneratedManifest::kSchemaVersion ||
             !record.contains("files") || !record.at("files").is_array()) {
-            return failure(KnowledgeError::InvalidInput,
-                           "generated ownership manifest has an unsupported schema");
+            return knowledge_failure(KnowledgeError::InvalidInput,
+                                     "generated ownership manifest has an unsupported schema");
         }
         files = record.at("files");
     }
+    return files;
+}
+
+// Validate every prior ownership claim before touching any managed file.
+KnowledgeResult<Changes> plan_changes(const fs::path& root, const GeneratedWriteRequest& request,
+                                      const std::vector<Artifact>& artifacts) {
+    const auto path = root / "manifest.json";
+    const auto files = read_previous_files(path);
+    if (!files) return Unexpected{files.error()};
     auto status = check_revisions(request);
     if (!status) return Unexpected{status.error()};
     Changes changes;
     std::set<std::string> current;
     for (const auto& item : artifacts) current.insert(item.path);
-    for (const auto& file : files) {
+    for (const auto& file : *files) {
         const auto& key = file.at("path").get_ref<const std::string&>();
         auto previous = safe_path(key);
         if (!previous) return Unexpected{previous.error()};
@@ -211,7 +203,7 @@ KnowledgeResult<Changes> plan_changes(const fs::path& root, const GeneratedWrite
     return changes;
 }
 
-void restore(const std::vector<BeforeImage>& before) {
+void restore_images(const std::vector<BeforeImage>& before) {
     for (auto it = before.rbegin(); it != before.rend(); ++it) {
         if (it->bytes)
             lapilli::fs::write_file_atomic(it->path, *it->bytes);
@@ -229,7 +221,7 @@ void replace_files(const fs::path& root, const fs::path& stage,
     for (const auto& item : artifacts) {
         const auto target = root / from_utf8(item.path);
         const auto previous = changes.hashes.find(item.path);
-        if (previous != changes.hashes.end() && previous->second == digest(item.bytes) &&
+        if (previous != changes.hashes.end() && previous->second == sha256_digest(item.bytes) &&
             read_optional(target) == item.bytes) {
             result.unchanged.push_back(item.path);
         } else {
@@ -247,34 +239,42 @@ void replace_files(const fs::path& root, const fs::path& stage,
     }
 }
 
+// Keep the rollback boundary identical for managed files and their manifest.
+void commit_changes(const fs::path& root, const fs::path& stage,
+                    const std::vector<Artifact>& artifacts, const Changes& changes,
+                    const std::string& bytes, GeneratedWriteResult& result) {
+    try {
+        replace_files(root, stage, artifacts, changes, result);
+        const auto manifest = root / "manifest.json";
+        if (read_optional(manifest) != bytes) lapilli::fs::write_file_atomic(manifest, bytes);
+    } catch (...) {
+        restore_images(changes.before);
+        throw;
+    }
+}
+
 } // namespace
 
-KnowledgeResult<GeneratedWriteResult> publish(const GeneratedWriteRequest& request,
-                                              const PathLess& less) {
+KnowledgeResult<GeneratedWriteResult> publish_artifacts(const GeneratedWriteRequest& request,
+                                                        const PathLess& less) {
     const auto root =
         fs::absolute(from_utf8(request.generated_root.empty() ? "." : request.generated_root))
             .lexically_normal();
     fs::create_directories(root);
     const FileLock lock{root / ".anatomia.lock"};
-    if (!lock.acquired())
-        return failure(KnowledgeError::Conflict, "generated root is locked: " + to_utf8(root));
-    const auto artifacts = prepare(request, less);
+    if (!lock.owns_lock())
+        return knowledge_failure(KnowledgeError::Conflict,
+                                 "generated root is locked: " + to_utf8(root));
+    const auto artifacts = prepare_artifacts(request, less);
     if (!artifacts) return Unexpected{artifacts.error()};
     const StagingDirectory stage{root};
     GeneratedWriteResult result;
-    auto bytes = stage_files(request, stage.path(), *artifacts, result.manifest);
+    auto bytes = stage_files(request, stage.stage_path(), *artifacts, result.manifest);
     if (!bytes) return Unexpected{bytes.error()};
     bytes->push_back('\n');
     const auto changes = plan_changes(root, request, *artifacts);
     if (!changes) return Unexpected{changes.error()};
-    try {
-        replace_files(root, stage.path(), *artifacts, *changes, result);
-        const auto manifest = root / "manifest.json";
-        if (read_optional(manifest) != *bytes) lapilli::fs::write_file_atomic(manifest, *bytes);
-    } catch (...) {
-        restore(changes->before);
-        throw;
-    }
+    commit_changes(root, stage.stage_path(), *artifacts, *changes, *bytes, result);
     return result;
 }
 } // namespace anatomia::knowledge::detail

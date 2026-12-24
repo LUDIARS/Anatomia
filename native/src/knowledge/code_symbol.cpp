@@ -24,24 +24,26 @@ KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_vie
                                                                  const CodeSymbolSource& node,
                                                                  std::string_view source_revision) {
     if (!node.id || node.id->value.empty()) {
-        return detail::failure(KnowledgeError::InvalidInput,
-                               "analyzed function has no anchor: " + node.name);
+        return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                         "analyzed function has no anchor: " + node.name);
     }
     auto path = paths::relative(project_root, node.source_range.file_path);
     if (!path)
-        return detail::failure(KnowledgeError::Io, std::string{node_path::to_string(path.error())});
+        return detail::knowledge_failure(KnowledgeError::Io,
+                                         std::string{node_path::to_string(path.error())});
     std::ranges::replace(*path, '\\', '/');
     auto extension = js::to_lower(paths::extname(*path));
     if (!extension)
-        return detail::failure(KnowledgeError::Analysis,
-                               std::string{js::to_string(extension.error())});
+        return detail::knowledge_failure(KnowledgeError::Analysis,
+                                         std::string{js::to_string(extension.error())});
     auto result =
         detail::symbol_metadata(node, std::move(*path), std::move(*extension), source_revision);
     if (!result) return result;
     auto id = code_symbol_entity_id(project_id, result->language, result->signature_shape,
                                     result->source_path);
     if (!id)
-        return detail::failure(KnowledgeError::InvalidInput, std::string{to_string(id.error())});
+        return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                         std::string{to_string(id.error())});
     result->symbol_id = std::move(*id);
     return result;
 }

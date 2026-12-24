@@ -39,22 +39,24 @@ KnowledgeStatus verify_record(const Json& value, const std::optional<std::string
                               std::string_view line, const std::string& label) {
     const auto error = shape_error(value);
     if (!error.empty())
-        return detail::failure(KnowledgeError::InvalidLog, label + std::string{error});
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, label + std::string{error});
     auto bytes = canonical_json(value);
     if (!bytes) return Unexpected{bytes.error()};
     if (*bytes != line)
-        return detail::failure(KnowledgeError::InvalidLog, label + " is not canonical JSON");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog,
+                                         label + " is not canonical JSON");
     if (!value.contains("previousHead") ||
         (head ? value.at("previousHead") != *head : !value.at("previousHead").is_null())) {
-        return detail::failure(KnowledgeError::InvalidLog, label + " breaks hash chain");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, label + " breaks hash chain");
     }
     // Hash the original fields, including unknown extensions, before mapping to native types.
     Json payload = value;
     payload.erase("transactionHash");
     const auto canonical = canonical_json(payload);
     if (!canonical) return Unexpected{canonical.error()};
-    if (value.at("transactionHash") != detail::digest(*canonical)) {
-        return detail::failure(KnowledgeError::InvalidLog, label + " has invalid transaction hash");
+    if (value.at("transactionHash") != detail::sha256_digest(*canonical)) {
+        return detail::knowledge_failure(KnowledgeError::InvalidLog,
+                                         label + " has invalid transaction hash");
     }
     return std::monostate{};
 }
@@ -64,30 +66,32 @@ KnowledgeResult<KnowledgeTransaction> parse_line(std::string_view line, const st
                                                  lorica::input_budget& budget,
                                                  const std::optional<std::string>& head,
                                                  std::set<std::string>& ids) {
-    if (line.empty()) return detail::failure(KnowledgeError::InvalidLog, label + " is empty");
+    if (line.empty())
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, label + " is empty");
     Json parsed;
     try {
         parsed = lapilli::json::parse(line, budget);
     } catch (const lapilli::json::JsonError&) {
-        return detail::failure(KnowledgeError::InvalidLog, label + " is invalid JSON");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, label + " is invalid JSON");
     }
     auto status = verify_record(parsed, head, line, label);
     if (!status) return Unexpected{status.error()};
     const auto& id = parsed.at("transactionId").get_ref<const std::string&>();
     if (!ids.insert(id).second)
-        return detail::failure(KnowledgeError::InvalidLog, "duplicate transaction " + id);
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, "duplicate transaction " + id);
     return detail::read_transaction(parsed);
 }
 
 // Charge all JSONL lines to the same input budget. A failure discards the whole local graph.
-KnowledgeResult<KnowledgeGraph> replay(std::string_view text) {
+KnowledgeResult<KnowledgeGraph> replay_log(std::string_view text) {
     KnowledgeGraph state;
     if (text.empty()) return state;
     if (!text.ends_with('\n'))
-        return detail::failure(KnowledgeError::InvalidLog, "knowledge log must end with LF");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog,
+                                         "knowledge log must end with LF");
     if (text.contains('\r'))
-        return detail::failure(KnowledgeError::InvalidLog,
-                               "knowledge log must use LF line endings");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog,
+                                         "knowledge log must use LF line endings");
     std::set<std::string> ids;
     lorica::input_budget budget{
         lapilli::json::JsonLimits{.max_bytes = text.size(), .max_elements = text.size()}.budget()};
@@ -105,9 +109,9 @@ KnowledgeResult<KnowledgeGraph> replay(std::string_view text) {
     return state;
 }
 
-KnowledgeResult<KnowledgeTransaction> append(const std::filesystem::path& path,
-                                             const KnowledgeTransactionDraft& draft,
-                                             std::optional<std::string_view> expected_head) {
+KnowledgeResult<KnowledgeTransaction> append_transaction(
+    const std::filesystem::path& path, const KnowledgeTransactionDraft& draft,
+    std::optional<std::string_view> expected_head) {
     auto bytes = detail::read_optional(path).value_or("");
     const auto before = replay_knowledge_log(bytes);
     if (!before) return Unexpected{before.error()};
@@ -139,24 +143,24 @@ KnowledgeResult<KnowledgeTransaction> materialize_transaction(
         KnowledgeTransaction transaction{draft, std::optional<std::string>{previous_head}, {}};
         const auto record = canonical_json(detail::transaction_record(transaction));
         if (!record) return Unexpected{record.error()};
-        transaction.transaction_hash = detail::digest(*record);
+        transaction.transaction_hash = detail::sha256_digest(*record);
         return transaction;
     } catch (const lapilli::crypto::CryptoError& error) {
-        return detail::failure(KnowledgeError::Digest, error.what());
+        return detail::knowledge_failure(KnowledgeError::Digest, error.what());
     } catch (const std::out_of_range& error) {
-        return detail::failure(KnowledgeError::InvalidInput, error.what());
+        return detail::knowledge_failure(KnowledgeError::InvalidInput, error.what());
     }
 }
 
 KnowledgeResult<KnowledgeGraph> replay_knowledge_log(std::string_view text) noexcept {
     try {
-        return replay(text);
+        return replay_log(text);
     } catch (const lapilli::crypto::CryptoError& error) {
-        return detail::failure(KnowledgeError::Digest, error.what());
+        return detail::knowledge_failure(KnowledgeError::Digest, error.what());
     } catch (const std::exception& error) {
-        return detail::failure(KnowledgeError::InvalidLog, error.what());
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, error.what());
     } catch (...) {
-        return detail::failure(KnowledgeError::InvalidLog, "knowledge log replay failed");
+        return detail::knowledge_failure(KnowledgeError::InvalidLog, "knowledge log replay failed");
     }
 }
 
@@ -171,14 +175,14 @@ KnowledgeResult<KnowledgeTransaction> write_knowledge_transaction(
         auto target = lapilli::fs::from_utf8(path);
         if (target.has_parent_path()) std::filesystem::create_directories(target.parent_path());
         const detail::FileLock lock{lapilli::fs::from_utf8(std::string{path} + ".lock")};
-        if (!lock.acquired())
-            return detail::failure(KnowledgeError::Conflict,
-                                   "knowledge log is locked: " + std::string{path});
-        return append(target, draft, expected_head);
+        if (!lock.owns_lock())
+            return detail::knowledge_failure(KnowledgeError::Conflict,
+                                             "knowledge log is locked: " + std::string{path});
+        return append_transaction(target, draft, expected_head);
     } catch (const std::exception& error) {
-        return detail::failure(KnowledgeError::Io, error.what());
+        return detail::knowledge_failure(KnowledgeError::Io, error.what());
     } catch (...) {
-        return detail::failure(KnowledgeError::Io, "knowledge log write failed");
+        return detail::knowledge_failure(KnowledgeError::Io, "knowledge log write failed");
     }
 }
 

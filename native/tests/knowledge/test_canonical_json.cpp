@@ -8,7 +8,7 @@ namespace anatomia::knowledge {
 namespace {
 constexpr auto kJsonBytes = "Node UTF-16 key order, escaped bytes and Number formatting";
 LAPILLI_TEST(kJsonBytes) {
-    const auto data = cases::oracle();
+    const auto data = cases::node_fixture();
     for (const auto& fixture : data.at("canonical")) {
         const auto& input = fixture.at("input");
         const auto before = lapilli::json::stringify(input);
@@ -22,7 +22,7 @@ LAPILLI_TEST(kJsonBytes) {
 
 constexpr auto kRejected = "non-finite and non-plain values cannot enter a transaction digest";
 LAPILLI_TEST(kRejected) {
-    const auto errors = cases::oracle().at("invalid");
+    const auto errors = cases::node_fixture().at("invalid");
     const auto infinity = std::numeric_limits<double>::infinity();
     const std::array<Json, 5> inputs = {std::numeric_limits<double>::quiet_NaN(), infinity,
                                         -infinity, Json::binary({}), Json::value_t::discarded};

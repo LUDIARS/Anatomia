@@ -50,13 +50,13 @@ KnowledgeStatus append_value(const Json& value, std::string& bytes) {
     if (value.is_object()) return append_object(value, bytes);
     if (value.is_array()) return append_array(value, bytes);
     if (value.is_number() && !std::isfinite(lapilli::json::js_number_value(value))) {
-        return detail::failure(KnowledgeError::InvalidInput,
-                               "canonical JSON rejects non-finite numbers");
+        return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                         "canonical JSON rejects non-finite numbers");
     } else if (value.is_binary() || value.is_discarded()) {
-        return detail::failure(KnowledgeError::InvalidInput,
-                               value.is_binary()
-                                   ? "canonical JSON rejects non-plain object Uint8Array"
-                                   : "canonical JSON rejects undefined");
+        return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                         value.is_binary()
+                                             ? "canonical JSON rejects non-plain object Uint8Array"
+                                             : "canonical JSON rejects undefined");
     } else {
         bytes += lapilli::json::stringify(value);
     }

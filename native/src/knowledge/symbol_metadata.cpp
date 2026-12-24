@@ -8,7 +8,7 @@
 namespace anatomia::knowledge::detail {
 namespace {
 
-std::string language(std::string extension) {
+std::string source_language(std::string extension) {
     constexpr auto kCpp =
         std::to_array<std::string_view>({".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"});
     if (extension == ".cs") return "c_sharp";
@@ -26,12 +26,12 @@ KnowledgeResult<AnalyzedCodeSymbolEvidence> symbol_metadata(const CodeSymbolSour
                                                             std::string extension,
                                                             std::string_view source_revision) {
     if (!node.id || node.id->value.empty()) {
-        return failure(KnowledgeError::InvalidInput,
-                       "analyzed function has no anchor: " + node.name);
+        return knowledge_failure(KnowledgeError::InvalidInput,
+                                 "analyzed function has no anchor: " + node.name);
     }
     AnalyzedCodeSymbolEvidence evidence;
     evidence.anchor_id = node.id->value;
-    evidence.language = language(std::move(extension));
+    evidence.language = source_language(std::move(extension));
     evidence.qualified_name = node.name;
     evidence.source_path = std::move(source_path);
     evidence.start_line = node.source_range.start.line;
