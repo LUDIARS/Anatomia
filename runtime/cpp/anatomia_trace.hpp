@@ -1,3 +1,4 @@
+// Domain: dynamic-analysis
 #pragma once
 // Anatomia trace-recording library (C++, header-only) — the CANONICAL runtime.
 //

@@ -35,6 +35,7 @@
     { "glob": "native/src/supply/plan/types.hpp", "layer": "application" },
     { "glob": "native/src/supply/plan/ux_critical_bridge.hpp", "layer": "application" },
     { "glob": "src/map/**", "layer": "application" },
+    { "glob": "src/contracts/**", "layer": "application" },
     { "glob": "src/review/**", "layer": "application" },
     { "glob": "native/src/review/**", "layer": "application" },
     { "glob": "src/spec-review/**", "layer": "application" },

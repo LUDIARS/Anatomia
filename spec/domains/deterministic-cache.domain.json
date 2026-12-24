@@ -5,6 +5,9 @@
   "templateRules": [],
   "membership": [
     {
+      "pathPattern": "^native/tests/ref-cache/((all|card|cosine|git|hunks|membership|multi|subtree|target|verify)-fixture|delta|mixed|stats)\\.mjs$"
+    },
+    {
       "pathPattern": "(^|/)src/cache/__tests__/[^/]+$"
     },
     {

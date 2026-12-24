@@ -5,6 +5,9 @@
   "templateRules": [],
   "membership": [
     {
+      "pathPattern": "^runtime/(cpp/anatomia_trace\\.hpp|csharp/AnatomiaTrace\\.cs)$"
+    },
+    {
       "pathPattern": "(^|/)src/dynamic/phase/[^/]+$"
     },
     {
