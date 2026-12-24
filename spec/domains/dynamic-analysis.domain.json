@@ -18,6 +18,9 @@
     },
     {
       "pathPattern": "(^|/)src/dynamic/viz/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/tests/dynamic/(CMakeLists\\.txt|test_headers\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"dynamic-analysis\" domain: 実行トレースを録画・stitch し、局面（phase）を学習して scene 層を実トレースで点灯させる動的解析（G7/G10）。",

@@ -9,6 +9,9 @@
     },
     {
       "pathPattern": "(^|/)src/integral/__tests__/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/tests/integral/(CMakeLists\\.txt|test_headers\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"integral-search\" domain: 関数・機能・scene の 3 層スコープを横断する統合検索。Agent 入力フォーマットに沿ってスコープを判定し seed を解決する。",

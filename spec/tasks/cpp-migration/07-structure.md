@@ -3,23 +3,26 @@
 Anatomia (コードを解析して AI に渡す道具。TypeScript、CLI・MCP・Web) を C++23 に移す仕事の、10 本のうちの 1 本。この文書とリポだけで始められるように書いてある。ほかの会話や人の PC は見えない前提でよい。
 
 - **目的**: 入口・画面・積分検索・トレース・グラフの書き出しを移す。
-- **始める条件**: ヘッダは G0、実装は G1 のあと。サブコマンドの仕上げは G2 のあと。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
+- **始める条件**: 便1 は G0 のあと。下記の対象ヘッダと実装は G1 のあと。サブコマンドの仕上げは G2 のあと。(G0〜G5 の意味は [`00-dots.md`](./00-dots.md) の「始める順」)
 - **枝**: `feat/cpp-native` から切る。この文書もその枝にある。
 - **最初に読むもの**: [`../../plan/cpp-migration.md`](../../plan/cpp-migration.md) (全部)、[`../../feature/entrypoint-trace-graph.md`](../../feature/entrypoint-trace-graph.md)、[`../../feature/screen-composition.md`](../../feature/screen-composition.md)、[`../../feature/integral-search.md`](../../feature/integral-search.md)、[`../../feature/trace-recording.md`](../../feature/trace-recording.md)
 
 ## 担当ファイル
 
 - `native/src/{entrypoints,frameworks,screens,integral,dynamic,modules,patterns}/`、`native/src/web/export/` と、それぞれのテスト
+- `native/fuzz/dynamic/` のトレース用ハーネスとシードだけ
 - `native/src/cli/cmd_{entrypoints,screens,integral,trace,export_graph}.cpp`
 
 ## やること
 
 ### 便1: ヘッダ (`cpp/07-headers`)
 
-- [ ] 下の表の全ファイルの公開関数。
+- [ ] 下の表の全ファイルの公開契約を確定する。トレースのイベント型と復号したフレームの型を先に共有し、利用側の宣言と照合する。
+- [ ] `native/src/` の `dynamic/protocol.hpp` は便2で本体と一緒に加える。便1では対象の公開契約を `native/registration/07.md` に記し、ほかの公開ヘッダをすべて揃え、対象ヘッダに依存せずコンパイルできることを確認する。
 
 ### 便2: 本体 (`cpp/07-structure`)
 
+- [ ] G1 後、G3 までに上記の対象ヘッダ・本体・実テストを同じ PR で統合する。[00 のデコーダの受入](./00-dots.md#デコーダの受入) に従い、トレースのデコード処理を実際に呼ぶ fuzz ハーネス、シードと全件再生の CTest を揃える。
 - [ ] `golden/context/` を入力にして、各層の出力を Node 版と比べる。
 - [ ] `trace plan` が出す patch と `runtime/cpp`・`runtime/csharp` のファイルは契約なので 1 文字も変えない。
 - [ ] `export-graph` の HTML も 1 文字も変えない。
