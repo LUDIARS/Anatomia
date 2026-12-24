@@ -1,0 +1,6 @@
+anatomia_add_test(search DOMAIN map)
+set_tests_properties(map.search PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/..")
+ludiars_cxx_enable_strict_warnings(anatomia_test_map_search)
+if(LUDIARS_CXX_SANITIZE STREQUAL "asan-ubsan")
+  ludiars_cxx_enable_sanitizers(anatomia_test_map_search IMPLICIT_CONVERSION UNSIGNED_INTEGER_OVERFLOW)
+endif()
