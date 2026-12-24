@@ -253,18 +253,18 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 段0〜5 は、段ごとではなく層ごとに 10 本へ分ける。最初に動くのは 01 と 02 の 2 本で、枠 (G0) が入ってから 10 本になる。
 始める順と関門 (G0〜G5) は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。G2 の判定は実際の `analyze()` の成立に限る。段1 の CLI を含む完了確認は G2 後、G4 までに行う。G4 では MCP の実ハンドラを直接照合する。G5 では stdio 経由の MCP と段2〜5 の全条件を確かめる。
 
-| 担当 | 中身 | 入った便 (#15 統合後、`ddfeccbf`、G0 PASS・G1 未通過) | 残り |
+| 担当 | 中身 | 統合済み (`59bd6e62`、G0 通過・G1 独立監査 PASS) | 残り (G2・G3 未通過) |
 |---|---|---|---|
-| 01 | 土台・CLI の入口・MCP | 便1 (#3) | 便2・3 (便2に着手) |
-| 02 | 正解データと突き合わせ | 便1 (#4) | 便2・3 (便2に着手) |
-| 03 | JS 互換・地図・web-cache | 便1の一部 (#15 で公開ヘッダ 5 本と契約テスト `common.js_headers` を統合) | 便1の残り (JS 互換の実装と Node 版との照合、G2 まで)・便2 |
-| 04 | 構文解析・DAG・ドメインの再調整 | 便1の一部 (#7 で公開契約と実パーサを統合。4 文法の AST 一致とコーパス回帰を確認。ハッシュと Merkle は dots の実装から統合済み) | 便1の残り (G2 まで)・便2・3 |
-| 05 | グラフ・プロジェクト・`analyze()` | — | 全部 (便1の公開ヘッダと context 読み込み #8 を統合準備中) |
-| 06 | spec・コード検査・ドメインの核 | — | 全部 (便1に着手) |
-| 07 | 構造と検索 | — | 全部 (便1に着手) |
-| 08 | knowledge・シーン・ドメインの編集 | — | 全部 (便1に着手) |
-| 09 | supply・verify・review | — | 全部 (便1に着手) |
-| 10 | Web サーバー | — | 全部 (便1に着手) |
+| 01 | 土台・CLI の入口・MCP | 便1 ([#3](https://github.com/LUDIARS/Anatomia/pull/3)) | 便2 ([#10](https://github.com/LUDIARS/Anatomia/pull/10) 作業中、未統合)・便3。G0 からプログラム層の指定がないテスト 4 本は G1 通過後に確認 |
+| 02 | 正解データと突き合わせ | 便1 ([#4](https://github.com/LUDIARS/Anatomia/pull/4)) | 便2 ([#16](https://github.com/LUDIARS/Anatomia/pull/16) 作業中、未統合)・便3。G1 通過後に `domains-fixture.mjs` の 3 関数について業務ドメインの所属を再確認 |
+| 03 | JS 互換・地図・web-cache | 便1の公開ヘッダ 5 本と契約テスト `common.js_headers` ([#15](https://github.com/LUDIARS/Anatomia/pull/15)) | 便1の残り (JS 互換の実装と Node 版との照合に着手、G2 まで)・便2 |
+| 04 | 構文解析・DAG・ドメインの再調整 | 便1 ([#7](https://github.com/LUDIARS/Anatomia/pull/7) で公開契約と実パーサ、[#17](https://github.com/LUDIARS/Anatomia/pull/17) で抽出・正規化・Anchor ID。ハッシュと Merkle は dots の実装を使用。4 文法の AST 一致とコーパス回帰を確認) | 便2 は G2 待ち。便3 は G3 後に前提が揃ってから |
+| 05 | グラフ・プロジェクト・`analyze()` | 便1 ([#8](https://github.com/LUDIARS/Anatomia/pull/8) で公開ヘッダと `tests/context/` の読み込み処理・テスト) | 便2 を実施中。04 便1・06 便2 が揃ったら便3 の `analyze()` で全 fixture と Anatomia 自身を解析し、Node 版と照合 (G2) |
+| 06 | spec・コード検査・ドメインの核 | 便1 ([#18](https://github.com/LUDIARS/Anatomia/pull/18) でドメイン検出型、[#20](https://github.com/LUDIARS/Anatomia/pull/20) で残りの公開契約と OKF 共有型) | 便2 (OKF パーサを含む) を G2 に向けて最優先で実施中。便3 のサブコマンドは G2 後 |
+| 07 | 構造と検索 | 便1 ([#14](https://github.com/LUDIARS/Anatomia/pull/14) で公開ヘッダとトレース共有型) | 便2 (トレースの復号を含む、G3 まで) を実施中。便3 は G2 後 |
+| 08 | knowledge・シーン・ドメインの編集 | 便1 ([#9](https://github.com/LUDIARS/Anatomia/pull/9) で公開ヘッダと読込 3 件の契約) | 便2 (実施中)・便3 (読込 3 件を含む、G3 まで)・便4 |
+| 09 | supply・verify・review | 便1 ([#12](https://github.com/LUDIARS/Anatomia/pull/12) で公開ヘッダと `bundle`・`verdict` の契約) | 便2 (実施中、G3 まで)・便3・4 |
+| 10 | Web サーバー | — | 便1 ([#11](https://github.com/LUDIARS/Anatomia/pull/11) 作業中、未統合)。最初のルートは G2 後、残りのルートは G3 後、最後の便は G4 後 |
 
 この表は、PR を統合ブランチに入れた時に dots が書き換える。
 
