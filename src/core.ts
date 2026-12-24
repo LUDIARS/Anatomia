@@ -1340,7 +1340,7 @@ function mergeVerdicts(verdicts: Verdict[]): Verdict {
     verdicts.map((v) => v.suggestion).filter((s): s is string => s !== null),
   );
   return {
-    pass: gates.every((g) => g.pass),
+    pass: verdicts.every((v) => v.pass),
     gates,
     anchors,
     suggestion: suggestions.length ? suggestions.join("\n") : null,
