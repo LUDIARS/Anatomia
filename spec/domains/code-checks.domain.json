@@ -12,6 +12,15 @@
     },
     {
       "pathPattern": "(^|/)src/code-checks/__tests__/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/src/code_checks/(CMakeLists\\.txt|(cognitive_complexity|config|families|format|locals|run|syntax|types)\\.hpp)$"
+    },
+    {
+      "pathPattern": "^native/src/code_checks/rules/(comment|complexity|declaration|memory|obfuscation|placement)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/code_checks/(CMakeLists\\.txt|test_headers\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"code-checks\" domain: C++ ソースを構文木だけで判定するコードレベル静的検査 (メモリの Rust 準拠・難読化・再配置・変数宣言・人間向け複雑度・コメント)。LLM 非依存で決定的。",

@@ -47,7 +47,13 @@
     {
       "pathPattern": "(^|/)scripts/(measure|self-analyze).mjs$"
     },
-    { "pathPattern": "^scripts/native/[^/]+\\.mjs$" }
+    { "pathPattern": "^scripts/native/[^/]+\\.mjs$" },
+    {
+      "pathPattern": "^native/src/core/(bundle|verdict)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$"
+    }
   ],
   "cardTemplate": "Summarise the \"supply-verify\" domain: 重心となる supply→verify ループ。生成前に着地点・適用ルール・手本・影響半径・重複回避を供給し、生成後に 5 ゲートで検証してレビューを出す。",
   "specRefs": [
