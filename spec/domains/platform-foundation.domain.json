@@ -68,6 +68,9 @@
     },
     {
       "pathPattern": "^native/tests/golden/01/(fs|obs)\\.json$"
+    },
+    {
+      "pathPattern": "^native/registration/10[.]md$"
     }
   ],
   "cardTemplate": "Summarise the \"platform-foundation\" domain: Foundational filesystem access used across analyzers: directory walking and extension-based file collection (collectFilesByExt) plus its unit tests.",
@@ -117,6 +120,12 @@
     "05 便3 実解析とプロジェクトの保存形式",
     "05 便3 実解析とプロジェクトの保存形式 / 05 の実装と検査",
     "05 便3 実解析とプロジェクトの保存形式 / 01 の共有登録と02の所属判定への依頼",
-    "05 便3 実解析とプロジェクトの保存形式 / 独立照合と受入に必要な確認"
+    "05 便3 実解析とプロジェクトの保存形式 / 独立照合と受入に必要な確認",
+    "10 便1 Web サーバーの登録依頼",
+    "10 便1 Web サーバーの登録依頼 / 変更パスとテスト",
+    "10 便1 Web サーバーの登録依頼 / 01 への所属追加案",
+    "10 便1 Web サーバーの登録依頼 / 生成器の受付と照合",
+    "10 便1 Web サーバーの登録依頼 / ローカルでの照合結果と登録後の期待値",
+    "10 便1 Web サーバーの登録依頼 / HTTP 境界の確認範囲"
   ]
 }

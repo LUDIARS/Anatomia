@@ -1,0 +1,745 @@
+{
+  "routes": [
+    [
+      "GET",
+      "/api/request-usage"
+    ],
+    [
+      "GET",
+      "/api/projects"
+    ],
+    [
+      "GET",
+      "/api/analyze-jobs"
+    ],
+    [
+      "POST",
+      "/api/projects"
+    ],
+    [
+      "DELETE",
+      "/api/projects/:id"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/spec-config"
+    ],
+    [
+      "PUT",
+      "/api/projects/:id/spec-config"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/analyze"
+    ],
+    [
+      "GET",
+      "/domain-organization/:id"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/domain-organization"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/knowledge/status"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/knowledge/migration/plan"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/knowledge/migration/apply"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/proposals/spec"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/proposals/assignment"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/proposals/reconciliation"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/proposals/review-notes"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/gate-a"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/gate-b"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/domain-organization/gate-c"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/summary"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/hotspots"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/spec-links"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/domains"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/review"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/vis-data"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/spec-links/candidates"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/spec-links/ratify"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/branch-diff"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/branches"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/domain-view"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/source-view/candidates"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/source-view/content"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/source-view/status"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/source-view/launch"
+    ],
+    [
+      "POST",
+      "/api/integral"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/modules"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/access-patterns"
+    ],
+    [
+      "GET",
+      "/scene-knowledge/:id"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/screens"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/scenes"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/scenes/sync"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/prepare-web-cache"
+    ],
+    [
+      "GET",
+      "/api/prepare-jobs"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/map/domains"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/map/functions/:domainId"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/map/function/:anchor"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/web/manifest"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/web/search"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/web/graph-slice/:mode/:key"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/web/:view"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/scene-view"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/entrypoint-graph"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/entrypoint-graph/:entryId"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/business-domain-view"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/program-domain-view"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/refactoring-tasks"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/adjust/model"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/adjust/domain"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/adjust/module"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/adjust/scene"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/adjust/domain-organization"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/adjust/retune"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/test-suggestions"
+    ],
+    [
+      "POST",
+      "/api/plan"
+    ],
+    [
+      "GET",
+      "/api/domain-map/search"
+    ],
+    [
+      "GET",
+      "/api/domain-map/:project"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/flow/drafts"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/flow/draft"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/flow/apply"
+    ],
+    [
+      "GET",
+      "/api/flow/drafts"
+    ],
+    [
+      "GET",
+      "/api/projects/:id/flow/orphans"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/flow/orphan-proposals"
+    ],
+    [
+      "POST",
+      "/api/projects/:id/flow/orphan-apply"
+    ],
+    [
+      "POST",
+      "/api/flow/draft"
+    ],
+    [
+      "GET",
+      "/api/analysis-cache"
+    ],
+    [
+      "GET",
+      "/api/cache-stats"
+    ],
+    [
+      "POST",
+      "/api/cost-feed"
+    ],
+    [
+      "GET",
+      "/api/cost-feed"
+    ],
+    [
+      "POST",
+      "/api/verify"
+    ],
+    [
+      "GET",
+      "/api/context"
+    ],
+    [
+      "GET",
+      "/api/graph"
+    ],
+    [
+      "GET",
+      "/api/metrics"
+    ],
+    [
+      "GET",
+      "/api/domains"
+    ],
+    [
+      "GET",
+      "/api/trace/timeline"
+    ],
+    [
+      "GET",
+      "/api/trace/active"
+    ],
+    [
+      "GET",
+      "/api/trace/where"
+    ],
+    [
+      "GET",
+      "/"
+    ],
+    [
+      "GET",
+      "/domain-view-logic.js"
+    ],
+    [
+      "GET",
+      "/web-views-logic.js"
+    ],
+    [
+      "GET",
+      "/deeplink-logic.js"
+    ],
+    [
+      "GET",
+      "/source-view-logic.js"
+    ],
+    [
+      "GET",
+      "/source-view-panel.js"
+    ]
+  ],
+  "bindError": "anatomia web: refusing to bind non-loopback address \"0.0.0.0\" without ANATOMIA_WEB_TOKEN. Mutation routes (POST/DELETE, incl. LLM-billed analyze jobs) would be reachable unauthenticated. Set ANATOMIA_WEB_TOKEN=<secret> (clients then send \"Authorization: Bearer <secret>\") or bind a loopback address (default 127.0.0.1).",
+  "cases": [
+    {
+      "method": "GET",
+      "path": "/",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/html; charset=UTF-8",
+      "sha256": "8a8593d0e0c4574e01a8493718a3d13e9610148bab38d9b9533efa5f361a7466"
+    },
+    {
+      "method": "GET",
+      "path": "/domain-view-logic.js",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "92e98588370fa250ec5ac07ede3773ec86095ad6821b09b7c910b4f7548f2711"
+    },
+    {
+      "method": "GET",
+      "path": "/web-views-logic.js",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "4608adebf6509b473624918dc72bf54a6e6a27df1f8161e3e3b02dab2da8158c"
+    },
+    {
+      "method": "GET",
+      "path": "/deeplink-logic.js",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "dd552281925af1845734075ed9534c677dde2dc22895f01bd5670c8b885eda05"
+    },
+    {
+      "method": "GET",
+      "path": "/source-view-logic.js",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "7bf4335aaa02c37267a895c23736499848670298970de1aeb13f176d48a40c64"
+    },
+    {
+      "method": "GET",
+      "path": "/source-view-panel.js",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "cb7b64918cfedb82f84a4c015c8cdca54b347a9f3f17fef41ffb4f0e72e7052e"
+    },
+    {
+      "method": "GET",
+      "path": "/%64eeplink-logic.js?ignored=yes",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "sha256": "dd552281925af1845734075ed9534c677dde2dc22895f01bd5670c8b885eda05"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/projects",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/projects",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/projects",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects",
+      "headers": {
+        "authorization": "Bearer wrong"
+      },
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects",
+      "headers": {
+        "authorization": "Basic fixture"
+      },
+      "remote": "127.0.0.1",
+      "status": 401,
+      "type": "application/json",
+      "text": "{\"error\":\"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 404,
+      "type": "text/plain; charset=UTF-8",
+      "text": "404 Not Found"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/projects",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 404,
+      "type": "text/plain; charset=UTF-8",
+      "text": "404 Not Found"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/",
+      "headers": {},
+      "remote": "127.0.0.1",
+      "status": 404,
+      "type": "text/plain; charset=UTF-8",
+      "text": "404 Not Found"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "192.0.2.2",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"remote-client\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"remote-client\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "127.example:4200",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "example.com",
+        "origin": "http://example.com",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "https://localhost:5000",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "null",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{",
+      "status": 400,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"JSON の本文で file と line を指定してください。\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "forwarded": "fixture",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "x-forwarded-for": "fixture",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "x-forwarded-host": "fixture",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "x-real-ip": "fixture",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "cf-connecting-ip": "fixture",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "{\"file\":\"日本語.ts\",\"line\":7,\"ignored\":\"fixture\"}",
+      "status": 403,
+      "type": "application/json",
+      "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"日本語.ts\",\"line\":7}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/p/source-view/launch",
+      "headers": {
+        "host": "localhost:4200",
+        "origin": "http://localhost:4200",
+        "authorization": "Bearer fixture"
+      },
+      "remote": "::1",
+      "body": "null",
+      "status": 500,
+      "type": "text/plain; charset=UTF-8",
+      "text": "Internal Server Error"
+    }
+  ],
+  "usage": [
+    {
+      "transport": "http",
+      "operation": "GET /*",
+      "caller": "unknown",
+      "status": 404
+    },
+    {
+      "transport": "http",
+      "operation": "POST /*",
+      "caller": "unknown",
+      "status": 401
+    },
+    {
+      "transport": "http",
+      "operation": "GET /",
+      "caller": "panel",
+      "status": 200
+    }
+  ]
+}
