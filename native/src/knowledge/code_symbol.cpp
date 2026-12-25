@@ -17,6 +17,23 @@ namespace paths = node_path::win32;
 namespace paths = node_path::posix;
 #endif
 
+// Keep diagnostic conversion at the boundary of each JS-compatible operation.
+KnowledgeResult<std::string> relative_source_path(std::string_view root, std::string_view file) {
+    auto path = paths::relative(root, file);
+    if (!path)
+        return detail::knowledge_failure(KnowledgeError::Io,
+                                         std::string{node_path::to_string(path.error())});
+    std::ranges::replace(*path, '\\', '/');
+    return std::move(*path);
+}
+
+KnowledgeResult<std::string> lowercase_extension(std::string_view path) {
+    auto extension = js::to_lower(paths::extname(path));
+    if (!extension)
+        return detail::knowledge_failure(KnowledgeError::Analysis,
+                                         std::string{js::to_string(extension.error())});
+    return std::move(*extension);
+}
 } // namespace
 
 KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_view project_id,
@@ -27,15 +44,10 @@ KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_vie
         return detail::knowledge_failure(KnowledgeError::InvalidInput,
                                          "analyzed function has no anchor: " + node.name);
     }
-    auto path = paths::relative(project_root, node.source_range.file_path);
-    if (!path)
-        return detail::knowledge_failure(KnowledgeError::Io,
-                                         std::string{node_path::to_string(path.error())});
-    std::ranges::replace(*path, '\\', '/');
-    auto extension = js::to_lower(paths::extname(*path));
-    if (!extension)
-        return detail::knowledge_failure(KnowledgeError::Analysis,
-                                         std::string{js::to_string(extension.error())});
+    auto path = relative_source_path(project_root, node.source_range.file_path);
+    if (!path) return Unexpected{path.error()};
+    auto extension = lowercase_extension(*path);
+    if (!extension) return Unexpected{extension.error()};
     auto result =
         detail::symbol_metadata(node, std::move(*path), std::move(*extension), source_revision);
     if (!result) return result;
