@@ -34,6 +34,17 @@ KnowledgeResult<std::string> lowercase_extension(std::string_view path) {
                                          std::string{js::to_string(extension.error())});
     return std::move(*extension);
 }
+
+KnowledgeResult<std::string> symbol_identity(std::string_view project_id,
+                                             const AnalyzedCodeSymbolEvidence& evidence) {
+    auto id = code_symbol_entity_id(project_id, evidence.language, evidence.signature_shape,
+                                    evidence.source_path);
+    if (!id)
+        return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                         std::string{to_string(id.error())});
+    return std::move(*id);
+}
+
 } // namespace
 
 KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_view project_id,
@@ -51,11 +62,8 @@ KnowledgeResult<AnalyzedCodeSymbolEvidence> describe_code_symbol(std::string_vie
     auto result =
         detail::symbol_metadata(node, std::move(*path), std::move(*extension), source_revision);
     if (!result) return result;
-    auto id = code_symbol_entity_id(project_id, result->language, result->signature_shape,
-                                    result->source_path);
-    if (!id)
-        return detail::knowledge_failure(KnowledgeError::InvalidInput,
-                                         std::string{to_string(id.error())});
+    auto id = symbol_identity(project_id, *result);
+    if (!id) return Unexpected{id.error()};
     result->symbol_id = std::move(*id);
     return result;
 }
