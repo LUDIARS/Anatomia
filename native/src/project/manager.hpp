@@ -50,7 +50,9 @@ struct ProjectError {
 template <class T>
 using ProjectResult = Expected<T, ProjectError>;
 
-// Coordinate registry changes, per-project analysis and cached results.
+// Thread-safety: thread-compatible, non-reentrant. Use one serialized caller per manager.
+// A stale refresh owns the analysis session until the next access joins it.
+// Do not keep a mutable registry or cache borrow across manager operations.
 class ProjectManager {
 public:
     using Context = std::shared_ptr<const core::AnalysisContext>;

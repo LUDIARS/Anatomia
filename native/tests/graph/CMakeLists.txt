@@ -1,0 +1,5 @@
+foreach(test IN ITEMS build query cache)
+  anatomia_add_test(${test} DOMAIN graph LINK anatomia_test_context)
+  set_tests_properties(graph.${test} PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests")
+endforeach()
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" graph.build graph.query graph.cache)

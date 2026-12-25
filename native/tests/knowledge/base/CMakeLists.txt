@@ -1,2 +1,26 @@
 anatomia_add_test(headers DOMAIN knowledge_base LINK anatomia_knowledge_base_headers)
 anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" knowledge_base.headers)
+
+anatomia_add_test(okf_parser DOMAIN knowledge_base)
+foreach(input IN ITEMS okf.json core.json)
+  configure_file("${PROJECT_SOURCE_DIR}/tests/golden/06/${input}" "${input}" COPYONLY)
+endforeach()
+set(okf_root "${PROJECT_SOURCE_DIR}/fuzz/knowledge")
+set(okf_corpus "${okf_root}/corpus/okf_parser")
+foreach(seed IN ITEMS authored invalid generated foreign scene domain annotation unfinished unicode)
+  configure_file("${okf_corpus}/${seed}.seed" "${seed}.seed" COPYONLY)
+endforeach()
+
+# The corpus module is knowledge, but the parser belongs to the knowledge_base library.
+set(runner anatomia_fuzz_corpus_okf_parser)
+add_executable(${runner} test_okf_parser_corpus.cpp "${okf_root}/fuzz_okf_parser.cpp")
+anatomia_configure_target(${runner})
+target_link_libraries(${runner} PRIVATE anatomia_knowledge_base Lapilli::test_main)
+ludiars_cxx_enable_strict_warnings(${runner})
+if(LUDIARS_CXX_SANITIZE STREQUAL "asan-ubsan")
+  ludiars_cxx_enable_sanitizers(${runner} IMPLICIT_CONVERSION UNSIGNED_INTEGER_OVERFLOW)
+endif()
+add_test(NAME fuzz_corpus_okf_parser COMMAND ${runner})
+set_tests_properties(fuzz_corpus_okf_parser PROPERTIES LABELS "sanitize"
+  WORKING_DIRECTORY "${okf_corpus}")
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" knowledge_base.okf_parser fuzz_corpus_okf_parser)

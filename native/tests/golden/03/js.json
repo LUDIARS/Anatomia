@@ -1,0 +1,3380 @@
+{
+  "errors": [
+    {
+      "pattern": "(?i)auth",
+      "flags": "",
+      "message": "Invalid regular expression: /(?i)auth/: Invalid group"
+    },
+    {
+      "pattern": "(?i:a)",
+      "flags": "",
+      "message": "Invalid regular expression: /(?i:a)/: Invalid group"
+    },
+    {
+      "pattern": "(",
+      "flags": "",
+      "message": "Invalid regular expression: /(/: Unterminated group"
+    },
+    {
+      "pattern": "a)",
+      "flags": "ig",
+      "message": "Invalid regular expression: /a)/gi: Unmatched ')'"
+    },
+    {
+      "pattern": "[",
+      "flags": "",
+      "message": "Invalid regular expression: /[/: Unterminated character class"
+    },
+    {
+      "pattern": "[x",
+      "flags": "",
+      "message": "Invalid regular expression: /[x/: Unterminated character class"
+    },
+    {
+      "pattern": "[z-a]",
+      "flags": "",
+      "message": "Invalid regular expression: /[z-a]/: Range out of order in character class"
+    },
+    {
+      "pattern": "a{3,2}",
+      "flags": "",
+      "message": "Invalid regular expression: /a{3,2}/: numbers out of order in {} quantifier"
+    },
+    {
+      "pattern": "*foo",
+      "flags": "",
+      "message": "Invalid regular expression: /*foo/: Nothing to repeat"
+    },
+    {
+      "pattern": "a++",
+      "flags": "",
+      "message": "Invalid regular expression: /a++/: Nothing to repeat"
+    },
+    {
+      "pattern": "(?>a)",
+      "flags": "",
+      "message": "Invalid regular expression: /(?>a)/: Invalid group"
+    },
+    {
+      "pattern": "(?<1name>a)",
+      "flags": "",
+      "message": "Invalid regular expression: /(?<1name>a)/: Invalid capture group name"
+    },
+    {
+      "pattern": "(?<x>a)(?<x>b)",
+      "flags": "",
+      "message": "Invalid regular expression: /(?<x>a)(?<x>b)/: Duplicate capture group name"
+    },
+    {
+      "pattern": "(?<x>a)|(?<x>b)",
+      "flags": "",
+      "message": "Invalid regular expression: /(?<x>a)|(?<x>b)/: Duplicate capture group name"
+    },
+    {
+      "pattern": "\\",
+      "flags": "",
+      "message": "Invalid regular expression: /\\/: \\ at end of pattern"
+    },
+    {
+      "pattern": "\\p{Bogus}",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\p{Bogus}/u: Invalid property name"
+    },
+    {
+      "pattern": "\\k<x>",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\k<x>/u: Invalid named capture referenced"
+    },
+    {
+      "pattern": "\\1",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\1/u: Invalid escape"
+    },
+    {
+      "pattern": "\\xZZ",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\xZZ/u: Invalid escape"
+    },
+    {
+      "pattern": "\\u{110000}",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\u{110000}/u: Invalid Unicode escape"
+    },
+    {
+      "pattern": "\\a",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\a/u: Invalid escape"
+    },
+    {
+      "pattern": "a{",
+      "flags": "u",
+      "message": "Invalid regular expression: /a{/u: Incomplete quantifier"
+    },
+    {
+      "pattern": "{",
+      "flags": "u",
+      "message": "Invalid regular expression: /{/u: Lone quantifier brackets"
+    },
+    {
+      "pattern": "}",
+      "flags": "u",
+      "message": "Invalid regular expression: /}/u: Lone quantifier brackets"
+    },
+    {
+      "pattern": "[\\d-a]",
+      "flags": "u",
+      "message": "Invalid regular expression: /[\\d-a]/u: Invalid character class"
+    },
+    {
+      "pattern": "(?=a)+",
+      "flags": "u",
+      "message": "Invalid regular expression: /(?=a)+/u: Invalid quantifier"
+    },
+    {
+      "pattern": "a{1,3",
+      "flags": "u",
+      "message": "Invalid regular expression: /a{1,3/u: Incomplete quantifier"
+    },
+    {
+      "pattern": "a{,2}",
+      "flags": "u",
+      "message": "Invalid regular expression: /a{,2}/u: Incomplete quantifier"
+    },
+    {
+      "pattern": "\\p{ASCII",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\p{ASCII/u: Invalid property name"
+    },
+    {
+      "pattern": "\\c0",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\c0/u: Invalid Unicode escape"
+    },
+    {
+      "pattern": "[\\p{X}]",
+      "flags": "u",
+      "message": "Invalid regular expression: /[\\p{X}]/u: Invalid property name in character class"
+    },
+    {
+      "pattern": "\\d[z-a]",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\d[z-a]/u: Range out of order in character class"
+    },
+    {
+      "pattern": "\\u{1f600}\\a",
+      "flags": "u",
+      "message": "Invalid regular expression: /\\u{1f600}\\a/u: Invalid escape"
+    },
+    {
+      "pattern": "[^\\q{aa}]",
+      "flags": "v",
+      "message": "Invalid regular expression: /[^\\q{aa}]/v: Negated character class may contain strings"
+    },
+    {
+      "pattern": "[a&&]",
+      "flags": "v",
+      "message": "Invalid regular expression: /[a&&]/v: Invalid character in character class"
+    },
+    {
+      "pattern": "[a-]",
+      "flags": "v",
+      "message": "Invalid regular expression: /[a-]/v: Invalid character in character class"
+    },
+    {
+      "pattern": "a",
+      "flags": "zz",
+      "message": "Invalid flags supplied to RegExp constructor 'zz'"
+    },
+    {
+      "pattern": "a",
+      "flags": "gg",
+      "message": "Invalid flags supplied to RegExp constructor 'gg'"
+    },
+    {
+      "pattern": "",
+      "flags": "vu",
+      "message": "Invalid flags supplied to RegExp constructor 'vu'"
+    }
+  ],
+  "operations": [
+    {
+      "pattern": "(?<a>a)?(?<b>b)",
+      "flags": "g",
+      "input": "abb",
+      "replacement": "$<b>$<a>-$<unknown>-$0-$01-$10-$$-$&-$'-$`",
+      "limit": 12,
+      "split": [
+        [],
+        [
+          97
+        ],
+        [
+          98
+        ],
+        [],
+        null,
+        [
+          98
+        ],
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        98,
+        97,
+        45,
+        45,
+        36,
+        48,
+        45,
+        97,
+        45,
+        97,
+        48,
+        45,
+        36,
+        45,
+        97,
+        98,
+        45,
+        98,
+        45,
+        98,
+        45,
+        45,
+        36,
+        48,
+        45,
+        45,
+        48,
+        45,
+        36,
+        45,
+        98,
+        45,
+        45,
+        97,
+        98
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        97,
+        98,
+        62,
+        60,
+        36,
+        38,
+        98,
+        62
+      ]
+    },
+    {
+      "pattern": "(,)|(\\s+)",
+      "flags": "g",
+      "input": ",a b,,c",
+      "replacement": "[$1:$2:$3]",
+      "limit": 6,
+      "split": [
+        [],
+        [
+          44
+        ],
+        null,
+        [
+          97
+        ],
+        null,
+        [
+          32
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        91,
+        44,
+        58,
+        58,
+        36,
+        51,
+        93,
+        97,
+        91,
+        58,
+        32,
+        58,
+        36,
+        51,
+        93,
+        98,
+        91,
+        44,
+        58,
+        58,
+        36,
+        51,
+        93,
+        91,
+        44,
+        58,
+        58,
+        36,
+        51,
+        93,
+        99
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        44,
+        62,
+        97,
+        60,
+        36,
+        38,
+        32,
+        62,
+        98,
+        60,
+        36,
+        38,
+        44,
+        62,
+        60,
+        36,
+        38,
+        44,
+        62,
+        99
+      ]
+    },
+    {
+      "pattern": "(?:)",
+      "flags": "gu",
+      "input": "a😀bc",
+      "replacement": "#",
+      "limit": 8,
+      "split": [
+        [
+          97
+        ],
+        [
+          55357,
+          56832
+        ],
+        [
+          98
+        ],
+        [
+          99
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        35,
+        97,
+        35,
+        55357,
+        56832,
+        35,
+        98,
+        35,
+        99,
+        35
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        62,
+        97,
+        60,
+        36,
+        38,
+        62,
+        55357,
+        56832,
+        60,
+        36,
+        38,
+        62,
+        98,
+        60,
+        36,
+        38,
+        62,
+        99,
+        60,
+        36,
+        38,
+        62
+      ]
+    },
+    {
+      "pattern": "(?:)",
+      "flags": "g",
+      "input": "a😀bc",
+      "replacement": "#",
+      "limit": 8,
+      "split": [
+        [
+          97
+        ],
+        [
+          55357
+        ],
+        [
+          56832
+        ],
+        [
+          98
+        ],
+        [
+          99
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        35,
+        97,
+        35,
+        55357,
+        35,
+        56832,
+        35,
+        98,
+        35,
+        99,
+        35
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        62,
+        97,
+        60,
+        36,
+        38,
+        62,
+        55357,
+        60,
+        36,
+        38,
+        62,
+        56832,
+        60,
+        36,
+        38,
+        62,
+        98,
+        60,
+        36,
+        38,
+        62,
+        99,
+        60,
+        36,
+        38,
+        62
+      ]
+    },
+    {
+      "pattern": "(?=b)",
+      "flags": "y",
+      "input": "aba",
+      "replacement": "X",
+      "limit": 5,
+      "split": [
+        [
+          97
+        ],
+        [
+          98,
+          97
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        97,
+        88,
+        98,
+        97
+      ],
+      "afterReplace": 1,
+      "callback": [
+        97,
+        60,
+        36,
+        38,
+        62,
+        98,
+        97
+      ]
+    },
+    {
+      "pattern": "^",
+      "flags": "",
+      "input": "abc",
+      "replacement": "$&",
+      "limit": 0,
+      "split": [],
+      "afterSplit": 1,
+      "replaced": [
+        97,
+        98,
+        99
+      ],
+      "afterReplace": 1,
+      "callback": [
+        60,
+        36,
+        38,
+        62,
+        97,
+        98,
+        99
+      ]
+    },
+    {
+      "pattern": "^$",
+      "flags": "",
+      "input": "",
+      "replacement": "empty",
+      "limit": 3,
+      "split": [],
+      "afterSplit": 1,
+      "replaced": [
+        101,
+        109,
+        112,
+        116,
+        121
+      ],
+      "afterReplace": 1,
+      "callback": [
+        60,
+        36,
+        38,
+        62
+      ]
+    },
+    {
+      "pattern": "x",
+      "flags": "",
+      "input": "",
+      "replacement": "",
+      "limit": 1,
+      "split": [
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [],
+      "afterReplace": 1,
+      "callback": []
+    },
+    {
+      "pattern": "x",
+      "flags": "y",
+      "input": "axbxx",
+      "replacement": "_",
+      "limit": 3,
+      "split": [
+        [
+          97
+        ],
+        [
+          98
+        ],
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        97,
+        95,
+        98,
+        120,
+        120
+      ],
+      "afterReplace": 2,
+      "callback": [
+        97,
+        60,
+        36,
+        38,
+        120,
+        62,
+        98,
+        120,
+        120
+      ]
+    },
+    {
+      "pattern": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)",
+      "flags": "d",
+      "input": "abcdefghij",
+      "replacement": "$10:$01:$11:$$",
+      "limit": 15,
+      "split": [
+        [],
+        [
+          97
+        ],
+        [
+          98
+        ],
+        [
+          99
+        ],
+        [
+          100
+        ],
+        [
+          101
+        ],
+        [
+          102
+        ],
+        [
+          103
+        ],
+        [
+          104
+        ],
+        [
+          105
+        ],
+        [
+          106
+        ],
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        106,
+        58,
+        97,
+        58,
+        97,
+        49,
+        58,
+        36
+      ],
+      "afterReplace": 1,
+      "callback": [
+        60,
+        36,
+        38,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        62
+      ]
+    },
+    {
+      "pattern": "(?<=🍊)a",
+      "flags": "gu",
+      "input": "🍊aa",
+      "replacement": "$<missing>",
+      "limit": 2,
+      "split": [
+        [
+          55356,
+          57162
+        ],
+        [
+          97
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        55356,
+        57162,
+        36,
+        60,
+        109,
+        105,
+        115,
+        115,
+        105,
+        110,
+        103,
+        62,
+        97
+      ],
+      "afterReplace": 0,
+      "callback": [
+        55356,
+        57162,
+        60,
+        36,
+        38,
+        97,
+        62,
+        97
+      ]
+    },
+    {
+      "pattern": "[\\p{ASCII}&&\\p{Letter}]",
+      "flags": "gv",
+      "input": "やAz",
+      "replacement": "x",
+      "limit": 4,
+      "split": [
+        [
+          12420
+        ],
+        [],
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        12420,
+        120,
+        120
+      ],
+      "afterReplace": 0,
+      "callback": [
+        12420,
+        60,
+        36,
+        38,
+        65,
+        62,
+        60,
+        36,
+        38,
+        122,
+        62
+      ]
+    },
+    {
+      "pattern": "😀+",
+      "flags": "g",
+      "input": "😀😀",
+      "replacement": "[X]",
+      "limit": 4,
+      "split": [
+        [],
+        [],
+        []
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        91,
+        88,
+        93,
+        91,
+        88,
+        93
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        55357,
+        56832,
+        62,
+        60,
+        36,
+        38,
+        55357,
+        56832,
+        62
+      ]
+    },
+    {
+      "pattern": "(?<名>猫)(.)",
+      "flags": "gu",
+      "input": "猫🐈猫犬",
+      "replacement": "$<名>/$2",
+      "limit": 6,
+      "split": [
+        [],
+        [
+          29483
+        ],
+        [
+          55357,
+          56328
+        ],
+        [],
+        [
+          29483
+        ],
+        [
+          29356
+        ]
+      ],
+      "afterSplit": 1,
+      "replaced": [
+        29483,
+        47,
+        55357,
+        56328,
+        29483,
+        47,
+        29356
+      ],
+      "afterReplace": 0,
+      "callback": [
+        60,
+        36,
+        38,
+        29483,
+        55357,
+        56328,
+        62,
+        60,
+        36,
+        38,
+        29483,
+        29356,
+        62
+      ]
+    }
+  ],
+  "paths": {
+    "posix": [
+      {
+        "base": "/a/b",
+        "input": "//x",
+        "normalize": "/x",
+        "isAbsolute": true,
+        "basename": "x",
+        "dirname": "//",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "x",
+          "ext": "",
+          "name": "x"
+        },
+        "join": "/a/b/x",
+        "resolve": "/x",
+        "relative": "../../x",
+        "suffixes": [
+          [
+            ".ts",
+            "x"
+          ],
+          [
+            "file.ts",
+            "x"
+          ],
+          [
+            "//x",
+            ""
+          ],
+          [
+            ".exe",
+            "x"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "///x",
+        "normalize": "/x",
+        "isAbsolute": true,
+        "basename": "x",
+        "dirname": "//",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "//",
+          "base": "x",
+          "ext": "",
+          "name": "x"
+        },
+        "join": "/a/b/x",
+        "resolve": "/x",
+        "relative": "../../x",
+        "suffixes": [
+          [
+            ".ts",
+            "x"
+          ],
+          [
+            "file.ts",
+            "x"
+          ],
+          [
+            "///x",
+            ""
+          ],
+          [
+            ".exe",
+            "x"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "/..",
+        "normalize": "/",
+        "isAbsolute": true,
+        "basename": "..",
+        "dirname": "/",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "..",
+          "ext": ".",
+          "name": "."
+        },
+        "join": "/a",
+        "resolve": "/",
+        "relative": "../..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "/..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "/...",
+        "normalize": "/...",
+        "isAbsolute": true,
+        "basename": "...",
+        "dirname": "/",
+        "extname": ".",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "...",
+          "ext": ".",
+          "name": ".."
+        },
+        "join": "/a/b/...",
+        "resolve": "/...",
+        "relative": "../../...",
+        "suffixes": [
+          [
+            ".ts",
+            "..."
+          ],
+          [
+            "file.ts",
+            "..."
+          ],
+          [
+            "/...",
+            ""
+          ],
+          [
+            ".exe",
+            "..."
+          ],
+          [
+            "x",
+            "..."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": ".x.",
+        "normalize": ".x.",
+        "isAbsolute": false,
+        "basename": ".x.",
+        "dirname": ".",
+        "extname": ".",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": ".x.",
+          "ext": ".",
+          "name": ".x"
+        },
+        "join": "/a/b/.x.",
+        "resolve": "/a/b/.x.",
+        "relative": ".x.",
+        "suffixes": [
+          [
+            ".ts",
+            ".x."
+          ],
+          [
+            "file.ts",
+            ".x."
+          ],
+          [
+            ".x.",
+            ""
+          ],
+          [
+            ".exe",
+            ".x."
+          ],
+          [
+            "x",
+            ".x."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "a/../",
+        "normalize": "./",
+        "isAbsolute": false,
+        "basename": "..",
+        "dirname": "a",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "/a/b/",
+        "resolve": "/a/b",
+        "relative": "",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "a/../",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "C:",
+        "normalize": "C:",
+        "isAbsolute": false,
+        "basename": "C:",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "C:",
+          "ext": "",
+          "name": "C:"
+        },
+        "join": "/a/b/C:",
+        "resolve": "/a/b/C:",
+        "relative": "C:",
+        "suffixes": [
+          [
+            ".ts",
+            "C:"
+          ],
+          [
+            "file.ts",
+            "C:"
+          ],
+          [
+            "C:",
+            ""
+          ],
+          [
+            ".exe",
+            "C:"
+          ],
+          [
+            "x",
+            "C:"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "c:..",
+        "normalize": "c:..",
+        "isAbsolute": false,
+        "basename": "c:..",
+        "dirname": ".",
+        "extname": ".",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "c:..",
+          "ext": ".",
+          "name": "c:."
+        },
+        "join": "/a/b/c:..",
+        "resolve": "/a/b/c:..",
+        "relative": "c:..",
+        "suffixes": [
+          [
+            ".ts",
+            "c:.."
+          ],
+          [
+            "file.ts",
+            "c:.."
+          ],
+          [
+            "c:..",
+            ""
+          ],
+          [
+            ".exe",
+            "c:.."
+          ],
+          [
+            "x",
+            "c:.."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "c:one\\..\\two",
+        "normalize": "c:one\\..\\two",
+        "isAbsolute": false,
+        "basename": "c:one\\..\\two",
+        "dirname": ".",
+        "extname": ".\\two",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "c:one\\..\\two",
+          "ext": ".\\two",
+          "name": "c:one\\."
+        },
+        "join": "/a/b/c:one\\..\\two",
+        "resolve": "/a/b/c:one\\..\\two",
+        "relative": "c:one\\..\\two",
+        "suffixes": [
+          [
+            ".ts",
+            "c:one\\..\\two"
+          ],
+          [
+            "file.ts",
+            "c:one\\..\\two"
+          ],
+          [
+            "c:one\\..\\two",
+            ""
+          ],
+          [
+            ".exe",
+            "c:one\\..\\two"
+          ],
+          [
+            "x",
+            "c:one\\..\\two"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "//server/foo.exe",
+        "normalize": "/server/foo.exe",
+        "isAbsolute": true,
+        "basename": "foo.exe",
+        "dirname": "//server",
+        "extname": ".exe",
+        "parse": {
+          "root": "/",
+          "dir": "//server",
+          "base": "foo.exe",
+          "ext": ".exe",
+          "name": "foo"
+        },
+        "join": "/a/b/server/foo.exe",
+        "resolve": "/server/foo.exe",
+        "relative": "../../server/foo.exe",
+        "suffixes": [
+          [
+            ".ts",
+            "foo.exe"
+          ],
+          [
+            "file.ts",
+            "foo.exe"
+          ],
+          [
+            "//server/foo.exe",
+            ""
+          ],
+          [
+            ".exe",
+            "foo"
+          ],
+          [
+            "x",
+            "foo.exe"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "//server///share/file",
+        "normalize": "/server/share/file",
+        "isAbsolute": true,
+        "basename": "file",
+        "dirname": "//server///share",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "//server///share",
+          "base": "file",
+          "ext": "",
+          "name": "file"
+        },
+        "join": "/a/b/server/share/file",
+        "resolve": "/server/share/file",
+        "relative": "../../server/share/file",
+        "suffixes": [
+          [
+            ".ts",
+            "file"
+          ],
+          [
+            "file.ts",
+            "file"
+          ],
+          [
+            "//server///share/file",
+            ""
+          ],
+          [
+            ".exe",
+            "file"
+          ],
+          [
+            "x",
+            "file"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "//?/C:/../",
+        "normalize": "/?/",
+        "isAbsolute": true,
+        "basename": "..",
+        "dirname": "//?/C:",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "//?/C:",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "/a/b/?/",
+        "resolve": "/?",
+        "relative": "../../?",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "//?/C:/../",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "//./COM1:",
+        "normalize": "/COM1:",
+        "isAbsolute": true,
+        "basename": "COM1:",
+        "dirname": "//.",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "//.",
+          "base": "COM1:",
+          "ext": "",
+          "name": "COM1:"
+        },
+        "join": "/a/b/COM1:",
+        "resolve": "/COM1:",
+        "relative": "../../COM1:",
+        "suffixes": [
+          [
+            ".ts",
+            "COM1:"
+          ],
+          [
+            "file.ts",
+            "COM1:"
+          ],
+          [
+            "//./COM1:",
+            ""
+          ],
+          [
+            ".exe",
+            "COM1:"
+          ],
+          [
+            "x",
+            "COM1:"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "C:\\..",
+        "normalize": "C:\\..",
+        "isAbsolute": false,
+        "basename": "C:\\..",
+        "dirname": ".",
+        "extname": ".",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "C:\\..",
+          "ext": ".",
+          "name": "C:\\."
+        },
+        "join": "/a/b/C:\\..",
+        "resolve": "/a/b/C:\\..",
+        "relative": "C:\\..",
+        "suffixes": [
+          [
+            ".ts",
+            "C:\\.."
+          ],
+          [
+            "file.ts",
+            "C:\\.."
+          ],
+          [
+            "C:\\..",
+            ""
+          ],
+          [
+            ".exe",
+            "C:\\.."
+          ],
+          [
+            "x",
+            "C:\\.."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "\\foo",
+        "normalize": "\\foo",
+        "isAbsolute": false,
+        "basename": "\\foo",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "\\foo",
+          "ext": "",
+          "name": "\\foo"
+        },
+        "join": "/a/b/\\foo",
+        "resolve": "/a/b/\\foo",
+        "relative": "\\foo",
+        "suffixes": [
+          [
+            ".ts",
+            "\\foo"
+          ],
+          [
+            "file.ts",
+            "\\foo"
+          ],
+          [
+            "\\foo",
+            ""
+          ],
+          [
+            ".exe",
+            "\\foo"
+          ],
+          [
+            "x",
+            "\\foo"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "AUX:log",
+        "normalize": "AUX:log",
+        "isAbsolute": false,
+        "basename": "AUX:log",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "AUX:log",
+          "ext": "",
+          "name": "AUX:log"
+        },
+        "join": "/a/b/AUX:log",
+        "resolve": "/a/b/AUX:log",
+        "relative": "AUX:log",
+        "suffixes": [
+          [
+            ".ts",
+            "AUX:log"
+          ],
+          [
+            "file.ts",
+            "AUX:log"
+          ],
+          [
+            "AUX:log",
+            ""
+          ],
+          [
+            ".exe",
+            "AUX:log"
+          ],
+          [
+            "x",
+            "AUX:log"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "NUL/",
+        "normalize": "NUL/",
+        "isAbsolute": false,
+        "basename": "NUL",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "NUL",
+          "ext": "",
+          "name": "NUL"
+        },
+        "join": "/a/b/NUL/",
+        "resolve": "/a/b/NUL",
+        "relative": "NUL",
+        "suffixes": [
+          [
+            ".ts",
+            "NUL"
+          ],
+          [
+            "file.ts",
+            "NUL"
+          ],
+          [
+            "NUL/",
+            ""
+          ],
+          [
+            ".exe",
+            "NUL"
+          ],
+          [
+            "x",
+            "NUL"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "COM1:",
+        "normalize": "COM1:",
+        "isAbsolute": false,
+        "basename": "COM1:",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "COM1:",
+          "ext": "",
+          "name": "COM1:"
+        },
+        "join": "/a/b/COM1:",
+        "resolve": "/a/b/COM1:",
+        "relative": "COM1:",
+        "suffixes": [
+          [
+            ".ts",
+            "COM1:"
+          ],
+          [
+            "file.ts",
+            "COM1:"
+          ],
+          [
+            "COM1:",
+            ""
+          ],
+          [
+            ".exe",
+            "COM1:"
+          ],
+          [
+            "x",
+            "COM1:"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "a/../b:/c",
+        "normalize": "b:/c",
+        "isAbsolute": false,
+        "basename": "c",
+        "dirname": "a/../b:",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a/../b:",
+          "base": "c",
+          "ext": "",
+          "name": "c"
+        },
+        "join": "/a/b/b:/c",
+        "resolve": "/a/b/b:/c",
+        "relative": "b:/c",
+        "suffixes": [
+          [
+            ".ts",
+            "c"
+          ],
+          [
+            "file.ts",
+            "c"
+          ],
+          [
+            "a/../b:/c",
+            ""
+          ],
+          [
+            ".exe",
+            "c"
+          ],
+          [
+            "x",
+            "c"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "foo:/",
+        "normalize": "foo:/",
+        "isAbsolute": false,
+        "basename": "foo:",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "foo:",
+          "ext": "",
+          "name": "foo:"
+        },
+        "join": "/a/b/foo:/",
+        "resolve": "/a/b/foo:",
+        "relative": "foo:",
+        "suffixes": [
+          [
+            ".ts",
+            "foo:"
+          ],
+          [
+            "file.ts",
+            "foo:"
+          ],
+          [
+            "foo:/",
+            ""
+          ],
+          [
+            ".exe",
+            "foo:"
+          ],
+          [
+            "x",
+            "foo:"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "dir/file.ts/",
+        "normalize": "dir/file.ts/",
+        "isAbsolute": false,
+        "basename": "file.ts",
+        "dirname": "dir",
+        "extname": ".ts",
+        "parse": {
+          "root": "",
+          "dir": "dir",
+          "base": "file.ts",
+          "ext": ".ts",
+          "name": "file"
+        },
+        "join": "/a/b/dir/file.ts/",
+        "resolve": "/a/b/dir/file.ts",
+        "relative": "dir/file.ts",
+        "suffixes": [
+          [
+            ".ts",
+            "file"
+          ],
+          [
+            "file.ts",
+            "file.ts"
+          ],
+          [
+            "dir/file.ts/",
+            ""
+          ],
+          [
+            ".exe",
+            "file.ts"
+          ],
+          [
+            "x",
+            "file.ts"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "a/b/../.env",
+        "normalize": "a/.env",
+        "isAbsolute": false,
+        "basename": ".env",
+        "dirname": "a/b/..",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a/b/..",
+          "base": ".env",
+          "ext": "",
+          "name": ".env"
+        },
+        "join": "/a/b/a/.env",
+        "resolve": "/a/b/a/.env",
+        "relative": "a/.env",
+        "suffixes": [
+          [
+            ".ts",
+            ".env"
+          ],
+          [
+            "file.ts",
+            ".env"
+          ],
+          [
+            "a/b/../.env",
+            ""
+          ],
+          [
+            ".exe",
+            ".env"
+          ],
+          [
+            "x",
+            ".env"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "C:/A/B/İ",
+        "normalize": "C:/A/B/İ",
+        "isAbsolute": false,
+        "basename": "İ",
+        "dirname": "C:/A/B",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "C:/A/B",
+          "base": "İ",
+          "ext": "",
+          "name": "İ"
+        },
+        "join": "/a/b/C:/A/B/İ",
+        "resolve": "/a/b/C:/A/B/İ",
+        "relative": "C:/A/B/İ",
+        "suffixes": [
+          [
+            ".ts",
+            "İ"
+          ],
+          [
+            "file.ts",
+            "İ"
+          ],
+          [
+            "C:/A/B/İ",
+            ""
+          ],
+          [
+            ".exe",
+            "İ"
+          ],
+          [
+            "x",
+            "İ"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "c:/a/β/😊",
+        "normalize": "c:/a/β/😊",
+        "isAbsolute": false,
+        "basename": "😊",
+        "dirname": "c:/a/β",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "c:/a/β",
+          "base": "😊",
+          "ext": "",
+          "name": "😊"
+        },
+        "join": "/a/b/c:/a/β/😊",
+        "resolve": "/a/b/c:/a/β/😊",
+        "relative": "c:/a/β/😊",
+        "suffixes": [
+          [
+            ".ts",
+            "😊"
+          ],
+          [
+            "file.ts",
+            "😊"
+          ],
+          [
+            "c:/a/β/😊",
+            ""
+          ],
+          [
+            ".exe",
+            "😊"
+          ],
+          [
+            "x",
+            "😊"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "../foo/..",
+        "normalize": "..",
+        "isAbsolute": false,
+        "basename": "..",
+        "dirname": "../foo",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "../foo",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "/a",
+        "resolve": "/a",
+        "relative": "..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "../foo/..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "c:\\",
+        "normalize": "c:\\",
+        "isAbsolute": false,
+        "basename": "c:\\",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "c:\\",
+          "ext": "",
+          "name": "c:\\"
+        },
+        "join": "/a/b/c:\\",
+        "resolve": "/a/b/c:\\",
+        "relative": "c:\\",
+        "suffixes": [
+          [
+            ".ts",
+            "c:\\"
+          ],
+          [
+            "file.ts",
+            "c:\\"
+          ],
+          [
+            "c:\\",
+            ""
+          ],
+          [
+            ".exe",
+            "c:\\"
+          ],
+          [
+            "x",
+            "c:\\"
+          ]
+        ]
+      },
+      {
+        "base": "/a/b",
+        "input": "a//b//c",
+        "normalize": "a/b/c",
+        "isAbsolute": false,
+        "basename": "c",
+        "dirname": "a//b/",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a//b/",
+          "base": "c",
+          "ext": "",
+          "name": "c"
+        },
+        "join": "/a/b/a/b/c",
+        "resolve": "/a/b/a/b/c",
+        "relative": "a/b/c",
+        "suffixes": [
+          [
+            ".ts",
+            "c"
+          ],
+          [
+            "file.ts",
+            "c"
+          ],
+          [
+            "a//b//c",
+            ""
+          ],
+          [
+            ".exe",
+            "c"
+          ],
+          [
+            "x",
+            "c"
+          ]
+        ]
+      }
+    ],
+    "win32": [
+      {
+        "base": "C:\\a\\b",
+        "input": "//x",
+        "normalize": "\\x",
+        "isAbsolute": true,
+        "basename": "x",
+        "dirname": "/",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "x",
+          "ext": "",
+          "name": "x"
+        },
+        "join": "C:\\a\\b\\x",
+        "resolve": "C:\\x",
+        "relative": "..\\..\\x",
+        "suffixes": [
+          [
+            ".ts",
+            "x"
+          ],
+          [
+            "file.ts",
+            "x"
+          ],
+          [
+            "//x",
+            ""
+          ],
+          [
+            ".exe",
+            "x"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "///x",
+        "normalize": "\\x",
+        "isAbsolute": true,
+        "basename": "x",
+        "dirname": "//",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "//",
+          "base": "x",
+          "ext": "",
+          "name": "x"
+        },
+        "join": "C:\\a\\b\\x",
+        "resolve": "C:\\x",
+        "relative": "..\\..\\x",
+        "suffixes": [
+          [
+            ".ts",
+            "x"
+          ],
+          [
+            "file.ts",
+            "x"
+          ],
+          [
+            "///x",
+            ""
+          ],
+          [
+            ".exe",
+            "x"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "/..",
+        "normalize": "\\",
+        "isAbsolute": true,
+        "basename": "..",
+        "dirname": "/",
+        "extname": "",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a",
+        "resolve": "C:\\",
+        "relative": "..\\..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "/..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "/...",
+        "normalize": "\\...",
+        "isAbsolute": true,
+        "basename": "...",
+        "dirname": "/",
+        "extname": ".",
+        "parse": {
+          "root": "/",
+          "dir": "/",
+          "base": "...",
+          "ext": ".",
+          "name": ".."
+        },
+        "join": "C:\\a\\b\\...",
+        "resolve": "C:\\...",
+        "relative": "..\\..\\...",
+        "suffixes": [
+          [
+            ".ts",
+            "..."
+          ],
+          [
+            "file.ts",
+            "..."
+          ],
+          [
+            "/...",
+            ""
+          ],
+          [
+            ".exe",
+            "..."
+          ],
+          [
+            "x",
+            "..."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": ".x.",
+        "normalize": ".x.",
+        "isAbsolute": false,
+        "basename": ".x.",
+        "dirname": ".",
+        "extname": ".",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": ".x.",
+          "ext": ".",
+          "name": ".x"
+        },
+        "join": "C:\\a\\b\\.x.",
+        "resolve": "C:\\a\\b\\.x.",
+        "relative": ".x.",
+        "suffixes": [
+          [
+            ".ts",
+            ".x."
+          ],
+          [
+            "file.ts",
+            ".x."
+          ],
+          [
+            ".x.",
+            ""
+          ],
+          [
+            ".exe",
+            ".x."
+          ],
+          [
+            "x",
+            ".x."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "a/../",
+        "normalize": ".\\",
+        "isAbsolute": false,
+        "basename": "..",
+        "dirname": "a",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a\\b\\",
+        "resolve": "C:\\a\\b",
+        "relative": "",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "a/../",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "C:",
+        "normalize": "C:.",
+        "isAbsolute": false,
+        "basename": "",
+        "dirname": "C:",
+        "extname": "",
+        "parse": {
+          "root": "C:",
+          "dir": "C:",
+          "base": "",
+          "ext": "",
+          "name": ""
+        },
+        "join": "C:\\a\\b\\C:",
+        "resolve": "C:\\a\\b",
+        "relative": "",
+        "suffixes": [
+          [
+            ".ts",
+            ""
+          ],
+          [
+            "file.ts",
+            ""
+          ],
+          [
+            "C:",
+            ""
+          ],
+          [
+            ".exe",
+            ""
+          ],
+          [
+            "x",
+            ""
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "c:..",
+        "normalize": "c:..",
+        "isAbsolute": false,
+        "basename": "..",
+        "dirname": "c:",
+        "extname": "",
+        "parse": {
+          "root": "c:",
+          "dir": "c:",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a\\b\\c:..",
+        "resolve": "c:\\a",
+        "relative": "..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "c:..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "c:one\\..\\two",
+        "normalize": "c:two",
+        "isAbsolute": false,
+        "basename": "two",
+        "dirname": "c:one\\..",
+        "extname": "",
+        "parse": {
+          "root": "c:",
+          "dir": "c:one\\..",
+          "base": "two",
+          "ext": "",
+          "name": "two"
+        },
+        "join": "C:\\a\\b\\two",
+        "resolve": "c:\\a\\b\\two",
+        "relative": "two",
+        "suffixes": [
+          [
+            ".ts",
+            "two"
+          ],
+          [
+            "file.ts",
+            "two"
+          ],
+          [
+            "c:one\\..\\two",
+            ""
+          ],
+          [
+            ".exe",
+            "two"
+          ],
+          [
+            "x",
+            "two"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "//server/foo.exe",
+        "normalize": "\\\\server\\foo.exe\\",
+        "isAbsolute": true,
+        "basename": "foo.exe",
+        "dirname": "//server/foo.exe",
+        "extname": ".exe",
+        "parse": {
+          "root": "//server/foo.exe",
+          "dir": "//server/foo.exe",
+          "base": "",
+          "ext": "",
+          "name": ""
+        },
+        "join": "C:\\a\\b\\server\\foo.exe",
+        "resolve": "\\\\server\\foo.exe\\",
+        "relative": "\\\\server\\foo.exe\\",
+        "suffixes": [
+          [
+            ".ts",
+            "foo.exe"
+          ],
+          [
+            "file.ts",
+            "foo.exe"
+          ],
+          [
+            "//server/foo.exe",
+            ""
+          ],
+          [
+            ".exe",
+            "foo"
+          ],
+          [
+            "x",
+            "foo.exe"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "//server///share/file",
+        "normalize": "\\\\server\\share\\file",
+        "isAbsolute": true,
+        "basename": "file",
+        "dirname": "//server///share/",
+        "extname": "",
+        "parse": {
+          "root": "//server///share/",
+          "dir": "//server///share/",
+          "base": "file",
+          "ext": "",
+          "name": "file"
+        },
+        "join": "C:\\a\\b\\server\\share\\file",
+        "resolve": "\\\\server\\share\\file",
+        "relative": "\\\\server\\share\\file",
+        "suffixes": [
+          [
+            ".ts",
+            "file"
+          ],
+          [
+            "file.ts",
+            "file"
+          ],
+          [
+            "//server///share/file",
+            ""
+          ],
+          [
+            ".exe",
+            "file"
+          ],
+          [
+            "x",
+            "file"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "//?/C:/../",
+        "normalize": "\\\\?\\",
+        "isAbsolute": true,
+        "basename": "..",
+        "dirname": "//?/C:/",
+        "extname": "",
+        "parse": {
+          "root": "//?/C:/",
+          "dir": "//?/C:/",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a\\b\\?\\",
+        "resolve": "\\\\?\\",
+        "relative": "\\?",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "//?/C:/../",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "//./COM1:",
+        "normalize": "\\\\?\\COM1:\\",
+        "isAbsolute": true,
+        "basename": "COM1:",
+        "dirname": "//./COM1:",
+        "extname": "",
+        "parse": {
+          "root": "//./COM1:",
+          "dir": "//./COM1:",
+          "base": "",
+          "ext": "",
+          "name": ""
+        },
+        "join": "C:\\a\\b\\COM1:",
+        "resolve": "\\\\.\\COM1:",
+        "relative": "\\\\.\\COM1:",
+        "suffixes": [
+          [
+            ".ts",
+            "COM1:"
+          ],
+          [
+            "file.ts",
+            "COM1:"
+          ],
+          [
+            "//./COM1:",
+            ""
+          ],
+          [
+            ".exe",
+            "COM1:"
+          ],
+          [
+            "x",
+            "COM1:"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "C:\\..",
+        "normalize": "C:\\",
+        "isAbsolute": true,
+        "basename": "..",
+        "dirname": "C:\\",
+        "extname": "",
+        "parse": {
+          "root": "C:\\",
+          "dir": "C:\\",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a\\b",
+        "resolve": "C:\\",
+        "relative": "..\\..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "C:\\..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "\\foo",
+        "normalize": "\\foo",
+        "isAbsolute": true,
+        "basename": "foo",
+        "dirname": "\\",
+        "extname": "",
+        "parse": {
+          "root": "\\",
+          "dir": "\\",
+          "base": "foo",
+          "ext": "",
+          "name": "foo"
+        },
+        "join": "C:\\a\\b\\foo",
+        "resolve": "C:\\foo",
+        "relative": "..\\..\\foo",
+        "suffixes": [
+          [
+            ".ts",
+            "foo"
+          ],
+          [
+            "file.ts",
+            "foo"
+          ],
+          [
+            "\\foo",
+            ""
+          ],
+          [
+            ".exe",
+            "foo"
+          ],
+          [
+            "x",
+            "foo"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "AUX:log",
+        "normalize": ".\\AUX:log",
+        "isAbsolute": false,
+        "basename": "AUX:log",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "AUX:log",
+          "ext": "",
+          "name": "AUX:log"
+        },
+        "join": "C:\\a\\b\\AUX:log",
+        "resolve": "C:\\a\\b\\AUX:log",
+        "relative": "AUX:log",
+        "suffixes": [
+          [
+            ".ts",
+            "AUX:log"
+          ],
+          [
+            "file.ts",
+            "AUX:log"
+          ],
+          [
+            "AUX:log",
+            ""
+          ],
+          [
+            ".exe",
+            "AUX:log"
+          ],
+          [
+            "x",
+            "AUX:log"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "NUL/",
+        "normalize": ".\\NUL\\",
+        "isAbsolute": false,
+        "basename": "NUL",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "NUL",
+          "ext": "",
+          "name": "NUL"
+        },
+        "join": "C:\\a\\b\\NUL\\",
+        "resolve": "C:\\a\\b\\NUL",
+        "relative": "NUL",
+        "suffixes": [
+          [
+            ".ts",
+            "NUL"
+          ],
+          [
+            "file.ts",
+            "NUL"
+          ],
+          [
+            "NUL/",
+            ""
+          ],
+          [
+            ".exe",
+            "NUL"
+          ],
+          [
+            "x",
+            "NUL"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "COM1:",
+        "normalize": ".\\COM1:.",
+        "isAbsolute": false,
+        "basename": "COM1:",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "COM1:",
+          "ext": "",
+          "name": "COM1:"
+        },
+        "join": "C:\\a\\b\\COM1:",
+        "resolve": "C:\\a\\b\\COM1:",
+        "relative": "COM1:",
+        "suffixes": [
+          [
+            ".ts",
+            "COM1:"
+          ],
+          [
+            "file.ts",
+            "COM1:"
+          ],
+          [
+            "COM1:",
+            ""
+          ],
+          [
+            ".exe",
+            "COM1:"
+          ],
+          [
+            "x",
+            "COM1:"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "a/../b:/c",
+        "normalize": ".\\b:\\c",
+        "isAbsolute": false,
+        "basename": "c",
+        "dirname": "a/../b:",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a/../b:",
+          "base": "c",
+          "ext": "",
+          "name": "c"
+        },
+        "join": "C:\\a\\b\\b:\\c",
+        "resolve": "C:\\a\\b\\b:\\c",
+        "relative": "b:\\c",
+        "suffixes": [
+          [
+            ".ts",
+            "c"
+          ],
+          [
+            "file.ts",
+            "c"
+          ],
+          [
+            "a/../b:/c",
+            ""
+          ],
+          [
+            ".exe",
+            "c"
+          ],
+          [
+            "x",
+            "c"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "foo:/",
+        "normalize": ".\\foo:\\",
+        "isAbsolute": false,
+        "basename": "foo:",
+        "dirname": ".",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "",
+          "base": "foo:",
+          "ext": "",
+          "name": "foo:"
+        },
+        "join": "C:\\a\\b\\foo:\\",
+        "resolve": "C:\\a\\b\\foo:",
+        "relative": "foo:",
+        "suffixes": [
+          [
+            ".ts",
+            "foo:"
+          ],
+          [
+            "file.ts",
+            "foo:"
+          ],
+          [
+            "foo:/",
+            ""
+          ],
+          [
+            ".exe",
+            "foo:"
+          ],
+          [
+            "x",
+            "foo:"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "dir/file.ts/",
+        "normalize": "dir\\file.ts\\",
+        "isAbsolute": false,
+        "basename": "file.ts",
+        "dirname": "dir",
+        "extname": ".ts",
+        "parse": {
+          "root": "",
+          "dir": "dir",
+          "base": "file.ts",
+          "ext": ".ts",
+          "name": "file"
+        },
+        "join": "C:\\a\\b\\dir\\file.ts\\",
+        "resolve": "C:\\a\\b\\dir\\file.ts",
+        "relative": "dir\\file.ts",
+        "suffixes": [
+          [
+            ".ts",
+            "file"
+          ],
+          [
+            "file.ts",
+            "file.ts"
+          ],
+          [
+            "dir/file.ts/",
+            ""
+          ],
+          [
+            ".exe",
+            "file.ts"
+          ],
+          [
+            "x",
+            "file.ts"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "a/b/../.env",
+        "normalize": "a\\.env",
+        "isAbsolute": false,
+        "basename": ".env",
+        "dirname": "a/b/..",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a/b/..",
+          "base": ".env",
+          "ext": "",
+          "name": ".env"
+        },
+        "join": "C:\\a\\b\\a\\.env",
+        "resolve": "C:\\a\\b\\a\\.env",
+        "relative": "a\\.env",
+        "suffixes": [
+          [
+            ".ts",
+            ".env"
+          ],
+          [
+            "file.ts",
+            ".env"
+          ],
+          [
+            "a/b/../.env",
+            ""
+          ],
+          [
+            ".exe",
+            ".env"
+          ],
+          [
+            "x",
+            ".env"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "C:/A/B/İ",
+        "normalize": "C:\\A\\B\\İ",
+        "isAbsolute": true,
+        "basename": "İ",
+        "dirname": "C:/A/B",
+        "extname": "",
+        "parse": {
+          "root": "C:/",
+          "dir": "C:/A/B",
+          "base": "İ",
+          "ext": "",
+          "name": "İ"
+        },
+        "join": "C:\\a\\b\\C:\\A\\B\\İ",
+        "resolve": "C:\\A\\B\\İ",
+        "relative": "İ",
+        "suffixes": [
+          [
+            ".ts",
+            "İ"
+          ],
+          [
+            "file.ts",
+            "İ"
+          ],
+          [
+            "C:/A/B/İ",
+            ""
+          ],
+          [
+            ".exe",
+            "İ"
+          ],
+          [
+            "x",
+            "İ"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "c:/a/β/😊",
+        "normalize": "c:\\a\\β\\😊",
+        "isAbsolute": true,
+        "basename": "😊",
+        "dirname": "c:/a/β",
+        "extname": "",
+        "parse": {
+          "root": "c:/",
+          "dir": "c:/a/β",
+          "base": "😊",
+          "ext": "",
+          "name": "😊"
+        },
+        "join": "C:\\a\\b\\c:\\a\\β\\😊",
+        "resolve": "c:\\a\\β\\😊",
+        "relative": "..\\β\\😊",
+        "suffixes": [
+          [
+            ".ts",
+            "😊"
+          ],
+          [
+            "file.ts",
+            "😊"
+          ],
+          [
+            "c:/a/β/😊",
+            ""
+          ],
+          [
+            ".exe",
+            "😊"
+          ],
+          [
+            "x",
+            "😊"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "../foo/..",
+        "normalize": "..",
+        "isAbsolute": false,
+        "basename": "..",
+        "dirname": "../foo",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "../foo",
+          "base": "..",
+          "ext": "",
+          "name": ".."
+        },
+        "join": "C:\\a",
+        "resolve": "C:\\a",
+        "relative": "..",
+        "suffixes": [
+          [
+            ".ts",
+            ".."
+          ],
+          [
+            "file.ts",
+            ".."
+          ],
+          [
+            "../foo/..",
+            ""
+          ],
+          [
+            ".exe",
+            ".."
+          ],
+          [
+            "x",
+            ".."
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "c:\\",
+        "normalize": "c:\\",
+        "isAbsolute": true,
+        "basename": "",
+        "dirname": "c:\\",
+        "extname": "",
+        "parse": {
+          "root": "c:\\",
+          "dir": "c:\\",
+          "base": "",
+          "ext": "",
+          "name": ""
+        },
+        "join": "C:\\a\\b\\c:\\",
+        "resolve": "c:\\",
+        "relative": "..\\..",
+        "suffixes": [
+          [
+            ".ts",
+            "\\"
+          ],
+          [
+            "file.ts",
+            ""
+          ],
+          [
+            "c:\\",
+            ""
+          ],
+          [
+            ".exe",
+            ""
+          ],
+          [
+            "x",
+            "\\"
+          ]
+        ]
+      },
+      {
+        "base": "C:\\a\\b",
+        "input": "a//b//c",
+        "normalize": "a\\b\\c",
+        "isAbsolute": false,
+        "basename": "c",
+        "dirname": "a//b/",
+        "extname": "",
+        "parse": {
+          "root": "",
+          "dir": "a//b/",
+          "base": "c",
+          "ext": "",
+          "name": "c"
+        },
+        "join": "C:\\a\\b\\a\\b\\c",
+        "resolve": "C:\\a\\b\\a\\b\\c",
+        "relative": "a\\b\\c",
+        "suffixes": [
+          [
+            ".ts",
+            "c"
+          ],
+          [
+            "file.ts",
+            "c"
+          ],
+          [
+            "a//b//c",
+            ""
+          ],
+          [
+            ".exe",
+            "c"
+          ],
+          [
+            "x",
+            "c"
+          ]
+        ]
+      }
+    ]
+  },
+  "keys": [
+    "a",
+    "32",
+    "4294967295",
+    "-0",
+    "8",
+    "4294967294",
+    "",
+    "0",
+    "1e1",
+    "01",
+    "012",
+    "99999999999999999999",
+    "+1",
+    "１",
+    "00",
+    "b",
+    "3"
+  ],
+  "ordered": "[{\"0\":7,\"3\":16,\"8\":4,\"32\":1,\"4294967294\":5,\"a\":0,\"4294967295\":2,\"-0\":3,\"\":6,\"1e1\":8,\"01\":9,\"012\":10,\"99999999999999999999\":11,\"+1\":12,\"１\":13,\"00\":14,\"b\":15},{\"nested\":{\"0\":7,\"3\":16,\"8\":4,\"32\":1,\"4294967294\":5,\"a\":0,\"4294967295\":2,\"-0\":3,\"\":6,\"1e1\":8,\"01\":9,\"012\":10,\"99999999999999999999\":11,\"+1\":12,\"１\":13,\"00\":14,\"b\":15}}]",
+  "bytes": [
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10,
+    67,
+    97,
+    99,
+    104,
+    101,
+    0,
+    230,
+    151,
+    165,
+    230,
+    156,
+    172,
+    232,
+    170,
+    158,
+    240,
+    159,
+    152,
+    128,
+    10
+  ],
+  "gzip": [
+    31,
+    139,
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    115,
+    78,
+    76,
+    206,
+    72,
+    101,
+    120,
+    54,
+    125,
+    233,
+    179,
+    57,
+    107,
+    94,
+    172,
+    154,
+    247,
+    97,
+    254,
+    140,
+    6,
+    46,
+    231,
+    97,
+    44,
+    6,
+    0,
+    50,
+    20,
+    231,
+    103,
+    240,
+    0,
+    0,
+    0
+  ]
+}
