@@ -1,4 +1,7 @@
 #include "cases.hpp"
+#include "common/js/text.hpp"
+#include "knowledge/base/okf_parser.hpp"
+#include "knowledge/base/write_root.hpp"
 #include "knowledge/generation.hpp"
 
 #include <map>
@@ -37,9 +40,8 @@ GeneratedWriteRequest request_for(const cases::Directory& temp) {
     return request;
 }
 
-void check_first_write(const GeneratedWriteRequest& request, const detail::PathLess& less,
-                       const Json& fixture, const std::filesystem::path& root) {
-    const auto first = detail::publish_artifacts(request, less);
+void check_published_bytes(const KnowledgeResult<GeneratedWriteResult>& first, const Json& fixture,
+                           const std::filesystem::path& root) {
     LAPILLI_CHECK(first);
     LAPILLI_CHECK_EQ(first->written.size(), fixture.at("files").size());
     for (std::size_t i = 0; i < first->written.size(); ++i) {
@@ -50,6 +52,12 @@ void check_first_write(const GeneratedWriteRequest& request, const detail::PathL
     }
     LAPILLI_CHECK_EQ(cases::read_bytes(root / "manifest.json"),
                      fixture.at("manifest").get<std::string>());
+}
+
+void check_first_write(const GeneratedWriteRequest& request, const detail::PathLess& less,
+                       const Json& fixture, const std::filesystem::path& root) {
+    const auto first = detail::publish_artifacts(request, less);
+    check_published_bytes(first, fixture, root);
 }
 
 void check_repairs(GeneratedWriteRequest request, const detail::PathLess& less, const Json& fixture,
@@ -157,6 +165,79 @@ LAPILLI_TEST(kStale) {
     LAPILLI_CHECK(!busy && busy.error().code == KnowledgeError::Conflict);
     LAPILLI_CHECK_EQ(cases::read_bytes(root / ".anatomia.lock"), "busy");
     LAPILLI_CHECK_EQ(cases::read_bytes(root / "Z/one.md"), "a\nb\n");
+}
+
+constexpr auto kPublicWriter =
+    "publish and restore Node artifact bytes with the integrated en-US comparator";
+LAPILLI_TEST(kPublicWriter) {
+    const cases::Directory temp;
+    auto request = request_for(temp);
+    const auto root = lapilli::fs::from_utf8(request.generated_root);
+    lapilli::fs::write_file(root / "human.md", "human\n");
+    const auto fixture = cases::node_fixture().at("artifacts");
+    LAPILLI_CHECK_EQ(fixture.at("comparisons").size(), 64U);
+    for (const auto& pair : fixture.at("comparisons")) {
+        const auto cmp =
+            js::locale_compare(pair.at(0).get<std::string>(), pair.at(1).get<std::string>());
+        LAPILLI_CHECK(cmp);
+        LAPILLI_CHECK_EQ(*cmp, pair.at(2));
+    }
+    const auto first = write_generated_artifacts(request);
+    check_published_bytes(first, fixture, root);
+    request.artifacts.at(0).content = "a\nb\n";
+    const auto second = write_generated_artifacts(request);
+    LAPILLI_CHECK(second && second->written.empty());
+    LAPILLI_CHECK_EQ(second->unchanged, fixture.at("unchanged").get<std::vector<std::string>>());
+    request.artifacts = {{"a/2", "changed", "scene:p/5"}, {"a/./2", "changed", "scene:p/5"}};
+    const auto collision = write_generated_artifacts(request);
+    LAPILLI_CHECK(!collision && collision.error().code == KnowledgeError::Io);
+    LAPILLI_CHECK_EQ(cases::read_bytes(root / "manifest.json"),
+                     fixture.at("manifest").get<std::string>());
+    LAPILLI_CHECK_EQ(cases::read_bytes(root / "a/2"), fixture.at("restored").get<std::string>());
+    request.artifacts.clear();
+    const auto removed = write_generated_artifacts(request);
+    LAPILLI_CHECK(removed);
+    LAPILLI_CHECK_EQ(removed->removed, fixture.at("removed").get<std::vector<std::string>>());
+    LAPILLI_CHECK_EQ(cases::read_bytes(root / "human.md"), "human\n");
+    LAPILLI_CHECK(!std::filesystem::exists(root / ".anatomia.lock"));
+}
+
+constexpr auto kGeneratedOkf =
+    "publish generated OKF under the project write root and read its Node identity";
+LAPILLI_TEST(kGeneratedOkf) {
+    const cases::Directory temp;
+    const auto spec = temp.scratch_path() / "spec";
+    LAPILLI_CHECK(std::filesystem::create_directory(spec));
+    const auto selected =
+        resolve_knowledge_write_root({lapilli::fs::to_utf8(temp.scratch_path()), {}, {}});
+    LAPILLI_CHECK(selected);
+    LAPILLI_CHECK(std::filesystem::equivalent(lapilli::fs::from_utf8(*selected), spec));
+    const auto root = lapilli::fs::from_utf8(*selected) / "data" / "generated" / "anatomia";
+    const auto bytes =
+        cases::read_bytes("../../../fuzz/knowledge/corpus/okf_parser/generated.seed");
+    const auto oracle =
+        lapilli::json::parse(cases::read_bytes("../06/okf.json")).at("generated.seed");
+    GeneratedWriteRequest request;
+    request.generated_root = lapilli::fs::to_utf8(root);
+    request.source_revision = oracle.at("sourceRevision").get<std::string>();
+    request.source_fingerprint = "sha256:source";
+    const auto id = oracle.at("documentId").get<std::string>();
+    request.artifacts.push_back({"note.md", bytes, id});
+    const auto result = write_generated_artifacts(request);
+    LAPILLI_CHECK(result);
+    LAPILLI_CHECK_EQ(result->written, std::vector<std::string>{"note.md"});
+    LAPILLI_CHECK_EQ(cases::read_bytes(root / "note.md"), bytes);
+    OkfParserOptions options;
+    options.generated_root = request.generated_root;
+    options.source_file = oracle.at("sourceFile").get<std::string>();
+    const auto document = parse_okf_file(lapilli::fs::to_utf8(root / "note.md"), options);
+    LAPILLI_CHECK(document && document->route == ParsedOkfDocument::Route::Generated);
+    LAPILLI_CHECK_EQ(document->source_revision, request.source_revision);
+    LAPILLI_CHECK_EQ(document->document_id, id);
+    LAPILLI_CHECK_EQ(document->explicit_document_id, oracle.at("explicitDocumentId").get<bool>());
+    LAPILLI_CHECK_EQ(document->source_file, oracle.at("sourceFile").get<std::string>());
+    LAPILLI_CHECK_EQ(document->profile.raw, oracle.at("profile").at("raw"));
+    LAPILLI_CHECK(document->clauses.empty() && document->profile.anatomia.generated);
 }
 } // namespace
 } // namespace anatomia::knowledge

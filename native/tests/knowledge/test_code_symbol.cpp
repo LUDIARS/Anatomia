@@ -1,6 +1,10 @@
 #include "cases.hpp"
+#include "common/js/node_path.hpp"
+#include "common/js/text.hpp"
 #include "context/load_context.hpp"
 #include "knowledge/generation.hpp"
+
+#include <algorithm>
 
 namespace anatomia::knowledge {
 namespace {
@@ -61,6 +65,60 @@ LAPILLI_TEST(kFallback) {
     const auto explicit_empty = detail::symbol_metadata(source, "entry.mjs", ".mjs", "rev");
     LAPILLI_CHECK(explicit_empty && explicit_empty->signature.empty());
     LAPILLI_CHECK_EQ(explicit_empty->language, "mjs");
+}
+
+constexpr auto kNativeSymbols =
+    "match all eleven fields returned by the public code symbol resolver";
+LAPILLI_TEST(kNativeSymbols) {
+    const auto fixture = cases::node_fixture();
+    LAPILLI_CHECK_EQ(fixture.at("market").size() + fixture.at("recovery").size(), 30U);
+    for (const std::string name : {"market", "recovery"}) {
+        const auto ctx = tests::context::load_context("../context/" + name + ".json");
+        LAPILLI_CHECK(ctx);
+        const auto& expected = fixture.at(name);
+        LAPILLI_CHECK_EQ(expected.size(), ctx->functions.size());
+        for (std::size_t i = 0; i < expected.size(); ++i) {
+            const auto& fn = ctx->functions[i];
+            const CodeSymbolSource source{fn.id, fn.name, fn.signature, fn.signature_shape,
+                                          fn.source_range};
+            const auto result = describe_code_symbol(name, ctx->repo_path, source, "git:a");
+            LAPILLI_CHECK(result);
+            const Json object = {{"anchorId", result->anchor_id},
+                                 {"symbolId", result->symbol_id},
+                                 {"language", result->language},
+                                 {"qualifiedName", result->qualified_name},
+                                 {"sourcePath", result->source_path},
+                                 {"startLine", result->start_line},
+                                 {"endLine", result->end_line},
+                                 {"signature", result->signature},
+                                 {"signatureShape", result->signature_shape},
+                                 {"sourceRevision", result->source_revision},
+                                 {"contentFingerprint", result->content_fingerprint}};
+            LAPILLI_CHECK_EQ(object, expected.at(i).at("evidence"));
+        }
+    }
+}
+
+constexpr auto kRealPaths = "check paths and lowercase extensions from both Node snapshots";
+LAPILLI_TEST(kRealPaths) {
+    const auto fixture = cases::node_fixture();
+    for (const std::string name : {"market", "recovery"}) {
+        const auto ctx = lapilli::json::parse(cases::read_bytes("../context/" + name + ".json"));
+        const auto& controls = fixture.at(name);
+        LAPILLI_CHECK_EQ(ctx.at("functions").size(), controls.size());
+        for (std::size_t i = 0; i < controls.size(); ++i) {
+            const auto& input = ctx.at("functions").at(i);
+            auto path = node_path::posix::relative(
+                ctx.at("repoPath").get<std::string>(),
+                input.at("sourceRange").at("filePath").get<std::string>());
+            LAPILLI_CHECK(path);
+            std::ranges::replace(*path, '\\', '/');
+            const auto ext = js::to_lower(node_path::posix::extname(*path));
+            LAPILLI_CHECK(ext);
+            LAPILLI_CHECK_EQ(*path, controls.at(i).at("path").get<std::string>());
+            LAPILLI_CHECK_EQ(*ext, controls.at(i).at("extension").get<std::string>());
+        }
+    }
 }
 } // namespace
 } // namespace anatomia::knowledge
