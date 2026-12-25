@@ -1,8 +1,10 @@
 #include "cache/transcript.hpp"
 #include "fs/test_tree.hpp"
+#include "project/cache.hpp"
 #include "project/file_cache.hpp"
 #include "project/fingerprint.hpp"
 #include "project/store.hpp"
+#include "spec/stability.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -37,7 +39,81 @@ void exchange(const std::string& home) {
     for (const auto& file : result->files) {
         LAPILLI_CHECK(fresh.set(file.path, file.content_hash.value(), file).has_value());
     }
+    auto node = ProjectManager::load({home, {}});
+    LAPILLI_CHECK(node);
+    const auto on_disk = node->cache().read_snapshot(project->id);
+    LAPILLI_CHECK(on_disk && on_disk->fingerprint == *fingerprint);
+    auto summary = node->summary();
+    LAPILLI_CHECK(summary && summary->files == result->files.size());
+    LAPILLI_CHECK(
+        !std::filesystem::exists(disk::from_utf8(spec::link_stability_path(project->root_path))));
+    const auto existing =
+        node->cached_artifact({}, "facts.json", [](const auto&) -> ProjectResult<Json> {
+            return Unexpected{ProjectError{"Node artifact not found"}};
+        });
+    LAPILLI_CHECK(existing && existing->at("files") == result->files.size());
+    auto native = ProjectManager::load({disk::to_utf8(output), {}});
+    LAPILLI_CHECK(native);
+    const auto full = native->get_context();
+    LAPILLI_CHECK(full && (*full)->files.size() == result->files.size());
+    const auto saved =
+        native->cached_artifact({}, "facts.json", [](const auto& ctx) -> ProjectResult<Json> {
+            return Json{{"files", ctx.files.size()}, {"functions", ctx.functions.size()}};
+        });
+    LAPILLI_CHECK(saved && *saved == *existing);
     std::cout << result->files.size() << " gzip entries read from Node and written by C++\n";
+}
+
+constexpr auto kManager =
+    "Only completed cache misses record stability, even across snapshot refresh";
+LAPILLI_TEST(kManager) {
+    fs::test::TestTree tree;
+    tree.write("root/cart.ts", "export function cart() { return 1; }");
+    tree.write("root/spec/cart.md", "# Cart\n\nCart\n");
+    const auto home = disk::to_utf8(tree.file("home"));
+    ProjectManager manager{ProjectManagerOptions{home, {}}};
+    ProjectInput input;
+    input.name = "shop";
+    input.root_path = disk::to_utf8(tree.file("root"));
+    LAPILLI_CHECK(!manager.resolve_id());
+    const auto project = manager.add_project(input);
+    LAPILLI_CHECK(project && manager.selected() == project->id);
+    LAPILLI_CHECK(manager.ensure_spec_config().value().source == SpecConfigStatus::Source::Root);
+    const auto stability = tree.file("root/.anatomia/link-stability.json");
+    core::AnalysisScope scope;
+    scope.paths = std::vector<std::string>{"cart.ts"};
+    const auto partial = manager.analyze_project({}, scope);
+    LAPILLI_CHECK(partial && (*partial)->partial && !(*partial)->links->empty());
+    LAPILLI_CHECK(!manager.cache().read_snapshot(project->id));
+    LAPILLI_CHECK(!std::filesystem::exists(stability));
+    const auto full = manager.get_context();
+    LAPILLI_CHECK(full && !(*full)->partial);
+    auto initial = spec::load_stability(input.root_path);
+    LAPILLI_CHECK(initial && !initial->empty());
+    const auto key = initial->begin()->first;
+    const auto snapshot = manager.cache().read_snapshot(project->id);
+    LAPILLI_CHECK(snapshot && snapshot->fingerprint == initial->begin()->second.last_fingerprint);
+    LAPILLI_CHECK(initial->begin()->second.streak == 1);
+    // A hit serves even a scoped request. A changed fingerprint advances the same pair.
+    std::filesystem::rename(stability, tree.file("previous.json"));
+    LAPILLI_CHECK(manager.analyze_project({}, scope).value() == *full);
+    LAPILLI_CHECK_EQ(manager.cache().hits(), 1U);
+    LAPILLI_CHECK(!std::filesystem::exists(stability));
+    LAPILLI_CHECK(spec::save_stability(input.root_path, *initial));
+    tree.write("root/extra.ts", "export function extra() { return 2; }");
+    const auto stale = manager.summary({}, true);
+    LAPILLI_CHECK(stale && stale->files == 1);
+    const auto current = manager.summary();
+    LAPILLI_CHECK(current && current->files == 2);
+    const auto next = spec::load_stability(input.root_path);
+    LAPILLI_CHECK(next && next->get(key) && next->get(key)->streak == 2);
+    tree.write("root/.anatomia/link-stability.json", "malformed");
+    tree.write("root/more.ts", "function more() {}");
+    const auto recovered = manager.get_context();
+    LAPILLI_CHECK(recovered && (*recovered)->files.size() == 3);
+    LAPILLI_CHECK_EQ(disk::read_file_or_throw(stability, 128), "malformed");
+    const auto updated = manager.cache().read_snapshot(project->id);
+    LAPILLI_CHECK(updated && updated->counts.files == 3);
 }
 
 constexpr auto kStore =
