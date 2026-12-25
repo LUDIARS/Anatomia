@@ -2,6 +2,9 @@
 #include "golden.hpp"
 
 #include <array>
+#include <chrono>
+#include <filesystem>
+#include <string>
 #include <string_view>
 
 namespace anatomia::js::test {
@@ -68,6 +71,28 @@ void multiple_parts() {
     LAPILLI_CHECK_EQ(w::relative("C:/Work/İ", "c:/work/i̇/a").value(), "a");
     LAPILLI_CHECK_EQ(p::resolve(node_path::Parts{}).value(), p::resolve(".").value());
 }
+
+#ifndef _WIN32
+// Exercise the real working directory without passing its name through a UTF-8 adapter.
+void posix_cwd_bytes() {
+    namespace fs = std::filesystem;
+    const auto original = fs::current_path();
+    const auto parent = fs::canonical(fs::temp_directory_path());
+    const auto tick = std::chrono::steady_clock::now().time_since_epoch().count();
+    for (const auto* name : {"ascii", "照会"}) {
+        const auto dir = parent / ("anatomia-js-" + std::to_string(tick) + "-" + name);
+        LAPILLI_CHECK(fs::create_directory(dir));
+        fs::current_path(dir);
+        const auto resolved = p::resolve(".");
+        fs::current_path(original);
+        LAPILLI_CHECK(fs::remove(dir));
+        LAPILLI_CHECK_EQ(resolved.value(), dir.native());
+    }
+}
+
+const lapilli::test::Register posix_cwd_case{"POSIX resolve preserves working directory bytes",
+                                             posix_cwd_bytes};
+#endif
 
 const lapilli::test::Register node_paths_case{"Node path, both dialects on every host", node_paths};
 const lapilli::test::Register edge_paths_case{
