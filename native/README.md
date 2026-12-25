@@ -2,13 +2,15 @@
 
 G0 で使えるのはビルド、共通型、ハッシュと Merkle、CLI と MCP の登録表です。
 `anatomia` と `anatomia-mcp` はともに `--version` で `0.1.0` を返します。
-各担当が本体を入れるまで、登録済みの入口は標準エラーに「native ではまだ」と出して
+01 便2 で `anatomia cache-stats [--json] [--log <path.jsonl>]` を実装しました。
+ログを省略した場合は `ANATOMIA_CACHE_LOG` を読みます。
+各担当が本体を入れるまで、その他の登録済みの入口は標準エラーに「native ではまだ」と出して
 終了コード 2 を返します。MCP の stdio 通信は 01 便3 で実装します。
 
 ## ビルドと検査
 
 Linux は Ubuntu 24.04、clang 18 以上、libstdc++ 13、CMake 3.24 以上、Ninja、
-Git、OpenSSL 3 の開発ファイルを使います。ASan / UBSan には libclang-rt-18-dev が必要です。
+Git、OpenSSL 3 と ICU（uc）の開発ファイルを使います。ASan / UBSan には libclang-rt-18-dev が必要です。
 Windows のツールチェインは clang-cl と lld-link です。
 
 リポのルートで `git submodule update --init` を済ませ、以下を実行します。
@@ -27,7 +29,8 @@ build/verify/anatomia-mcp --version
   `compile_commands.json` は `build/<preset>/` にあります。
 - `BUILD_TESTING` が有効なときは、構成の最後に CTest の登録名を確認します。
   `common.expected`、`dag.hash`、`dag.merkle`、`cli.registry`、`cli.types`、
-  `mcp.registry` のいずれかが欠けると構成に失敗します。後続のテストは追加できます。
+  `mcp.registry` と 01 便2 の 14 件は必須です。追加分の名前は
+  [登録資料](registration/01.md) にあります。後続のテストは追加できます。
 - 全ビルドで Lorica の基本プロファイルを使います。標準ライブラリのマクロを上書きし合うため、
   AIFormat §C2.9 に従い `LUDIARS_CXX_HARDENING` は併用しません。
 - `cmake/dependencies.cmake` は初期化済みの `lib/lapilli` を優先します。未初期化なら同じ
@@ -47,6 +50,9 @@ Node 22 との直接比較はリポのルートで行います。次のコマン
 npm ci && npm run build
 node native/tests/ref-dag/golden.mjs
 ANCHOR_PROBE="$PWD/native/build/verify/test_hash" node --test native/tests/ref-dag/parity.mjs
+node scripts/native/dump/01-cache.mjs --check
+node scripts/native/dump/01-obs.mjs --check
+node scripts/native/dump/01-fs.mjs --check
 ```
 
 ## 層とテストを追加する
