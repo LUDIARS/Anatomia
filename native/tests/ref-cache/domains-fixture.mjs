@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,154,'requires 147 rules through JS and 7 common layer registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,23);
+assert.equal(filters.length,162,'requires 154 rules through common layers and 8 core registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,25);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -151,6 +151,26 @@ const commonExamples=[
   ['supply-verify','^scripts/native/dump/01-(cache|fs|obs)\\.mjs$',
     ...['cache','fs','obs'].map(name=>'scripts/native/dump/01-'+name+'.mjs')],
 ];
+const coreExamples=[
+  ['domain-modeling','^native/src/domains/core/[^/]+\\.cpp$',
+    ...['assignment','cache','card','compile','detect','engine','matcher','ontology','predicate',
+        'presets','provider','regex_source','template','warnings'].map(name=>'native/src/domains/core/'+name+'.cpp')],
+  ['domain-modeling','^native/src/knowledge/base/((identity|okf_parser|write_root)\\.cpp|okf_parser\\.hpp)$',
+    ...['identity.cpp','okf_parser.cpp','okf_parser.hpp','write_root.cpp'].map(name=>'native/src/knowledge/base/'+name)],
+  ['domain-modeling','^native/tests/domains/core/test_(detection|match)\\.cpp$',
+    'native/tests/domains/core/test_detection.cpp','native/tests/domains/core/test_match.cpp'],
+  ['domain-modeling','^native/tests/knowledge/base/test_okf_parser(_corpus)?\\.cpp$',
+    'native/tests/knowledge/base/test_okf_parser.cpp','native/tests/knowledge/base/test_okf_parser_corpus.cpp'],
+  ['domain-modeling','^native/fuzz/knowledge/(fuzz_okf_parser\\.cpp|corpus/okf_parser/[^/]+\\.seed)$',
+    'native/fuzz/knowledge/fuzz_okf_parser.cpp',
+    ...['annotation','authored','domain','foreign','generated','invalid','scene','unfinished','unicode']
+      .map(name=>'native/fuzz/knowledge/corpus/okf_parser/'+name+'.seed')],
+  ['spec-linkage','^native/tests/spec/test_(context|evidence|link)\\.cpp$',
+    ...['context','evidence','link'].map(name=>'native/tests/spec/test_'+name+'.cpp')],
+  ['supply-verify','^scripts/native/dump/06-core\\.mjs$','scripts/native/dump/06-core.mjs'],
+  ['supply-verify','^native/tests/golden/06/(core|okf|regex)\\.json$',
+    ...['core','okf','regex'].map(name=>'native/tests/golden/06/'+name+'.json')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -172,6 +192,7 @@ const supply=selectColumns(supplyExamples);
 const publicContract=selectColumns(publicContractExamples);
 const jsImplementation=selectColumns(jsImplementationExamples);
 const common=selectColumns(commonExamples);
+const core=selectColumns(coreExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -182,17 +203,28 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...common.keys()].map(f=>filters.indexOf(f)),[29,38,39,106,107,108,153]);
-assert.deepEqual([...common.values()].map(files=>files.length),[1,9,1,5,11,2,3]);
+assert.deepEqual([...core.keys()].map(f=>filters.indexOf(f)),[75,76,77,78,79,119,160,161]);
+assert.deepEqual([...core.values()].map(files=>files.length),[14,4,2,2,10,3,1,3]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// 84f625e added the 06 headings after the 16 refs in the common-layer snapshot.
+const coreRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(16);
+assert.equal(coreRefs.length,13);
+assert.equal(createHash('sha256').update(JSON.stringify(coreRefs)).digest('hex'),
+  '488578e100f0899cb346375fdb6b0fbca0750bf3641d6adc7ecff31034aed577');
+const withCommon=without(defs,core).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,16)} : d);
+const commonFilters=withCommon.flatMap(d=>d.membership);
+assert.equal(commonFilters.length,154);
+assert.equal(withCommon.find(d=>d.name==='supply-verify').membership.length,23);
+assert.deepEqual([...common.keys()].map(f=>commonFilters.indexOf(f)),[29,38,39,106,107,108,153]);
+assert.deepEqual([...common.values()].map(files=>files.length),[1,9,1,5,11,2,3]);
 // a2c7578 appended 13 native document headings to the three existing refs.
 // Remove only that exact suffix for historical renders. Keep defs intact.
-const foundation=defs.find(d=>d.name==='platform-foundation');
+const foundation=withCommon.find(d=>d.name==='platform-foundation');
 const nativeRefs=foundation.specRefs.slice(3);
 assert.equal(nativeRefs.length,13);
 assert.equal(createHash('sha256').update(JSON.stringify(nativeRefs)).digest('hex'),
   '9de4b1c5ec76b164510482cdff7c76688620b5a7fcf51e1a8a4524a596929070');
-const beforeNativeRefs=defs.map(d=>d===foundation ? {...d,specRefs:d.specRefs.slice(0,3)} : d);
+const beforeNativeRefs=withCommon.map(d=>d===foundation ? {...d,specRefs:d.specRefs.slice(0,3)} : d);
 const withJsImplementation=without(beforeNativeRefs,common);
 const jsImplementationFilters=withJsImplementation.flatMap(d=>d.membership);
 assert.equal(jsImplementationFilters.length,147);
@@ -247,7 +279,8 @@ assert.equal(knowledgeFilters.filter(isNative).length,35);
 assert.equal(supplyFilters.filter(isNative).length,41);
 assert.equal(g1Filters.filter(isNative).length,49);
 assert.equal(jsImplementationFilters.filter(isNative).length,53);
-assert.equal(filters.filter(isNative).length,59);
+assert.equal(commonFilters.filter(isNative).length,59);
+assert.equal(filters.filter(isNative).length,66);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -359,8 +392,9 @@ function addExamples(additions){
   }
   for(const [filter,files] of additions){
     for(const path of files){
-      // regen stages 03; the independent 01 dumpers write their JSON in the repo.
-      const base=path.startsWith('native/tests/golden/03/') ? resolve(import.meta.dirname,'../../..') : repo;
+      // regen stages 03 and 06. The independent 01 dumpers write their JSON in the repo.
+      const staged=path.startsWith('native/tests/golden/03/') || path.startsWith('native/tests/golden/06/');
+      const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
       paths.add(path);
@@ -424,8 +458,12 @@ assert.equal(createHash('sha256').update(render(withJsImplementation,jsImplement
 addExamples(common);
 assert.equal(paths.size,1567);
 // Preserve the full pre-registration definitions and all 241,318 decisions.
-assert.equal(createHash('sha256').update(render(beforeNativeRefs,filters)).digest('hex'),
+assert.equal(createHash('sha256').update(render(beforeNativeRefs,commonFilters)).digest('hex'),
   'bcb0989f0c4a36dc72538668a9d830c3dfbb5be90a338c9ef967161d9d688641');
+assert.equal(createHash('sha256').update(render(withCommon,commonFilters)).digest('hex'),
+  '663c922002adcb3b4ef8ad987d703ddf234115f62ad6a178ab919be88a1c11bd');
+addExamples(core);
+assert.equal(paths.size,1762);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

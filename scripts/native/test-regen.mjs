@@ -1,6 +1,7 @@
 // Independent readers for the shared wire formats. Run from the repository
 // root with node --test scripts/native/test-regen.mjs after generating.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,6 +30,10 @@ assert.equal(files.length, 42);
 const sums = files.map(path => sha(readFileSync(join(repo, path))) + "  " + path + "\n").join("");
 assert.equal(sha(sums), "7b83c87783a0493f7400265c6674c4d339a275eb78235d2f4864bfed9fa64e3b");
 assert.equal(sums, read("native/tests/fixtures/SHA256SUMS"));
+
+// The 06 oracle compares each checked-in file against the live Node result.
+const checked = execFileSync(process.execPath, ["scripts/native/dump/06-core.mjs", "--check"], { encoding: "utf8" });
+assert.deepEqual(checked.trim().split(/\r?\n/).sort(), ["core.json", "okf.json", "regex.json"]);
 
 for (const file of readdirSync(join(golden, "context")).filter(f => f.endsWith(".json"))) {
   const ctx = json("context/" + file);

@@ -1,0 +1,6 @@
+---
+type: invoice
+x-anatomia:
+  generated: true
+---
+fail

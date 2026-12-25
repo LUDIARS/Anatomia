@@ -108,6 +108,21 @@
     },
     {
       "pathPattern": "^native/tests/(domains/core/test_headers\\.cpp|knowledge/base/(CMakeLists\\.txt|test_headers\\.cpp))$"
+    },
+    {
+      "pathPattern": "^native/src/domains/core/[^/]+\\.cpp$"
+    },
+    {
+      "pathPattern": "^native/src/knowledge/base/((identity|okf_parser|write_root)\\.cpp|okf_parser\\.hpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/domains/core/test_(detection|match)\\.cpp$"
+    },
+    {
+      "pathPattern": "^native/tests/knowledge/base/test_okf_parser(_corpus)?\\.cpp$"
+    },
+    {
+      "pathPattern": "^native/fuzz/knowledge/(fuzz_okf_parser\\.cpp|corpus/okf_parser/[^/]+\\.seed)$"
     }
   ],
   "cardTemplate": "Summarise the \"domain-modeling\" domain: コードを top-level 目的（ドメイン）と凝集サブ単位（module）へ分類する。検出・オントロジー・仕様シードの authoring・自己調整(re-tune)を含む建築規約の中心。",
