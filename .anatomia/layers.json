@@ -157,6 +157,7 @@
     { "glob": "native/tests/supply/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/dag/**", "layer": "shared" },
     { "glob": "native/tests/context/**", "layer": "shared" },
+    { "glob": "native/tests/graph/**", "layer": "shared" },
     { "glob": "native/tests/domains/core/**", "layer": "shared" },
     { "glob": "native/tests/domains/authoring/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/domains/program/test_headers.cpp", "layer": "shared" },
