@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,142,'requires 134 rules through the supply contract and 8 public contract registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,20);
+assert.equal(filters.length,154,'requires 147 rules through JS and 7 common layer registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,23);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -113,6 +113,44 @@ const publicContractExamples=[
   ['spec-linkage','^native/tests/(spec|spec_review)/(CMakeLists\\.txt|test_headers\\.cpp)$',
     ...headerTests('spec','spec_review')],
 ];
+const jsImplementationExamples=[
+  ['platform-foundation','^native/cmake/deps/(icu|js-regexp)\\.cmake$',
+    'native/cmake/deps/icu.cmake','native/cmake/deps/js-regexp.cmake'],
+  ['platform-foundation',
+    '^native/src/common/js/(CMakeLists\\.txt|(gzip|node_path|object|regex|regex_syntax|text)\\.cpp|regex_syntax\\.hpp)$',
+    'native/src/common/js/CMakeLists.txt','native/src/common/js/gzip.cpp','native/src/common/js/node_path.cpp',
+    'native/src/common/js/object.cpp','native/src/common/js/regex.cpp','native/src/common/js/regex_syntax.cpp',
+    'native/src/common/js/regex_syntax.hpp','native/src/common/js/text.cpp'],
+  ['platform-foundation',
+    '^native/tests/common/js/(CMakeLists\\.txt|golden\\.hpp|test_(gzip|node_path|object|regex|text)\\.cpp)$',
+    'native/tests/common/js/CMakeLists.txt','native/tests/common/js/golden.hpp','native/tests/common/js/test_gzip.cpp',
+    'native/tests/common/js/test_node_path.cpp','native/tests/common/js/test_object.cpp',
+    'native/tests/common/js/test_regex.cpp','native/tests/common/js/test_text.cpp'],
+  ['supply-verify','^scripts/native/dump/03-js\\.mjs$','scripts/native/dump/03-js.mjs'],
+  ['supply-verify','^native/tests/golden/03/js\\.json$','native/tests/golden/03/js.json'],
+];
+const commonExamples=[
+  ['delivery-surface','^native/tests/cli/test_cache_stats\\.cpp$','native/tests/cli/test_cache_stats.cpp'],
+  ['deterministic-cache',
+    '^native/tests/(cache/(CMakeLists\\.txt|test_(store|transcript|redis_store|redis_text_store)\\.cpp|reference\\.hpp)|cost/(CMakeLists\\.txt|test_(aggregate|feed)\\.cpp))$',
+    'native/tests/cache/CMakeLists.txt','native/tests/cache/reference.hpp',
+    ...['store','transcript','redis_store','redis_text_store'].map(name=>'native/tests/cache/test_'+name+'.cpp'),
+    'native/tests/cost/CMakeLists.txt','native/tests/cost/test_aggregate.cpp','native/tests/cost/test_feed.cpp'],
+  ['deterministic-cache','^native/tests/golden/01/cache\\.json$','native/tests/golden/01/cache.json'],
+  ['platform-foundation','^native/src/contracts/(CMakeLists\\.txt|(checks|runtime)\\.(cpp|hpp))$',
+    'native/src/contracts/CMakeLists.txt','native/src/contracts/checks.cpp','native/src/contracts/checks.hpp',
+    'native/src/contracts/runtime.cpp','native/src/contracts/runtime.hpp'],
+  ['platform-foundation',
+    '^native/tests/(fs/(CMakeLists\\.txt|test_(git_ignore|repo_path|walk)\\.cpp|test_tree\\.hpp)|obs/(CMakeLists\\.txt|test_(contracts|request_usage|request_usage_report|vestigium)\\.cpp|support\\.hpp))$',
+    'native/tests/fs/CMakeLists.txt','native/tests/fs/test_tree.hpp',
+    ...['git_ignore','repo_path','walk'].map(name=>'native/tests/fs/test_'+name+'.cpp'),
+    'native/tests/obs/CMakeLists.txt','native/tests/obs/support.hpp',
+    ...['contracts','request_usage','request_usage_report','vestigium'].map(name=>'native/tests/obs/test_'+name+'.cpp')],
+  ['platform-foundation','^native/tests/golden/01/(fs|obs)\\.json$',
+    'native/tests/golden/01/fs.json','native/tests/golden/01/obs.json'],
+  ['supply-verify','^scripts/native/dump/01-(cache|fs|obs)\\.mjs$',
+    ...['cache','fs','obs'].map(name=>'scripts/native/dump/01-'+name+'.mjs')],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -132,6 +170,8 @@ const structure=selectColumns(structureExamples);
 const knowledge=selectColumns(knowledgeExamples);
 const supply=selectColumns(supplyExamples);
 const publicContract=selectColumns(publicContractExamples);
+const jsImplementation=selectColumns(jsImplementationExamples);
+const common=selectColumns(commonExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -141,8 +181,27 @@ assert.equal(structure.size,8);
 assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
+assert.equal(jsImplementation.size,5);
+assert.deepEqual([...common.keys()].map(f=>filters.indexOf(f)),[29,38,39,106,107,108,153]);
+assert.deepEqual([...common.values()].map(files=>files.length),[1,9,1,5,11,2,3]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withSupply=without(defs,publicContract);
+// a2c7578 appended 13 native document headings to the three existing refs.
+// Remove only that exact suffix for historical renders. Keep defs intact.
+const foundation=defs.find(d=>d.name==='platform-foundation');
+const nativeRefs=foundation.specRefs.slice(3);
+assert.equal(nativeRefs.length,13);
+assert.equal(createHash('sha256').update(JSON.stringify(nativeRefs)).digest('hex'),
+  '9de4b1c5ec76b164510482cdff7c76688620b5a7fcf51e1a8a4524a596929070');
+const beforeNativeRefs=defs.map(d=>d===foundation ? {...d,specRefs:d.specRefs.slice(0,3)} : d);
+const withJsImplementation=without(beforeNativeRefs,common);
+const jsImplementationFilters=withJsImplementation.flatMap(d=>d.membership);
+assert.equal(jsImplementationFilters.length,147);
+assert.equal(withJsImplementation.find(d=>d.name==='supply-verify').membership.length,22);
+const g1=without(withJsImplementation,jsImplementation);
+const g1Filters=g1.flatMap(d=>d.membership);
+assert.equal(g1Filters.length,142);
+assert.equal(g1.find(d=>d.name==='supply-verify').membership.length,20);
+const withSupply=without(g1,publicContract);
 const supplyFilters=withSupply.flatMap(d=>d.membership);
 assert.equal(supplyFilters.length,134);
 const withKnowledge=without(withSupply,supply);
@@ -186,7 +245,9 @@ assert.equal(contextFilters.filter(isNative).length,24);
 assert.equal(structureFilters.filter(isNative).length,32);
 assert.equal(knowledgeFilters.filter(isNative).length,35);
 assert.equal(supplyFilters.filter(isNative).length,41);
-assert.equal(filters.filter(isNative).length,49);
+assert.equal(g1Filters.filter(isNative).length,49);
+assert.equal(jsImplementationFilters.filter(isNative).length,53);
+assert.equal(filters.filter(isNative).length,59);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -298,7 +359,9 @@ function addExamples(additions){
   }
   for(const [filter,files] of additions){
     for(const path of files){
-      assert.ok(statSync(resolve(repo,path)).isFile(),path);
+      // regen stages 03; the independent 01 dumpers write their JSON in the repo.
+      const base=path.startsWith('native/tests/golden/03/') ? resolve(import.meta.dirname,'../../..') : repo;
+      assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
       paths.add(path);
       for(const other of ['vendor/'+path,'x'+path,path+'/nested.cpp',path+'.bak']){
@@ -349,7 +412,20 @@ assert.equal(paths.size,1147);
 assert.equal(createHash('sha256').update(render(withSupply,supplyFilters)).digest('hex'),
   '1cab622a8a25fced980f511c10c21723b475d590f6cb31a7a54ee3700d16cdef');
 addExamples(publicContract);
+// Preserve all 186,304 G1 decisions before adding the JS implementation paths.
 assert.equal(paths.size,1312);
+assert.equal(createHash('sha256').update(render(g1,g1Filters)).digest('hex'),
+  '3c4eda99ae0a08de74d52d8a830748ed139a4880f99d000fc7a5546e09d6aaf9');
+addExamples(jsImplementation);
+// Keep all 206,829 decisions through the JS implementation before adding common layers.
+assert.equal(paths.size,1407);
+assert.equal(createHash('sha256').update(render(withJsImplementation,jsImplementationFilters)).digest('hex'),
+  '6050aee2c52745bd6bf27cd479f1fb8d0a9b9637a80031cd530b53878d4dd01e');
+addExamples(common);
+assert.equal(paths.size,1567);
+// Preserve the full pre-registration definitions and all 241,318 decisions.
+assert.equal(createHash('sha256').update(render(beforeNativeRefs,filters)).digest('hex'),
+  'bcb0989f0c4a36dc72538668a9d830c3dfbb5be90a338c9ef967161d9d688641');
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
