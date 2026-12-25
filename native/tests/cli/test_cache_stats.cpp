@@ -49,7 +49,7 @@ LAPILLI_TEST(kNodeCli) {
         LAPILLI_CHECK_EQ(result.out, entry.at("stdout").get<std::string>());
         ++count;
     }
-    LAPILLI_CHECK_EQ(count, 12U);
+    LAPILLI_CHECK_EQ(count, 20U);
 }
 
 constexpr auto kSplitString = "an unused split string cannot change CLI counts, cost or display";
