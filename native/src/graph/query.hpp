@@ -3,6 +3,7 @@
 #include "graph/build.hpp"
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -34,11 +35,11 @@ struct FanCounts {
 // The single in-memory backend owns its data here. Consumers use const CodeGraphQuery&.
 struct CodeGraphQuery {
     // Both references are borrowed from this graph, including after loading a fixture.
-    [[nodiscard]] const CodeGraph& raw() const& noexcept { return graph_; }
+    [[nodiscard]] const CodeGraph& raw() const& noexcept { return *graph_; }
     [[nodiscard]] const CodeGraph& raw() const&& = delete;
     // Borrow a node until the graph is destroyed or replaced. Missing anchors return nullptr.
     [[nodiscard]] const CodeNode* get_node(const AnchorId& id) const& {
-        return graph_.nodes.get(id);
+        return raw().nodes.get(id);
     }
     [[nodiscard]] const CodeNode* get_node(const AnchorId&) const&& = delete;
 
@@ -69,16 +70,22 @@ struct CodeGraphQuery {
                                     const TraversalOptions& options = TraversalOptions{}) const;
 
 protected:
-    CodeGraphQuery() = default;
-    explicit CodeGraphQuery(CodeGraph graph) : graph_(std::move(graph)) {}
-    CodeGraphQuery(const CodeGraphQuery&) = default;
-    CodeGraphQuery(CodeGraphQuery&&) noexcept = default;
-    CodeGraphQuery& operator=(const CodeGraphQuery&) = default;
-    CodeGraphQuery& operator=(CodeGraphQuery&& other) noexcept = default;
+    CodeGraphQuery() : CodeGraphQuery(CodeGraph{}) {}
+    explicit CodeGraphQuery(CodeGraph graph)
+        : graph_(std::make_shared<const CodeGraph>(std::move(graph))) {}
+    // Also copy the handle for rvalues so both wrappers retain a readable snapshot.
+    CodeGraphQuery(const CodeGraphQuery&) noexcept = default;
+    CodeGraphQuery(CodeGraphQuery&& other) noexcept : CodeGraphQuery(other) {}
+    CodeGraphQuery& operator=(const CodeGraphQuery& other) noexcept = default;
+    CodeGraphQuery& operator=(CodeGraphQuery&& other) noexcept {
+        graph_ = other.graph_;
+        return *this;
+    }
     ~CodeGraphQuery() = default;
 
 private:
-    CodeGraph graph_;
+    // Copies returned by a warm graph cache must preserve raw() identity.
+    std::shared_ptr<const CodeGraph> graph_;
 };
 
 } // namespace anatomia::graph

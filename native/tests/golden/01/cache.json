@@ -1,0 +1,383 @@
+{
+  "stores": {
+    "items": [
+      {
+        "parts": [
+          "ab",
+          "c",
+          "1"
+        ],
+        "key": "7bc0d7c43f031d173571516eceb56f0638686f022901063b0a0a68d2808df42b",
+        "bytes": "{\"parts\":[\"ab\",\"c\",\"1\"],\"data\":{\"0\":0,\"17\":null,\"b\":2,\"01\":[false,0.15,1e-7]}}",
+        "read": {
+          "parts": [
+            "ab",
+            "c",
+            "1"
+          ],
+          "data": {
+            "0": 0,
+            "17": null,
+            "b": 2,
+            "01": [
+              false,
+              0.15,
+              1e-7
+            ]
+          }
+        }
+      },
+      {
+        "parts": [
+          "a",
+          "bc",
+          "1"
+        ],
+        "key": "ff6fbbb3a18ec2b678eb332858df17f2e9d5d0e97ace99f0cdced1c2097ed8b5",
+        "bytes": "{\"parts\":[\"a\",\"bc\",\"1\"],\"data\":{\"0\":0,\"17\":null,\"b\":2,\"01\":[false,0.15,1e-7]}}",
+        "read": {
+          "parts": [
+            "a",
+            "bc",
+            "1"
+          ],
+          "data": {
+            "0": 0,
+            "17": null,
+            "b": 2,
+            "01": [
+              false,
+              0.15,
+              1e-7
+            ]
+          }
+        }
+      },
+      {
+        "parts": [
+          "a",
+          "bc",
+          "2"
+        ],
+        "key": "b89d62dcc073fae40949e907cb83e2b1ea81ac2fb563834f179d32714c4ac87b",
+        "bytes": "{\"parts\":[\"a\",\"bc\",\"2\"],\"data\":{\"0\":0,\"17\":null,\"b\":2,\"01\":[false,0.15,1e-7]}}",
+        "read": {
+          "parts": [
+            "a",
+            "bc",
+            "2"
+          ],
+          "data": {
+            "0": 0,
+            "17": null,
+            "b": 2,
+            "01": [
+              false,
+              0.15,
+              1e-7
+            ]
+          }
+        }
+      },
+      {
+        "parts": [
+          "範囲\u0000🍊",
+          "M",
+          "版"
+        ],
+        "key": "284e6302a461100301414a091ff98e39fe18271d8c6a88182da85d611f15dfc7",
+        "bytes": "{\"parts\":[\"範囲\\u0000🍊\",\"M\",\"版\"],\"data\":{\"0\":0,\"17\":null,\"b\":2,\"01\":[false,0.15,1e-7]}}",
+        "read": {
+          "parts": [
+            "範囲\u0000🍊",
+            "M",
+            "版"
+          ],
+          "data": {
+            "0": 0,
+            "17": null,
+            "b": 2,
+            "01": [
+              false,
+              0.15,
+              1e-7
+            ]
+          }
+        }
+      }
+    ],
+    "inputs": [
+      [],
+      [
+        "反復",
+        "反復",
+        "🌱"
+      ],
+      [
+        "🌱",
+        "a",
+        "反復"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "outputs": [
+      [],
+      [
+        [
+          2,
+          -0.125
+        ],
+        [
+          2,
+          -0.125
+        ],
+        [
+          2,
+          -0.125
+        ]
+      ],
+      [
+        [
+          2,
+          -0.125
+        ],
+        [
+          1,
+          -0.125
+        ],
+        [
+          2,
+          -0.125
+        ]
+      ],
+      [
+        [
+          1,
+          -0.125
+        ]
+      ]
+    ],
+    "batch": [
+      [
+        "反復",
+        "反復",
+        "🌱"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "vectors": [
+      {
+        "name": "228e745e0d78d16b99dad41116536cc485f2dd8eb81bf891fa3851b46726b5e4.json",
+        "bytes": "{\"vector\":[2,-0.125]}"
+      },
+      {
+        "name": "3fe92d7c9e09d46c7430135e6ec60a66a1ab3762823e172138899b9a85f0f09a.json",
+        "bytes": "{\"vector\":[2,-0.125]}"
+      },
+      {
+        "name": "fb5b895000e9f7e18da43cde86103f238d319ccbf29d84ff7976032609659cb7.json",
+        "bytes": "{\"vector\":[1,-0.125]}"
+      }
+    ]
+  },
+  "stats": {
+    "env": {
+      "ANATOMIA_COST_MODEL": "  独自 ",
+      "ANATOMIA_COST_INPUT_PER_MTOK": "0xA",
+      "ANATOMIA_COST_OUTPUT_PER_MTOK": "-2",
+      "ANATOMIA_COST_CALL_INPUT_TOKENS": "1.5e3",
+      "ANATOMIA_COST_CALL_OUTPUT_TOKENS": "0"
+    },
+    "events": [
+      {
+        "kind": "get",
+        "ts": 0,
+        "ns": "a",
+        "session": "30",
+        "hit": true,
+        "key": "a"
+      },
+      {
+        "kind": "get",
+        "ts": 1,
+        "ns": "a!",
+        "session": "29",
+        "hit": false,
+        "key": "a!"
+      },
+      {
+        "kind": "get",
+        "ts": 2,
+        "ns": "🍊",
+        "session": "28",
+        "hit": false,
+        "key": "🍊"
+      },
+      {
+        "kind": "get",
+        "ts": 3,
+        "ns": "",
+        "session": "27",
+        "hit": true,
+        "key": ""
+      },
+      {
+        "kind": "get",
+        "ts": 4,
+        "ns": "17",
+        "session": "26",
+        "hit": false,
+        "key": "17"
+      },
+      {
+        "kind": "get",
+        "ts": 5,
+        "ns": "00",
+        "session": "25",
+        "hit": false,
+        "key": "00"
+      },
+      {
+        "kind": "get",
+        "ts": 6,
+        "ns": "0",
+        "session": "24",
+        "hit": true,
+        "key": "0"
+      },
+      {
+        "kind": "get",
+        "ts": 7,
+        "ns": "4294967295",
+        "session": "23",
+        "hit": false,
+        "key": "4294967295"
+      },
+      {
+        "kind": "get",
+        "ts": 8,
+        "ns": "4294967294",
+        "session": "22",
+        "hit": false,
+        "key": "4294967294"
+      },
+      {
+        "kind": "get",
+        "ts": 9,
+        "ns": "card",
+        "session": "21",
+        "hit": true,
+        "key": "card"
+      }
+    ],
+    "json": "{\n  \"global\": {\n    \"gets\": 10,\n    \"hits\": 4,\n    \"misses\": 6,\n    \"hitRate\": 0.4\n  },\n  \"byNamespace\": {\n    \"0\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"17\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"4294967294\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"a\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"a!\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"🍊\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"00\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"4294967295\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"card\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    }\n  },\n  \"bySession\": {\n    \"21\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"22\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"23\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"24\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"25\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"26\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"27\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    },\n    \"28\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"29\": {\n      \"gets\": 1,\n      \"hits\": 0,\n      \"misses\": 1,\n      \"hitRate\": 0\n    },\n    \"30\": {\n      \"gets\": 1,\n      \"hits\": 1,\n      \"misses\": 0,\n      \"hitRate\": 1\n    }\n  },\n  \"llmCalls\": 0,\n  \"tokens\": {\n    \"inputTokens\": 0,\n    \"outputTokens\": 0,\n    \"cacheReadTokens\": 0,\n    \"cacheCreationTokens\": 0\n  },\n  \"estimatedCallsSaved\": 1,\n  \"estimatedTokensSaved\": 0,\n  \"cost\": {\n    \"perCallUsd\": 0.015,\n    \"basis\": \"assumed\",\n    \"savedUsd\": 0.06,\n    \"spentUsd\": 0.09,\n    \"projectedUsd\": 0.15\n  }\n}",
+    "sessionCost": {
+      "perCallUsd": 0.015,
+      "basis": "assumed",
+      "savedUsd": 0.015,
+      "spentUsd": 0,
+      "projectedUsd": 0.015
+    },
+    "text": "Anatomia cache — hit rate (structural + LLM)\n\n  GLOBAL                        4/10     hit  (40.0%)\n\nby namespace:\n  0                             1/1      hit  (100.0%)\n  00                            0/1      hit  (0.0%)\n  17                            0/1      hit  (0.0%)\n  4294967294                    0/1      hit  (0.0%)\n  4294967295                    0/1      hit  (0.0%)\n  a!                            0/1      hit  (0.0%)\n  a                             1/1      hit  (100.0%)\n  card                          1/1      hit  (100.0%)\n  🍊                            0/1      hit  (0.0%)\n                               1/1      hit  (100.0%)\n\nby session:\n  21                            1/1      hit  (100.0%)\n  22                            0/1      hit  (0.0%)\n  23                            0/1      hit  (0.0%)\n  24                            1/1      hit  (100.0%)\n  25                            0/1      hit  (0.0%)\n  26                            0/1      hit  (0.0%)\n  27                            1/1      hit  (100.0%)\n  28                            0/1      hit  (0.0%)\n  29                            0/1      hit  (0.0%)\n  30                            1/1      hit  (100.0%)\n\nLLM calls made:        0\n  calls saved (hits):  1\n  tokens in/out:       0 / 0 (prompt-cache read 0, create 0)\n  est. tokens saved:   ~0 (hits × mean call size)\n\nestimated cost (独自, assumed):\n  saved by cache:     ~$0.0600  (hits avoided)\n  spent (misses):     ~$0.0900\n  without cache:      ~$0.1500"
+  },
+  "contracts": {
+    "hosts": [
+      [
+        "localhost",
+        true
+      ],
+      [
+        "LOCALHOST:123",
+        true
+      ],
+      [
+        "127.0.0.1",
+        true
+      ],
+      [
+        "127.1.999.3:4",
+        true
+      ],
+      [
+        "[::1]",
+        true
+      ],
+      [
+        "[::FFFF:127.0.0.1]:80",
+        true
+      ],
+      [
+        "localhost:",
+        "non-loopback Host accepted"
+      ],
+      [
+        "localhost.example",
+        "non-loopback Host accepted"
+      ],
+      [
+        "127.0.1",
+        "non-loopback Host accepted"
+      ],
+      [
+        "0.0.0.0",
+        "non-loopback Host accepted"
+      ],
+      [
+        "[::1]:-1",
+        "non-loopback Host accepted"
+      ],
+      [
+        "127.0.0.1234",
+        "non-loopback Host accepted"
+      ],
+      [
+        "::1",
+        "non-loopback Host accepted"
+      ],
+      [
+        "",
+        "non-loopback Host accepted"
+      ]
+    ],
+    "sources": [
+      [
+        "not-analyzed",
+        true
+      ],
+      [
+        "invalid-request",
+        true
+      ],
+      [
+        "outside-repository",
+        true
+      ],
+      [
+        "other",
+        "unanalyzed source accepted"
+      ]
+    ],
+    "headers": [
+      [
+        "lib/a.HPP",
+        "an analyzed header function is missing from the graph"
+      ],
+      [
+        "lib/a.cc",
+        true
+      ],
+      [
+        ".hpp",
+        true
+      ],
+      [
+        "a.hpp",
+        "an analyzed header function is missing from the graph"
+      ]
+    ]
+  }
+}
