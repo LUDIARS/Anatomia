@@ -1603,6 +1603,104 @@
       "includes": ["native/src"],
       "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
       "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/artifact_writer.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/canonical_json.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/code_symbol.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/generation.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/log.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/log_graph.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/log_record.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/persistence.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/src/knowledge/symbol_metadata.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/knowledge/test_artifact_writer.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/knowledge/test_canonical_json.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/knowledge/test_code_symbol.cpp",
+      "standard": "c++23",
+      "includes": ["native/src", "native/tests"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/knowledge/test_interop.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
+    },
+    {
+      "file": "native/tests/knowledge/test_log.cpp",
+      "standard": "c++23",
+      "includes": ["native/src"],
+      "defines": ["NDEBUG", "_FORTIFY_SOURCE=3", "_GLIBCXX_ASSERTIONS", "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"],
+      "packages": ["lp-ddb3a35b0099", "odeum-json-3-11-3", "lr-8ca65b83061d"]
     }
   ]
 }

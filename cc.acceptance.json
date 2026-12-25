@@ -602,6 +602,18 @@
     { "source": "native/src/web/server.hpp", "tests": ["native/tests/web/test_server.cpp", "native/tests/web/test_routes.cpp", "native/tests/web/test_request_usage.cpp"] },
     { "source": "native/src/web/source_view_request.cpp", "tests": ["native/tests/web/test_auth.cpp", "native/tests/web/test_routes.cpp"] },
     { "source": "native/src/web/source_view_request.hpp", "tests": ["native/tests/web/test_auth.cpp", "native/tests/web/test_routes.cpp"] },
-    { "source": "scripts/native/dump/10-server.mjs", "tests": ["native/tests/web/test_routes.cpp", "native/tests/web/test_auth.cpp", "native/tests/web/test_request_usage.cpp"] }
+    { "source": "scripts/native/dump/10-server.mjs", "tests": ["native/tests/web/test_routes.cpp", "native/tests/web/test_auth.cpp", "native/tests/web/test_request_usage.cpp"] },
+    { "source": "native/src/knowledge/artifact_writer.cpp", "tests": ["native/tests/knowledge/test_artifact_writer.cpp"] },
+    { "source": "native/src/knowledge/canonical_json.cpp", "tests": ["native/tests/knowledge/test_canonical_json.cpp", "native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
+    { "source": "native/src/knowledge/code_symbol.cpp", "tests": ["native/tests/knowledge/test_code_symbol.cpp"] },
+    { "source": "native/src/knowledge/generation.cpp", "tests": ["native/tests/knowledge/test_artifact_writer.cpp"] },
+    { "source": "native/src/knowledge/generation.hpp", "tests": ["native/tests/knowledge/test_artifact_writer.cpp", "native/tests/knowledge/test_code_symbol.cpp"] },
+    { "source": "native/src/knowledge/log.cpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
+    { "source": "native/src/knowledge/log_graph.cpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
+    { "source": "native/src/knowledge/log_record.cpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
+    { "source": "native/src/knowledge/log_record.hpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
+    { "source": "native/src/knowledge/persistence.cpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp", "native/tests/knowledge/test_artifact_writer.cpp"] },
+    { "source": "native/src/knowledge/persistence.hpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp", "native/tests/knowledge/test_artifact_writer.cpp"] },
+    { "source": "native/src/knowledge/symbol_metadata.cpp", "tests": ["native/tests/knowledge/test_code_symbol.cpp"] }
   ]
 }
