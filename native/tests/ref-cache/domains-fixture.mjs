@@ -9,7 +9,7 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,166,'requires 165 rules through graph and 1 stability registration');
+assert.equal(filters.length,169,'requires 166 rules through stability and 3 analysis registrations');
 assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,27);
 
 // Identify each added column by its definition and owner. Keep the order
@@ -204,6 +204,16 @@ const graph=selectColumns(graphExamples);
 const stability=selectColumns([
   ['spec-linkage','^native/tests/spec/test_stability\\.cpp$','native/tests/spec/test_stability.cpp'],
 ]);
+const analysis=selectColumns([
+  ['delivery-surface','^native/tests/project/(CMakeLists\\.txt|check_interop\\.mjs|test_store\\.cpp)$',
+    'native/tests/project/CMakeLists.txt','native/tests/project/check_interop.mjs','native/tests/project/test_store.cpp'],
+  ['static-anatomy','^native/src/core/(CMakeLists\\.txt|(analysis_phases|records)\\.hpp|(analyze|detection|linking|records|sources)\\.cpp)$',
+    'native/src/core/CMakeLists.txt','native/src/core/analysis_phases.hpp','native/src/core/records.hpp',
+    ...['analyze','detection','linking','records','sources'].map(name=>'native/src/core/'+name+'.cpp')],
+  ['static-anatomy','^native/tests/core/(CMakeLists\\.txt|check_self\\.mjs|serialize\\.(cpp|hpp)|test_analyze\\.cpp)$',
+    'native/tests/core/CMakeLists.txt','native/tests/core/check_self.mjs','native/tests/core/serialize.cpp',
+    'native/tests/core/serialize.hpp','native/tests/core/test_analyze.cpp'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -214,14 +224,25 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...stability.keys()].map(f=>filters.indexOf(f)),[120]);
+assert.deepEqual([...analysis.keys()].map(f=>filters.indexOf(f)),[30,140,141]);
+assert.deepEqual([...analysis.values()].map(files=>files.length),[3,8,5]);
+assert.deepEqual([...stability.keys()].map(f=>filters.indexOf(f)),[121]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// 54f088c appended four analysis headings after the 42 refs through stability.
+const analysisRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(42);
+assert.equal(analysisRefs.length,4);
+assert.equal(createHash('sha256').update(JSON.stringify(analysisRefs)).digest('hex'),
+  '608716f5aa05175871b9bd746edfdb690427d39a540fe19af2cb4cce315f1152');
+const withStability=without(defs,analysis).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,42)} : d);
+const stabilityFilters=withStability.flatMap(d=>d.membership);
+assert.equal(stabilityFilters.length,166);
+assert.deepEqual([...stability.keys()].map(f=>stabilityFilters.indexOf(f)),[120]);
 // aaa448e added the stability test and three headings from the 06 supplement.
-const stabilityRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(39);
+const stabilityRefs=withStability.find(d=>d.name==='platform-foundation').specRefs.slice(39);
 assert.equal(stabilityRefs.length,3);
 assert.equal(createHash('sha256').update(JSON.stringify(stabilityRefs)).digest('hex'),
   '014899ff5d4e479009af57da1dd97ffa7eeef24afcc54703eb56120b0e8e9f7c');
-const withGraph=without(defs,stability).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,39)} : d);
+const withGraph=without(withStability,stability).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,39)} : d);
 const graphFilters=withGraph.flatMap(d=>d.membership);
 assert.equal(graphFilters.length,165);
 assert.deepEqual([...graph.keys()].map(f=>graphFilters.indexOf(f)),[137,163,164]);
@@ -313,7 +334,8 @@ assert.equal(jsImplementationFilters.filter(isNative).length,53);
 assert.equal(commonFilters.filter(isNative).length,59);
 assert.equal(coreFilters.filter(isNative).length,66);
 assert.equal(graphFilters.filter(isNative).length,68);
-assert.equal(filters.filter(isNative).length,69);
+assert.equal(stabilityFilters.filter(isNative).length,69);
+assert.equal(filters.filter(isNative).length,72);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -507,6 +529,11 @@ assert.equal(createHash('sha256').update(render(withGraph,graphFilters)).digest(
   '81b1ddcd0c0b18cd5bb45bef6f5258292b9dcfe61167c5e52dc36f298ddccc89');
 addExamples(stability);
 assert.equal(paths.size,1802);
+// Reproduce all 299,132 decisions and definitions at 833c4aa before testing analysis.
+assert.equal(createHash('sha256').update(render(withStability,stabilityFilters)).digest('hex'),
+  'a9b7dac542327c51082a9e15ea6781bf3f0c4f0ce3bedcf9535e367964de4e4d');
+addExamples(analysis);
+assert.equal(paths.size,1882);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
