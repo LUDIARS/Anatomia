@@ -224,6 +224,10 @@ void load_dir(DomainOntology& result, const std::string& dir, const LoadOntology
         insert_definitions(result, file, options);
     }
 }
+// Keep the path library's diagnostic while reporting an ontology read failure.
+DomainDiagnostic plugin_path_diagnostic(node_path::PathError cause) {
+    return {DomainError::ReadFailed, std::string(node_path::to_string(cause))};
+}
 // Resolve only the plugin search root here. Each root still has its own builtin selection.
 std::string resolve_plugin_dir(std::optional<std::string_view> requested) {
     if (!requested || requested->empty()) {
@@ -232,9 +236,7 @@ std::string resolve_plugin_dir(std::optional<std::string_view> requested) {
         requested = env;
     }
     auto resolved = host::resolve(*requested);
-    if (!resolved)
-        throw DomainDiagnostic{DomainError::ReadFailed,
-                               std::string(node_path::to_string(resolved.error()))};
+    if (!resolved) throw plugin_path_diagnostic(resolved.error());
     return std::move(*resolved);
 }
 } // namespace
