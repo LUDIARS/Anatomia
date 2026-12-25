@@ -1,0 +1,361 @@
+{
+  "ctx": {
+    "repoPath": "/project",
+    "files": [
+      {
+        "types": [
+          {
+            "name": "Sky",
+            "fields": [
+              {
+                "name": "size",
+                "type": "number"
+              },
+              {
+                "name": "Écart",
+                "type": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "types": [
+          {
+            "name": "Sky",
+            "fields": [
+              {
+                "name": "size",
+                "type": "int"
+              },
+              {
+                "name": "αSize",
+                "type": "float"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "id": "1",
+        "name": "applyMap",
+        "signature": "applyMap()",
+        "params": [
+          {
+            "name": "size",
+            "type": null
+          },
+          {
+            "name": "color",
+            "type": "string"
+          }
+        ],
+        "sourceRange": {
+          "start": {
+            "line": 2
+          },
+          "filePath": "/project/a.ts"
+        },
+        "enclosingType": "Sky",
+        "bodyAst": {
+          "text": "await inputValue"
+        }
+      },
+      {
+        "id": "2",
+        "name": "paint",
+        "signature": "paint()",
+        "params": [],
+        "sourceRange": {
+          "start": {
+            "line": 0
+          },
+          "filePath": "/project/a.ts"
+        }
+      },
+      {
+        "id": "3",
+        "name": "orbit",
+        "signature": "orbit()",
+        "params": [],
+        "sourceRange": {
+          "start": {
+            "line": 3
+          },
+          "filePath": "/project/b.CPP"
+        }
+      },
+      {
+        "id": null,
+        "name": "skip",
+        "signature": "skip()",
+        "params": [],
+        "sourceRange": {
+          "start": {
+            "line": 5
+          },
+          "filePath": "/project/a.ts"
+        }
+      }
+    ],
+    "domains": [
+      {
+        "domain": "display",
+        "implementors": [
+          "1",
+          "missing",
+          "2"
+        ]
+      },
+      {
+        "domain": "data",
+        "implementors": [
+          "3"
+        ]
+      },
+      {
+        "domain": "empty",
+        "implementors": [
+          "unknown"
+        ]
+      }
+    ]
+  },
+  "policies": [
+    {
+      "domain": "display",
+      "priority": "medium",
+      "risks": [],
+      "rationale": "chart",
+      "variables": [
+        {
+          "pattern": "size",
+          "priority": "low"
+        },
+        {
+          "pattern": "Siz",
+          "priority": "high"
+        },
+        {
+          "pattern": "éc",
+          "priority": "critical"
+        }
+      ]
+    },
+    {
+      "domain": "data",
+      "priority": "critical",
+      "risks": [],
+      "variables": []
+    },
+    {
+      "domain": "data",
+      "priority": "low",
+      "risks": [
+        "contract",
+        "boundary"
+      ],
+      "variables": []
+    },
+    {
+      "domain": "data",
+      "priority": "low",
+      "risks": [],
+      "variables": []
+    }
+  ],
+  "facts": {
+    "source": "anatomia",
+    "domains": [
+      {
+        "domain": "display",
+        "priority": "medium",
+        "risks": [
+          "boundary",
+          "memory_safety",
+          "authorization",
+          "state_transition",
+          "concurrency",
+          "contract"
+        ],
+        "inferredRisks": [
+          "boundary",
+          "memory_safety",
+          "authorization",
+          "state_transition",
+          "concurrency",
+          "contract"
+        ],
+        "rationale": "chart",
+        "targets": [
+          {
+            "symbol": "paint",
+            "file": "a.ts",
+            "line": 0,
+            "variables": []
+          },
+          {
+            "symbol": "applyMap",
+            "file": "a.ts",
+            "line": 2,
+            "variables": [
+              {
+                "name": "size",
+                "kind": "field",
+                "type": "number",
+                "priority": "high"
+              },
+              {
+                "name": "size",
+                "kind": "parameter",
+                "priority": "high"
+              },
+              {
+                "name": "Écart",
+                "kind": "field",
+                "priority": "critical"
+              },
+              {
+                "name": "αSize",
+                "kind": "field",
+                "type": "float",
+                "priority": "high"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "domain": "data",
+        "priority": "critical",
+        "risks": [
+          "boundary",
+          "memory_safety",
+          "contract"
+        ],
+        "inferredRisks": [
+          "boundary",
+          "memory_safety",
+          "contract"
+        ],
+        "targets": [
+          {
+            "symbol": "orbit",
+            "file": "b.CPP",
+            "line": 3,
+            "variables": []
+          }
+        ]
+      },
+      {
+        "domain": "data",
+        "priority": "low",
+        "risks": [
+          "contract",
+          "boundary"
+        ],
+        "targets": [
+          {
+            "symbol": "orbit",
+            "file": "b.CPP",
+            "line": 3,
+            "variables": []
+          }
+        ]
+      },
+      {
+        "domain": "data",
+        "priority": "low",
+        "risks": [
+          "boundary",
+          "contract"
+        ],
+        "inferredRisks": [
+          "boundary",
+          "contract"
+        ],
+        "targets": [
+          {
+            "symbol": "orbit",
+            "file": "b.CPP",
+            "line": 3,
+            "variables": []
+          }
+        ]
+      }
+    ]
+  },
+  "failures": [
+    [
+      {
+        "domain": "unknown",
+        "priority": "medium",
+        "risks": [],
+        "rationale": "chart",
+        "variables": [
+          {
+            "pattern": "size",
+            "priority": "low"
+          },
+          {
+            "pattern": "Siz",
+            "priority": "high"
+          },
+          {
+            "pattern": "éc",
+            "priority": "critical"
+          }
+        ]
+      },
+      "focusedTesting domain \"unknown\" was not found in Anatomia analysis"
+    ],
+    [
+      {
+        "domain": "empty",
+        "priority": "medium",
+        "risks": [],
+        "rationale": "chart",
+        "variables": [
+          {
+            "pattern": "size",
+            "priority": "low"
+          },
+          {
+            "pattern": "Siz",
+            "priority": "high"
+          },
+          {
+            "pattern": "éc",
+            "priority": "critical"
+          }
+        ]
+      },
+      "focusedTesting domain \"empty\" has no analyzed implementors"
+    ],
+    [
+      {
+        "domain": "data",
+        "priority": "medium",
+        "risks": [],
+        "rationale": "chart",
+        "variables": [
+          {
+            "pattern": "size",
+            "priority": "low"
+          },
+          {
+            "pattern": "Siz",
+            "priority": "high"
+          },
+          {
+            "pattern": "éc",
+            "priority": "critical"
+          }
+        ]
+      },
+      "focusedTesting variable patterns for domain \"data\" matched no analyzed parameters or fields"
+    ]
+  ]
+}
