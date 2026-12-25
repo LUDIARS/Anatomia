@@ -57,6 +57,12 @@
     },
     {
       "pathPattern": "^native/tests/graph/(CMakeLists\\.txt|support\\.hpp|test_(build|query|cache)\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/src/core/(CMakeLists\\.txt|(analysis_phases|records)\\.hpp|(analyze|detection|linking|records|sources)\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/core/(CMakeLists\\.txt|check_self\\.mjs|serialize\\.(cpp|hpp)|test_analyze\\.cpp)$"
     }
   ],
   "cardTemplate": "Summarise the \"static-anatomy\" domain: コードを関数粒度の正規化 Merkle-AST（DAG）へ解剖し、コードグラフ（呼び出し辺）を構築する解析の核。意味同値で同一 Anchor ID を割り当てキャッシュ土台にする。",
