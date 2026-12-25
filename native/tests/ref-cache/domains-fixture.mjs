@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,162,'requires 154 rules through common layers and 8 core registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,25);
+assert.equal(filters.length,165,'requires 162 rules through core and 3 graph registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,27);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -171,6 +171,13 @@ const coreExamples=[
   ['supply-verify','^native/tests/golden/06/(core|okf|regex)\\.json$',
     ...['core','okf','regex'].map(name=>'native/tests/golden/06/'+name+'.json')],
 ];
+const graphExamples=[
+  ['static-anatomy','^native/tests/graph/(CMakeLists\\.txt|support\\.hpp|test_(build|query|cache)\\.cpp)$',
+    'native/tests/graph/CMakeLists.txt','native/tests/graph/support.hpp',
+    ...['build','query','cache'].map(name=>'native/tests/graph/test_'+name+'.cpp')],
+  ['supply-verify','^scripts/native/dump/05-graph\\.mjs$','scripts/native/dump/05-graph.mjs'],
+  ['supply-verify','^native/tests/golden/05/graph\\.json$','native/tests/golden/05/graph.json'],
+];
 function selectColumns(groups){
   const selected=new Map();
   for(const [owner,pathPattern,...files] of groups){
@@ -193,6 +200,7 @@ const publicContract=selectColumns(publicContractExamples);
 const jsImplementation=selectColumns(jsImplementationExamples);
 const common=selectColumns(commonExamples);
 const core=selectColumns(coreExamples);
+const graph=selectColumns(graphExamples);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -203,15 +211,26 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...core.keys()].map(f=>filters.indexOf(f)),[75,76,77,78,79,119,160,161]);
-assert.deepEqual([...core.values()].map(files=>files.length),[14,4,2,2,10,3,1,3]);
+assert.deepEqual([...graph.keys()].map(f=>filters.indexOf(f)),[137,163,164]);
+assert.deepEqual([...graph.values()].map(files=>files.length),[5,1,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// 6bf6dde appended 10 graph headings to the 29 refs in the core snapshot.
+const graphRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(29);
+assert.equal(graphRefs.length,10);
+assert.equal(createHash('sha256').update(JSON.stringify(graphRefs)).digest('hex'),
+  'f481be969ebc7b6612832317b6e89d60420f52e124d407f80c19534d50cc6b3b');
+const withCore=without(defs,graph).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,29)} : d);
+const coreFilters=withCore.flatMap(d=>d.membership);
+assert.equal(coreFilters.length,162);
+assert.equal(withCore.find(d=>d.name==='supply-verify').membership.length,25);
+assert.deepEqual([...core.keys()].map(f=>coreFilters.indexOf(f)),[75,76,77,78,79,119,160,161]);
+assert.deepEqual([...core.values()].map(files=>files.length),[14,4,2,2,10,3,1,3]);
 // 84f625e added the 06 headings after the 16 refs in the common-layer snapshot.
-const coreRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(16);
+const coreRefs=withCore.find(d=>d.name==='platform-foundation').specRefs.slice(16);
 assert.equal(coreRefs.length,13);
 assert.equal(createHash('sha256').update(JSON.stringify(coreRefs)).digest('hex'),
   '488578e100f0899cb346375fdb6b0fbca0750bf3641d6adc7ecff31034aed577');
-const withCommon=without(defs,core).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,16)} : d);
+const withCommon=without(withCore,core).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,16)} : d);
 const commonFilters=withCommon.flatMap(d=>d.membership);
 assert.equal(commonFilters.length,154);
 assert.equal(withCommon.find(d=>d.name==='supply-verify').membership.length,23);
@@ -280,7 +299,8 @@ assert.equal(supplyFilters.filter(isNative).length,41);
 assert.equal(g1Filters.filter(isNative).length,49);
 assert.equal(jsImplementationFilters.filter(isNative).length,53);
 assert.equal(commonFilters.filter(isNative).length,59);
-assert.equal(filters.filter(isNative).length,66);
+assert.equal(coreFilters.filter(isNative).length,66);
+assert.equal(filters.filter(isNative).length,68);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -392,8 +412,8 @@ function addExamples(additions){
   }
   for(const [filter,files] of additions){
     for(const path of files){
-      // regen stages 03 and 06. The independent 01 dumpers write their JSON in the repo.
-      const staged=path.startsWith('native/tests/golden/03/') || path.startsWith('native/tests/golden/06/');
+      // regen stages 03, 05 and 06. The independent 01 dumpers write their JSON in the repo.
+      const staged=/^native\/tests\/golden\/(03|05|06)\//.test(path);
       const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
@@ -464,6 +484,11 @@ assert.equal(createHash('sha256').update(render(withCommon,commonFilters)).diges
   '663c922002adcb3b4ef8ad987d703ddf234115f62ad6a178ab919be88a1c11bd');
 addExamples(core);
 assert.equal(paths.size,1762);
+// Reproduce all 285,444 decisions and the original 06 definitions at c8b0d5c.
+assert.equal(createHash('sha256').update(render(withCore,coreFilters)).digest('hex'),
+  'e36fb521bfa6444e1b2ee1866e9d9607d84fb82e50a94eac30d0c338ce9a5eb6');
+addExamples(graph);
+assert.equal(paths.size,1797);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

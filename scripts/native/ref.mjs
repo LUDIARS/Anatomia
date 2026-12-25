@@ -22,12 +22,13 @@ export async function references(root, scratch, env) {
   for (const name of ["bin", "dist", "node_modules", "spec"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
   }
-  // Both dumpers resolve inputs and outputs relative to import.meta.url.
-  // Stage the OKF corpus and generate fresh JSON before the domain fixture runs.
+  // Dumpers resolve files relative to import.meta.url. The graph dumper reads
+  // the fresh market and recovery contexts already produced by analysis().
   const corpus = "native/fuzz/knowledge/corpus/okf_parser";
   cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
   mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
-  for (const dump of ["scripts/native/dump/03-js.mjs", "scripts/native/dump/06-core.mjs"]) {
+  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs"]) {
+    const dump = join("scripts/native/dump", name);
     const staged = join(scratch, dump);
     copyFileSync(join(root, dump), staged);
     await run(process.execPath, [staged], { cwd: scratch, env });
