@@ -185,7 +185,15 @@ assert.equal(jsImplementation.size,5);
 assert.deepEqual([...common.keys()].map(f=>filters.indexOf(f)),[29,38,39,106,107,108,153]);
 assert.deepEqual([...common.values()].map(files=>files.length),[1,9,1,5,11,2,3]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
-const withJsImplementation=without(defs,common);
+// a2c7578 appended 13 native document headings to the three existing refs.
+// Remove only that exact suffix for historical renders. Keep defs intact.
+const foundation=defs.find(d=>d.name==='platform-foundation');
+const nativeRefs=foundation.specRefs.slice(3);
+assert.equal(nativeRefs.length,13);
+assert.equal(createHash('sha256').update(JSON.stringify(nativeRefs)).digest('hex'),
+  '9de4b1c5ec76b164510482cdff7c76688620b5a7fcf51e1a8a4524a596929070');
+const beforeNativeRefs=defs.map(d=>d===foundation ? {...d,specRefs:d.specRefs.slice(0,3)} : d);
+const withJsImplementation=without(beforeNativeRefs,common);
 const jsImplementationFilters=withJsImplementation.flatMap(d=>d.membership);
 assert.equal(jsImplementationFilters.length,147);
 assert.equal(withJsImplementation.find(d=>d.name==='supply-verify').membership.length,22);
@@ -415,6 +423,9 @@ assert.equal(createHash('sha256').update(render(withJsImplementation,jsImplement
   '6050aee2c52745bd6bf27cd479f1fb8d0a9b9637a80031cd530b53878d4dd01e');
 addExamples(common);
 assert.equal(paths.size,1567);
+// Preserve the full pre-registration definitions and all 241,318 decisions.
+assert.equal(createHash('sha256').update(render(beforeNativeRefs,filters)).digest('hex'),
+  'bcb0989f0c4a36dc72538668a9d830c3dfbb5be90a338c9ef967161d9d688641');
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
