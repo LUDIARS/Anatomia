@@ -222,3 +222,24 @@ describe("buildVerdict over a diff with many files", () => {
     expect(peak).toBeLessThanOrEqual(8);
   });
 });
+
+describe("buildVerdict over a file nested too deeply", () => {
+  const added = (path: string, line: string): string =>
+    [`diff --git a/${path} b/${path}`, `--- a/${path}`, `+++ b/${path}`, "@@ -0,0 +1 @@", `+${line}`].join("\n");
+  const code = added("deep.cpp", `void f() ${"{".repeat(5_000)}${"}".repeat(5_000)}`);
+  const data = added("deep.json", "[".repeat(5_000) + "]".repeat(5_000));
+  const plain = added("skill.h", "int readCount(Skill& s) { return s.count(); }");
+
+  it("fails source code nobody checked, and still reports the other files", async () => {
+    const ctx = await analyze(FIXTURE, { quiet: true });
+    const verdict = await buildVerdict(ctx, [code, plain].join("\n"));
+    expect(verdict.pass).toBe(false);
+    expect(verdict.suggestion).toContain("[BLOCK rule_conformance] deep.cpp: not checked");
+    expect(verdict.suggestion).toContain("[warn spec_linkage]");
+  });
+
+  it("passes a data file, which has no functions", async () => {
+    const ctx = await analyze(FIXTURE, { quiet: true });
+    expect(await buildVerdict(ctx, data)).toMatchObject({ pass: true, suggestion: null });
+  });
+});

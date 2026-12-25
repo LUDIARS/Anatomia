@@ -22,6 +22,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { EXCLUDE_DIRS } from "../fs/walk.js";
+import { headingLine } from "../knowledge/markdown-line.js";
 
 /**
  * Where a content entry's display name is read from.
@@ -311,8 +312,8 @@ async function readText(path: string): Promise<string> {
 /** The document's first `# ` heading, trimmed of Markdown decoration. */
 export function headingOf(markdown: string): string | null {
   for (const line of markdown.split(/\r?\n/)) {
-    const match = /^#\s+(.+?)\s*$/.exec(line);
-    if (match) return match[1]!.replace(/[#*`]/g, "").trim() || null;
+    const heading = headingLine(line, 1);
+    if (heading) return heading.text.replace(/[#*`]/g, "").trim() || null;
   }
   return null;
 }
@@ -321,8 +322,8 @@ export function headingOf(markdown: string): string | null {
 export function frontmatterTitleOf(markdown: string): string | null {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown);
   if (!match) return null;
-  const title = /^title:\s*(.+?)\s*$/m.exec(match[1]!);
-  return title ? title[1]!.replace(/^["']|["']$/g, "").trim() || null : null;
+  const title = /^title:\s*(\S.*)$/m.exec(match[1]!);
+  return title ? title[1]!.trimEnd().replace(/^["']|["']$/g, "").trim() || null : null;
 }
 
 /**

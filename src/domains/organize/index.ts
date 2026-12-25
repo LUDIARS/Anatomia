@@ -1,6 +1,7 @@
 import { addDir, emptyTaxonomy, findOrCreateDomain, findOrCreateModule, kebab } from "../retune/taxonomy-ops.js";
 import { loadTaxonomy, saveTaxonomy } from "../retune/taxonomy-store.js";
 import type { ModulePlan, Taxonomy } from "../retune/types.js";
+import { headingLine, textAfterSpace } from "../../knowledge/markdown-line.js";
 
 export interface DomainOrganizationSpecInput {
   id?: string;
@@ -667,10 +668,10 @@ function extractSections(spec: DomainOrganizationSpecInput, index: number): Spec
   let current: { heading: string; body: string[] } | null = null;
 
   for (const line of lines) {
-    const heading = line.match(/^(#{1,3})\s+(.+?)\s*$/);
+    const heading = headingLine(line, 3);
     if (heading) {
       if (current) sections.push(sectionFrom(current, specId, specTitle, spec.path ?? null));
-      current = { heading: clean(heading[2]) || specTitle, body: [] };
+      current = { heading: clean(heading.text) || specTitle, body: [] };
       continue;
     }
     if (!current) current = { heading: specTitle, body: [] };
@@ -761,10 +762,15 @@ function inferEntrypointHints(sections: SpecSection[]): string[] {
     .slice(0, 4);
 }
 
+function bulletText(line: string): string {
+  const marker = /^\s*[-*]/.exec(line);
+  return marker ? textAfterSpace(line.slice(marker[0].length)) ?? "" : "";
+}
+
 function extractBullets(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.match(/^\s*[-*]\s+(.+?)\s*$/)?.[1] ?? "")
+    .map((line) => bulletText(line))
     .map(clean)
     .filter(Boolean)
     .slice(0, 6);

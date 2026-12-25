@@ -46,4 +46,13 @@ describe("runCodeChecks", () => {
     const files = report.findings.map((f) => f.file);
     expect(files).toEqual([...files].sort());
   });
+
+  it("lists a file nested too deeply and still checks the others", async () => {
+    const report = await runCodeChecks([
+      { file: "deep.cpp", text: `void f() ${"{".repeat(5_000)}${"}".repeat(5_000)}` },
+      { file: "a.cpp", text: "void f() { int* p = new int(1); }" },
+    ]);
+    expect(report.parseErrors).toEqual(["deep.cpp"]);
+    expect(report.findings.some((f) => f.file === "a.cpp" && f.rule === "memory/raw-new")).toBe(true);
+  });
 });

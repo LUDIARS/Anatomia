@@ -55,6 +55,15 @@ changedOrphans も同じ `isTestFilePath` を共有し、境界が二重定義�
 `suggestion` に `[warn plan_conformance]` として出る。詳細は
 [feature/domain-plan.md](./domain-plan.md)。
 
+## 入れ子が深すぎるファイル
+
+構文木の深さには上限がある（`MAX_SYNTAX_DEPTH`、`src/dag/parser.ts`。手書きのコードは 100 に届かない）。
+超えたファイルは関数を読めないので、次のように扱う。ほかのファイルの検査は続ける。
+
+- 解析対象の拡張子のソース: `rule_conformance` を **block で fail** にし、調べていないことを `suggestion` に書く
+- JSON やテキストなどのデータ: 関数を持たないので pass
+- `analyze` は警告を出してそのファイルを飛ばす。`code-check` は「構文を読み切れていない」一覧に入れる
+
 ## 入力経路
 
 - CLI `verify`（stdin から diff、→ interface/cli.md）

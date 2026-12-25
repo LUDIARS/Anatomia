@@ -14,7 +14,7 @@ import { basename, extname, join, relative } from "node:path";
 import type { Tree } from "web-tree-sitter";
 import { collectProjectFiles } from "./fs/walk.js";
 import { ANALYZED_SOURCE_EXTS, PROFILE_SOURCE_EXTS, TS_FAMILY_EXTS } from "./fs/source-extensions.js";
-import { parse } from "./dag/parser.js";
+import { parse, SyntaxTooDeepError } from "./dag/parser.js";
 import { extractFunctions, extractTypeDecls } from "./dag/extract.js";
 import { normalize } from "./dag/normalize.js";
 import { assignAnchorId } from "./dag/hash.js";
@@ -1242,7 +1242,13 @@ async function runGateVerdict(
 
   const source = sourceFromDiffInput(diff);
   const lang = langForDiff(diff, resolvedPath);
-  const tree = await parse(source, lang);
+  let tree: Tree;
+  try {
+    tree = await parse(source, lang);
+  } catch (err) {
+    if (err instanceof SyntaxTooDeepError) return tooDeepVerdict(err, resolvedPath);
+    throw err;
+  }
   // tree-sitter Tree は WASM メモリを所有する。diff の fns/bodyAst は buildVerdict 内で
   // しか使われない (verdict は anchor 文字列のみ保持) ので、verify 完了後に必ず解放する。
   // これをしないと warm サーバの per-verify で Tree がリークし WASM 枯渇 (Aborted) する。
@@ -1311,6 +1317,27 @@ async function runGateVerdict(
   } finally {
     tree.delete();
   }
+}
+
+/**
+ * Verdict for a file whose functions could not be read. Source code fails, because
+ * no gate looked at it; a data file (JSON, text) holds no functions to look at.
+ */
+function tooDeepVerdict(err: SyntaxTooDeepError, path: string | undefined): Verdict {
+  const isData = path !== undefined && !ANALYZED_SOURCE_EXTS.has(extname(path).toLowerCase());
+  const suggestion = isData ? null : `${path ?? "<diff>"}: not checked, ${err.message}. Reduce the nesting.`;
+  return {
+    pass: isData,
+    gates: [
+      { gate: "rule_conformance", pass: isData, anchors: [], suggestion },
+      { gate: "duplication", pass: true, anchors: [], suggestion: null },
+      { gate: "spec_linkage", pass: true, anchors: [], suggestion: null },
+      { gate: "coupling_delta", pass: true, anchors: [], suggestion: null },
+      { gate: "convention_drift", pass: true, anchors: [], suggestion: null },
+    ],
+    anchors: [],
+    suggestion: suggestion && `[BLOCK rule_conformance] ${suggestion}`,
+  };
 }
 
 function splitUnifiedDiffByFile(diff: string): Array<{ path: string; diff: string }> {

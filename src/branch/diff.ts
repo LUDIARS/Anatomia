@@ -21,7 +21,8 @@
  */
 
 import { extname, join, relative } from "node:path";
-import { parse } from "../dag/parser.js";
+import type { Tree } from "web-tree-sitter";
+import { parse, SyntaxTooDeepError } from "../dag/parser.js";
 import { extractFunctions } from "../dag/extract.js";
 import { normalize } from "../dag/normalize.js";
 import { assignAnchorId } from "../dag/hash.js";
@@ -121,7 +122,14 @@ async function fileNodeFromSource(
   src: string,
   repoRoot: string,
 ): Promise<FileNode> {
-  const tree = await parse(src, langFor(absPath));
+  let tree: Tree;
+  try {
+    tree = await parse(src, langFor(absPath));
+  } catch (err) {
+    // analyze() leaves such a file out too, so neither side lists its functions.
+    if (err instanceof SyntaxTooDeepError) return EMPTY_FILE(absPath);
+    throw err;
+  }
   try {
     const fns = extractFunctions(tree, src, absPath);
     const relPath = toRepoRelative(absPath, repoRoot);

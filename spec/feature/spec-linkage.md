@@ -26,6 +26,10 @@ typed authoring root（domain/annotation）に kind 不一致の文書がある�
 で落とすが `parseSpecFiles` は残りのファイルを解析する。1 文書の不備でリポジトリ全体の
 リンクが 0 件に落ちるのを避けるため、per-file で隔離する。
 
+見出し・定義・`key: value` の 1 行は `src/knowledge/markdown-line.ts` が読む。行の長さに比例する
+時間で終わるようにし、後戻りの多い正規表現を使わない。frontmatter の 1 行リストの入れ子は
+64 段までを展開し、それより深い所は文字列のまま残す。
+
 ### SpecClause
 Markdown を semantic unit（heading / paragraph / list-item / table-row / definition /
 code-reference）へ分解する（`src/spec/parse.ts` → `src/knowledge/okf-parser.ts`）。見出し単位では

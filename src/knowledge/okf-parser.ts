@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import type { SpecClause } from "../types.js";
 import { normalizeIdSegment, provisionalEntityId } from "./identity.js";
+import { definitionLine, headingLine, keyValueLine, textAfterSpace } from "./markdown-line.js";
 import type { OkfProfile, ParsedOkfDocument } from "./types.js";
 
 type UnitKind = NonNullable<SpecClause["unitKind"]>;
@@ -29,7 +30,10 @@ function sha256(value: string): string {
   return `sha256:${createHash("sha256").update(value, "utf8").digest("hex")}`;
 }
 
-function scalar(value: string): unknown {
+/** Inline lists nested deeper than this are kept as plain text. */
+const MAX_INLINE_LIST_DEPTH = 64;
+
+function scalar(value: string, depth = 0): unknown {
   const trimmed = value.trim();
   if ((trimmed.startsWith('"') && trimmed.endsWith('"'))
     || (trimmed.startsWith("'") && trimmed.endsWith("'"))) return trimmed.slice(1, -1);
@@ -37,8 +41,8 @@ function scalar(value: string): unknown {
   if (trimmed === "false") return false;
   if (trimmed === "null") return null;
   if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) return Number(trimmed);
-  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-    return trimmed.slice(1, -1).split(",").map((item) => String(scalar(item))).filter(Boolean);
+  if (depth < MAX_INLINE_LIST_DEPTH && trimmed.startsWith("[") && trimmed.endsWith("]")) {
+    return trimmed.slice(1, -1).split(",").map((item) => String(scalar(item, depth + 1))).filter(Boolean);
   }
   return trimmed;
 }
@@ -57,17 +61,17 @@ function parseFrontmatter(lines: string[]): { data: Record<string, unknown>; bod
     const raw = lines[index];
     if (!raw.trim() || raw.trimStart().startsWith("#")) continue;
     const indent = raw.length - raw.trimStart().length;
-    const item = raw.trim().match(/^-\s+(.+)$/);
-    if (item && pendingArray && indent > pendingArray.indent) {
-      (pendingArray.owner[pendingArray.key] as unknown[]).push(scalar(item[1]));
+    const trimmed = raw.trim();
+    const item = trimmed.startsWith("-") ? textAfterSpace(trimmed.slice(1)) : null;
+    if (item !== null && pendingArray && indent > pendingArray.indent) {
+      (pendingArray.owner[pendingArray.key] as unknown[]).push(scalar(item));
       continue;
     }
-    const match = raw.trim().match(/^([^:]+):(?:\s*(.*))?$/);
-    if (!match) continue;
+    const entry = keyValueLine(trimmed);
+    if (!entry) continue;
     while (stack.length > 1 && indent <= stack.at(-1)!.indent) stack.pop();
     const owner = stack.at(-1)!.value;
-    const key = match[1].trim();
-    const rest = match[2] ?? "";
+    const { key, value: rest } = entry;
     if (rest !== "") {
       owner[key] = scalar(rest);
       pendingArray = null;
@@ -156,11 +160,13 @@ function headingSlug(text: string): string {
 }
 
 function extractExplicitId(text: string): { text: string; id?: string } {
-  const prefix = text.match(/^\s*\[id:\s*([^\]]+)\]\s*/i);
+  const prefix = text.match(/^\s*\[id:([^\]]+)\]\s*/i);
   if (prefix) return { text: text.slice(prefix[0].length).trim(), id: prefix[1].trim() };
-  const suffix = text.match(/\s*\{#([A-Za-z0-9._~-]+)\}\s*$/);
-  if (suffix) return { text: text.slice(0, suffix.index).trim(), id: suffix[1] };
-  return { text: text.trim() };
+  const body = text.trim();
+  const suffixStart = body.endsWith("}") ? body.lastIndexOf("{#") : -1;
+  const suffixId = suffixStart < 0 ? "" : body.slice(suffixStart + 2, -1);
+  if (/^[A-Za-z0-9._~-]+$/.test(suffixId)) return { text: body.slice(0, suffixStart).trim(), id: suffixId };
+  return { text: body };
 }
 
 function semanticUnits(lines: string[], bodyStart: number): SemanticUnit[] {
@@ -197,13 +203,13 @@ function semanticUnits(lines: string[], bodyStart: number): SemanticUnit[] {
   while (index < lines.length) {
     const line = lines[index];
     const lineNo = index + 1;
-    const heading = !inFence ? line.match(/^(#{1,6})\s+(.+?)\s*$/) : null;
+    const heading = !inFence ? headingLine(line, 6) : null;
     if (heading) {
       if (!currentHadContent && headingPath()) {
         add("heading", headingPath().split(" / ").at(-1)!, currentHeadingStart, currentHeadingStart);
       }
-      const level = heading[1].length;
-      const explicit = extractExplicitId(heading[2]);
+      const level = heading.level;
+      const explicit = extractExplicitId(heading.text);
       headings[level - 1] = explicit.text;
       for (let deeper = level; deeper < headings.length; deeper++) headings[deeper] = null;
       currentHadContent = false;
@@ -256,7 +262,7 @@ function semanticUnits(lines: string[], bodyStart: number): SemanticUnit[] {
     const cells = line.trim().startsWith("|") && line.trim().endsWith("|")
       ? line.trim().slice(1, -1).split("|").map((cell) => cell.trim())
       : null;
-    const nextIsSeparator = cells && /^\s*\|?(?:\s*:?-+:?\s*\|)+\s*$/.test(lines[index + 1] ?? "");
+    const nextIsSeparator = cells && /^\|?(?:\s*:?-+:?\s*\|)+$/.test((lines[index + 1] ?? "").trim());
     if (cells && nextIsSeparator) {
       tableHeaders = cells;
       index += 2;
@@ -270,9 +276,9 @@ function semanticUnits(lines: string[], bodyStart: number): SemanticUnit[] {
       continue;
     }
 
-    const definition = line.match(/^\s*([^:]{1,120})\s+::?\s+(.+)$/);
+    const definition = definitionLine(line);
     if (definition) {
-      const explicit = extractExplicitId(`${definition[1].trim()}: ${definition[2].trim()}`);
+      const explicit = extractExplicitId(`${definition.term}: ${definition.text}`);
       add("definition", explicit.text, lineNo, lineNo, explicit.id);
       index++;
       continue;
