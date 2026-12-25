@@ -1,0 +1,5 @@
+anatomia_add_test(analyze DOMAIN core LINK anatomia_project_file_cache anatomia_cache anatomia_js)
+target_sources(anatomia_test_core_analyze PRIVATE serialize.cpp serialize.hpp)
+target_include_directories(anatomia_test_core_analyze PRIVATE "${PROJECT_SOURCE_DIR}/tests")
+set_tests_properties(core.analyze PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/..")
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" core.analyze)

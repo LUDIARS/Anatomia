@@ -1,0 +1,15 @@
+anatomia_add_library(project_profile profile.cpp paths.hpp)
+target_link_libraries(anatomia_project_profile PRIVATE anatomia_fs anatomia_js)
+target_sources(anatomia_project_profile PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES profile.hpp detect_profile.hpp)
+
+anatomia_add_library(project_file_cache file_cache.cpp)
+target_link_libraries(anatomia_project_file_cache PRIVATE anatomia_analysis_records anatomia_dag anatomia_js)
+target_sources(anatomia_project_file_cache PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES file_cache.hpp)
+
+anatomia_add_library(project registry.cpp store.cpp fingerprint.cpp)
+target_link_libraries(anatomia_project PUBLIC anatomia_core anatomia_project_file_cache
+  PRIVATE anatomia_fs anatomia_js)
+target_sources(anatomia_project PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES types.hpp manager.hpp registry.hpp store.hpp fingerprint.hpp)
