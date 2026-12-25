@@ -17,7 +17,8 @@ using Request = lapilli::http::ServerRequest;
 using lapilli::Json;
 } // namespace
 
-LAPILLI_TEST("log templates, denial, 404 and observer exclusion agree with Hono") {
+constexpr auto kRequestEvents = "log templates, denial, 404 and observer exclusion agree with Hono";
+LAPILLI_TEST(kRequestEvents) {
     const auto data = lapilli::json::parse(lapilli::fs::read_file_or_throw("server.json", 65536));
     auto events = std::make_shared<std::vector<Json>>();
     auto accesses = std::make_shared<int>(0);
@@ -59,7 +60,8 @@ LAPILLI_TEST("log templates, denial, 404 and observer exclusion agree with Hono"
     LAPILLI_CHECK(text.find("secret") == std::string::npos);
 }
 
-LAPILLI_TEST("caller labels, failed handler and failed logging are isolated") {
+constexpr auto kLoggingIsolation = "caller labels, failed handler and failed logging are isolated";
+LAPILLI_TEST(kLoggingIsolation) {
     LAPILLI_CHECK_EQ(web::caller_label(std::string(48, 'A')), std::string(48, 'a'));
     LAPILLI_CHECK_EQ(web::caller_label(std::string(49, 'A')), "unknown");
     for (const auto* name : {"", "_app", "9app", "a.b", "a b", "a\n", "あ"})
@@ -78,7 +80,9 @@ LAPILLI_TEST("caller labels, failed handler and failed logging are isolated") {
     LAPILLI_CHECK_EQ(no_log(req).status, 200);
 }
 
-LAPILLI_TEST("real Vestigium JSONL envelope is readable from a fresh per-test directory") {
+constexpr auto kVestigiumEnvelope =
+    "real Vestigium JSONL envelope is readable from a fresh per-test directory";
+LAPILLI_TEST(kVestigiumEnvelope) {
     const auto dir = std::filesystem::temp_directory_path() /
                      ("anatomia-http-" + lapilli::crypto::random_hex(12));
     LAPILLI_CHECK(std::filesystem::create_directory(dir));

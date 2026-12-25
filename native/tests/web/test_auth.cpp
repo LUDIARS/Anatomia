@@ -14,7 +14,9 @@ using Request = lapilli::http::ServerRequest;
 using Origin = web::LaunchOrigin;
 } // namespace
 
-LAPILLI_TEST("blank token, loopback spellings and non-loopback startup failure") {
+constexpr auto kLoopbackBinding =
+    "blank token, loopback spellings and non-loopback startup failure";
+LAPILLI_TEST(kLoopbackBinding) {
     LAPILLI_CHECK(web::resolve_web_token("").empty());
     LAPILLI_CHECK(web::resolve_web_token(" \t　").empty());
     LAPILLI_CHECK_EQ(web::resolve_web_token("　fixture \r\n"), "fixture");
@@ -38,8 +40,9 @@ LAPILLI_TEST("blank token, loopback spellings and non-loopback startup failure")
     LAPILLI_CHECK_EQ(result.error(), golden.at("bindError").get<std::string>());
 }
 
-LAPILLI_TEST(
-    "mutation middleware runs before route selection and compares complete bearer credentials") {
+constexpr auto kMutationAuthorization =
+    "mutation middleware runs before route selection and compares complete bearer credentials";
+LAPILLI_TEST(kMutationAuthorization) {
     auto gated = web::create_app(" fixture ");
     auto open = web::create_app(" ");
     Request req;
@@ -71,7 +74,9 @@ LAPILLI_TEST(
     }
 }
 
-LAPILLI_TEST("direct loopback source launches require an HTTP authority and matching origin") {
+constexpr auto kLaunchOrigin =
+    "direct loopback source launches require an HTTP authority and matching origin";
+LAPILLI_TEST(kLaunchOrigin) {
     Request req;
     req.remote_address = "::ffff:127.0.0.1";
     for (const std::string host :

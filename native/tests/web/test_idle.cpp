@@ -4,7 +4,8 @@
 
 namespace web = anatomia::web;
 
-LAPILLI_TEST("idle default, explicit disable, finite JS numbers and timer cap") {
+constexpr auto kIdleTimeout = "idle default, explicit disable, finite JS numbers and timer cap";
+LAPILLI_TEST(kIdleTimeout) {
     LAPILLI_CHECK_EQ(web::resolve_idle_ms(""), 10'800'000.0);
     for (const auto* value : {"0", "-1", " ", "nope", "Infinity", "1e500", "5000ms"})
         LAPILLI_CHECK_EQ(web::resolve_idle_ms(value), 0.0);

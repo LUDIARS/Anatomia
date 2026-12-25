@@ -25,7 +25,9 @@ lapilli::process::Result command(std::string port) {
 }
 } // namespace
 
-LAPILLI_TEST("real loopback socket, mutation guard, origin guard, HEAD and idle exit") {
+constexpr auto kLoopbackServer =
+    "real loopback socket, mutation guard, origin guard, HEAD and idle exit";
+LAPILLI_TEST(kLoopbackServer) {
     auto ready = std::make_shared<std::promise<std::uint16_t>>();
     auto port = ready->get_future();
     web::WebServerOptions opts;
@@ -64,7 +66,9 @@ LAPILLI_TEST("real loopback socket, mutation guard, origin guard, HEAD and idle 
     LAPILLI_CHECK_EQ(*result, Status::Idle);
 }
 
-LAPILLI_TEST("occupied port is a controlled duplicate start, not a second listener") {
+constexpr auto kDuplicateStart =
+    "occupied port is a controlled duplicate start, not a second listener";
+LAPILLI_TEST(kDuplicateStart) {
     lapilli::http::Server listener({}, lapilli::http::synchronous(web::create_app("")));
     web::WebServerOptions opts;
     opts.port = listener.listen();
@@ -79,7 +83,9 @@ LAPILLI_TEST("occupied port is a controlled duplicate start, not a second listen
                                         " is already in use; duplicate start skipped\n");
 }
 
-LAPILLI_TEST("web command parses JS decimal prefixes, validates bounds and exits at idle") {
+constexpr auto kWebCommand =
+    "web command parses JS decimal prefixes, validates bounds and exits at idle";
+LAPILLI_TEST(kWebCommand) {
     const auto idle = command("+0ms");
     LAPILLI_CHECK(idle.ok());
     LAPILLI_CHECK(idle.err.empty());

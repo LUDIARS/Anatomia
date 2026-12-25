@@ -31,7 +31,9 @@ std::string example(std::string_view path) {
 }
 } // namespace
 
-LAPILLI_TEST("all mounted Hono methods and paths select the same template in mount order") {
+constexpr auto kRouteTable =
+    "all mounted Hono methods and paths select the same template in mount order";
+LAPILLI_TEST(kRouteTable) {
     const auto expected = golden().at("routes");
     const auto table = web::routes();
     LAPILLI_CHECK_EQ(expected.size(), 93U);
@@ -63,7 +65,9 @@ LAPILLI_TEST("all mounted Hono methods and paths select the same template in mou
     LAPILLI_CHECK_EQ(deferred, 87U);
 }
 
-LAPILLI_TEST("HTTP status, content type, static bytes and refusal JSON match Node") {
+constexpr auto kNodeResponses =
+    "HTTP status, content type, static bytes and refusal JSON match Node";
+LAPILLI_TEST(kNodeResponses) {
     const auto data = golden();
     const auto app = web::create_app("fixture");
     LAPILLI_CHECK_EQ(data.at("cases").size(), 30U);
@@ -90,7 +94,9 @@ LAPILLI_TEST("HTTP status, content type, static bytes and refusal JSON match Nod
     }
 }
 
-LAPILLI_TEST("no wildcard file serving, no empty parameters or method substitution") {
+constexpr auto kRouteBoundaries =
+    "no wildcard file serving, no empty parameters or method substitution";
+LAPILLI_TEST(kRouteBoundaries) {
     const auto app = web::create_app("");
     Request req;
     req.method = "GET";
