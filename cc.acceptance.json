@@ -547,6 +547,7 @@
     { "source": "native/src/graph/cache.hpp", "tests": ["native/tests/graph/test_cache.cpp"] },
     { "source": "native/src/graph/detail.hpp", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] },
     { "source": "native/src/graph/edge_info.cpp", "tests": ["native/tests/graph/test_build.cpp"] },
+    { "source": "native/src/graph/error.hpp", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] },
     { "source": "native/src/graph/in_memory.cpp", "tests": ["native/tests/graph/test_query.cpp"] },
     { "source": "native/src/graph/order.cpp", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] },
     { "source": "native/src/graph/order.hpp", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] },
