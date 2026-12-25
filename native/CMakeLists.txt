@@ -55,11 +55,6 @@ target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
 # Check the public contracts individually until their implementation targets own them.
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
   FILES
-    src/common/js/gzip.hpp
-    src/common/js/node_path.hpp
-    src/common/js/object.hpp
-    src/common/js/regex.hpp
-    src/common/js/text.hpp
     src/domains/core/detect.hpp
     src/domains/core/engine.hpp
     src/domains/core/error.hpp
@@ -118,14 +113,21 @@ endforeach()
 if(BUILD_TESTING)
   include(cmake/AnatomiaTest.cmake)
   anatomia_add_test(expected DOMAIN common OWN_MAIN SOURCE tests/common/test_expected.cpp)
-  anatomia_add_test(js_headers DOMAIN common SOURCE tests/common/js/test_headers.cpp LINK anatomia_types)
+  anatomia_add_test(js_headers DOMAIN common SOURCE tests/common/js/test_headers.cpp LINK anatomia_js)
   anatomia_add_test(hash DOMAIN dag OWN_MAIN SOURCE tests/dag/test_hash.cpp)
   anatomia_add_test(merkle DOMAIN dag OWN_MAIN SOURCE tests/dag/test_merkle.cpp
     ARGS "${PROJECT_SOURCE_DIR}/tests/ref-dag/merkle.golden")
   anatomia_add_layers("${PROJECT_SOURCE_DIR}/tests")
   anatomia_require_tests("${PROJECT_SOURCE_DIR}" common.expected dag.hash dag.merkle common.js_headers)
   anatomia_require_tests(tests/cli cli.registry cli.types)
+  anatomia_require_tests(tests/common/js common.js_gzip common.js_node_path
+    common.js_object common.js_regex common.js_text)
   anatomia_require_tests(tests/mcp mcp.registry)
+  anatomia_require_tests(tests/cli cli.cache_stats)
+  anatomia_require_tests(tests/cache cache.store cache.transcript cache.redis_store cache.redis_text_store)
+  anatomia_require_tests(tests/cost cost.aggregate cost.feed)
+  anatomia_require_tests(tests/fs fs.git_ignore fs.repo_path fs.walk)
+  anatomia_require_tests(tests/obs obs.request_usage obs.request_usage_report obs.vestigium obs.contracts)
   anatomia_require_tests(tests/branch branch.headers)
   anatomia_require_tests(tests/code_checks code_checks.headers)
   anatomia_require_tests(tests/context context.load_context)
@@ -133,6 +135,7 @@ if(BUILD_TESTING)
     dag.analysis dag.context dag.projection dag.reference)
   anatomia_require_tests(tests/domains/core domains.public_contract)
   anatomia_require_tests(tests/domains/core domains_core.headers)
+  anatomia_require_tests(tests/domains/core domains_core.match domains_core.detection)
   anatomia_require_tests(tests/domains/authoring domains_authoring.headers)
   anatomia_require_tests(tests/domains/program domains_program.headers)
   anatomia_require_tests(tests/domains/workflow domains_workflow.headers)
@@ -142,6 +145,7 @@ if(BUILD_TESTING)
   anatomia_require_tests(tests/integral integral.headers)
   anatomia_require_tests(tests/knowledge knowledge.headers)
   anatomia_require_tests(tests/knowledge/base knowledge_base.headers)
+  anatomia_require_tests(tests/knowledge/base knowledge_base.okf_parser fuzz_corpus_okf_parser)
   anatomia_require_tests(tests/modules modules.headers)
   anatomia_require_tests(tests/patterns patterns.headers)
   anatomia_require_tests(tests/providers providers.headers)
@@ -149,6 +153,7 @@ if(BUILD_TESTING)
   anatomia_require_tests(tests/scenes scenes.headers)
   anatomia_require_tests(tests/screens screens.headers)
   anatomia_require_tests(tests/spec spec.headers)
+  anatomia_require_tests(tests/spec spec.evidence spec.link spec.context)
   anatomia_require_tests(tests/spec_review spec_review.headers)
   anatomia_require_tests(tests/supply supply.headers)
   anatomia_require_tests(tests/web/export web_export.headers)

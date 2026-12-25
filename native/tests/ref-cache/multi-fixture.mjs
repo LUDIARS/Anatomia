@@ -66,7 +66,9 @@ try {
     }
     const verdicts=results.map(r=>JSON.parse(r.content[0].text));
     assert.deepEqual(singles.map(r=>JSON.parse(r.content[0].text).pass),[true,true,false]);
-    assert(verdicts.every(v=>!v.pass && !v.gates[2].pass));
+    // a+b and b+a only warn. Every other combination includes the block from c.
+    assert.deepEqual(verdicts.map(v=>v.pass),[true,true,false,false,false,false,false,false]);
+    assert(verdicts.every(v=>!v.gates[2].pass));
     assert.deepEqual(verdicts.map(v=>v.gates[1].pass),[true,true,false,false,false,false,false,false]);
     assert.deepEqual(verdicts.map(v=>v.anchors.length),[2,2,3,3,3,3,4,4]);
     for(let i=0;i<8;i+=2) assert.deepEqual(results[i],results[i+1]);

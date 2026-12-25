@@ -1,2 +1,12 @@
 anatomia_add_test(headers DOMAIN spec LINK anatomia_spec_headers)
 anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" spec.headers)
+
+anatomia_add_test(evidence DOMAIN spec)
+anatomia_add_test(link DOMAIN spec LINK anatomia_cache)
+anatomia_add_test(context DOMAIN spec LINK anatomia_domains_core anatomia_test_context)
+configure_file("${PROJECT_SOURCE_DIR}/tests/golden/06/core.json" core.json COPYONLY)
+foreach(name IN ITEMS market recovery)
+  configure_file("${PROJECT_SOURCE_DIR}/tests/golden/context/${name}.json" "${name}.json" COPYONLY)
+endforeach()
+file(COPY "${PROJECT_SOURCE_DIR}/tests/fixtures" DESTINATION "originals/native/tests")
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" spec.evidence spec.link spec.context)

@@ -2,7 +2,7 @@
 // git -> MCP). They must see fresh Node bytes even in --check or on first use.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { copyFileSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { gitRoots } from "./ref-git.mjs";
@@ -21,6 +21,16 @@ export async function references(root, scratch, env) {
   const tests = join(scratch, "native/tests");
   for (const name of ["bin", "dist", "node_modules", "spec"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
+  }
+  // Both dumpers resolve inputs and outputs relative to import.meta.url.
+  // Stage the OKF corpus and generate fresh JSON before the domain fixture runs.
+  const corpus = "native/fuzz/knowledge/corpus/okf_parser";
+  cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
+  mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
+  for (const dump of ["scripts/native/dump/03-js.mjs", "scripts/native/dump/06-core.mjs"]) {
+    const staged = join(scratch, dump);
+    copyFileSync(join(root, dump), staged);
+    await run(process.execPath, [staged], { cwd: scratch, env });
   }
   for (const name of refDirs) {
     const dir = join(root, "native/tests", name);

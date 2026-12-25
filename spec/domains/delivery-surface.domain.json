@@ -62,6 +62,9 @@
     },
     {
       "pathPattern": "^native/src/code_checks/code_check_cli\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/cli/test_cache_stats\\.cpp$"
     }
   ],
   "cardTemplate": "Summarise the \"delivery-surface\" domain: 解析機能を外部に届ける入口。CLI/MCP ハンドラ・web 管理パネル・グラフ HTML エクスポート・ブランチ差分・複数プロジェクト管理。",

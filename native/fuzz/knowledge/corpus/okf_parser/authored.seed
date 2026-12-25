@@ -1,0 +1,32 @@
+---
+type: feature
+title: "機能"
+service: Ｓｅｒｖｉｃｅ 2
+domain: ops
+status: stable
+x-anatomia:
+  id: spec:demo/doc
+  domain-refs: [auth, "b", 3, false]
+  symbol-refs:
+    - hello
+    - 8
+  custom:
+    null: null
+    nested: [[1]]
+---
+# 機能 A {#first}
+## Mode
+- [id:rule:billing] must not `fail` @implements SPEC-1
+  continuation
+2) shall `pay`
+| Head | Note |
+| :-- | --: |
+| 1 | 推奨 {#row} |
+Term :: required
+
+```ts
+foo()
+```
+## Mode
+Test may pass.
+# Fin

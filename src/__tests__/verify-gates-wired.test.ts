@@ -110,3 +110,70 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
     expect(drift!.suggestion).toMatch(/hub_spawn_everything/);
   });
 });
+
+describe("buildVerdict over multiple files", () => {
+  const runtime = [
+    "diff --git a/runtime.cpp b/runtime.cpp",
+    "--- a/runtime.cpp",
+    "+++ b/runtime.cpp",
+    "@@ -0,0 +1 @@",
+    "+int read_totals(Runtime& r, Skill& s) { r.tick(1, s); return r.last() + s.count() + run_once(r, s); }",
+  ].join("\n");
+  const skill = [
+    "diff --git a/skill.h b/skill.h",
+    "--- a/skill.h",
+    "+++ b/skill.h",
+    "@@ -0,0 +1 @@",
+    "+int readCount(Skill& s) { return s.count(); }",
+  ].join("\n");
+
+  it("preserves the individual warnings without failing the combined verdict", async () => {
+    const ctx = await analyze(FIXTURE, { quiet: true });
+    const first = await buildVerdict(ctx, runtime);
+    const second = await buildVerdict(ctx, skill);
+    expect(first.pass).toBe(true);
+    expect(second.pass).toBe(true);
+    expect(first.suggestion).toContain("[warn coupling_delta]");
+    expect(first.suggestion).toContain("[warn convention_drift]");
+    expect(second.suggestion).toContain("[warn spec_linkage]");
+
+    const combined = await buildVerdict(ctx, [runtime, skill].join("\n"));
+    const warnings = [...first.gates, ...second.gates].filter((g) => !g.pass);
+    const merged = combined.gates.filter((g) => !g.pass);
+    expect(merged).toHaveLength(warnings.length);
+    expect(merged).toEqual(expect.arrayContaining(warnings));
+    expect(combined.anchors).toEqual([...new Set([...first.anchors, ...second.anchors])].sort());
+    expect(combined.suggestion).toContain(first.suggestion);
+    expect(combined.suggestion).toContain(second.suggestion);
+    expect(combined.pass).toBe(true);
+  });
+
+  it("rejects a forbidden call in either file position even alongside warnings", async () => {
+    const ctx = await analyze(FIXTURE, { quiet: true });
+    ctx.rules = [
+      ...(ctx.rules ?? []),
+      {
+        id: "no-direct-count",
+        scope: "global",
+        description: "readCount must not call count",
+        severity: "block",
+        predicate: {
+          type: "EdgeForbidden",
+          from: { namePattern: "^readCount$" },
+          to: { namePattern: "^count$" },
+          kind: "calls",
+        },
+      },
+    ];
+    const blocked = await buildVerdict(ctx, skill);
+    expect(blocked.pass).toBe(false);
+    expect(blocked.suggestion).toContain("[BLOCK rule_conformance]");
+    expect(blocked.suggestion).toContain("no-direct-count");
+    for (const files of [[skill, runtime], [runtime, skill]]) {
+      const combined = await buildVerdict(ctx, files.join("\n"));
+      expect(combined.pass).toBe(false);
+      expect(combined.suggestion).toContain(blocked.suggestion);
+      expect(combined.suggestion).toContain("[warn convention_drift]");
+    }
+  });
+});
