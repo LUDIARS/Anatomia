@@ -1190,6 +1190,31 @@ export async function buildVerdict(
   };
 }
 
+/**
+ * Files of one diff verified at the same time. Each file keeps its tree-sitter
+ * Tree in the shared, fixed-size WASM memory until its gates finish, so running
+ * every file of a large diff at once exhausts it and crashes the process.
+ */
+const VERIFY_FILE_CONCURRENCY = 8;
+
+/** Promise.all over `items` with at most `limit` running; results keep item order. */
+async function mapWithLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  run: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await run(items[index]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 async function runGateVerdict(
   ctx: AnalysisContext,
   diff: string,
@@ -1199,8 +1224,8 @@ async function runGateVerdict(
   if (!targetPath) {
     const sections = splitUnifiedDiffByFile(diff);
     if (sections.length > 1) {
-      const verdicts = await Promise.all(
-        sections.map((section) => runGateVerdict(ctx, section.diff, section.path, opts)),
+      const verdicts = await mapWithLimit(sections, VERIFY_FILE_CONCURRENCY, (section) =>
+        runGateVerdict(ctx, section.diff, section.path, opts),
       );
       return mergeVerdicts(verdicts);
     }

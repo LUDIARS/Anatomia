@@ -27,7 +27,9 @@ export async function loadProgramDomainConfigWithPresence(repoPath: string): Pro
     validateLayerDeclaration({ ...(order ? { order } : {}), ...(allow ? { allow } : {}) }, raw.layers);
     return {
       config: {
-        layers: [...raw.layers].sort((left, right) => left.glob.localeCompare(right.glob) || left.layer.localeCompare(right.layer)),
+        // Declaration order is meaning: the first matching glob wins, so a repo
+        // can list one file before the directory glob that also covers it.
+        layers: [...raw.layers],
         mergeCouplingThreshold: threshold,
         ...(order ? { order } : {}),
         ...(allow ? { allow } : {}),

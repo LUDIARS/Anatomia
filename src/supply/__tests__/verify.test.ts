@@ -223,6 +223,32 @@ describe("T29 convention_drift gate", () => {
     expect(r.suggestion).toMatch(/handle_unlink/);
   });
 
+  it("lets one-word names pass among snake_case siblings, and snake_case among one-word ones", async () => {
+    const gate = conventionDriftGate();
+    const { graph } = await buildFromSource(`void x() {}`);
+    const run = async (siblings: string[], name: string): Promise<boolean> =>
+      (await gate.run({ graph, changed: [sib("n", name)], siblings: siblings.map((s, i) => sib(`s${i}`, s)) })).pass;
+
+    expect(await run(["read_all", "write_one"], "size")).toBe(true);
+    // Mostly one-word siblings do not make snake_case code a camelCase file.
+    expect(await run(["size", "empty", "clear", "push_back"], "pop_back")).toBe(true);
+    expect(await run(["size", "empty", "clear", "push_back"], "popBack")).toBe(false);
+    expect(await run(["size", "empty"], "pop_back")).toBe(true);
+    expect(await run(["size", "empty"], "PopBack")).toBe(false);
+    expect(await run(["OpenFile", "ReadLine"], "size")).toBe(false);
+  });
+
+  it("ignores constructors, whose name the language fixes", async () => {
+    const gate = conventionDriftGate();
+    const { graph } = await buildFromSource(`void x() {}`);
+    const ctor = { ...sib("c", "Store"), enclosingType: "Store" };
+    const siblings = [sib("s1", "read_all"), sib("s2", "write_all")];
+    expect((await gate.run({ graph, changed: [ctor], siblings })).pass).toBe(true);
+    // Nor do they vote on the style of the others.
+    const ctors = [ctor, { ...ctor, id: a("c2") }, { ...ctor, id: a("c3") }];
+    expect((await gate.run({ graph, changed: [sib("n", "drop_all")], siblings: [...ctors, ...siblings] })).pass).toBe(true);
+  });
+
   it("keeps flagging PascalCase drift outside jsx files", async () => {
     const siblings = [sib("s1", "handleSave"), sib("s2", "togglePrivacy")];
     const changed = [sib("n1", "LinkedAccountsSection")];

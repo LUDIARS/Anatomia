@@ -7,6 +7,8 @@
  *
  *   1. Naming case style: derive the dominant style (camelCase / PascalCase /
  *      snake_case) among siblings; a changed name in a different style drifts.
+ *      A single lowercase word (`size`) is valid camelCase and valid snake_case,
+ *      so it never votes between the two and only drifts from PascalCase.
  *   2. Common affixes: derive shared prefixes/suffixes (e.g. all siblings end in
  *      "Transition"); a changed name lacking the dominant affix drifts.
  *
@@ -18,11 +20,11 @@
 import type { AnchorId, GateResult } from "../../types.js";
 import type { Gate, DiffInput } from "./types.js";
 
-type CaseStyle = "camel" | "pascal" | "snake" | "other";
+type CaseStyle = "camel" | "pascal" | "snake" | "word" | "other";
 
 function caseStyle(name: string): CaseStyle {
   if (/^[a-z][a-zA-Z0-9]*$/.test(name) && /[A-Z]/.test(name)) return "camel";
-  if (/^[a-z][a-z0-9]*$/.test(name)) return "camel"; // all-lowercase = camel family
+  if (/^[a-z][a-z0-9]*$/.test(name)) return "word"; // one lowercase word: camel and snake alike
   if (/^[A-Z][a-zA-Z0-9]*$/.test(name)) return "pascal";
   if (/^[a-z0-9]+(_[a-z0-9]+)+$/.test(name)) return "snake";
   return "other";
@@ -37,6 +39,26 @@ function caseStyle(name: string): CaseStyle {
 function isJsxComponent(name: string, filePath: string | undefined): boolean {
   if (!filePath || !/\.[jt]sx$/.test(filePath)) return false;
   return /^[A-Z][a-zA-Z0-9]*$/.test(name);
+}
+
+/** Does `style` fit the siblings' dominant style? */
+function fitsStyle(style: CaseStyle, dominantStyle: CaseStyle): boolean {
+  if (style === dominantStyle || style === "other") return true;
+  if (style === "word") return dominantStyle !== "pascal";
+  // Siblings that are all single words only rule PascalCase out.
+  return dominantStyle === "word" && style !== "pascal";
+}
+
+/** The siblings' style: single words decide it only when nothing else is there. */
+function dominantStyle(names: string[]): CaseStyle | null {
+  const styles = names.map(caseStyle);
+  const telling = styles.filter((style) => style !== "word");
+  return dominant(telling.length > 0 ? telling : styles);
+}
+
+/** A constructor's name is its type's name: the language fixes it, not the local style. */
+function isConstructor(fn: { name: string; enclosingType?: string }): boolean {
+  return fn.enclosingType !== undefined && fn.enclosingType.split("::").pop() === fn.name;
 }
 
 /** Dominant value in a list (mode); ties resolved by sorted order. */
@@ -78,26 +100,26 @@ export function conventionDriftGate(): Gate {
         return { gate: "convention_drift", pass: true, anchors: [], suggestion: null };
       }
 
-      // JSX components are excluded from convention mining (their PascalCase is
-      // mandated by JSX, not by the local style). If that leaves nothing — e.g.
+      // JSX components and constructors are excluded from convention mining (their
+      // names are mandated by JSX or the language, not by the local style). If that leaves nothing — e.g.
       // a .tsx file made up entirely of components — fall back to the full
       // sibling set rather than silently mining no convention at all.
       const nonComponents = siblings.filter(
-        (f) => !isJsxComponent(f.name, f.sourceRange?.filePath),
+        (f) => !isJsxComponent(f.name, f.sourceRange?.filePath) && !isConstructor(f),
       );
       const sibNames = (nonComponents.length > 0 ? nonComponents : siblings).map(
         (f) => f.name,
       );
-      const domStyle = dominant(sibNames.map(caseStyle));
+      const domStyle = dominantStyle(sibNames);
       const sharedSuffix = commonSuffix(sibNames);
 
       const drifts: { anchor: AnchorId; reason: string }[] = [];
       for (const fn of changed) {
-        if (isJsxComponent(fn.name, fn.sourceRange?.filePath)) continue;
+        if (isJsxComponent(fn.name, fn.sourceRange?.filePath) || isConstructor(fn)) continue;
         const reasons: string[] = [];
         if (domStyle && domStyle !== "other") {
           const style = caseStyle(fn.name);
-          if (style !== domStyle && style !== "other") {
+          if (!fitsStyle(style, domStyle)) {
             reasons.push(`naming style ${style} ≠ sibling ${domStyle}`);
           }
         }

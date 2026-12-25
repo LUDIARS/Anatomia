@@ -19,7 +19,7 @@ AI が生成した diff を、その codebase の grain（ドメイン・ルー�
 | 2 | `duplication` | **block** | 変更コードが既存ドメインカードに似すぎ（cosine ≥ 既定 0.85）=ドメイン再発明を flag（`gates/duplication.ts`、embedding はここだけ flag として使用） |
 | 3 | `spec_linkage` | warn →（strict 時）block | 変更関数が spec 節にリンクしない孤児を flag（`gates/spec_linkage.ts`） |
 | 4 | `coupling_delta` | warn | 変更関数の結合/共有状態 fan-in がリポ自身の上位パーセンタイルを超え、かつ base 比で増加したら flag（codebase 相対、`gates/coupling_delta.ts`） |
-| 5 | `convention_drift` | warn | 命名 case 様式・共通 affix が兄弟コードから乖離したら flag（LLM 不使用・構造的、`gates/convention_drift.ts`） |
+| 5 | `convention_drift` | warn | 命名 case 様式・共通 affix が兄弟コードから乖離したら flag（LLM 不使用・構造的、`gates/convention_drift.ts`）。1 語の小文字（`size`）は camelCase と snake_case の両方に合うと見なし、コンストラクタは対象にしない |
 
 `convention_drift` の例外: `.tsx` / `.jsx` の PascalCase 関数は **JSX コンポーネント**と
 みなし、慣習の採掘対象からも flag 対象からも外す（小文字タグは DOM 要素になるため

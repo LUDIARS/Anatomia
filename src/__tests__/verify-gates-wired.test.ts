@@ -21,11 +21,12 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
     expect(existsSync(FIXTURE)).toBe(true);
     const ctx = await analyze(FIXTURE, { quiet: true });
 
-    // snake_case (siblings tick/emit/last are camel-family) + calls into every
+    // camelCase (the only sibling that tells the style is run_once; tick/emit/last
+    // fit both) + calls into every
     // existing function (coupling far above the tiny repo's p95, and absent
     // from the base graph so the delta semantics count it as an increase).
     const diff = [
-      "int hub_spawn_everything(Runtime& rt, Skill& skill) {",
+      "int hubSpawnEverything(Runtime& rt, Skill& skill) {",
       "    Action a{1, 0.5f};",
       "    skill.add(a);",
       "    skill.replace(a);",
@@ -43,7 +44,7 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
     const drift = verdict.gates.find((g) => g.gate === "convention_drift");
     expect(drift, "convention_drift gate missing").toBeDefined();
     expect(drift!.pass).toBe(false);
-    expect(drift!.suggestion).toMatch(/hub_spawn_everything/);
+    expect(drift!.suggestion).toMatch(/hubSpawnEverything/);
 
     const coupling = verdict.gates.find((g) => g.gate === "coupling_delta");
     expect(coupling, "coupling_delta gate missing").toBeDefined();
@@ -57,7 +58,7 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
   it("stays quiet for a conforming small change", async () => {
     const ctx = await analyze(FIXTURE, { quiet: true });
 
-    // camelCase-family name, single call: matches the local convention and
+    // Single-word name, single call: matches the local convention and
     // stays under the repo-relative coupling percentile.
     const diff = ["int peek(Runtime& rt) {", "    return rt.last();", "}"].join("\n");
 
@@ -76,7 +77,7 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
     // it did not, every changed function was attributed to the literal
     // "<diff>", which no spec link, `by:path` rule or sibling sample matches.
     const body = [
-      "int hub_spawn_everything(Runtime& rt, Skill& skill) {",
+      "int hubSpawnEverything(Runtime& rt, Skill& skill) {",
       "    Action a{1, 0.5f};",
       "    skill.add(a);",
       "    skill.replace(a);",
@@ -107,7 +108,7 @@ describe("buildVerdict wires thresholds + siblings into the gates", () => {
     // "<diff>" the sample was empty and the gate degenerated to a silent pass.
     const drift = fromHeader.gates.find((g) => g.gate === "convention_drift");
     expect(drift!.pass).toBe(false);
-    expect(drift!.suggestion).toMatch(/hub_spawn_everything/);
+    expect(drift!.suggestion).toMatch(/hubSpawnEverything/);
   });
 });
 
@@ -117,7 +118,7 @@ describe("buildVerdict over multiple files", () => {
     "--- a/runtime.cpp",
     "+++ b/runtime.cpp",
     "@@ -0,0 +1 @@",
-    "+int read_totals(Runtime& r, Skill& s) { r.tick(1, s); return r.last() + s.count() + run_once(r, s); }",
+    "+int readTotals(Runtime& r, Skill& s) { r.tick(1, s); return r.last() + s.count() + run_once(r, s); }",
   ].join("\n");
   const skill = [
     "diff --git a/skill.h b/skill.h",
@@ -175,5 +176,49 @@ describe("buildVerdict over multiple files", () => {
       expect(combined.suggestion).toContain(blocked.suggestion);
       expect(combined.suggestion).toContain("[warn convention_drift]");
     }
+  });
+});
+
+describe("buildVerdict over a diff with many files", () => {
+  it("runs a bounded number of files at once and reports every one", async () => {
+    const analyzed = await analyze(FIXTURE, { quiet: true });
+    // One detected domain, so every file is compared with its card.
+    const ctx = {
+      ...analyzed,
+      domains: [
+        { domain: "skill", implementors: [analyzed.functions[0]!.id!], violations: [], conforms: true },
+      ],
+    };
+    let running = 0;
+    let peak = 0;
+    // The duplication gate awaits the embedder once per file: count the overlap there.
+    const providers = {
+      llm: async () => JSON.stringify({ summary: "skill", rules: [], specRefs: [], complexity: "low" }),
+      embed: async (texts: string[]) => {
+        running += 1;
+        peak = Math.max(peak, running);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        running -= 1;
+        return texts.map((text) => (text.includes("BadName") ? [1, 0] : [0, 1]));
+      },
+      llmModelId: "stub",
+      embedModelId: "stub",
+      describe: () => "stub",
+    };
+    const count = 40;
+    const diff = Array.from({ length: count }, (_, i) =>
+      [
+        `diff --git a/many${i}.cpp b/many${i}.cpp`,
+        `--- a/many${i}.cpp`,
+        `+++ b/many${i}.cpp`,
+        "@@ -0,0 +1 @@",
+        `+int BadName${String(i).padStart(2, "0")}(Runtime& r) { return r.last() + ${i}; }`,
+      ].join("\n"),
+    ).join("\n");
+
+    const verdict = await buildVerdict(ctx, diff, undefined, { providers });
+    expect(verdict.gates.find((g) => g.gate === "convention_drift")!.anchors).toHaveLength(count);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(8);
   });
 });

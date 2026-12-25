@@ -93,6 +93,19 @@ describe("loadProgramDomainConfig", () => {
     expect(config.allow).toEqual({ domain: [], presentation: ["domain"] });
   });
 
+  it("keeps the declared glob order, so a file listed before its directory wins", async () => {
+    const root = await repoWithLayers({
+      layers: [
+        { glob: "src/tests/anatomia.ts", layer: "infrastructure" },
+        { glob: "src/**", layer: "domain" },
+      ],
+      mergeCouplingThreshold: 1,
+    });
+    const config = await loadProgramDomainConfig(root);
+    expect(layerOfPath(config, "src/tests/anatomia.ts")).toBe("infrastructure");
+    expect(layerOfPath(config, "src/tests/other.ts")).toBe("domain");
+  });
+
   it("fails fast on a broken declaration instead of falling back to the default order", async () => {
     const root = await repoWithLayers({
       layers: [],

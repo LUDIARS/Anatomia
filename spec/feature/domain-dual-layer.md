@@ -65,6 +65,8 @@ x-anatomia:
 }
 ```
 
+- `layers` は**書いた順に見て、最初に当たった行の層**になる。個別のファイルは、それを含む
+  ディレクトリの行より前に書く。
 - 宣言が無いリポは従来の組み込み順（`infrastructure < domain < application < presentation`）
   のまま。既存リポの `layerViolation` 判定は変わらない。
 - `order` / `allow` が使える層名は、組み込み層名と同じ設定の `layers[].layer` に限る。
