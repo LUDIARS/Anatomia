@@ -149,6 +149,7 @@
     { "glob": "native/tests/spec/test_context.cpp", "layer": "shared" },
     { "glob": "native/tests/spec/test_evidence.cpp", "layer": "shared" },
     { "glob": "native/tests/spec/test_link.cpp", "layer": "shared" },
+    { "glob": "native/tests/spec/test_stability.cpp", "layer": "shared" },
     { "glob": "native/tests/spec/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/spec_review/test_headers.cpp", "layer": "shared" },
     { "glob": "native/tests/branch/test_headers.cpp", "layer": "shared" },

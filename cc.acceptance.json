@@ -564,6 +564,7 @@
     { "source": "native/src/graph/type_resolve.cpp", "tests": ["native/tests/graph/test_build.cpp"] },
     { "source": "native/src/graph/view_projection.cpp", "tests": ["native/tests/graph/test_query.cpp"] },
     { "source": "native/src/graph/view_projection.hpp", "tests": ["native/tests/graph/test_query.cpp"] },
-    { "source": "scripts/native/dump/05-graph.mjs", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] }
+    { "source": "scripts/native/dump/05-graph.mjs", "tests": ["native/tests/graph/test_build.cpp", "native/tests/graph/test_query.cpp", "native/tests/graph/test_cache.cpp"] },
+    { "source": "native/src/spec/stability.cpp", "tests": ["native/tests/spec/test_stability.cpp"] }
   ]
 }
