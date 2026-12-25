@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,169,'requires 166 rules through stability and 3 analysis registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,27);
+assert.equal(filters.length,174,'requires 169 rules through analysis and 5 web registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,28);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -214,6 +214,18 @@ const analysis=selectColumns([
     'native/tests/core/CMakeLists.txt','native/tests/core/check_self.mjs','native/tests/core/serialize.cpp',
     'native/tests/core/serialize.hpp','native/tests/core/test_analyze.cpp'],
 ]);
+const web=selectColumns([
+  ['delivery-surface','^native/src/web/((auth|idle|request_usage|routes|server|source_view_request)[.](cpp|hpp)|route_table[.]inc|CMakeLists[.]txt)$',
+    'native/src/web/CMakeLists.txt','native/src/web/route_table.inc',
+    ...['auth','idle','request_usage','routes','server','source_view_request']
+      .flatMap(name=>['cpp','hpp'].map(ext=>'native/src/web/'+name+'.'+ext))],
+  ['delivery-surface','^native/tests/web/(test_(auth|idle|request_usage|routes|server)[.]cpp|CMakeLists[.]txt)$',
+    'native/tests/web/CMakeLists.txt',
+    ...['auth','idle','request_usage','routes','server'].map(name=>'native/tests/web/test_'+name+'.cpp')],
+  ['delivery-surface','^native/tests/golden/10/server[.]json$','native/tests/golden/10/server.json'],
+  ['platform-foundation','^native/registration/10[.]md$','native/registration/10.md'],
+  ['supply-verify','^scripts/native/dump/10-server[.]mjs$','scripts/native/dump/10-server.mjs'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -224,16 +236,27 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...analysis.keys()].map(f=>filters.indexOf(f)),[30,140,141]);
-assert.deepEqual([...analysis.values()].map(files=>files.length),[3,8,5]);
-assert.deepEqual([...stability.keys()].map(f=>filters.indexOf(f)),[121]);
+assert.deepEqual([...web.keys()].map(f=>filters.indexOf(f)),[31,32,33,118,173]);
+assert.deepEqual([...web.values()].map(files=>files.length),[14,6,1,1,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// 374f974 appended the six headings from the Web server registration.
+const webRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(46);
+assert.equal(webRefs.length,6);
+assert.equal(createHash('sha256').update(JSON.stringify(webRefs)).digest('hex'),
+  '44ec3bd5d3bcd95b187c9e20c69864a172fa8add65dda82322490383f73bf105');
+const withAnalysis=without(defs,web).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,46)} : d);
+const analysisFilters=withAnalysis.flatMap(d=>d.membership);
+assert.equal(analysisFilters.length,169);
+assert.equal(withAnalysis.find(d=>d.name==='supply-verify').membership.length,27);
+assert.deepEqual([...analysis.keys()].map(f=>analysisFilters.indexOf(f)),[30,140,141]);
+assert.deepEqual([...analysis.values()].map(files=>files.length),[3,8,5]);
+assert.deepEqual([...stability.keys()].map(f=>analysisFilters.indexOf(f)),[121]);
 // 54f088c appended four analysis headings after the 42 refs through stability.
-const analysisRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(42);
+const analysisRefs=withAnalysis.find(d=>d.name==='platform-foundation').specRefs.slice(42);
 assert.equal(analysisRefs.length,4);
 assert.equal(createHash('sha256').update(JSON.stringify(analysisRefs)).digest('hex'),
   '608716f5aa05175871b9bd746edfdb690427d39a540fe19af2cb4cce315f1152');
-const withStability=without(defs,analysis).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,42)} : d);
+const withStability=without(withAnalysis,analysis).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,42)} : d);
 const stabilityFilters=withStability.flatMap(d=>d.membership);
 assert.equal(stabilityFilters.length,166);
 assert.deepEqual([...stability.keys()].map(f=>stabilityFilters.indexOf(f)),[120]);
@@ -335,7 +358,8 @@ assert.equal(commonFilters.filter(isNative).length,59);
 assert.equal(coreFilters.filter(isNative).length,66);
 assert.equal(graphFilters.filter(isNative).length,68);
 assert.equal(stabilityFilters.filter(isNative).length,69);
-assert.equal(filters.filter(isNative).length,72);
+assert.equal(analysisFilters.filter(isNative).length,72);
+assert.equal(filters.filter(isNative).length,76);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -447,8 +471,8 @@ function addExamples(additions){
   }
   for(const [filter,files] of additions){
     for(const path of files){
-      // regen stages 03, 05 and 06. The independent 01 dumpers write their JSON in the repo.
-      const staged=/^native\/tests\/golden\/(03|05|06)\//.test(path);
+      // Read the fresh staged outputs even when both Web artifacts are absent from the checkout.
+      const staged=/^native\/tests\/golden\/(03|05|06|10)\//.test(path) || path==='native/src/web/route_table.inc';
       const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
@@ -534,6 +558,11 @@ assert.equal(createHash('sha256').update(render(withStability,stabilityFilters))
   'a9b7dac542327c51082a9e15ea6781bf3f0c4f0ce3bedcf9535e367964de4e4d');
 addExamples(analysis);
 assert.equal(paths.size,1882);
+// Preserve all 318,058 G2 decisions and their definitions before adding Web.
+assert.equal(createHash('sha256').update(render(withAnalysis,analysisFilters)).digest('hex'),
+  'e7fe05af7ef4a178fc0f78d2b1ad4f86c54324c09daf58578604db7c0dcd82cc');
+addExamples(web);
+assert.equal(paths.size,1997);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
