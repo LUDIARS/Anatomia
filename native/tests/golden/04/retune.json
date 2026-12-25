@@ -1,0 +1,1034 @@
+{
+  "invalid": [
+    [
+      "null",
+      "Cannot read properties of null (reading 'domains')"
+    ],
+    [
+      "{\"domains\":{\"name\":42}}",
+      "(name ?? \"\").normalize is not a function"
+    ],
+    [
+      "{\"domains\":{\"moduleHints\":{\"name\":true}}}",
+      "(name ?? \"\").normalize is not a function"
+    ]
+  ],
+  "invalidMerge": "{\"merges\":[{\"domain\":\"store\",\"into\":\"would-change\",\"modules\":[\"disk\",\"logs\"]},{\"into\":2}]}",
+  "mergeError": "(name ?? \"\").normalize is not a function",
+  "rejected": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 0,
+    "domains": [
+      {
+        "name": "display",
+        "description": "display",
+        "modules": [
+          {
+            "name": "chart",
+            "description": "Stars",
+            "paths": [
+              "(^|/)src/a/[^/]+$"
+            ]
+          },
+          {
+            "name": "user-input",
+            "description": "Events",
+            "paths": [
+              "(^|/)src/other/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "store",
+        "description": "store",
+        "modules": [
+          {
+            "name": "disk",
+            "description": "disk",
+            "paths": [
+              "(^|/)src/b/[^/]+$"
+            ]
+          },
+          {
+            "name": "logs",
+            "description": "logs",
+            "paths": [
+              "(^|/)src/c/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "misc",
+        "description": "misc",
+        "modules": [
+          {
+            "name": "archive",
+            "description": "archive",
+            "paths": [
+              "(^|/)src/extra/[^/]+$"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "omitted": "{\"assignments\":[{\"dir\":5,\"module\":false},{\"module\":0},{\"module\":\"\"}]}",
+  "omittedResult": {
+    "assignments": [
+      {
+        "dir": "5",
+        "domain": "unnamed",
+        "module": "",
+        "confidence": 0.5
+      },
+      {
+        "dir": "",
+        "domain": "unnamed",
+        "module": "",
+        "confidence": 0.5
+      },
+      {
+        "dir": "",
+        "domain": "unnamed",
+        "module": "",
+        "confidence": 0.5
+      }
+    ],
+    "log": {
+      "step": 2,
+      "title": "大きいノードをドメイン/モジュールに関連付け",
+      "llm": true,
+      "summary": "0/6 dirs assigned"
+    }
+  },
+  "evidence": {
+    "project": "Observatory",
+    "purpose": "Star charts",
+    "specHeadings": [
+      "Stars",
+      "Orbit"
+    ],
+    "dirs": [
+      {
+        "dir": "src/a",
+        "nodeCount": 6,
+        "totalSize": 17,
+        "representatives": [
+          "rise",
+          "read",
+          "draw",
+          "pan",
+          "zoom"
+        ]
+      },
+      {
+        "dir": "src/b",
+        "nodeCount": 1,
+        "totalSize": 17,
+        "representatives": [
+          "write"
+        ]
+      },
+      {
+        "dir": "src/c",
+        "nodeCount": 1,
+        "totalSize": 1.5,
+        "representatives": [
+          "store"
+        ]
+      },
+      {
+        "dir": "src/other",
+        "nodeCount": 1,
+        "totalSize": 1,
+        "representatives": [
+          "listen"
+        ]
+      },
+      {
+        "dir": "src/extra",
+        "nodeCount": 1,
+        "totalSize": 1,
+        "representatives": [
+          "update"
+        ]
+      },
+      {
+        "dir": "src/δ",
+        "nodeCount": 1,
+        "totalSize": 0,
+        "representatives": [
+          "tick"
+        ]
+      }
+    ],
+    "screens": [
+      "Map",
+      "Detail"
+    ]
+  },
+  "calls": [
+    {
+      "prompt": "You are designing the DOMAIN taxonomy for the codebase \"Observatory\".\nA \"domain\" is a top-level purpose area (what the code is FOR). A \"module\" is a\ncohesive sub-area inside a domain. Base the taxonomy on the project's PURPOSE\nand its spec, not on incidental file layout.\n\n## Purpose (README/DESIGN excerpt)\nStar charts\n\n## spec/feature headings\n- Stars\n- Orbit\n\n## Source directories (module candidates, heaviest first)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/b  (1 fns, weight 17; e.g. write)\n- src/c  (1 fns, weight 1.5; e.g. store)\n- src/other  (1 fns, weight 1; e.g. listen)\n- src/extra  (1 fns, weight 1; e.g. update)\n- src/δ  (1 fns, weight 0; e.g. tick)\n\n## Detected UI screens (auto-learned screen composition)\nConsider whether a screen/UI-flow domain belongs in the taxonomy.\nMap\nDetail\n\nDecide 4–8 domains, each with 1–4 module hints. Use concise kebab-case names.\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"domains\":[{\"name\":\"...\",\"description\":\"...\",\"moduleHints\":[{\"name\":\"...\",\"description\":\"...\"}]}]}",
+      "raw": "```json\n{\"domains\":[{\"name\":\"Sky View\",\"description\":\"Display\",\"moduleHints\":{\"name\":\"chart\",\"description\":\"Stars\"}},{\"name\":\"Archive\",\"description\":21}]}\n```"
+    },
+    {
+      "prompt": "Assign each source directory of the codebase to the BEST-FIT domain + module\nfrom the taxonomy skeleton below. If a directory does not clearly fit any\nmodule, set \"module\" to \"\" (it will be handled separately). You MAY introduce\na new module name under an existing domain when a directory clearly belongs to\nthe domain but no listed module fits.\n\n## Taxonomy skeleton\n- domain \"sky-view\": Display\n  modules: chart (Stars)\n- domain \"archive\": 21\n  modules: \n\n## Directories\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/b  (1 fns, weight 17; e.g. write)\n- src/c  (1 fns, weight 1.5; e.g. store)\n- src/other  (1 fns, weight 1; e.g. listen)\n- src/extra  (1 fns, weight 1; e.g. update)\n- src/δ  (1 fns, weight 0; e.g. tick)\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"assignments\":[{\"dir\":\"src/...\",\"domain\":\"...\",\"module\":\"...\",\"confidence\":0.0}]}",
+      "raw": "Here: {\"assignments\":[{\"dir\":\"src/a\",\"domain\":\"Archive\",\"module\":\"ignored\"},{\"dir\":\"src\\\\a\",\"domain\":\"Sky View\",\"module\":\"Chart\",\"confidence\":0.3},{\"dir\":\"src/b\",\"domain\":\"Sky View\",\"module\":\"disk\",\"confidence\":0.5},{\"dir\":\"src/c\",\"domain\":\"Sky View\",\"module\":\"Logs\",\"confidence\":\"unknown\"},{\"dir\":\"src/other\",\"domain\":\"unknown\",\"module\":\"orphan\"},{\"dir\":\"src/extra\",\"domain\":\"Archive\",\"module\":\"\"}]} OK"
+    },
+    {
+      "prompt": "These source directories were NOT confidently assigned to any module:\n- src/other  (1 fns, weight 1; e.g. listen)\n- src/extra  (1 fns, weight 1; e.g. update)\n- src/δ  (1 fns, weight 0; e.g. tick)\n\nExisting domains: sky-view, archive.\n\nPropose new modules that GROUP these leftover directories (a module may cover\nseveral related directories). Attach each new module to an existing domain when\nit fits, else to a new domain named \"misc\" (or a better umbrella). Do not leave\na directory out — every leftover directory must land in exactly one module.\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"groups\":[{\"domain\":\"...\",\"module\":\"...\",\"description\":\"...\",\"dirs\":[\"src/...\"]}]}",
+      "raw": "{\"groups\":[{\"domain\":\"Sky View\",\"module\":\"user input\",\"description\":\"Events\",\"dirs\":[\"src/other\",\"src/other\"]},{\"module\":\"Archive\",\"dirs\":\"src\\\\extra\"}]}"
+    },
+    {
+      "prompt": "The domain \"sky-view\" has 4 modules,\nwhich is too many for one domain. Split it into 2–3 cohesive sub-domains,\npartitioning its modules (every module goes to exactly one sub-domain).\n\n## Modules\n- chart: Stars [paths: (^|/)src/a/[^/]+$]\n- disk: disk [paths: (^|/)src/b/[^/]+$]\n- logs: logs [paths: (^|/)src/c/[^/]+$]\n- user-input: Events [paths: (^|/)src/other/[^/]+$]\n\n## Domain review evidence (deterministic structural review)\nUse these measured facts when deciding:\n- domain \"sky-view\": cohesion 0.13 (internal 1 / boundary 3 calls edges)\n- boundary drift: tick (a.ts:3) assigned=other neighbours-suggest=sky-view (votes sky-view:3, other:1)\n- overlap: sum (c.ts:2) claimed by [store, sky-view]\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"subdomains\":[{\"name\":\"...\",\"description\":\"...\",\"modules\":[\"moduleName\"]}]}",
+      "raw": "{\"subdomains\":[{\"name\":\"Display\",\"modules\":[\"CHART\",\"chart\",\"missing\"]},{\"name\":\"Store\",\"modules\":[\"disk\",\"logs\",\"chart\"]},{\"name\":\"Empty\",\"modules\":[]}]}"
+    },
+    {
+      "prompt": "These modules are very small (few functions each). Propose merges that combine\nrelated tiny modules into a single larger module. Only merge modules that are\ngenuinely related; leave a module alone (omit it) if no good merge exists.\nMerge only WITHIN the same domain.\n\n## Small modules\n- user-input (domain display, 1 fns): Events\n- disk (domain store, 1 fns): disk\n- logs (domain store, 1 fns): logs\n- archive (domain misc, 1 fns): archive\n\n## Domain review evidence (deterministic structural review)\nUse these measured facts when deciding:\n- domain \"store\": cohesion n/a (internal 0 / boundary 0 calls edges)\n- boundary drift: log (b.ts:0) assigned=store neighbours-suggest=other (votes )\n- overlap: sum (c.ts:2) claimed by [store, sky-view]\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"merges\":[{\"domain\":\"...\",\"into\":\"newOrExistingModuleName\",\"description\":\"...\",\"modules\":[\"a\",\"b\"]}]}",
+      "raw": "{\"merges\":[{\"domain\":\"Store\",\"into\":\"IO\",\"description\":\"events\",\"modules\":[\"logs\",\"disk\"]},{\"domain\":\"Display\",\"into\":\"never\",\"modules\":[\"chart\",\"archive\"]}]}"
+    }
+  ],
+  "review": {
+    "domains": [
+      {
+        "domain": "sky-view",
+        "internalEdges": 1,
+        "boundaryEdges": 3,
+        "cohesion": 0.125
+      },
+      {
+        "domain": "store",
+        "internalEdges": 0,
+        "boundaryEdges": 0,
+        "cohesion": null
+      },
+      {
+        "domain": "other",
+        "internalEdges": 2,
+        "boundaryEdges": 2,
+        "cohesion": 0.5
+      }
+    ],
+    "boundaryDrift": [
+      {
+        "name": "tick",
+        "file": "a.ts",
+        "line": 3,
+        "domain": "other",
+        "suggested": "sky-view",
+        "votes": [
+          {
+            "domain": "sky-view",
+            "count": 3
+          },
+          {
+            "domain": "other",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "name": "log",
+        "file": "b.ts",
+        "line": 0,
+        "domain": "store",
+        "suggested": "other",
+        "votes": []
+      }
+    ],
+    "overlap": [
+      {
+        "name": "sum",
+        "file": "c.ts",
+        "line": 2,
+        "domains": [
+          "store",
+          "sky-view"
+        ]
+      }
+    ]
+  },
+  "first": {
+    "skeleton": [
+      {
+        "name": "sky-view",
+        "description": "Display",
+        "moduleHints": [
+          {
+            "name": "chart",
+            "description": "Stars"
+          }
+        ]
+      },
+      {
+        "name": "archive",
+        "description": "21",
+        "moduleHints": []
+      }
+    ],
+    "log": {
+      "step": 1,
+      "title": "目的+specからドメイン/大モジュールを決定",
+      "llm": true,
+      "summary": "2 domains, 1 module hints"
+    }
+  },
+  "second": {
+    "assignments": [
+      {
+        "dir": "src/a",
+        "domain": "archive",
+        "module": "ignored",
+        "confidence": 0.5
+      },
+      {
+        "dir": "src/a",
+        "domain": "sky-view",
+        "module": "chart",
+        "confidence": 0.3
+      },
+      {
+        "dir": "src/b",
+        "domain": "sky-view",
+        "module": "disk",
+        "confidence": 0.5
+      },
+      {
+        "dir": "src/c",
+        "domain": "sky-view",
+        "module": "logs",
+        "confidence": 0.5
+      },
+      {
+        "dir": "src/other",
+        "domain": "unknown",
+        "module": "orphan",
+        "confidence": 0.5
+      },
+      {
+        "dir": "src/extra",
+        "domain": "archive",
+        "module": "",
+        "confidence": 0.5
+      }
+    ],
+    "log": {
+      "step": 2,
+      "title": "大きいノードをドメイン/モジュールに関連付け",
+      "llm": true,
+      "summary": "5/6 dirs assigned"
+    }
+  },
+  "assembly": {
+    "taxonomy": {
+      "version": 1,
+      "project": "Observatory",
+      "iterations": 0,
+      "domains": [
+        {
+          "name": "sky-view",
+          "description": "Display",
+          "modules": [
+            {
+              "name": "chart",
+              "description": "Stars",
+              "paths": [
+                "(^|/)src/a/[^/]+$"
+              ]
+            },
+            {
+              "name": "disk",
+              "description": "disk",
+              "paths": [
+                "(^|/)src/b/[^/]+$"
+              ]
+            },
+            {
+              "name": "logs",
+              "description": "logs",
+              "paths": [
+                "(^|/)src/c/[^/]+$"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "leftovers": [
+      {
+        "dir": "src/other",
+        "nodeCount": 1,
+        "totalSize": 1,
+        "representatives": [
+          "listen"
+        ]
+      },
+      {
+        "dir": "src/extra",
+        "nodeCount": 1,
+        "totalSize": 1,
+        "representatives": [
+          "update"
+        ]
+      },
+      {
+        "dir": "src/δ",
+        "nodeCount": 1,
+        "totalSize": 0,
+        "representatives": [
+          "tick"
+        ]
+      }
+    ],
+    "lowConfidence": [
+      "src/a → sky-view/chart (conf 0.3)"
+    ]
+  },
+  "third": {
+    "groups": [
+      {
+        "domain": "sky-view",
+        "module": "user-input",
+        "description": "Events",
+        "dirs": [
+          "src/other",
+          "src/other"
+        ]
+      },
+      {
+        "domain": "misc",
+        "module": "archive",
+        "description": "",
+        "dirs": [
+          "src/extra"
+        ]
+      }
+    ],
+    "log": {
+      "step": 3,
+      "title": "結合できない小ノードを新モジュールにグループ化",
+      "llm": true,
+      "summary": "2 new groups covering 3 dirs"
+    }
+  },
+  "covered": [
+    "src/other",
+    "src/extra"
+  ],
+  "grouped": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 0,
+    "domains": [
+      {
+        "name": "sky-view",
+        "description": "Display",
+        "modules": [
+          {
+            "name": "chart",
+            "description": "Stars",
+            "paths": [
+              "(^|/)src/a/[^/]+$"
+            ]
+          },
+          {
+            "name": "disk",
+            "description": "disk",
+            "paths": [
+              "(^|/)src/b/[^/]+$"
+            ]
+          },
+          {
+            "name": "logs",
+            "description": "logs",
+            "paths": [
+              "(^|/)src/c/[^/]+$"
+            ]
+          },
+          {
+            "name": "user-input",
+            "description": "Events",
+            "paths": [
+              "(^|/)src/other/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "misc",
+        "description": "misc",
+        "modules": [
+          {
+            "name": "archive",
+            "description": "archive",
+            "paths": [
+              "(^|/)src/extra/[^/]+$"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fifth": {
+    "log": {
+      "step": 5,
+      "title": "モジュール過多ドメインを分割",
+      "llm": true,
+      "summary": "split 1/1 oversized domains"
+    }
+  },
+  "split": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 0,
+    "domains": [
+      {
+        "name": "display",
+        "description": "display",
+        "modules": [
+          {
+            "name": "chart",
+            "description": "Stars",
+            "paths": [
+              "(^|/)src/a/[^/]+$"
+            ]
+          },
+          {
+            "name": "user-input",
+            "description": "Events",
+            "paths": [
+              "(^|/)src/other/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "store",
+        "description": "store",
+        "modules": [
+          {
+            "name": "disk",
+            "description": "disk",
+            "paths": [
+              "(^|/)src/b/[^/]+$"
+            ]
+          },
+          {
+            "name": "logs",
+            "description": "logs",
+            "paths": [
+              "(^|/)src/c/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "misc",
+        "description": "misc",
+        "modules": [
+          {
+            "name": "archive",
+            "description": "archive",
+            "paths": [
+              "(^|/)src/extra/[^/]+$"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sixth": {
+    "log": {
+      "step": 6,
+      "title": "多すぎる小モジュールを統合",
+      "llm": true,
+      "summary": "4 tiny modules; applied 1 merges"
+    }
+  },
+  "taxonomy": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 0,
+    "domains": [
+      {
+        "name": "display",
+        "description": "display",
+        "modules": [
+          {
+            "name": "chart",
+            "description": "Stars",
+            "paths": [
+              "(^|/)src/a/[^/]+$"
+            ]
+          },
+          {
+            "name": "user-input",
+            "description": "Events",
+            "paths": [
+              "(^|/)src/other/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "store",
+        "description": "store",
+        "modules": [
+          {
+            "name": "io",
+            "description": "events",
+            "paths": [
+              "(^|/)src/b/[^/]+$",
+              "(^|/)src/c/[^/]+$"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "misc",
+        "description": "misc",
+        "modules": [
+          {
+            "name": "archive",
+            "description": "archive",
+            "paths": [
+              "(^|/)src/extra/[^/]+$"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "skipped": [
+    {
+      "groups": [],
+      "log": {
+        "step": 3,
+        "title": "小ノードのグループ化",
+        "llm": false,
+        "summary": "no leftovers"
+      }
+    },
+    {
+      "log": {
+        "step": 5,
+        "title": "モジュール過多ドメインを分割",
+        "llm": false,
+        "summary": "no domain over 5 modules"
+      }
+    },
+    {
+      "log": {
+        "step": 6,
+        "title": "小モジュールの統合",
+        "llm": false,
+        "summary": "0 tiny modules (<0 fns); nothing to merge"
+      }
+    }
+  ],
+  "limits": "You are designing the DOMAIN taxonomy for the codebase \"Observatory\".\nA \"domain\" is a top-level purpose area (what the code is FOR). A \"module\" is a\ncohesive sub-area inside a domain. Base the taxonomy on the project's PURPOSE\nand its spec, not on incidental file layout.\n\n## Purpose (README/DESIGN excerpt)\n😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\n\n## spec/feature headings\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n- h\n\n## Source directories (module candidates, heaviest first)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n- src/a  (6 fns, weight 17; e.g. rise, read, draw, pan, zoom)\n\n## Detected UI screens (auto-learned screen composition)\nConsider whether a screen/UI-flow domain belongs in the taxonomy.\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\ns\n\nDecide 4–8 domains, each with 1–4 module hints. Use concise kebab-case names.\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"domains\":[{\"name\":\"...\",\"description\":\"...\",\"moduleHints\":[{\"name\":\"...\",\"description\":\"...\"}]}]}",
+  "notes": [
+    "低凝集ドメイン 1 件 (cohesion < 0.5):",
+    "  - sky-view (cohesion 0.13, internal 1 / boundary 3)",
+    "境界ズレ疑い 2 件（先頭 20）:",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - log (b.ts:0) store → other"
+  ],
+  "sampled": [
+    "低凝集ドメイン 1 件 (cohesion < 0.5):",
+    "  - sky-view (cohesion 0.13, internal 1 / boundary 3)",
+    "境界ズレ疑い 21 件（先頭 20）:",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view",
+    "  - tick (a.ts:3) other → sky-view"
+  ],
+  "unassigned": [
+    {
+      "id": "10",
+      "name": "tick",
+      "relPath": "src/δ/tick.ts",
+      "dir": "src/δ",
+      "cyclomatic": 0,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 0
+    }
+  ],
+  "state": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 1,
+    "history": [
+      {
+        "iteration": 1,
+        "domains": 2,
+        "modules": 5,
+        "unassigned": 2
+      }
+    ],
+    "lastRunAt": "2020-01-01T00:00:00Z"
+  },
+  "next": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 2,
+    "history": [
+      {
+        "iteration": 1,
+        "domains": 2,
+        "modules": 5,
+        "unassigned": 2
+      },
+      {
+        "iteration": 2,
+        "domains": 3,
+        "modules": 4,
+        "unassigned": 0
+      }
+    ],
+    "lastRunAt": "2020-01-01T00:00:00Z"
+  },
+  "responses": [
+    {
+      "raw": "```json\n{\"x\":\"a } b\"}\n```",
+      "stripped": "{\"x\":\"a } b\"}",
+      "extracted": "{\"x\":\"a } b\"}",
+      "value": {
+        "x": "a } b"
+      },
+      "array": [
+        {
+          "x": "a } b"
+        }
+      ]
+    },
+    {
+      "raw": "   ```\n[1,2]\n``` ",
+      "stripped": "[1,2]",
+      "extracted": "[1,2]",
+      "value": [
+        1,
+        2
+      ],
+      "array": [
+        1,
+        2
+      ]
+    },
+    {
+      "raw": "preface [{\"s\":\"\\\"]\"}] tail",
+      "stripped": "preface [{\"s\":\"\\\"]\"}] tail",
+      "extracted": "[{\"s\":\"\\\"]\"}]",
+      "value": [
+        {
+          "s": "\"]"
+        }
+      ],
+      "array": [
+        {
+          "s": "\"]"
+        }
+      ]
+    },
+    {
+      "raw": "text {\"one\":{\"two\":2}} end",
+      "stripped": "text {\"one\":{\"two\":2}} end",
+      "extracted": "{\"one\":{\"two\":2}}",
+      "value": {
+        "one": {
+          "two": 2
+        }
+      },
+      "array": [
+        {
+          "one": {
+            "two": 2
+          }
+        }
+      ]
+    },
+    {
+      "raw": "false",
+      "stripped": "false",
+      "extracted": "false",
+      "value": false,
+      "array": [
+        false
+      ]
+    },
+    {
+      "raw": "null",
+      "stripped": "null",
+      "extracted": "null",
+      "value": null,
+      "array": []
+    },
+    {
+      "raw": "\"yes\"",
+      "stripped": "\"yes\"",
+      "extracted": "\"yes\"",
+      "value": "yes",
+      "array": [
+        "yes"
+      ]
+    },
+    {
+      "raw": "no json here",
+      "stripped": "no json here",
+      "extracted": "no json here",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token 'o', \"no json here\" is not valid JSON\n--- raw (first 500 chars) ---\nno json here"
+    },
+    {
+      "raw": "x🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐",
+      "stripped": "x🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐",
+      "extracted": "x🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token 'x', \"x🪐🪐🪐🪐�\"... is not valid JSON\n--- raw (first 500 chars) ---\nx🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐🪐�"
+    },
+    {
+      "raw": "{bad}",
+      "stripped": "{bad}",
+      "extracted": "{bad}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n--- raw (first 500 chars) ---\n{bad}"
+    },
+    {
+      "raw": "",
+      "stripped": "",
+      "extracted": "",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected end of JSON input\n--- raw (first 500 chars) ---\n"
+    },
+    {
+      "raw": "text {",
+      "stripped": "text {",
+      "extracted": "{",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n--- raw (first 500 chars) ---\ntext {"
+    },
+    {
+      "raw": "[",
+      "stripped": "[",
+      "extracted": "[",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected end of JSON input\n--- raw (first 500 chars) ---\n["
+    },
+    {
+      "raw": "undefined",
+      "stripped": "undefined",
+      "extracted": "undefined",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: \"undefined\" is not valid JSON\n--- raw (first 500 chars) ---\nundefined"
+    },
+    {
+      "raw": "[1,]",
+      "stripped": "[1,]",
+      "extracted": "[1,]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token ']', \"[1,]\" is not valid JSON\n--- raw (first 500 chars) ---\n[1,]"
+    },
+    {
+      "raw": "[,]",
+      "stripped": "[,]",
+      "extracted": "[,]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token ',', \"[,]\" is not valid JSON\n--- raw (first 500 chars) ---\n[,]"
+    },
+    {
+      "raw": "[1 x]",
+      "stripped": "[1 x]",
+      "extracted": "[1 x]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected ',' or ']' after array element in JSON at position 3 (line 1 column 4)\n--- raw (first 500 chars) ---\n[1 x]"
+    },
+    {
+      "raw": "[1",
+      "stripped": "[1",
+      "extracted": "[1",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected ',' or ']' after array element in JSON at position 2 (line 1 column 3)\n--- raw (first 500 chars) ---\n[1"
+    },
+    {
+      "raw": "{\"a\":1",
+      "stripped": "{\"a\":1",
+      "extracted": "{\"a\":1",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected ',' or '}' after property value in JSON at position 6 (line 1 column 7)\n--- raw (first 500 chars) ---\n{\"a\":1"
+    },
+    {
+      "raw": "{\"a\":1,}",
+      "stripped": "{\"a\":1,}",
+      "extracted": "{\"a\":1,}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected double-quoted property name in JSON at position 7 (line 1 column 8)\n--- raw (first 500 chars) ---\n{\"a\":1,}"
+    },
+    {
+      "raw": "{\"a\" 1}",
+      "stripped": "{\"a\" 1}",
+      "extracted": "{\"a\" 1}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected ':' after property name in JSON at position 5 (line 1 column 6)\n--- raw (first 500 chars) ---\n{\"a\" 1}"
+    },
+    {
+      "raw": "{\"x\":",
+      "stripped": "{\"x\":",
+      "extracted": "{\"x\":",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected end of JSON input\n--- raw (first 500 chars) ---\n{\"x\":"
+    },
+    {
+      "raw": "{\"a\":[],\"b\":}",
+      "stripped": "{\"a\":[],\"b\":}",
+      "extracted": "{\"a\":[],\"b\":}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token '}', \"{\"a\":[],\"b\":}\" is not valid JSON\n--- raw (first 500 chars) ---\n{\"a\":[],\"b\":}"
+    },
+    {
+      "raw": "{\"k\":\"a\\g\"}",
+      "stripped": "{\"k\":\"a\\g\"}",
+      "extracted": "{\"k\":\"a\\g\"}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Bad escaped character in JSON at position 8 (line 1 column 9)\n--- raw (first 500 chars) ---\n{\"k\":\"a\\g\"}"
+    },
+    {
+      "raw": "{\"k\":\"é",
+      "stripped": "{\"k\":\"é",
+      "extracted": "{\"k\":\"é",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unterminated string in JSON at position 7 (line 1 column 8)\n--- raw (first 500 chars) ---\n{\"k\":\"é"
+    },
+    {
+      "raw": "[-]",
+      "stripped": "[-]",
+      "extracted": "[-]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: No number after minus sign in JSON at position 2 (line 1 column 3)\n--- raw (first 500 chars) ---\n[-]"
+    },
+    {
+      "raw": "[1.",
+      "stripped": "[1.",
+      "extracted": "[1.",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unterminated fractional number in JSON at position 3 (line 1 column 4)\n--- raw (first 500 chars) ---\n[1."
+    },
+    {
+      "raw": "1e",
+      "stripped": "1e",
+      "extracted": "1e",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Exponent part is missing a number in JSON at position 2 (line 1 column 3)\n--- raw (first 500 chars) ---\n1e"
+    },
+    {
+      "raw": "[01]",
+      "stripped": "[01]",
+      "extracted": "[01]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected number in JSON at position 2 (line 1 column 3)\n--- raw (first 500 chars) ---\n[01]"
+    },
+    {
+      "raw": "[object Object]",
+      "stripped": "[object Object]",
+      "extracted": "[object Object]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: \"[object Object]\" is not valid JSON\n--- raw (first 500 chars) ---\n[object Object]"
+    },
+    {
+      "raw": "Infinity",
+      "stripped": "Infinity",
+      "extracted": "Infinity",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: \"Infinity\" is not valid JSON\n--- raw (first 500 chars) ---\nInfinity"
+    },
+    {
+      "raw": "-Infinity",
+      "stripped": "-Infinity",
+      "extracted": "-Infinity",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: No number after minus sign in JSON at position 1 (line 1 column 2)\n--- raw (first 500 chars) ---\n-Infinity"
+    },
+    {
+      "raw": "{\"value\":\"123456789\",\"bad\":nope}",
+      "stripped": "{\"value\":\"123456789\",\"bad\":nope}",
+      "extracted": "{\"value\":\"123456789\",\"bad\":nope}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected token 'o', ...\"9\",\"bad\":nope}\" is not valid JSON\n--- raw (first 500 chars) ---\n{\"value\":\"123456789\",\"bad\":nope}"
+    },
+    {
+      "raw": "{\"x\":\"\\u0F\"}",
+      "stripped": "{\"x\":\"\\u0F\"}",
+      "extracted": "{\"x\":\"\\u0F\"}",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Bad Unicode escape in JSON at position 10 (line 1 column 11)\n--- raw (first 500 chars) ---\n{\"x\":\"\\u0F\"}"
+    },
+    {
+      "raw": "true false",
+      "stripped": "true false",
+      "extracted": "true false",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected non-whitespace character after JSON at position 5 (line 1 column 6)\n--- raw (first 500 chars) ---\ntrue false"
+    },
+    {
+      "raw": "{\"z\":1,\"12\":4,\"2\":\"two\",\"01\":0}",
+      "stripped": "{\"z\":1,\"12\":4,\"2\":\"two\",\"01\":0}",
+      "extracted": "{\"z\":1,\"12\":4,\"2\":\"two\",\"01\":0}",
+      "value": {
+        "2": "two",
+        "12": 4,
+        "z": 1,
+        "01": 0
+      },
+      "array": [
+        {
+          "2": "two",
+          "12": 4,
+          "z": 1,
+          "01": 0
+        }
+      ]
+    },
+    {
+      "raw": "[{\r\n\"😀\":1,\r\n}]",
+      "stripped": "[{\r\n\"😀\":1,\r\n}]",
+      "extracted": "[{\r\n\"😀\":1,\r\n}]",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Expected double-quoted property name in JSON at position 13 (line 3 column 1)\n--- raw (first 500 chars) ---\n[{\r\n\"😀\":1,\r\n}]"
+    },
+    {
+      "raw": "\"foo\\",
+      "stripped": "\"foo\\",
+      "extracted": "\"foo\\",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected end of JSON input\n--- raw (first 500 chars) ---\n\"foo\\"
+    },
+    {
+      "raw": "\"\\u",
+      "stripped": "\"\\u",
+      "extracted": "\"\\u",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Bad Unicode escape in JSON at position 3 (line 1 column 4)\n--- raw (first 500 chars) ---\n\"\\u"
+    },
+    {
+      "raw": "1e-",
+      "stripped": "1e-",
+      "extracted": "1e-",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Exponent part is missing a number in JSON at position 3 (line 1 column 4)\n--- raw (first 500 chars) ---\n1e-"
+    },
+    {
+      "raw": "f0",
+      "stripped": "f0",
+      "extracted": "f0",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected number in JSON at position 1 (line 1 column 2)\n--- raw (first 500 chars) ---\nf0"
+    },
+    {
+      "raw": "t\"",
+      "stripped": "t\"",
+      "extracted": "t\"",
+      "errorUtf8": "retune LLM returned non-JSON output: SyntaxError: Unexpected string in JSON at position 1 (line 1 column 2)\n--- raw (first 500 chars) ---\nt\""
+    },
+    {
+      "raw": "{\"n\":1,\"n\":2}",
+      "stripped": "{\"n\":1,\"n\":2}",
+      "extracted": "{\"n\":1,\"n\":2}",
+      "value": {
+        "n": 2
+      },
+      "array": [
+        {
+          "n": 2
+        }
+      ]
+    }
+  ]
+}
