@@ -74,6 +74,19 @@
   "specRefs": [
     "spec/feature/request-usage.md",
     "spec/ux/product.md",
-    "spec/setup/environment.md"
+    "spec/setup/environment.md",
+    "Anatomia native",
+    "Anatomia native / ビルドと検査",
+    "Anatomia native / 層とテストを追加する",
+    "Anatomia native / 型の取り決め",
+    "01 便1 の登録",
+    "01 便1 の登録 / プログラム層",
+    "01 便1 の登録 / verify のコンパイル条件",
+    "01 便1 の登録 / 01 便2 の登録",
+    "01 便1 の登録 / 01 便2 の登録 / 追加したファイルとテスト",
+    "01 便1 の登録 / 01 便2 の登録 / 業務ドメイン",
+    "01 便1 の登録 / 01 便2 の登録 / 呼び出し側の契約",
+    "01 便1 の登録 / 01 便2 の登録 / 便2のキャッシュ値と永続化の境界",
+    "01 便1 の登録 / 01 便2 の登録 / 02 の照合データと実 CLI の検査"
   ]
 }
