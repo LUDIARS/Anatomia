@@ -146,7 +146,7 @@ LAPILLI_TEST(kOrder) {
     const auto data = cases::oracle();
     for (const std::string name : {"market", "recovery", "sample"}) {
         const auto ctx = cases::context(data, name);
-        same_graph(build_graph(ctx.files), ctx.graph.raw());
+        same_graph(build_graph(ctx.files).value(), ctx.graph.raw());
         std::vector<FileNode> live;
         for (const auto& expected : ctx.files) {
             const auto path = expected.path.substr(ctx.repo_path.size() + 1);
@@ -160,11 +160,11 @@ LAPILLI_TEST(kOrder) {
                 throw lapilli::test::Failure(path + " " + error.what());
             }
         }
-        same_graph(build_graph(live), ctx.graph.raw());
+        same_graph(build_graph(live).value(), ctx.graph.raw());
         const auto edge_info = extract_edge_info(live);
         for (auto& file : live)
             for (auto& fn : file.functions) fn.body_ast.reset();
-        same_graph(build_graph(live, &edge_info), ctx.graph.raw());
+        same_graph(build_graph(live, &edge_info).value(), ctx.graph.raw());
     }
 }
 
@@ -175,9 +175,9 @@ LAPILLI_TEST(kOverlay) {
     const auto ctx = cases::context(data, "sample", "overlay");
     const std::span<const FileNode> all = ctx.files;
     const auto diff = all.last(1);
-    const auto base = build_graph(all.first(all.size() - 1));
+    const auto base = build_graph(all.first(all.size() - 1)).value();
     const auto original = base;
-    const auto result = augment_graph(base, diff, extract_edge_info(diff));
+    const auto result = augment_graph(base, diff, extract_edge_info(diff)).value();
     same_graph(result, ctx.graph.raw());
     same_graph(base, original);
 }
@@ -200,6 +200,17 @@ LAPILLI_TEST(kInheritance) {
     copy.free_returns.get("makePanel")->add("Ambiguous");
     LAPILLI_CHECK(!copy.resolve_free_return("makePanel"));
     LAPILLI_CHECK(!extract_function_edge_info(FunctionNode{}));
+}
+
+constexpr auto kInvalidPath =
+    "A malformed path fails both initial and incremental evidence resolution";
+LAPILLI_TEST(kInvalidPath) {
+    std::vector<FileNode> files(1);
+    files.front().path = "bad-\xff.ts";
+    const auto initial = build_graph(files);
+    LAPILLI_CHECK(!initial && initial.error() == GraphError::InvalidEncoding);
+    const auto augmented = augment_graph(CodeGraph{}, files, EdgeInfoMap{});
+    LAPILLI_CHECK(!augmented && augmented.error() == GraphError::InvalidEncoding);
 }
 } // namespace
 } // namespace anatomia::graph

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "graph/error.hpp"
 #include "graph/query.hpp"
 
 #include <span>
@@ -35,19 +36,18 @@ struct SymbolLookupOptions {
 };
 
 // Index each function including those without an anchor.
-[[nodiscard]] SymbolIndex build_symbol_index(std::span<const FunctionNode> functions);
+[[nodiscard]] Expected<SymbolIndex, GraphError> build_symbol_index(
+    std::span<const FunctionNode> functions);
 // A missing exact match falls back to a case-insensitive substring search.
-[[nodiscard]] std::vector<SymbolHit> find_symbol(
+[[nodiscard]] Expected<std::vector<SymbolHit>, GraphError> find_symbol(
     const SymbolIndex& index, const CodeGraphQuery& graph, std::string_view name,
     SymbolLookupOptions options = SymbolLookupOptions{});
 // Pass AnalysisContext::functions. Merge direct call neighbors by anchor before limiting.
-[[nodiscard]] std::vector<SymbolHit> callers_of(std::span<const FunctionNode> functions,
-                                                const CodeGraphQuery& graph,
-                                                std::string_view name_or_anchor,
-                                                std::ptrdiff_t limit = kDefaultLimit);
+[[nodiscard]] Expected<std::vector<SymbolHit>, GraphError> callers_of(
+    std::span<const FunctionNode> functions, const CodeGraphQuery& graph,
+    std::string_view name_or_anchor, std::ptrdiff_t limit = kDefaultLimit);
 // Find direct callees across all matched definitions, once per anchor.
-[[nodiscard]] std::vector<SymbolHit> callees_of(std::span<const FunctionNode> functions,
-                                                const CodeGraphQuery& graph,
-                                                std::string_view name_or_anchor,
-                                                std::ptrdiff_t limit = kDefaultLimit);
+[[nodiscard]] Expected<std::vector<SymbolHit>, GraphError> callees_of(
+    std::span<const FunctionNode> functions, const CodeGraphQuery& graph,
+    std::string_view name_or_anchor, std::ptrdiff_t limit = kDefaultLimit);
 } // namespace anatomia::graph

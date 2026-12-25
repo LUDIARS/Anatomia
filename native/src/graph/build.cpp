@@ -226,10 +226,13 @@ void emit_edges(CodeGraph& graph, const EdgeInfoMap& infos, const NameIndex& ind
 } // namespace
 
 // Register all nodes before emitting calls so forward and cross-file references work.
-CodeGraph build_graph(std::span<const FileNode> files, const EdgeInfoMap* edge_info) {
+Expected<CodeGraph, GraphError> build_graph(std::span<const FileNode> files,
+                                            const EdgeInfoMap* edge_info) {
     CodeGraph graph;
     graph.type_registry = TypeRegistry::build(files);
-    graph.reference_evidence = resolve_reference_evidence(files);
+    auto evidence = resolve_reference_evidence(files);
+    if (!evidence) return Unexpected{evidence.error()};
+    graph.reference_evidence = std::move(*evidence);
     graph.unresolved.emplace();
     NameIndex index;
     for (const auto& file : files) {
@@ -246,14 +249,16 @@ CodeGraph build_graph(std::span<const FileNode> files, const EdgeInfoMap* edge_i
 }
 
 // A diff adds evidence and edges to its own snapshot and keeps the original order.
-CodeGraph augment_graph(const CodeGraph& base, std::span<const FileNode> diff_files,
-                        const EdgeInfoMap& diff_edge_info) {
+Expected<CodeGraph, GraphError> augment_graph(const CodeGraph& base,
+                                              std::span<const FileNode> diff_files,
+                                              const EdgeInfoMap& diff_edge_info) {
     auto graph = base;
     if (!graph.type_registry) graph.type_registry.emplace();
     graph.type_registry->add_files(diff_files);
     if (!graph.reference_evidence) graph.reference_evidence.emplace();
-    for (auto& item : resolve_reference_evidence(diff_files))
-        graph.reference_evidence->push_back(std::move(item));
+    auto evidence = resolve_reference_evidence(diff_files);
+    if (!evidence) return Unexpected{evidence.error()};
+    for (auto& item : *evidence) graph.reference_evidence->push_back(std::move(item));
     if (!graph.unresolved) graph.unresolved.emplace();
     for (const auto& file : diff_files)
         for (const auto& fn : file.functions) add_node(graph, fn);

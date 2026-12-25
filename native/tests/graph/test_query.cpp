@@ -37,15 +37,16 @@ void hits(const std::vector<SymbolHit>& result, const Json& expected) {
     LAPILLI_CHECK_EQ(found, expected);
 }
 void symbols(const core::AnalysisContext& ctx, const Json& sample) {
-    const auto index = build_symbol_index(ctx.functions);
+    const auto index = build_symbol_index(ctx.functions).value();
     using Mode = SymbolLookupOptions::Mode;
     for (const auto& query : sample.at("queries")) {
         const auto name = query.at("input").get<std::string>();
-        hits(find_symbol(index, ctx.graph, name), query.at("find"));
-        hits(find_symbol(index, ctx.graph, name, {Mode::Prefix, 3}), query.at("prefix"));
-        hits(find_symbol(index, ctx.graph, name, {Mode::Substring, 7}), query.at("substring"));
-        hits(callers_of(ctx.functions, ctx.graph, name), query.at("callers"));
-        hits(callees_of(ctx.functions, ctx.graph, name), query.at("callees"));
+        hits(find_symbol(index, ctx.graph, name).value(), query.at("find"));
+        hits(find_symbol(index, ctx.graph, name, {Mode::Prefix, 3}).value(), query.at("prefix"));
+        hits(find_symbol(index, ctx.graph, name, {Mode::Substring, 7}).value(),
+             query.at("substring"));
+        hits(callers_of(ctx.functions, ctx.graph, name).value(), query.at("callers"));
+        hits(callees_of(ctx.functions, ctx.graph, name).value(), query.at("callees"));
     }
 }
 void reach(const ReachResult& result, const Json& expected) {
@@ -109,7 +110,7 @@ void dispatch(const CodeGraph& graph, const Json& expected) {
 }
 void projection(const core::AnalysisContext& ctx, const Json& expected) {
     const auto view =
-        project_class_view(ctx.repo_path, ctx.files, ctx.functions, ctx.graph.raw().edges);
+        project_class_view(ctx.repo_path, ctx.files, ctx.functions, ctx.graph.raw().edges).value();
     LAPILLI_CHECK_EQ(view.nodes.size(), expected.at("nodes").size());
     for (std::size_t i = 0; i < view.nodes.size(); ++i) {
         const auto& node = view.nodes[i];
@@ -141,7 +142,7 @@ LAPILLI_TEST(kQuery) {
     const auto data = cases::oracle();
     for (const std::string name : {"market", "recovery", "sample"}) {
         auto ctx = cases::context(data, name);
-        ctx.graph = InMemoryCodeGraph{build_graph(ctx.files)};
+        ctx.graph = InMemoryCodeGraph{build_graph(ctx.files).value()};
         const auto& expected = data.at(name);
         symbols(ctx, expected);
         traversal(ctx.graph, expected);
@@ -194,16 +195,40 @@ LAPILLI_TEST(kMissing) {
     std::vector<FunctionNode> functions(25);
     for (auto& fn : functions) fn.name = "AlphaBeta";
     functions.front().name = "Alpha";
-    const auto index = build_symbol_index(functions);
+    const auto index = build_symbol_index(functions).value();
     const InMemoryCodeGraph graph;
-    const auto exact = find_symbol(index, graph, "Alpha");
+    const auto exact = find_symbol(index, graph, "Alpha").value();
     LAPILLI_CHECK_EQ(exact.size(), 1U);
     LAPILLI_CHECK(!exact.front().anchor && exact.front().fan_in == 0 && exact.front().fan_out == 0);
-    LAPILLI_CHECK_EQ(find_symbol(index, graph, "alpha").size(), 20U);
-    LAPILLI_CHECK_EQ(
-        find_symbol(index, graph, "alpha", {SymbolLookupOptions::Mode::Substring, -1}).size(), 24U);
+    LAPILLI_CHECK_EQ(find_symbol(index, graph, "alpha").value().size(), 20U);
+    LAPILLI_CHECK_EQ(find_symbol(index, graph, "alpha", {SymbolLookupOptions::Mode::Substring, -1})
+                         .value()
+                         .size(),
+                     24U);
     LAPILLI_CHECK(
-        find_symbol(index, graph, "alpha", {SymbolLookupOptions::Mode::Prefix, 0}).empty());
+        find_symbol(index, graph, "alpha", {SymbolLookupOptions::Mode::Prefix, 0}).value().empty());
+}
+
+constexpr auto kInvalidText =
+    "Collation and case conversion failures propagate through public queries";
+LAPILLI_TEST(kInvalidText) {
+    const std::string invalid{"\xff"};
+    const InMemoryCodeGraph graph;
+    const auto find = find_symbol(SymbolIndex{}, graph, invalid);
+    LAPILLI_CHECK(!find && find.error() == GraphError::InvalidEncoding);
+    const auto callers = callers_of({}, graph, invalid);
+    const auto callees = callees_of({}, graph, invalid);
+    LAPILLI_CHECK(!callers && callers.error() == GraphError::InvalidEncoding);
+    LAPILLI_CHECK(!callees && callees.error() == GraphError::InvalidEncoding);
+
+    std::vector<FunctionNode> functions(2);
+    functions.front().source_range.file_path = invalid;
+    const auto index = build_symbol_index(functions);
+    LAPILLI_CHECK(!index && index.error() == GraphError::InvalidEncoding);
+    functions.front().id = AnchorId{invalid};
+    functions.back().id = AnchorId{"valid"};
+    const auto view = project_class_view("", {}, functions, {});
+    LAPILLI_CHECK(!view && view.error() == GraphError::InvalidEncoding);
 }
 } // namespace
 } // namespace anatomia::graph

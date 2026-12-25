@@ -11,6 +11,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <utility>
 
 namespace anatomia::graph {
 namespace {
@@ -40,19 +41,27 @@ const TypeDecl* owner_of(const std::vector<const TypeDecl*>& candidates, const s
         if (candidate->file_path == file) return candidate;
     return nullptr;
 }
-bool earlier(const ClassViewEdge& a, const ClassViewEdge& b) {
-    if (const auto order = detail::compare(a.from, b.from)) {
-        return order < 0;
-    }
-    if (const auto order = detail::compare(a.to, b.to)) {
-        return order < 0;
-    }
-    return detail::compare(detail::kind_name(a.kind), detail::kind_name(b.kind)) < 0;
+[[nodiscard]] Expected<bool, GraphError> earlier(const ClassViewEdge& a, const ClassViewEdge& b) {
+    const auto from = detail::compare(a.from, b.from);
+    if (!from) return Unexpected{from.error()};
+    if (*from != 0) return *from < 0;
+    const auto to = detail::compare(a.to, b.to);
+    if (!to) return Unexpected{to.error()};
+    if (*to != 0) return *to < 0;
+    const auto kind = detail::compare(detail::kind_name(a.kind), detail::kind_name(b.kind));
+    if (!kind) return Unexpected{kind.error()};
+    return *kind < 0;
+}
+[[nodiscard]] Expected<bool, GraphError> earlier_node(const ClassViewNode& a,
+                                                      const ClassViewNode& b) {
+    const auto order = detail::compare(a.id, b.id);
+    if (!order) return Unexpected{order.error()};
+    return *order < 0;
 }
 // Sort after folding by owner, so equal locale keys retain first-seen order.
-ClassViewProjection project(lapilli::OrderedMap<std::string, ClassViewNode>& nodes,
-                            const std::map<AnchorId, std::string>& owners,
-                            std::span<const Edge> edges) {
+[[nodiscard]] Expected<ClassViewProjection, GraphError> project(
+    lapilli::OrderedMap<std::string, ClassViewNode>& nodes,
+    const std::map<AnchorId, std::string>& owners, std::span<const Edge> edges) {
     ClassViewProjection result;
     for (auto& [key, node] : nodes) {
         auto& ids = node.member_anchors;
@@ -73,17 +82,18 @@ ClassViewProjection project(lapilli::OrderedMap<std::string, ClassViewNode>& nod
         else
             ++result.edges[it->second].member_edge_count;
     }
-    std::stable_sort(result.nodes.begin(), result.nodes.end(),
-                     [](const auto& a, const auto& b) { return detail::compare(a.id, b.id) < 0; });
-    std::stable_sort(result.edges.begin(), result.edges.end(), earlier);
-    return result;
+    auto ordered_nodes = detail::stable_order(std::move(result.nodes), earlier_node);
+    if (!ordered_nodes) return Unexpected{ordered_nodes.error()};
+    auto ordered_edges = detail::stable_order(std::move(result.edges), earlier);
+    if (!ordered_edges) return Unexpected{ordered_edges.error()};
+    return ClassViewProjection{std::move(*ordered_nodes), std::move(*ordered_edges)};
 }
 } // namespace
 
 // Prefer a declaration in the same file before considering a unique cross-file owner.
-ClassViewProjection project_class_view(std::string_view repo_path, std::span<const FileNode> files,
-                                       std::span<const FunctionNode> functions,
-                                       std::span<const Edge> edges) {
+Expected<ClassViewProjection, GraphError> project_class_view(
+    std::string_view repo_path, std::span<const FileNode> files,
+    std::span<const FunctionNode> functions, std::span<const Edge> edges) {
     Declarations by_name;
     Partial partial;
     std::vector<const TypeDecl*> declarations;

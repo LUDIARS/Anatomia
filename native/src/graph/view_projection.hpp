@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.hpp"
+#include "graph/error.hpp"
 
 #include <span>
 #include <string_view>
@@ -27,8 +28,7 @@ struct ClassViewProjection {
     std::vector<ClassViewEdge> edges;
 };
 // Group by declaration, merging partial C# classes and counting inter-owner edges.
-[[nodiscard]] ClassViewProjection project_class_view(std::string_view repo_path,
-                                                     std::span<const FileNode> files,
-                                                     std::span<const FunctionNode> functions,
-                                                     std::span<const Edge> edges);
+[[nodiscard]] Expected<ClassViewProjection, GraphError> project_class_view(
+    std::string_view repo_path, std::span<const FileNode> files,
+    std::span<const FunctionNode> functions, std::span<const Edge> edges);
 } // namespace anatomia::graph

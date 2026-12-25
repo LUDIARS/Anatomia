@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dag/hash.hpp"
+#include "graph/error.hpp"
 #include "graph/in_memory.hpp"
 
 #include <span>
@@ -16,8 +17,8 @@ inline constexpr std::string_view kGraphCacheVersion = "6";
 [[nodiscard]] Expected<std::string, dag::HashError> graph_cache_key(
     std::span<const FileNode> files, std::string_view repo_root = std::string_view{});
 // Reuse the exact snapshot unless source locations or reference evidence changed.
-[[nodiscard]] InMemoryCodeGraph localize_cached_graph(const InMemoryCodeGraph& graph,
-                                                      std::span<const FileNode> files);
+[[nodiscard]] Expected<InMemoryCodeGraph, GraphError> localize_cached_graph(
+    const InMemoryCodeGraph& graph, std::span<const FileNode> files);
 
 // Thread-safety: thread-compatible. The owning analysis queue serializes get/set.
 // A graph cache stores immutable, shared snapshots with their ordered indexes.
@@ -33,6 +34,7 @@ private:
 };
 
 // Use the same cold and warm paths from analysis and from graph-only consumers.
-[[nodiscard]] Expected<InMemoryCodeGraph, dag::HashError> cached_graph(
-    std::span<const FileNode> files, std::string_view repo_root, GraphCache* cache = nullptr);
+[[nodiscard]] Expected<InMemoryCodeGraph, GraphError> cached_graph(std::span<const FileNode> files,
+                                                                   std::string_view repo_root,
+                                                                   GraphCache* cache = nullptr);
 } // namespace anatomia::graph

@@ -3,23 +3,25 @@
 #include "graph/detail.hpp"
 #include "graph/order.hpp"
 
-#include <algorithm>
 #include <map>
 #include <set>
+#include <utility>
 
 namespace anatomia::graph {
 namespace {
 using Mode = SymbolLookupOptions::Mode;
 
 template <class T>
-bool earlier(const T& a, const T& b) {
+[[nodiscard]] Expected<bool, GraphError> earlier(const T& a, const T& b) {
     const auto& left = a.source_range;
     const auto& right = b.source_range;
-    if (const auto order = detail::compare(left.file_path, right.file_path)) {
-        return order < 0;
-    }
+    const auto order = detail::compare(left.file_path, right.file_path);
+    if (!order) return Unexpected{order.error()};
+    if (*order != 0) return *order < 0;
     if (left.start.line != right.start.line) return right.start.line > left.start.line;
-    return detail::compare(a.name, b.name) < 0;
+    const auto names = detail::compare(a.name, b.name);
+    if (!names) return Unexpected{names.error()};
+    return *names < 0;
 }
 
 template <class T>
@@ -29,7 +31,9 @@ void limit_to(std::vector<T>& items, std::ptrdiff_t limit) {
 }
 
 // A successful exact lookup retains case. Only a miss can widen to a substring.
-std::vector<const Symbol*> matches(const SymbolIndex& index, std::string_view name, Mode mode) {
+[[nodiscard]] Expected<std::vector<const Symbol*>, GraphError> matches(const SymbolIndex& index,
+                                                                       std::string_view name,
+                                                                       Mode mode) {
     std::vector<const Symbol*> result;
     const auto append = [&](const std::vector<Symbol>& symbols) {
         for (const auto& symbol : symbols) result.push_back(&symbol);
@@ -41,14 +45,15 @@ std::vector<const Symbol*> matches(const SymbolIndex& index, std::string_view na
         }
     }
     const auto needle = detail::lower(name);
+    if (!needle) return Unexpected{needle.error()};
     for (const auto& [key, symbols] : index) {
         const auto text = detail::lower(key);
-        if (mode == Mode::Prefix ? text.starts_with(needle) : text.contains(needle))
+        if (!text) return Unexpected{text.error()};
+        if (mode == Mode::Prefix ? text->starts_with(*needle) : text->contains(*needle))
             append(symbols);
     }
-    std::stable_sort(result.begin(), result.end(),
-                     [](const Symbol* a, const Symbol* b) { return earlier(*a, *b); });
-    return result;
+    return detail::stable_order(std::move(result),
+                                [](const Symbol* a, const Symbol* b) { return earlier(*a, *b); });
 }
 
 SymbolHit hit(const CodeGraphQuery& graph, const std::string& name, const std::string& signature,
@@ -59,39 +64,45 @@ SymbolHit hit(const CodeGraphQuery& graph, const std::string& name, const std::s
 }
 
 // An anchor-shaped name never falls back to a function with that name.
-std::vector<AnchorId> resolve_anchors(std::span<const FunctionNode> functions,
-                                      const CodeGraphQuery& graph, std::string_view input) {
+[[nodiscard]] Expected<std::vector<AnchorId>, GraphError> resolve_anchors(
+    std::span<const FunctionNode> functions, const CodeGraphQuery& graph, std::string_view input) {
     std::vector<AnchorId> ids;
     if (input.size() == 16 && input.find_first_not_of("0123456789abcdefABCDEF") == input.npos) {
         const AnchorId id{std::string{input}};
         if (graph.get_node(id)) ids.push_back(id);
     } else {
         const auto index = build_symbol_index(functions);
-        for (const auto* symbol : matches(index, input, Mode::Exact))
+        if (!index) return Unexpected{index.error()};
+        const auto found = matches(*index, input, Mode::Exact);
+        if (!found) return Unexpected{found.error()};
+        for (const auto* symbol : *found)
             if (symbol->id && !symbol->id->value.empty()) ids.push_back(*symbol->id);
     }
     return ids;
 }
 
 // Deduplicate across roots before sorting by node location and attaching signatures.
-std::vector<SymbolHit> neighbor_hits(std::span<const FunctionNode> functions,
-                                     const CodeGraphQuery& graph, std::string_view input,
-                                     std::ptrdiff_t limit, bool incoming) {
+[[nodiscard]] Expected<std::vector<SymbolHit>, GraphError> neighbor_hits(
+    std::span<const FunctionNode> functions, const CodeGraphQuery& graph, std::string_view input,
+    std::ptrdiff_t limit, bool incoming) {
     std::map<AnchorId, const FunctionNode*> by_id;
     for (const auto& fn : functions)
         if (fn.id) by_id[*fn.id] = &fn;
     std::set<AnchorId> seen;
     std::vector<CodeNode> nodes;
-    for (const auto& id : resolve_anchors(functions, graph, input)) {
+    const auto ids = resolve_anchors(functions, graph, input);
+    if (!ids) return Unexpected{ids.error()};
+    for (const auto& id : *ids) {
         auto neighbors = incoming ? graph.predecessors(id, EdgeKind::Calls)
                                   : graph.neighbors(id, EdgeKind::Calls);
         for (auto& node : neighbors)
             if (seen.insert(node.id).second) nodes.push_back(std::move(node));
     }
-    std::stable_sort(nodes.begin(), nodes.end(), earlier<CodeNode>);
-    limit_to(nodes, limit);
+    auto sorted = detail::stable_order(std::move(nodes), earlier<CodeNode>);
+    if (!sorted) return Unexpected{sorted.error()};
+    limit_to(*sorted, limit);
     std::vector<SymbolHit> result;
-    for (const auto& node : nodes) {
+    for (const auto& node : *sorted) {
         const auto found = by_id.find(node.id);
         if (found == by_id.end())
             result.push_back(hit(graph, node.name, "", node.source_range, node.id));
@@ -104,33 +115,41 @@ std::vector<SymbolHit> neighbor_hits(std::span<const FunctionNode> functions,
 }
 } // namespace
 
-SymbolIndex build_symbol_index(std::span<const FunctionNode> functions) {
+Expected<SymbolIndex, GraphError> build_symbol_index(std::span<const FunctionNode> functions) {
     SymbolIndex index;
     for (const auto& fn : functions)
         detail::ensure(index, fn.name).push_back({fn.name, fn.signature, fn.source_range, fn.id});
-    for (auto& [name, symbols] : index)
-        std::stable_sort(symbols.begin(), symbols.end(), earlier<Symbol>);
+    for (auto& [name, symbols] : index) {
+        auto sorted = detail::stable_order(std::move(symbols), earlier<Symbol>);
+        if (!sorted) return Unexpected{sorted.error()};
+        symbols = std::move(*sorted);
+    }
     return index;
 }
-std::vector<SymbolHit> find_symbol(const SymbolIndex& index, const CodeGraphQuery& graph,
-                                   std::string_view name, SymbolLookupOptions options) {
+Expected<std::vector<SymbolHit>, GraphError> find_symbol(const SymbolIndex& index,
+                                                         const CodeGraphQuery& graph,
+                                                         std::string_view name,
+                                                         SymbolLookupOptions options) {
     auto found = matches(index, name, options.mode);
-    limit_to(found, options.limit);
+    if (!found) return Unexpected{found.error()};
+    limit_to(*found, options.limit);
     std::vector<SymbolHit> result;
-    for (const auto* symbol : found) {
+    for (const auto* symbol : *found) {
         const auto id = symbol->id && !symbol->id->value.empty() ? symbol->id : std::nullopt;
         result.push_back(hit(graph, symbol->name, symbol->signature, symbol->source_range, id));
     }
     return result;
 }
-std::vector<SymbolHit> callers_of(std::span<const FunctionNode> functions,
-                                  const CodeGraphQuery& graph, std::string_view name_or_anchor,
-                                  std::ptrdiff_t limit) {
+Expected<std::vector<SymbolHit>, GraphError> callers_of(std::span<const FunctionNode> functions,
+                                                        const CodeGraphQuery& graph,
+                                                        std::string_view name_or_anchor,
+                                                        std::ptrdiff_t limit) {
     return neighbor_hits(functions, graph, name_or_anchor, limit, true);
 }
-std::vector<SymbolHit> callees_of(std::span<const FunctionNode> functions,
-                                  const CodeGraphQuery& graph, std::string_view name_or_anchor,
-                                  std::ptrdiff_t limit) {
+Expected<std::vector<SymbolHit>, GraphError> callees_of(std::span<const FunctionNode> functions,
+                                                        const CodeGraphQuery& graph,
+                                                        std::string_view name_or_anchor,
+                                                        std::ptrdiff_t limit) {
     return neighbor_hits(functions, graph, name_or_anchor, limit, false);
 }
 } // namespace anatomia::graph

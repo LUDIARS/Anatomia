@@ -2,19 +2,29 @@
 
 #include "common/js/text.hpp"
 
-#include <stdexcept>
 #include <utility>
 
 namespace anatomia::graph::detail {
-int compare(std::string_view left, std::string_view right) {
-    if (left == right) return 0;
+namespace {
+GraphError text_error(js::TextError error) {
+    switch (error) {
+        case js::TextError::InvalidEncoding: return GraphError::InvalidEncoding;
+        case js::TextError::ResourceLimit: return GraphError::ResourceLimit;
+        case js::TextError::CollationFailed: return GraphError::CollationFailed;
+    }
+    std::unreachable();
+}
+} // namespace
+
+Expected<int, GraphError> compare(std::string_view left, std::string_view right) {
     const auto order = js::locale_compare(left, right);
-    if (!order) throw std::runtime_error(std::string(js::to_string(order.error())));
+    if (!order) return Unexpected{text_error(order.error())};
     return *order;
 }
-std::string lower(std::string_view text) {
+
+Expected<std::string, GraphError> lower(std::string_view text) {
     auto result = js::to_lower(text);
-    if (!result) throw std::runtime_error(std::string(js::to_string(result.error())));
+    if (!result) return Unexpected{text_error(result.error())};
     return std::move(*result);
 }
 } // namespace anatomia::graph::detail

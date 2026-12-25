@@ -95,7 +95,7 @@ LAPILLI_TEST(kRelocate) {
             for (auto& ref : file.reference_syntax->references) ++ref.line;
         }
     }
-    const auto moved = localize_cached_graph(ctx.graph, files);
+    const auto moved = localize_cached_graph(ctx.graph, files).value();
     LAPILLI_CHECK(&moved.raw() != &stored);
     LAPILLI_CHECK_EQ(moved.raw().reference_evidence->front().line, first.line + 1);
     for (auto& file : ctx.files) {
@@ -114,6 +114,23 @@ LAPILLI_TEST(kRelocate) {
     const auto retained = cache.get(key);
     LAPILLI_CHECK(retained && &retained->raw() == &stored);
     LAPILLI_CHECK(!cache.get("miss"));
+}
+
+constexpr auto kFailedBuild = "A failed graph build or localization leaves the cache unchanged";
+LAPILLI_TEST(kFailedBuild) {
+    std::vector<FileNode> files(1);
+    files.front().path = "bad-\xff.ts";
+    const auto key = graph_cache_key(files).value();
+    GraphCache cache;
+    const auto cold = cached_graph(files, "", &cache);
+    LAPILLI_CHECK(!cold && cold.error() == GraphError::InvalidEncoding);
+    LAPILLI_CHECK(!cache.get(key));
+    const InMemoryCodeGraph snapshot;
+    cache.set(key, snapshot);
+    const auto warm = cached_graph(files, "", &cache);
+    LAPILLI_CHECK(!warm && warm.error() == GraphError::InvalidEncoding);
+    const auto retained = cache.get(key);
+    LAPILLI_CHECK(retained && &retained->raw() == &snapshot.raw());
 }
 } // namespace
 } // namespace anatomia::graph

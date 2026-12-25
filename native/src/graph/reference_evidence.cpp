@@ -4,13 +4,14 @@
 #include "graph/order.hpp"
 
 #include <lapilli/fs.hpp>
+#include <lapilli/text.hpp>
 
-#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <map>
 #include <set>
 #include <string_view>
+#include <utility>
 
 namespace anatomia::graph {
 namespace {
@@ -91,10 +92,11 @@ std::optional<AnchorId> target_of(const Paths& paths, const FileNode* file,
     return std::nullopt;
 }
 
-bool by_location(const SourceReferenceEvidence& a, const SourceReferenceEvidence& b) {
-    if (const auto order = detail::compare(a.file, b.file)) {
-        return order < 0;
-    }
+[[nodiscard]] Expected<bool, GraphError> by_location(const SourceReferenceEvidence& a,
+                                                     const SourceReferenceEvidence& b) {
+    const auto order = detail::compare(a.file, b.file);
+    if (!order) return Unexpected{order.error()};
+    if (*order != 0) return *order < 0;
     if (a.line != b.line) return b.line > a.line;
     if (a.column != b.column) return b.column > a.column;
     // call, callback-reference, constructor in locale order.
@@ -105,9 +107,15 @@ bool by_location(const SourceReferenceEvidence& a, const SourceReferenceEvidence
     return rank(a.kind) < rank(b.kind);
 }
 } // namespace
-std::vector<SourceReferenceEvidence> resolve_reference_evidence(std::span<const FileNode> files) {
+Expected<std::vector<SourceReferenceEvidence>, GraphError> resolve_reference_evidence(
+    std::span<const FileNode> files) {
     Paths paths;
-    for (const auto& file : files) paths[resolve_path(lapilli::fs::from_utf8(file.path))] = &file;
+    for (const auto& file : files) {
+        // Windows converts paths to UTF-16 before the evidence can be compared.
+        if (!lapilli::text::is_valid_utf8(file.path))
+            return Unexpected{GraphError::InvalidEncoding};
+        paths[resolve_path(lapilli::fs::from_utf8(file.path))] = &file;
+    }
     std::vector<SourceReferenceEvidence> evidence;
     for (const auto& file : files) {
         if (!file.reference_syntax) continue;
@@ -119,7 +127,6 @@ std::vector<SourceReferenceEvidence> resolve_reference_evidence(std::span<const 
             evidence.push_back({*target, ref.kind, file.path, ref.line, ref.column, ref.owner});
         }
     }
-    std::stable_sort(evidence.begin(), evidence.end(), by_location);
-    return evidence;
+    return detail::stable_order(std::move(evidence), by_location);
 }
 } // namespace anatomia::graph
