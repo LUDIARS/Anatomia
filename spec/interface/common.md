@@ -37,7 +37,6 @@ status: planned
 
 契約の番号 `0x0a` と、操作と error の番号は、AIFormat の台帳へ登録するまでの仮の割り当てである。登録で変わったら、版を上げずに
 両側を一度に替える (それまでは試験用の鍵でだけつなぐ)。
-画面からだけ呼ぶ操作の番号は相手に送らず、常駐の中で操作を見分けるために使う。
 
 | 番号 | 操作 | 答え方 |
 |---|---|---|
@@ -55,14 +54,20 @@ status: planned
 | `0x0a0c` | `change.verify` | チェーン |
 | `0x0a0d` | `change.review.run` | チェーン |
 | `0x0a0e` | `integral.search` | チェーン |
-| `0x0a0f` | `corpus.search` | チェーン |
-| `0x0a10` | `domain.draft.propose` | チェーン |
-| `0x0a11` | `domain.orphan.propose` | チェーン |
-| `0x0a12` | `domain.change.apply` | チェーン |
-| `0x0a13` | `domain.organization.propose` | チェーン |
-| `0x0a14` | `spec.link.ratify` | チェーン |
-| `0x0a15` | `test.suggestion.create` | チェーン |
-| `0x0a16` | `refactoring.task.issue` | チェーン |
+
+画面からだけ呼ぶ操作の番号は、相手に送らず、常駐の中で操作を見分けるために使う。契約には割り当てられない `0x10` 台から取る。
+契約 `0x0a` の `0x0a0f`〜`0x0a16` は欠番とし、使わない。
+
+| 番号 | 操作 | 答え方 |
+|---|---|---|
+| `0x1001` | `corpus.search` | チェーン |
+| `0x1002` | `domain.draft.propose` | チェーン |
+| `0x1003` | `domain.orphan.propose` | チェーン |
+| `0x1004` | `domain.change.apply` | チェーン |
+| `0x1005` | `domain.organization.propose` | チェーン |
+| `0x1006` | `spec.link.ratify` | チェーン |
+| `0x1007` | `test.suggestion.create` | チェーン |
+| `0x1008` | `refactoring.task.issue` | チェーン |
 
 続きの読み取り (`ReadChain`、`0x0401`) と取消 (`CancelChain`、`0x0402`) は、チェーンの仕様のものをそのまま受ける。
 
