@@ -1010,5 +1010,999 @@
       }
     ],
     "bytes": "{\n  \"version\": 1,\n  \"project\": \"demo\",\n  \"scenes\": [\n    {\n      \"id\": \"Other\",\n      \"label\": \"Other (/other)\",\n      \"domains\": []\n    },\n    {\n      \"id\": \"Overview@src/a.ts\",\n      \"label\": \"Overview (/same)\",\n      \"domains\": [\n        \"core\",\n        \"ui\"\n      ]\n    },\n    {\n      \"id\": \"Overview@src/b.ts\",\n      \"label\": \"Overview (/same)\",\n      \"domains\": [\n        \"core\",\n        \"ui\"\n      ]\n    }\n  ]\n}\n"
+  },
+  "sync": {
+    "entry": {
+      "bytes": "{\"analysisSnapshotId\":\"entry-point:def\",\"operations\":[{\"edges\":[],\"nodes\":[],\"op\":\"replace-derived-set\",\"owner\":\"entry-point:demo\"}],\"origin\":\"code-sync\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"automatic\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"rev\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:b3d721fd6359276afa6d490b84bf20377b9fade77dab491e00c59b1f2793698f\",\"transactionId\":\"tx:entry-point-sync/28854ab37c56e4dd7ffef7d7\"}\n",
+      "head": "sha256:b3d721fd6359276afa6d490b84bf20377b9fade77dab491e00c59b1f2793698f",
+      "conflict": "entry-point sync head conflict: expected null, got sha256:b3d721fd6359276afa6d490b84bf20377b9fade77dab491e00c59b1f2793698f",
+      "stale": "entry-point source revision changed before sync"
+    },
+    "scene": {
+      "bytes": "{\"analysisSnapshotId\":\"scene:def\",\"operations\":[{\"edges\":[],\"nodes\":[],\"op\":\"replace-derived-set\",\"owner\":\"scene-definition:demo\"}],\"origin\":\"code-sync\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"automatic\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"rev\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:13d3ae321d0b2ecb289a2b1ae2a81be954856c731cf180699155c5d28f6c761f\",\"transactionId\":\"tx:scene-sync/28854ab37c56e4dd7ffef7d7\"}\n",
+      "head": "sha256:13d3ae321d0b2ecb289a2b1ae2a81be954856c731cf180699155c5d28f6c761f",
+      "conflict": "scene sync head conflict: expected null, got sha256:13d3ae321d0b2ecb289a2b1ae2a81be954856c731cf180699155c5d28f6c761f",
+      "stale": "scene source revision changed before sync"
+    }
+  },
+  "reach": [
+    {
+      "version": 1,
+      "scenes": [
+        {
+          "id": "Other",
+          "label": "Other (/other)",
+          "domains": [],
+          "file": "",
+          "kind": "page",
+          "stack": "web",
+          "route": "/other",
+          "directDomains": [],
+          "entryFunctions": 0,
+          "reachedFunctions": 0,
+          "transitions": [
+            "Overview@src/a.ts"
+          ]
+        },
+        {
+          "id": "Overview@src/a.ts",
+          "label": "Overview (/same)",
+          "domains": [
+            "core",
+            "ui"
+          ],
+          "file": "src/a.ts",
+          "kind": "page",
+          "stack": "web",
+          "route": "/same",
+          "directDomains": [
+            "core",
+            "ui"
+          ],
+          "entryFunctions": 1,
+          "reachedFunctions": 2,
+          "transitions": []
+        },
+        {
+          "id": "Overview@src/b.ts",
+          "label": "Overview (/same)",
+          "domains": [
+            "core",
+            "ui"
+          ],
+          "file": "src/b.ts",
+          "kind": "page",
+          "stack": "web",
+          "route": "/same",
+          "directDomains": [
+            "core",
+            "ui"
+          ],
+          "entryFunctions": 1,
+          "reachedFunctions": 1,
+          "transitions": []
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "withEntries": 2,
+        "transitions": 1,
+        "domainsCovered": 2
+      }
+    },
+    {
+      "version": 1,
+      "scenes": [
+        {
+          "id": "Other",
+          "label": "Other (/other)",
+          "domains": [],
+          "file": "",
+          "kind": "page",
+          "stack": "web",
+          "route": "/other",
+          "directDomains": [],
+          "entryFunctions": 0,
+          "reachedFunctions": 0,
+          "transitions": [
+            "Overview@src/a.ts"
+          ]
+        },
+        {
+          "id": "Overview@src/a.ts",
+          "label": "Overview (/same)",
+          "domains": [
+            "core",
+            "ui"
+          ],
+          "file": "src/a.ts",
+          "kind": "page",
+          "stack": "web",
+          "route": "/same",
+          "directDomains": [
+            "core",
+            "ui"
+          ],
+          "entryFunctions": 1,
+          "reachedFunctions": 1,
+          "transitions": []
+        },
+        {
+          "id": "Overview@src/b.ts",
+          "label": "Overview (/same)",
+          "domains": [
+            "core",
+            "ui"
+          ],
+          "file": "src/b.ts",
+          "kind": "page",
+          "stack": "web",
+          "route": "/same",
+          "directDomains": [
+            "core",
+            "ui"
+          ],
+          "entryFunctions": 1,
+          "reachedFunctions": 1,
+          "transitions": []
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "withEntries": 2,
+        "transitions": 1,
+        "domainsCovered": 2
+      }
+    }
+  ],
+  "approvals": {
+    "proposals": [
+      {
+        "proposalId": "proposal:domain:demo/cb6b59f4484f5fd33f75",
+        "candidateId": "domain:demo/100-coverage-ad1d29b5bdf7",
+        "name": "100% coverage",
+        "purpose": "A file updates.",
+        "responsibilities": [
+          "A file updates."
+        ],
+        "boundary": {
+          "inScope": [
+            "clause:two"
+          ],
+          "outOfScope": []
+        },
+        "assignable": true,
+        "sourceClauseIds": [
+          "clause:two"
+        ],
+        "sourceRevision": "rev",
+        "analysisSnapshotId": "snapshot",
+        "expectedHead": null,
+        "expectedDomainContentHash": null,
+        "parentCandidateId": null,
+        "assumptions": [],
+        "unresolvedQuestions": [],
+        "evidence": {
+          "deterministic": [
+            {
+              "clauseId": "clause:two",
+              "reason": "authored specification group"
+            }
+          ],
+          "llm": [],
+          "human": []
+        }
+      },
+      {
+        "proposalId": "proposal:domain:demo/38b67255d9fb9b230597",
+        "candidateId": "domain:demo/order_-e5-93-81-c00834eafbfd",
+        "name": "order 品",
+        "purpose": "決済処理。",
+        "responsibilities": [
+          "決済処理。"
+        ],
+        "boundary": {
+          "inScope": [
+            "clause:one"
+          ],
+          "outOfScope": []
+        },
+        "assignable": true,
+        "sourceClauseIds": [
+          "clause:one"
+        ],
+        "sourceRevision": "rev",
+        "analysisSnapshotId": "snapshot",
+        "expectedHead": null,
+        "expectedDomainContentHash": null,
+        "parentCandidateId": null,
+        "assumptions": [],
+        "unresolvedQuestions": [],
+        "evidence": {
+          "deterministic": [
+            {
+              "clauseId": "clause:one",
+              "reason": "authored specification group"
+            }
+          ],
+          "llm": [],
+          "human": []
+        }
+      }
+    ],
+    "okf": [
+      "---\ntype: data\ntitle: \"100% coverage\"\nservice: \"demo\"\nstatus: implemented\nx-anatomia:\n  kind: domain\n  id: \"domain:demo/100-coverage-ad1d29b5bdf7\"\n  assignable: true\n---\n\n# 100% coverage\n\n## Purpose\n\nA file updates.\n\n## Responsibilities\n\n- \"A file updates.\"\n\n## Boundary\n\n### In scope\n\n- \"clause:two\"\n\n### Out of scope\n\n[]\n",
+      "---\ntype: data\ntitle: \"order 品\"\nservice: \"demo\"\nstatus: implemented\nx-anatomia:\n  kind: domain\n  id: \"domain:demo/order_-e5-93-81-c00834eafbfd\"\n  assignable: true\n---\n\n# order 品\n\n## Purpose\n\n決済処理。\n\n## Responsibilities\n\n- \"決済処理。\"\n\n## Boundary\n\n### In scope\n\n- \"clause:one\"\n\n### Out of scope\n\n[]\n"
+    ],
+    "action": {
+      "proposalId": "proposal:assignment/404297e81500afd56888",
+      "action": "assign-existing",
+      "symbol": {
+        "symbolId": "code-symbol:demo/one",
+        "language": "ts",
+        "qualifiedName": "update",
+        "sourcePath": "src/app.ts",
+        "startLine": 4,
+        "endLine": 6,
+        "signature": "update()",
+        "signatureShape": "update()",
+        "sourceRevision": "rev",
+        "contentFingerprint": "anchor:a"
+      },
+      "beforeOwner": null,
+      "afterOwner": "domain:demo/100-coverage-ad1d29b5bdf7",
+      "relatedDomainIds": [
+        "domain:demo/order_-e5-93-81-c00834eafbfd"
+      ],
+      "confidence": 1,
+      "positiveEvidence": [
+        {
+          "kind": "explicit-annotation",
+          "detail": "tag",
+          "confidence": 1
+        }
+      ],
+      "negativeEvidence": [],
+      "rationale": "assign-existing is supported by exact symbol evidence at src/app.ts:4.",
+      "analysisSnapshotId": "snapshot",
+      "expectedHead": "sha256:21653151c08fd149acd2366600cd788aa7cd72707ccfa7e49eaf42213c4eeb9e"
+    },
+    "changes": [
+      {
+        "proposalId": "proposal:domain-merge/309fb45a0ff2509a469a",
+        "kind": "merge",
+        "affectedDomainIds": [
+          "domain:demo/100-coverage-ad1d29b5bdf7",
+          "domain:demo/order_-e5-93-81-c00834eafbfd"
+        ],
+        "affectedSymbolIds": [
+          "code-symbol:demo/one"
+        ],
+        "affectedClauseIds": [
+          "clause:two"
+        ],
+        "evidence": [
+          "the same responsibility is claimed by multiple semantic domains"
+        ],
+        "unresolvedQuestions": [
+          "Should these responsibilities share one approved boundary?"
+        ],
+        "sourceRevision": "rev",
+        "analysisSnapshotId": "snapshot",
+        "expectedHead": "sha256:60a9edb92b298f20179a89af51901fbf3a869b81e86c71bb9f529d6cc2bb1389",
+        "requiresGate": "gate-c"
+      }
+    ],
+    "view": {
+      "knowledgeHead": "sha256:e37d71ec4461297344aa4edd940d96c1396fd2d58fe0530bc08d3e5f0b567d5c",
+      "domains": [
+        {
+          "id": "domain:demo/100-coverage-ad1d29b5bdf7",
+          "name": "100% coverage",
+          "purpose": "A file updates.",
+          "assignable": true,
+          "parentId": null,
+          "childIds": [],
+          "ownedClauseIds": [
+            "clause:two"
+          ],
+          "ownedCodeSymbolIds": [
+            "code-symbol:demo/one"
+          ],
+          "implementationStatus": "implemented"
+        },
+        {
+          "id": "domain:demo/order_-e5-93-81-c00834eafbfd",
+          "name": "order 品",
+          "purpose": "決済処理。",
+          "assignable": true,
+          "parentId": null,
+          "childIds": [],
+          "ownedClauseIds": [
+            "clause:one"
+          ],
+          "ownedCodeSymbolIds": [],
+          "implementationStatus": "missing"
+        }
+      ],
+      "typedEdges": [
+        {
+          "id": "domain-owns-code:domain:demo/100-coverage-ad1d29b5bdf7->code-symbol:demo/one",
+          "kind": "domain-owns-code",
+          "from": "domain:demo/100-coverage-ad1d29b5bdf7",
+          "to": "code-symbol:demo/one",
+          "evidence": {
+            "confidence": 1,
+            "negative": [],
+            "positive": [
+              {
+                "confidence": 1,
+                "detail": "tag",
+                "kind": "explicit-annotation"
+              }
+            ],
+            "proposalId": "proposal:assignment/404297e81500afd56888",
+            "rationale": "assign-existing is supported by exact symbol evidence at src/app.ts:4."
+          }
+        },
+        {
+          "id": "domain-owns-spec:domain:demo/100-coverage-ad1d29b5bdf7->clause:two",
+          "kind": "domain-owns-spec",
+          "from": "domain:demo/100-coverage-ad1d29b5bdf7",
+          "to": "clause:two",
+          "evidence": {
+            "proposalId": "proposal:domain:demo/cb6b59f4484f5fd33f75"
+          }
+        },
+        {
+          "id": "domain-owns-spec:domain:demo/order_-e5-93-81-c00834eafbfd->clause:one",
+          "kind": "domain-owns-spec",
+          "from": "domain:demo/order_-e5-93-81-c00834eafbfd",
+          "to": "clause:one",
+          "evidence": {
+            "proposalId": "proposal:domain:demo/38b67255d9fb9b230597"
+          }
+        }
+      ],
+      "unassignedCodeSymbols": [],
+      "driftFindings": [
+        {
+          "kind": "spec-only",
+          "entityId": "domain:demo/order_-e5-93-81-c00834eafbfd",
+          "disposition": "none"
+        }
+      ]
+    },
+    "bytes": "{\"analysisSnapshotId\":\"snapshot\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"aliases\":[],\"data\":{\"aliases\":[],\"assignable\":true,\"boundary\":{\"inScope\":[\"clause:two\"],\"outOfScope\":[]},\"id\":\"domain:demo/100-coverage-ad1d29b5bdf7\",\"name\":\"100% coverage\",\"purpose\":\"A file updates.\",\"responsibilities\":[\"A file updates.\"],\"revision\":{\"contentFingerprint\":\"sha256:008e52aa13d4a17ec66876a0a9a810d013ec4ec394c6a9ccbd48e04b6dfe559a\",\"sourceRevision\":\"rev\"}},\"id\":\"domain:demo/100-coverage-ad1d29b5bdf7\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:008e52aa13d4a17ec66876a0a9a810d013ec4ec394c6a9ccbd48e04b6dfe559a\",\"sourceRevision\":\"rev\"}}},{\"op\":\"upsert-node\",\"record\":{\"aliases\":[],\"data\":{\"aliases\":[],\"assignable\":true,\"boundary\":{\"inScope\":[\"clause:one\"],\"outOfScope\":[]},\"id\":\"domain:demo/order_-e5-93-81-c00834eafbfd\",\"name\":\"order 品\",\"purpose\":\"決済処理。\",\"responsibilities\":[\"決済処理。\"],\"revision\":{\"contentFingerprint\":\"sha256:110e6365b69a50ef5d41ce3a69eb8e8e957f467555091165c9a2dfd20b5a6630\",\"sourceRevision\":\"rev\"}},\"id\":\"domain:demo/order_-e5-93-81-c00834eafbfd\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:110e6365b69a50ef5d41ce3a69eb8e8e957f467555091165c9a2dfd20b5a6630\",\"sourceRevision\":\"rev\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"clause:two\",\"kind\":\"spec-clause\",\"revision\":{\"contentFingerprint\":\"rev\",\"sourceRevision\":\"rev\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"clause:one\",\"kind\":\"spec-clause\",\"revision\":{\"contentFingerprint\":\"rev\",\"sourceRevision\":\"rev\"}}},{\"op\":\"upsert-edge\",\"record\":{\"evidence\":{\"proposalId\":\"proposal:domain:demo/cb6b59f4484f5fd33f75\"},\"from\":\"domain:demo/100-coverage-ad1d29b5bdf7\",\"id\":\"domain-owns-spec:domain:demo/100-coverage-ad1d29b5bdf7->clause:two\",\"kind\":\"domain-owns-spec\",\"to\":\"clause:two\"}},{\"op\":\"upsert-edge\",\"record\":{\"evidence\":{\"proposalId\":\"proposal:domain:demo/38b67255d9fb9b230597\"},\"from\":\"domain:demo/order_-e5-93-81-c00834eafbfd\",\"id\":\"domain-owns-spec:domain:demo/order_-e5-93-81-c00834eafbfd->clause:one\",\"kind\":\"domain-owns-spec\",\"to\":\"clause:one\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"R\"},\"generatorSchema\":1,\"proposalIds\":[\"proposal:domain:demo/cb6b59f4484f5fd33f75\",\"proposal:domain:demo/38b67255d9fb9b230597\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":null,\"spec\":\"rev\",\"trace\":null},\"transactionHash\":\"sha256:21653151c08fd149acd2366600cd788aa7cd72707ccfa7e49eaf42213c4eeb9e\",\"transactionId\":\"tx:gate-a/a5a2d0df3e1fd3dd401041cb\"}\n{\"analysisSnapshotId\":\"snapshot\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"data\":{\"language\":\"ts\",\"qualifiedName\":\"update\",\"signature\":\"update()\",\"signatureShape\":\"update()\"},\"id\":\"code-symbol:demo/one\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:a\",\"sourcePath\":\"src/app.ts\",\"sourceRange\":{\"endLine\":6,\"startLine\":4},\"sourceRevision\":\"rev\"}}},{\"op\":\"upsert-edge\",\"record\":{\"evidence\":{\"confidence\":1,\"negative\":[],\"positive\":[{\"confidence\":1,\"detail\":\"tag\",\"kind\":\"explicit-annotation\"}],\"proposalId\":\"proposal:assignment/404297e81500afd56888\",\"rationale\":\"assign-existing is supported by exact symbol evidence at src/app.ts:4.\"},\"from\":\"domain:demo/100-coverage-ad1d29b5bdf7\",\"id\":\"domain-owns-code:domain:demo/100-coverage-ad1d29b5bdf7->code-symbol:demo/one\",\"kind\":\"domain-owns-code\",\"to\":\"code-symbol:demo/one\"}},{\"op\":\"upsert-edge\",\"record\":{\"evidence\":{\"proposalId\":\"proposal:assignment/404297e81500afd56888\"},\"from\":\"domain:demo/order_-e5-93-81-c00834eafbfd\",\"id\":\"domain-uses-code:domain:demo/order_-e5-93-81-c00834eafbfd->code-symbol:demo/one\",\"kind\":\"domain-uses-code\",\"to\":\"code-symbol:demo/one\"}}],\"origin\":\"human-approval\",\"previousHead\":\"sha256:21653151c08fd149acd2366600cd788aa7cd72707ccfa7e49eaf42213c4eeb9e\",\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"R\"},\"generatorSchema\":1,\"proposalIds\":[\"proposal:assignment/404297e81500afd56888\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"rev\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:60a9edb92b298f20179a89af51901fbf3a869b81e86c71bb9f529d6cc2bb1389\",\"transactionId\":\"tx:gate-b/f46b5f21f4dd66a0c6b40962\"}\n{\"analysisSnapshotId\":\"snapshot\",\"operations\":[{\"id\":\"domain-uses-code:domain:demo/order_-e5-93-81-c00834eafbfd->code-symbol:demo/one\",\"op\":\"remove-edge\"}],\"origin\":\"human-approval\",\"previousHead\":\"sha256:60a9edb92b298f20179a89af51901fbf3a869b81e86c71bb9f529d6cc2bb1389\",\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"R\"},\"generatorSchema\":1,\"proposalIds\":[\"proposal:domain-merge/309fb45a0ff2509a469a\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":null,\"spec\":\"rev\",\"trace\":null},\"transactionHash\":\"sha256:e37d71ec4461297344aa4edd940d96c1396fd2d58fe0530bc08d3e5f0b567d5c\",\"transactionId\":\"tx:gate-c/merge/2d8fb473d54ee942eb736264\"}\n",
+    "duplicate": "assignment proposal already approved: proposal:assignment/404297e81500afd56888",
+    "change": "A\nB\n"
+  },
+  "migration": {
+    "inputs": {
+      ".anatomia/domains/one.json": "{\"name\":\"課金\",\"description\":\"料金\",\"presetRules\":[],\"templateRules\":[]}",
+      "spec/data/ontology/set.json": "[{\"name\":\"課金\",\"description\":\"料金\",\"presetRules\":[],\"templateRules\":[]}]",
+      "spec/data/local.taxonomy.json": "{\"version\":1,\"project\":\"demo\",\"iterations\":1,\"domains\":[{\"name\":\"other\",\"description\":\"other\",\"modules\":[]}]}",
+      "spec/data/local.screens.json": "{\"summary\":{},\"screens\":[]}",
+      "spec/data/local.scenes.json": "{\"scenes\":[{\"id\":\"old\",\"label\":\"新しいシーン\",\"domains\":[\"ui\"]}]}"
+    },
+    "plan": {
+      "schemaVersion": 1,
+      "projectId": "demo",
+      "expectedHead": null,
+      "sourceFingerprint": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+      "inventory": [
+        {
+          "kind": "editable-domain",
+          "path": ".anatomia/domains",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:00363ed6181ee331760ab9738e4c7f9f1c7ec8273022c9c98c703206d56c3ec0"
+        },
+        {
+          "kind": "domain-def",
+          "path": "spec/data/ontology",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:5244e761a1fa897e56354329c3a8aacdffe7c02440a029f8c06cd4ea7ce8e2df"
+        },
+        {
+          "kind": "taxonomy",
+          "path": "spec/data/local.taxonomy.json",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:76218113b2ceafa0105194a567b4e46869a2b369b07666f449d2fae6aa13ab9b"
+        },
+        {
+          "kind": "screens",
+          "path": "spec/data/local.screens.json",
+          "exists": true,
+          "recordCount": 0,
+          "contentHash": "sha256:f04b98e9214a918ceee47409409953489b2ef9cb7fe9451c61b463005e56f933"
+        },
+        {
+          "kind": "manual-scenes",
+          "path": "spec/data/local.scenes.json",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:5f036d9253b77c8525eab6a45f99b133b16e7a654c34083de130f4f5cac17e51"
+        }
+      ],
+      "transactionDraft": {
+        "transactionId": "tx:migration/86635be2c67433c42bb1c78f",
+        "analysisSnapshotId": "migration:sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+        "sourceRevisions": {
+          "legacy": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+          "spec": null,
+          "code": null,
+          "trace": null
+        },
+        "origin": "migration",
+        "operations": [
+          {
+            "op": "upsert-node",
+            "record": {
+              "id": "domain:demo/other-d9298a10d1b0",
+              "kind": "domain",
+              "aliases": [
+                "other"
+              ],
+              "revision": {
+                "sourceRevision": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+                "contentFingerprint": "sha256:5139ba6bb1245b886f9d5cb118b2d57c704c8fc3bc5c428ba31b633b3bb176b2"
+              },
+              "data": {
+                "name": "other",
+                "purpose": "other",
+                "responsibilities": [],
+                "boundary": {
+                  "inScope": [],
+                  "outOfScope": []
+                },
+                "assignable": true,
+                "migrationSources": [
+                  "spec/data/local.taxonomy.json"
+                ]
+              }
+            }
+          },
+          {
+            "op": "upsert-node",
+            "record": {
+              "id": "domain:demo/domain-195ceaac323e",
+              "kind": "domain",
+              "aliases": [
+                "課金"
+              ],
+              "revision": {
+                "sourceRevision": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+                "contentFingerprint": "sha256:e5abde4310201812ec2c36db5fc8a4b7cd8a46f867660e2cc0e9f0b356298489"
+              },
+              "data": {
+                "name": "課金",
+                "purpose": "料金",
+                "responsibilities": [],
+                "boundary": {
+                  "inScope": [],
+                  "outOfScope": []
+                },
+                "assignable": true,
+                "migrationSources": [
+                  ".anatomia/domains/one.json",
+                  "spec/data/ontology/set.json"
+                ]
+              }
+            }
+          }
+        ],
+        "provenance": {
+          "proposalIds": [],
+          "approval": {
+            "kind": "migration",
+            "reviewRef": null
+          },
+          "generatorSchema": 1
+        }
+      },
+      "annotationWrites": [
+        {
+          "sceneId": "scene:demo/item",
+          "path": "data/scene-annotations/2854841d56c9e82cfd60.md",
+          "content": "---\ntype: data\ntitle: \"新しいシーン\"\nservice: \"demo\"\nx-anatomia:\n  kind: scene-annotation\n  scene-id: \"scene:demo/item\"\n  label: \"新しいシーン\"\n---\n\n# Scene display annotation\n\nMigrated from the retained legacy manual-scenes artifact.\n"
+        }
+      ],
+      "conflicts": [],
+      "warnings": [
+        "0 legacy screens inventoried; canonical scene sync remains authoritative",
+        "manual scene old domain override is intentionally not migrated"
+      ],
+      "canApply": true,
+      "originalsRetained": true
+    },
+    "result": {
+      "transaction": {
+        "schemaVersion": 1,
+        "previousHead": null,
+        "transactionId": "tx:migration/86635be2c67433c42bb1c78f",
+        "analysisSnapshotId": "migration:sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+        "sourceRevisions": {
+          "legacy": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+          "spec": null,
+          "code": null,
+          "trace": null
+        },
+        "origin": "migration",
+        "operations": [
+          {
+            "op": "upsert-node",
+            "record": {
+              "id": "domain:demo/other-d9298a10d1b0",
+              "kind": "domain",
+              "aliases": [
+                "other"
+              ],
+              "revision": {
+                "sourceRevision": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+                "contentFingerprint": "sha256:5139ba6bb1245b886f9d5cb118b2d57c704c8fc3bc5c428ba31b633b3bb176b2"
+              },
+              "data": {
+                "name": "other",
+                "purpose": "other",
+                "responsibilities": [],
+                "boundary": {
+                  "inScope": [],
+                  "outOfScope": []
+                },
+                "assignable": true,
+                "migrationSources": [
+                  "spec/data/local.taxonomy.json"
+                ]
+              }
+            }
+          },
+          {
+            "op": "upsert-node",
+            "record": {
+              "id": "domain:demo/domain-195ceaac323e",
+              "kind": "domain",
+              "aliases": [
+                "課金"
+              ],
+              "revision": {
+                "sourceRevision": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+                "contentFingerprint": "sha256:e5abde4310201812ec2c36db5fc8a4b7cd8a46f867660e2cc0e9f0b356298489"
+              },
+              "data": {
+                "name": "課金",
+                "purpose": "料金",
+                "responsibilities": [],
+                "boundary": {
+                  "inScope": [],
+                  "outOfScope": []
+                },
+                "assignable": true,
+                "migrationSources": [
+                  ".anatomia/domains/one.json",
+                  "spec/data/ontology/set.json"
+                ]
+              }
+            }
+          }
+        ],
+        "provenance": {
+          "proposalIds": [],
+          "approval": {
+            "kind": "migration",
+            "reviewRef": null
+          },
+          "generatorSchema": 1
+        },
+        "transactionHash": "sha256:1f6a07fc96587dfcd54ffe196f64977ac77d86264e81f59c3992564fb3f0a5e6"
+      },
+      "annotationPaths": [
+        "data/scene-annotations/2854841d56c9e82cfd60.md"
+      ],
+      "originalsRetained": true
+    },
+    "bytes": "{\"analysisSnapshotId\":\"migration:sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"aliases\":[\"other\"],\"data\":{\"assignable\":true,\"boundary\":{\"inScope\":[],\"outOfScope\":[]},\"migrationSources\":[\"spec/data/local.taxonomy.json\"],\"name\":\"other\",\"purpose\":\"other\",\"responsibilities\":[]},\"id\":\"domain:demo/other-d9298a10d1b0\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:5139ba6bb1245b886f9d5cb118b2d57c704c8fc3bc5c428ba31b633b3bb176b2\",\"sourceRevision\":\"sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40\"}}},{\"op\":\"upsert-node\",\"record\":{\"aliases\":[\"課金\"],\"data\":{\"assignable\":true,\"boundary\":{\"inScope\":[],\"outOfScope\":[]},\"migrationSources\":[\".anatomia/domains/one.json\",\"spec/data/ontology/set.json\"],\"name\":\"課金\",\"purpose\":\"料金\",\"responsibilities\":[]},\"id\":\"domain:demo/domain-195ceaac323e\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:e5abde4310201812ec2c36db5fc8a4b7cd8a46f867660e2cc0e9f0b356298489\",\"sourceRevision\":\"sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40\"}}}],\"origin\":\"migration\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":null,\"legacy\":\"sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:1f6a07fc96587dfcd54ffe196f64977ac77d86264e81f59c3992564fb3f0a5e6\",\"transactionId\":\"tx:migration/86635be2c67433c42bb1c78f\"}\n",
+    "next": {
+      "schemaVersion": 1,
+      "projectId": "demo",
+      "expectedHead": "sha256:1f6a07fc96587dfcd54ffe196f64977ac77d86264e81f59c3992564fb3f0a5e6",
+      "sourceFingerprint": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+      "inventory": [
+        {
+          "kind": "editable-domain",
+          "path": ".anatomia/domains",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:00363ed6181ee331760ab9738e4c7f9f1c7ec8273022c9c98c703206d56c3ec0"
+        },
+        {
+          "kind": "domain-def",
+          "path": "spec/data/ontology",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:5244e761a1fa897e56354329c3a8aacdffe7c02440a029f8c06cd4ea7ce8e2df"
+        },
+        {
+          "kind": "taxonomy",
+          "path": "spec/data/local.taxonomy.json",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:76218113b2ceafa0105194a567b4e46869a2b369b07666f449d2fae6aa13ab9b"
+        },
+        {
+          "kind": "screens",
+          "path": "spec/data/local.screens.json",
+          "exists": true,
+          "recordCount": 0,
+          "contentHash": "sha256:f04b98e9214a918ceee47409409953489b2ef9cb7fe9451c61b463005e56f933"
+        },
+        {
+          "kind": "manual-scenes",
+          "path": "spec/data/local.scenes.json",
+          "exists": true,
+          "recordCount": 1,
+          "contentHash": "sha256:5f036d9253b77c8525eab6a45f99b133b16e7a654c34083de130f4f5cac17e51"
+        }
+      ],
+      "transactionDraft": {
+        "transactionId": "tx:migration/c3483924e7d865ef15a12b40",
+        "analysisSnapshotId": "migration:sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+        "sourceRevisions": {
+          "legacy": "sha256:cc24ebe3877c35ab42b386d4e2ef95dcfd4a4fb32019abfc440feeea3c88de40",
+          "spec": null,
+          "code": null,
+          "trace": null
+        },
+        "origin": "migration",
+        "operations": [],
+        "provenance": {
+          "proposalIds": [],
+          "approval": {
+            "kind": "migration",
+            "reviewRef": null
+          },
+          "generatorSchema": 1
+        }
+      },
+      "annotationWrites": [],
+      "conflicts": [],
+      "warnings": [
+        "0 legacy screens inventoried; canonical scene sync remains authoritative",
+        "manual scene old domain override is intentionally not migrated"
+      ],
+      "canApply": true,
+      "originalsRetained": true
+    },
+    "conflict": "legacy migration knowledge head conflict"
+  },
+  "task": "{\"analysisSnapshotId\":\"analysis:stamp\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"data\":{\"proposal\":{\"action\":\"move\",\"evidence\":{\"detail\":\"move\",\"metric\":\"weight\",\"threshold\":3,\"value\":4},\"impactRadius\":{\"codeSymbols\":1,\"domains\":1,\"modules\":1},\"proposalId\":\"refactoring-proposal:demo/f\",\"rule\":\"misfit\",\"targets\":[{\"file\":\"src/a.ts\",\"line\":2,\"stableId\":\"a\"}]},\"task\":{\"id\":\"task/1\",\"status\":\"open\"}},\"id\":\"refactoring-proposal:demo/f\",\"kind\":\"refactoring-proposal\",\"revision\":{\"contentFingerprint\":\"sha256:1e553d192f9e9c1752d2690d153a6f9ce8a73f2a097f4b5c2760df4f81417e58\",\"sourceRevision\":\"sha256:stamp\"}}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[\"refactoring-proposal:demo/f\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"sha256:stamp\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:65fb14eb48461ab006cb9f0aab44540babcd3941d0bd2bd444566f7d68a6b25f\",\"transactionId\":\"tx:refactoring-task/ac38ba344fc11a9a446d47167145dba061cb74467a6aa9fb2a8f911d2b344403\"}\n",
+  "program": {
+    "raw": {
+      "layers": [
+        {
+          "glob": "src/**",
+          "layer": "domain"
+        },
+        {
+          "glob": "data/*",
+          "layer": "infrastructure"
+        }
+      ],
+      "mergeCouplingThreshold": 0.5,
+      "order": [
+        "infrastructure",
+        "domain"
+      ],
+      "allow": {
+        "domain": [
+          "infrastructure"
+        ],
+        "infrastructure": []
+      }
+    },
+    "graph": {
+      "schemaVersion": 1,
+      "projectId": "demo",
+      "sourceRevision": "rev",
+      "definitionFingerprint": "sha256:fa5c1aa5e0a17922f591f6ac9182c742bbf48c0dadd33a0cb22a13fb81f18471",
+      "domains": [
+        {
+          "id": "program-domain:demo/domain-src-a-src-b-3b42306fdbe1",
+          "layer": "domain",
+          "moduleIds": [
+            "src/a",
+            "src/b"
+          ],
+          "codeSymbolIds": [
+            "s0",
+            "s1"
+          ]
+        },
+        {
+          "id": "program-domain:demo/infrastructure-lib-afcd3e8bcf77",
+          "layer": "infrastructure",
+          "moduleIds": [
+            "lib"
+          ],
+          "codeSymbolIds": [
+            "s3"
+          ]
+        }
+      ],
+      "diagnostics": [
+        {
+          "kind": "unclassified",
+          "moduleId": "misc",
+          "symbolIds": [
+            "s2"
+          ],
+          "reason": "no-layer-rule"
+        }
+      ]
+    },
+    "cycle": "invalid .anatomia/layers.json: allow has a dependency cycle: domain -> infrastructure -> domain",
+    "diagnosis": {
+      "config": {
+        "layers": [
+          {
+            "glob": "data/*",
+            "layer": "infrastructure"
+          },
+          {
+            "glob": "src/**",
+            "layer": "domain"
+          }
+        ],
+        "mergeCouplingThreshold": 0.5,
+        "order": [
+          "infrastructure",
+          "domain"
+        ],
+        "allow": {
+          "domain": [
+            "infrastructure"
+          ],
+          "infrastructure": []
+        }
+      },
+      "configPresent": true,
+      "layers": [
+        {
+          "layer": "domain",
+          "domainCount": 2,
+          "moduleCount": 2,
+          "symbolCount": 2
+        },
+        {
+          "layer": "infrastructure",
+          "domainCount": 1,
+          "moduleCount": 1,
+          "symbolCount": 1
+        }
+      ],
+      "modules": [
+        {
+          "moduleId": "lib",
+          "layer": "infrastructure",
+          "source": "builtin",
+          "symbolCount": 1,
+          "files": [
+            "lib/f.ts"
+          ]
+        },
+        {
+          "moduleId": "misc",
+          "layer": null,
+          "source": null,
+          "symbolCount": 1,
+          "files": [
+            "misc/f.ts"
+          ]
+        },
+        {
+          "moduleId": "src/a",
+          "layer": "domain",
+          "source": "config",
+          "symbolCount": 1,
+          "files": [
+            "src/a/f.ts"
+          ]
+        },
+        {
+          "moduleId": "src/b",
+          "layer": "domain",
+          "source": "config",
+          "symbolCount": 1,
+          "files": [
+            "src/b/f.ts"
+          ]
+        }
+      ],
+      "unclassified": [
+        {
+          "moduleId": "misc",
+          "reason": "no-layer-rule",
+          "symbolCount": 1,
+          "files": [
+            "misc/f.ts"
+          ],
+          "sampleSymbolIds": [
+            "s2"
+          ]
+        }
+      ],
+      "totals": {
+        "modules": 4,
+        "symbols": 4,
+        "domains": 3,
+        "unclassifiedModules": 1,
+        "unclassifiedSymbols": 1
+      },
+      "graph": {
+        "schemaVersion": 1,
+        "projectId": "sample",
+        "sourceRevision": "diagnose",
+        "definitionFingerprint": "sha256:58bd44fae91b33e5cf8c022c8410675f01f7a390da23222c39fb78f1ff95524a",
+        "domains": [
+          {
+            "id": "program-domain:sample/domain-src-a-fdea9503c3f0",
+            "layer": "domain",
+            "moduleIds": [
+              "src/a"
+            ],
+            "codeSymbolIds": [
+              "s0"
+            ]
+          },
+          {
+            "id": "program-domain:sample/domain-src-b-5946d6f9f365",
+            "layer": "domain",
+            "moduleIds": [
+              "src/b"
+            ],
+            "codeSymbolIds": [
+              "s1"
+            ]
+          },
+          {
+            "id": "program-domain:sample/infrastructure-lib-afcd3e8bcf77",
+            "layer": "infrastructure",
+            "moduleIds": [
+              "lib"
+            ],
+            "codeSymbolIds": [
+              "s3"
+            ]
+          }
+        ],
+        "diagnostics": [
+          {
+            "kind": "unclassified",
+            "moduleId": "misc",
+            "symbolIds": [
+              "s2"
+            ],
+            "reason": "no-layer-rule"
+          }
+        ]
+      }
+    }
+  },
+  "workflow": {
+    "prompt": "You are seeding Anatomia's domain ontology from a project's spec. Propose a\nCOARSE set of domains (a human will refine them). A domain is a semantic\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\n\nSPEC CLAUSES:\n  - Orders / Edit [c1] (spec/orders.md)\n    Edit an order.\n\nMODULE MAP (directory → #files):\n  - src/order (2)\n  - . (1)\n\nReturn a JSON array. Each element:\n  { name: string,\n    description: string,\n    pathPatterns: string[]   (regex on source paths, e.g. \"/combat/\"),\n    namePatterns: string[]   (regex on function names),\n    specRefs: string[]       (spec headings this domain ties to),\n    mechanics: string[]      (game mechanics involved; [] if none),\n    rationale: string }\nUse module-map directories for pathPatterns where a domain maps to a directory.\nThe name \"unassigned\" is reserved for missing ownership; never propose it as a domain.",
+    "seeds": [
+      {
+        "name": "Orders",
+        "description": "Edit an order.",
+        "pathPatterns": [],
+        "namePatterns": [],
+        "specRefs": [
+          "Orders / Edit"
+        ],
+        "mechanics": [],
+        "rationale": "seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand"
+      }
+    ],
+    "reply": "[{\"name\":\"Orders\",\"description\":\"Edit orders\",\"pathPatterns\":[\"src/order/\"],\"specRefs\":[\"c1\"],\"mechanics\":[],\"rationale\":\"spec\"}]",
+    "drafts": [
+      {
+        "name": "Orders",
+        "description": "Edit orders",
+        "pathPatterns": [
+          "src/order/"
+        ],
+        "namePatterns": [],
+        "specRefs": [
+          "c1"
+        ],
+        "mechanics": [],
+        "rationale": "spec"
+      }
+    ],
+    "draftKey": "b7dcb4dc37961f25acbc1ff92d37bbbde1a30bd878c828d93f13004158faec45",
+    "file": "orders.b7e8acdd.json",
+    "editable": {
+      "name": "Orders",
+      "description": "Edit orders",
+      "presetRules": [
+        {
+          "preset": "couplingCap",
+          "params": {
+            "targetPattern": "src/order/",
+            "by": "path",
+            "maxFanOut": 9007199254740991
+          }
+        }
+      ],
+      "templateRules": [],
+      "cardTemplate": "Summarise the \"Orders\" domain: Edit orders",
+      "source": "spec-draft",
+      "mechanics": [],
+      "specRefs": [
+        "c1"
+      ],
+      "rationale": "spec"
+    },
+    "approved": {
+      "version": 1,
+      "baselineSnapshotId": "baseline",
+      "ontologySnapshotId": "1f7e82d496658629b14a455101727497b72c31230cb8944e3bac5afcf0ef1354"
+    },
+    "orphanPrompt": "You are investigating a structurally grouped set of functions that belongs to no\napproved domain. Decide whether this LARGE group forms one coherent domain and\ndraft its specification. Do not invent source symbols or locations; the evidence\nbelow is authoritative. Return concise JSON only (no Markdown/code fence).\n\nGROUP: ui (1 functions, cohesion 0.625)\n- show :: show() (src/ui/page.ts:2)\n\nEXISTING SPEC CONTEXT:\n- Orders / Edit [c1]: Edit an order.\n\nJSON shape:\n{\"name\":\"...\",\"description\":\"...\",\"rationale\":\"...\",\n \"responsibilities\":[\"...\"],\"inScope\":[\"...\"],\"outOfScope\":[\"...\"],\n \"dependencies\":[\"...\"],\"acceptanceCriteria\":[\"...\"],\n \"assumptions\":[\"...\"],\"openQuestions\":[\"...\"],\n \"specRefs\":[\"existing heading or id\"],\"mechanics\":[]}",
+    "orphanReply": "{\"name\":\"Screens\",\"description\":\"Show data\",\"responsibilities\":[\"Show\"],\"specRefs\":[\"unknown\",\"c1\"],\"rationale\":\"group\"}",
+    "proposal": {
+      "proposalId": "c5cea6f22992b15e0bf347baf2dce4ca784668d0de5e5aa2d08f577c084be501",
+      "snapshotId": "analysis",
+      "specSnapshotId": "3453de8b1323b8244b790c9f837d634d78912a71e7597f78ce2e7a7070089ca0",
+      "groupId": "g",
+      "origin": "orphan-group",
+      "domain": {
+        "name": "Screens",
+        "description": "Show data",
+        "pathPatterns": [
+          "(^|/)src/ui/"
+        ],
+        "namePatterns": [],
+        "specRefs": [
+          "c1"
+        ],
+        "mechanics": [],
+        "rationale": "group"
+      },
+      "spec": {
+        "title": "Screens",
+        "purpose": "Show data",
+        "responsibilities": [
+          "Show"
+        ],
+        "inScope": [],
+        "outOfScope": [],
+        "dependencies": [],
+        "acceptanceCriteria": [],
+        "assumptions": [],
+        "openQuestions": []
+      },
+      "evidence": [
+        {
+          "anchor": "anchor",
+          "name": "show",
+          "signature": "show()",
+          "signatureShape": "show()",
+          "file": "src/ui/page.ts",
+          "line": 2,
+          "endLine": 7,
+          "reason": "unassigned-domain"
+        }
+      ]
+    },
+    "orphanKey": "ef6dbef5ca63b76f86c0caa873634b236e2b18dd49dce3c90553956c1387478f",
+    "markdown": "# domain: Screens\n\n## 目的\n\nShow data\n\n## 責務\n\n- Show\n\n## 範囲内\n\n- 要補足\n\n## 範囲外\n\n- 要補足\n\n## 依存と境界\n\n- 未特定\n\n## 受入条件\n\n- 人間が補足する\n\n## 実装 evidence\n\n- `show` — `src/ui/page.ts:2` (end 7)\n\n## 仮定\n\n- なし\n\n## 未決質問\n\n- なし\n\n## 人間の補足\n\nverified\n\n## Provenance\n\n- proposal: `c5cea6f22992b15e0bf347baf2dce4ca784668d0de5e5aa2d08f577c084be501`\n- orphan group: `g`\n- analysis snapshot: `analysis`\n- spec snapshot: `3453de8b1323b8244b790c9f837d634d78912a71e7597f78ce2e7a7070089ca0`\n- origin: orphan-group / human-approved\n",
+    "refreshed": {
+      "version": 1,
+      "baselineSnapshotId": "baseline",
+      "ontologySnapshotId": "7de8b2e9fab5745219d06432b2926bfb029cf1bfe063e8da68a90c3420096478"
+    }
   }
 }

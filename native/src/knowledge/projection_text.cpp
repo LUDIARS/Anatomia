@@ -33,4 +33,13 @@ std::string yaml_string(std::string_view value) {
     if (!normalized) throw std::invalid_argument(std::string{js::to_string(normalized.error())});
     return lapilli::json::stringify(*normalized);
 }
+std::string normalize_lines(std::string_view input) {
+    std::string output;
+    bool carriage = false;
+    for (const auto c : input) {
+        if (!carriage || c != '\n') output += c == '\r' ? '\n' : c;
+        carriage = c == '\r';
+    }
+    return output;
+}
 } // namespace anatomia::knowledge::detail

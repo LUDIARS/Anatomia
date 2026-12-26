@@ -17,3 +17,19 @@ anatomia_add_test(entry_reader DOMAIN knowledge)
 anatomia_add_test(scene_reader DOMAIN knowledge)
 set_tests_properties(knowledge.entry_reader knowledge.scene_reader knowledge.derive knowledge.domain_edit PROPERTIES
   WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests/golden/08")
+
+foreach(reader IN ITEMS entrypoint_project_reader scene_project_reader scene_reader)
+  anatomia_add_fuzz_corpus(knowledge ${reader})
+  target_include_directories(anatomia_fuzz_corpus_${reader} PRIVATE "${PROJECT_SOURCE_DIR}/tests")
+endforeach()
+
+anatomia_add_test(sync DOMAIN knowledge)
+anatomia_add_test(entry_inspection DOMAIN knowledge)
+set_tests_properties(knowledge.sync knowledge.entry_inspection PROPERTIES
+  WORKING_DIRECTORY "${oracle}")
+anatomia_add_test(approvals DOMAIN knowledge)
+set_tests_properties(knowledge.approvals PROPERTIES WORKING_DIRECTORY "${oracle}")
+anatomia_add_test(migration DOMAIN knowledge)
+anatomia_add_test(application DOMAIN knowledge)
+anatomia_add_test(service DOMAIN knowledge)
+set_tests_properties(knowledge.migration knowledge.application knowledge.service PROPERTIES WORKING_DIRECTORY "${oracle}")

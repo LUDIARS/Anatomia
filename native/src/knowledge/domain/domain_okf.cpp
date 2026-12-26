@@ -15,15 +15,6 @@ std::string okf_list(const std::vector<std::string>& values) {
     return result;
 }
 
-std::string normalize_lines(std::string_view input) {
-    std::string output;
-    bool carriage = false;
-    for (const auto c : input) {
-        if (!carriage || c != '\n') output += c == '\r' ? '\n' : c;
-        carriage = c == '\r';
-    }
-    return output;
-}
 } // namespace
 
 KnowledgeResult<std::string> content_hash(std::string_view content) {
@@ -61,7 +52,7 @@ KnowledgeResult<std::string> render_domain_okf(const ApprovedDomain& domain,
         text += "\n\n## Responsibilities\n\n" + okf_list(domain.responsibilities);
         text += "\n## Boundary\n\n### In scope\n\n" + okf_list(domain.boundary.in_scope);
         text += "\n### Out of scope\n\n" + okf_list(domain.boundary.out_of_scope);
-        return normalize_lines(text);
+        return detail::normalize_lines(text);
     } catch (const std::exception& ex) {
         return detail::knowledge_failure(KnowledgeError::Projection, ex.what());
     }
