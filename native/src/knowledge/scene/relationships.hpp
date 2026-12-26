@@ -15,7 +15,7 @@ struct SceneRelations {
 };
 // Bind each reached source node to the symbol emitted for it.
 struct ReachedSymbol {
-    const CodeNode* node;
+    const CodeNode* node = nullptr;
     AnalyzedCodeSymbolEvidence symbol;
 };
 // Collect output records and ownership for this analysis snapshot.
