@@ -180,9 +180,9 @@ Praeforma が、体系を組み立てるチェーンの単位 `1.4.2` から呼�
 | 目的 | 利用者が、導いたシーングラフを正本として残す |
 | 口 | サービス間 transport `0x0a02` |
 | 版 | 1 |
-| 認証と認可 | サービスの資格と、操作した利用者の証明。書く操作 |
+| 認証と認可 | サービスからは、サービスの資格と、操作した利用者の証明。画面からは、利用者のログイン。書く操作 |
 | 副作用 | ドメイン知識の記録に一件足し、`scene-manifest.json`、`scene-edges.jsonl`、`scenes/*.md` を作り直す |
-| 使う相手 | `praeforma`、`browser` (中継を通す) |
+| 使う相手 | `praeforma`、`browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`head-check` 10、`definitions` 690、`commit` 30、`projection` 60 の合計 790 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
