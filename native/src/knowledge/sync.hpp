@@ -11,7 +11,8 @@ struct CommittedSet {
     std::optional<KnowledgeTransaction> transaction;
 };
 // Keep the check, ownership comparison and conditional write shared between the two graph types.
-struct SyncInput {
+// Views and references borrow the graph and request for the duration of commit_set.
+struct SyncInputView {
     std::string feature;
     std::string owner;
     std::string_view revision;
@@ -20,7 +21,7 @@ struct SyncInput {
     const std::optional<std::string>& expected;
     const ReadSourceRevision& current_revision;
 };
-[[nodiscard]] KnowledgeResult<CommittedSet> commit_set(const SyncInput& input,
+[[nodiscard]] KnowledgeResult<CommittedSet> commit_set(const SyncInputView& input,
                                                        const std::vector<KnowledgeNode>& nodes,
                                                        const std::vector<KnowledgeEdge>& edges);
 
@@ -29,13 +30,13 @@ template <class Result, class Graph, class Request, class Build>
 KnowledgeResult<Result> sync_graph(const Request& request, const Graph& graph, std::string feature,
                                    std::string owner, Build build) noexcept {
     try {
-        const SyncInput input{std::move(feature),
-                              std::move(owner),
-                              graph.source_revision,
-                              graph.definition_fingerprint,
-                              request.knowledge_log_path,
-                              request.expected_head,
-                              request.read_current_source_revision};
+        const SyncInputView input{std::move(feature),
+                                  std::move(owner),
+                                  graph.source_revision,
+                                  graph.definition_fingerprint,
+                                  request.knowledge_log_path,
+                                  request.expected_head,
+                                  request.read_current_source_revision};
         auto committed = commit_set(input, graph.nodes, graph.edges);
         if (!committed) return Unexpected{committed.error()};
         Result result;

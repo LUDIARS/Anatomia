@@ -25,7 +25,8 @@ struct Migration {
         scene.label = "Item";
         manifest->scenes.push_back(scene);
     }
-    KnowledgeResult<LegacyMigrationPlan> preview(const KnowledgeGraph& state = {}) const {
+    KnowledgeResult<LegacyMigrationPlan> preview(
+        const KnowledgeGraph& state = KnowledgeGraph{}) const {
         return plan_legacy_knowledge_migration({project, state, manifest, {}, paths.write_root});
     }
     KnowledgeResult<LegacyMigrationApplyResult> apply(

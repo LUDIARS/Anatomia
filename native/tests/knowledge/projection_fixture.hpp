@@ -16,7 +16,6 @@ public:
     ProjectionFixture(const std::uint8_t* input, std::size_t size) {
         bytes_.reserve(size);
         for (const auto byte : std::span(input, size)) bytes_.push_back(std::bit_cast<char>(byte));
-        rest_ = bytes_;
         project_.id = "demo";
         project_.root_path = lapilli::fs::to_utf8(temp_.scratch_path());
         const auto root = temp_.scratch_path() / "spec";
@@ -28,13 +27,10 @@ public:
     [[nodiscard]] const project::Project& project_data() const& noexcept { return project_; }
     [[nodiscard]] std::string_view next_field() {
         constexpr std::string_view separator = "\n===\n";
-        const auto pos = rest_.find(separator);
-        const auto part = rest_.substr(0, pos);
-        if (pos == std::string_view::npos)
-            rest_ = {};
-        else
-            rest_.remove_prefix(pos + separator.size());
-        return part;
+        const auto rest = std::string_view{bytes_}.substr(offset_);
+        const auto pos = rest.find(separator);
+        offset_ = pos == std::string_view::npos ? bytes_.size() : offset_ + pos + separator.size();
+        return rest.substr(0, pos);
     }
 
     // Leave absent optional files missing; manifests may also be empty.
@@ -48,7 +44,7 @@ private:
     Directory temp_;
     project::Project project_{};
     std::string bytes_;
-    std::string_view rest_;
+    std::size_t offset_ = 0;
 };
 
 // A malformed fixture can be rejected, but an internal or I/O failure is a test failure.

@@ -79,7 +79,8 @@ ProgramDomainResult<LoadedProgramDomainConfig> load_program_domain_config_with_p
                                     ProgramDomainError::Io);
         const auto text =
             lapilli::text::sanitize_utf8(lapilli::fs::read_file_or_throw(path, 0x7fffffff));
-        return LoadedProgramDomainConfig{read_config(lapilli::json::parse(text)), true};
+        return LoadedProgramDomainConfig{.config = read_config(lapilli::json::parse(text)),
+                                         .present = true};
     } catch (const std::exception& ex) {
         return program::failure("invalid .anatomia/layers.json: " + std::string{ex.what()});
     }

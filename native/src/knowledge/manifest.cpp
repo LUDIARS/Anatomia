@@ -2,13 +2,19 @@
 
 #include <lapilli/text.hpp>
 
+#include <lorica/byte_view.hpp>
 #include <lorica/checked_integer.hpp>
 
 namespace anatomia::knowledge::detail {
 Json manifest_json(std::string_view bytes) {
-    const auto text = lapilli::text::sanitize_utf8(bytes);
-    return lapilli::json::parse(
-        text, lapilli::json::JsonLimits{.max_bytes = text.size(), .max_elements = text.size()});
+    // Node 22 readFile limits bytes before UTF-8 replacement can expand the input.
+    constexpr std::size_t kReadLimit = 0x7fffffff;
+    const auto view = lorica::byte_view::make(bytes.data(), bytes.size(), kReadLimit);
+    if (!view) throw std::length_error("Invalid string length");
+    const auto text = lapilli::text::sanitize_utf8(bytes.substr(0, view->size()));
+    lorica::input_budget budget{
+        lapilli::json::JsonLimits{.max_bytes = text.size(), .max_elements = text.size()}.budget()};
+    return lapilli::json::parse(text, budget);
 }
 std::size_t manifest_index(const Json& value) {
     if (value.is_number_unsigned()) {

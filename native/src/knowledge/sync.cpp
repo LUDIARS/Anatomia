@@ -48,7 +48,7 @@ std::string wire_kind(const KnowledgeNode& node) {
     return transaction_record(tx).at("operations").at(0).at("record").at("kind").get<std::string>();
 }
 
-KnowledgeResult<KnowledgeTransactionDraft> sync_draft(const SyncInput& input,
+KnowledgeResult<KnowledgeTransactionDraft> sync_draft(const SyncInputView& input,
                                                       ReplaceDerivedSet set) {
     Json key = {{"fingerprint", input.fingerprint}, {"head", nullptr}};
     if (input.expected) key["head"] = *input.expected;
@@ -66,7 +66,7 @@ KnowledgeResult<KnowledgeTransactionDraft> sync_draft(const SyncInput& input,
 }
 } // namespace
 
-KnowledgeResult<CommittedSet> commit_set(const SyncInput& input,
+KnowledgeResult<CommittedSet> commit_set(const SyncInputView& input,
                                          const std::vector<KnowledgeNode>& nodes,
                                          const std::vector<KnowledgeEdge>& edges) {
     if (input.current_revision) {
