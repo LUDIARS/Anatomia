@@ -9,7 +9,7 @@ status: planned
 # 解析と、解析結果を読む API
 
 project の解析、表示用の束の準備、解析結果の読み取りをまとめる。共通の決まりと、単位 `analysis` は
-[common.md](./common.md) が正本である。操作の番号はすべて未割り当て、版はすべて 1 とする。
+[common.md](./common.md) が正本である。操作の番号は[一覧](./README.md#サービス間の操作-22)にあり、版はすべて 1 とする。
 
 | 名前 | 使うとき |
 |---|---|
@@ -279,11 +279,18 @@ domain-map
 
 | 単位 | `after` | 必須 | 結果 | 失敗の理由 | 実行する所 | 目安の時間 |
 |---|---|---|---|---|---|---|
-| `declarations` | - | 必須 | `knowledgeHead:文字列\|null, domains:{ id:EntityId, name:文字列, purpose:文字列 }[]` (最大 500) | `source-unreadable`、`declaration-invalid` (再試行不可) | 自分 | 0.1 秒、上限 10 秒 |
+| `declarations` | - | 必須 | `knowledgeHead:文字列\|null, domains:{ id:EntityId, name:文字列, purpose:文字列 }[], next:EntityId\|null` | `source-unreadable`、`declaration-invalid`、`cursor-invalid` (再試行不可) | 自分 | 0.1 秒、上限 10 秒 |
 | `analysis` | `declarations` | 必須 | 共通の単位 | 同左 | 自分 | 上限 600 秒 |
-| `domains` | `analysis` | 必須 | `domains:{ id:EntityId, name:文字列, implementationStatus:"implemented"\|"missing", implementors:整数 }[], next:EntityId\|null` | `cursor-invalid` (再試行不可) | 自分 | 0.1 秒、上限 60 秒 |
+| `domains` | `analysis` | 必須 | `domains:{ id:EntityId, name:文字列, implementationStatus:"implemented"\|"missing", implementors:整数 }[], next:EntityId\|null` | なし | 自分 | 0.1 秒、上限 60 秒 |
 
 深さは 2、単位の数は 4 で決まっている。`declarations` の結果は確定した宣言なので、実装の数を待たずに表示してよい。
+
+- ドメインは、ドメイン知識の記録にある承認済みのもの (今の `…/domain-organization` の `domains`) で、ID の順に並べる。
+  `declarations` と `domains` は同じ範囲 (`after` から `limit` 件) を返し、`next` も同じになる。
+- 記録がまだ無い project では `knowledgeHead` が `null`、`domains` は空になる。失敗にはしない。
+- `implementors` は、記録でそのドメインが持つコードの記号のうち、今の解析にも残っている数。`implementationStatus` は、
+  記録に持ち物が一つでもあれば `implemented` (今の口と同じ)。持ち物があるのに `implementors` が 0 なら、記録が古い。
+- `purpose` は 400 文字、`name` は 256 文字を超えた分を切る。
 
 ### 応答とエラー
 
@@ -351,6 +358,14 @@ code-graph-select
 | `select` | `analysis` | 必須 | `nodes:{ id:文字列, name:文字列, kind:Name, path:RepoPath, startLine:整数, domain:文字列\|null }[], edges:{ from:文字列, to:文字列, kind:Name }[], unknown:文字列[], truncated:真偽` | なし。見つからない名前は `unknown` に入れる | 自分 | 0.1 秒、上限 30 秒 |
 
 深さは 2、単位の数は 3 で決まっている。`edges` は最大 4000 件で、両端が `nodes` にあるものだけを返す。名前、ID の順に並べ、同じ版では同じ結果になる。
+
+- `kind` は、`nodes` では `function`、`method`、`class`、`module`、`file`、`edges` では `calls`、`depends`、`reads`、`writes`、
+  `implements`、`overrides`、`includes` のどれか。
+- `symbols` には、前の結果の `id` をそのまま渡す。
+- `domain` は、その処理の持ち主のドメインの名前。持ち主が二つ以上あれば、定義の順で初めのものを入れる。
+- `depth` は `calls` だけを、呼ぶ側から呼ばれる側へ辿る。先に選んだものを優先し、辿ったものは `limit` の残りに入れる。
+- `nodes` を先に入れ、`edges` は[一つの結果の大きさ](./common.md#大きさ)に収まる所まで入れる。どちらかを切ったら `truncated` を真とする。
+- `name` は 256 文字を超えた分を切る。
 
 ### 応答とエラー
 

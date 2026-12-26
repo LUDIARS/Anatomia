@@ -10,7 +10,7 @@ status: planned
 
 [API の一覧](./README.md)のうち、サービス間 transport で提供する操作に共通の決まりをまとめる。書き方は AIFormat の
 `FORMAT_API.md`、仕事を単位に分けて返す仕組みは `protocol/stateful-process-chain.md` (以下「チェーンの仕様」) に従う。
-この文書と、ここを指す定義は、まだ実装していない目標の契約である。今ある口の動きは [web.md](./web.md)、[cli.md](./cli.md)、
+この文書と、ここを指す定義は目標の契約で、実装した所は「[進み具合](#進み具合)」に書く。今ある口の動きは [web.md](./web.md)、[cli.md](./cli.md)、
 [mcp.md](./mcp.md) が正本になる。
 
 ## 作る場所
@@ -23,14 +23,71 @@ status: planned
 
 | 項目 | 決める所 |
 |---|---|
-| 契約と操作の番号 | AIFormat の `protocol/README.md` の台帳。決まるまで `番号は未割り当て` と書く |
-| サービスの資格と、利用者の証明の形 | 相互認証の仕様 (Cernere の担当の提案) |
-| チェーンを HTTP、WebSocket、CLI で運ぶ形 | チェーンの仕様の「未確定」 |
+| 契約と操作の番号 | AIFormat の `protocol/README.md` の台帳。登録するまでは下の「[番号](#番号)」の仮の割り当てを使う |
+| 利用者の証明の確かめ方 | AIFormat の `service-transport.md` の「未確定」。決まるまで、利用者の証明が要る操作は開かない |
+
+## 進み具合
+
+| 操作 | 状態 |
+|---|---|
+| 全部 | まだ実装していない |
+
+## 番号
+
+契約の番号 `0x0a` と、操作と error の番号は、AIFormat の台帳へ登録するまでの仮の割り当てである。登録で変わったら、版を上げずに
+両側を一度に替える (それまでは試験用の鍵でだけつなぐ)。
+
+| 番号 | 操作 | 答え方 |
+|---|---|---|
+| `0x0a01` | `scene.graph.read` | チェーン |
+| `0x0a02` | `scene.graph.sync` | チェーン |
+| `0x0a03` | `project.register` | 単発 |
+| `0x0a04` | `project.analysis.run` | チェーン |
+| `0x0a05` | `project.view.prepare` | チェーン |
+| `0x0a06` | `project.view.read` | チェーン |
+| `0x0a07` | `domain.map.read` | チェーン |
+| `0x0a08` | `code.graph.select` | チェーン |
+| `0x0a09` | `code.symbol.search` | チェーン |
+| `0x0a0a` | `context.bundle.read` | チェーン |
+| `0x0a0b` | `task.plan.create` | チェーン |
+| `0x0a0c` | `change.verify` | チェーン |
+| `0x0a0d` | `change.review.run` | チェーン |
+| `0x0a0e` | `integral.search` | チェーン |
+| `0x0a0f` | `corpus.search` | チェーン |
+| `0x0a10` | `domain.draft.propose` | チェーン |
+| `0x0a11` | `domain.orphan.propose` | チェーン |
+| `0x0a12` | `domain.change.apply` | チェーン |
+| `0x0a13` | `domain.organization.propose` | チェーン |
+| `0x0a14` | `spec.link.ratify` | チェーン |
+| `0x0a15` | `test.suggestion.create` | チェーン |
+| `0x0a16` | `refactoring.task.issue` | チェーン |
+
+続きの読み取り (`ReadChain`、`0x0401`) と取消 (`CancelChain`、`0x0402`) は、チェーンの仕様のものをそのまま受ける。
+
+## つなぎ方
+
+運び方は AIFormat の `service-transport.md`、相手の確かめ方は Cernere の
+[サービス間の接続の API](https://github.com/LUDIARS/Cernere/blob/main/spec/interface/service-link.md) に従う。
+
+- 常駐 (`anatomia web`) が受け口を持つ。同じ PC では名前 `anatomia` でつながり、port は要らない。別の PC からは、下の設定で
+  決めた所で受ける。
+- 下の設定が無ければ受け口を開かず、今ある口の動きも変わらない。一部だけがあるとき、値が読めないときは、理由を出して起動しない。
+- 受け口を開いた常駐は、要求が来ている間と、終わっていないチェーンがある間は、使われていないときの終了をしない。
+
+| 環境変数 | 必須 | 内容 |
+|---|---|---|
+| `ANATOMIA_SERVICE_LINK_KEY` | 開くとき必須 | 接続で示す自分の鍵。Ed25519 の秘密鍵、PEM。改行は `\n` でもよい。機密 |
+| `ANATOMIA_SERVICE_LINK_CLIENT_ID` | 同上 | Cernere の登録の client id |
+| `ANATOMIA_SERVICE_LINK_CLIENT_SECRET` | 同上 | 同じ登録の client secret。機密 |
+| `ANATOMIA_SERVICE_LINK_CERNERE_KEYS` | 同上 | Cernere の公開鍵の指紋。小文字の hex 64 桁。鍵を替える間は、`,` で区切って 2 つ |
+| `ANATOMIA_SERVICE_LINK_CERNERE_URL` | 任意 | Cernere が別の PC にあるときの `wss://…` |
+| `ANATOMIA_SERVICE_LINK_LISTEN` | 任意 | 別の PC から受ける所。`<IP>:<port>`。無ければ同じ PC からだけ受ける |
 
 ## 認証と認可
 
-- 呼び出しは、サービスの資格で確かめる。資格の無い要求は、loopback からでも通さない。
-- 読む操作と、書く操作を分けて許す。書く操作は、定義の「使う相手」に挙げたサービスだけに許す。
+- 呼び出しは、サービスの資格で要求ごとに確かめる。資格の無い要求は、loopback や同じ PC からでも通さない。
+- どの操作も、定義の「使う相手」に挙げたサービスだけに許す。表は Anatomia の中に持ち、Cernere では、つないでよい組だけを登録する。
+- 利用者の証明が付いた要求は、確かめ方が決まるまで `ANATOMIA_UNAUTHENTICATED` で断る。
 - Anatomia は project ごとの利用者の権限を持たない。利用者の証明は、利用者の操作をそのまま伝える要求 (シーンの保存、
   ドメインの承認など) で受け取り、だれの操作かを記録するために使う。
 - 登録していない project と、許していない project は、同じ `ANATOMIA_FORBIDDEN` で返し、有無を見分けられないようにする。
@@ -56,22 +113,26 @@ status: planned
 | 対象 | 上限 | 超えたとき |
 |---|---|---|
 | 要求の `params` | 1 MiB (共通のフレームの既定) | 接続の側で切る |
+| 一つの単位の結果と、`data` | 240 KiB、値と key の合計 15000 (チェーンの仕様の上限の少し手前) | 一覧をそこで切り、`next` か `truncated` で知らせる |
 | `task`、`query` | 16384 文字、2000 文字 | `ANATOMIA_INVALID_ARGUMENT` |
-| 一つの封筒 (結果をすべて含む) | 900 KiB を目安にし、一覧は `next` で続きを取る | 定義ごとの件数で先に切る |
+| 一つのチェーンの結果の合計 | 4 MiB | 定義ごとの件数で先に切る。封筒は、接続の側が分けて送る |
 
 一覧を返す操作は `limit` と `after` を受け、結果の `next` を次の `after` に渡すと続きが読める。続きが無ければ `next` は
 `null` とする。続きを読む間に `sourceRevision` が変わったら、最初から読み直す。
 
 ## 要求を拒否する code
 
-| `code` | `retryable` | 条件 | 復旧 |
-|---|---|---|---|
-| `ANATOMIA_UNAUTHENTICATED` | 0 | 資格か証明を検証できない | 認証からやり直す |
-| `ANATOMIA_FORBIDDEN` | 0 | 操作を許していない、project を読めない、project が無い | 権限と登録を確かめる |
-| `ANATOMIA_INVALID_ARGUMENT` | 0 | 要求の表に合わない。どの項目かを `message` に書く | 要求を直す |
-| `CHAIN_BUSY` | 1 | 同時に進める数の上限 | 時間を置いて、同じ要求を出し直す |
+| 番号 | `code` | `retryable` | 条件 | 復旧 |
+|---|---|---|---|---|
+| `0x0a01` | `ANATOMIA_VERSION_UNSUPPORTED` | 0 | `contractVersion` が違う | 部品を上げる |
+| `0x0a02` | `ANATOMIA_UNAUTHENTICATED` | 0 | 資格か証明を検証できない | 認証からやり直す |
+| `0x0a03` | `ANATOMIA_INVALID_ARGUMENT` | 0 | 要求の表に合わない。どの項目かを `message` に書く。表に無い項目も断る | 要求を直す |
+| `0x0a04` | `ANATOMIA_FORBIDDEN` | 0 | 操作を許していない、project を読めない、project が無い | 権限と登録を確かめる |
+| `0x0a05` | `ANATOMIA_BUSY` | 1 | 接続ごとの要求の上限 | 時間を置く |
+| `0x0a06` | `ANATOMIA_UNAVAILABLE` | 1 | 止める途中か、内部の失敗。内部の失敗では `retryable` を 0 とする | 時間を置いて出し直す |
+| `0x040a` | `CHAIN_BUSY` | 1 | 同時に進める数の上限 | 時間を置いて、同じ要求を出し直す |
 
-以下の定義では、この 4 つを「共通の拒否」と呼び、足すものだけを書く。チェーンの仕様が定める拒否 (`CHAIN_CONFLICT` など) も
+以下の定義では、これを「共通の拒否」と呼び、足すものだけを書く。チェーンの仕様が定める拒否 (`CHAIN_CONFLICT` など) も
 そのまま使う。失敗の種類は `code` か `error.kind` で見分け、文の中身で見分けない。
 
 ## 共通の単位 `analysis`
@@ -86,9 +147,11 @@ project の内容を解析し、その版の解析結果を後の単位に渡す
 | 目安の時間 | 使い回せれば 0.1〜1 秒。初めての解析は規模による (下の実測)。上限 600 秒 |
 
 - 同じ project の同じ指紋の解析は、同時に一つだけ走らせ、待っている全部のチェーンで結果を分ける。
-- 一つのチェーンが取り消されても、ほかに待つものがあれば解析は続ける。待つものが無くなったら止める。
+- 一つのチェーンが取り消されても、ほかに待つものがあれば解析は続ける。待つものが無くなったら、まだ始めていない解析はやめる。
+  始めた解析は途中で止められないので、裏で最後まで進めて、結果を使い回しの記録に残す。
 - 解析の実行は、受付と、使い回しの読み取りを止めない別のスレッドで行う。解析の間も、ほかの操作は答える。
 - 解析は全体で同時に 2 つまでとし、超えた分は順番を待つ。待つ間の状態は `accepted` のままにする。
+- 上限の 600 秒は、順番を待つ間を含めず、解析を始めてから数える。超えたら単位を `timed_out` で閉じる。
 - 登録した場所が無くなった project は、解析せずに `source-unreadable` とする。ファイル 0 件の成功にはしない。
 
 実測 (2026-12-25、クラウドの 4 コア、Node 版、LLM を使わない設定):

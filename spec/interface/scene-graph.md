@@ -23,7 +23,7 @@ status: planned
 | 項目 | 内容 |
 |---|---|
 | 目的 | Praeforma が、仕様の画面と突き合わせるシーングラフを、出来た所から表示する |
-| 口 | サービス間 transport。番号は未割り当て |
+| 口 | サービス間 transport `0x0a01` |
 | 版 | 1。項目の追加は互換、単位の `name` と `result` の意味の変更は互換でない |
 | 認証と認可 | サービスの資格。読む操作 |
 | 副作用 | なし。導き直した結果も保存しない (解析の使い回しの記録は残る) |
@@ -79,9 +79,10 @@ scene-graph
 |---|---|---|
 | `scenes` | 配列、最大 500 件 | `id:EntityId, key:EntityKey, label:文字列, kind:文字列, origin:"static-code"\|"engine-asset"\|"route"\|"workflow", description:文字列\|null, anchor:(Anchor と detector:文字列, reason:文字列)\|null` |
 | `edges` | 配列、最大 2000 件 | `from:EntityId, to:EntityId, kind:"contains"\|"transitions"`。`from` が `scenes` にあるものだけ |
-| `next` | EntityId \| null | 続きがあるとき、次の `after`。両方の上限に収まる所で切る |
+| `next` | EntityId \| null | 続きがあるとき、次の `after`。二つの上限と、[一つの結果の大きさ](./common.md#大きさ)に収まる所で切る |
 
 - `label` と `description` は、人の注記があればそれを優先する。
+- `label` は 256 文字、`description` は 1000 文字、`kind`、`detector`、`reason` は 256 文字を超えた分を切る。
 - 消えたシーン (`tombstone`) は `scenes` に入れず、数を `definitions` の `tombstones` で返す。
 
 シーンの結果:
@@ -94,6 +95,41 @@ scene-graph
 | `elements` | 配列、最大 50 件 | `id:EntityId, label:文字列, anchor:Anchor` |
 | `entrySymbols`、`reachedSymbols` | 整数 | 入口の関数と、そこから届く関数の数。関数の一覧は返さない |
 | `truncated` | 真偽 | どれかの配列を上限で切ったか |
+
+### やりとりの例
+
+Praeforma が、体系を組み立てるチェーンの単位 `1.4.2` から呼ぶ。要求の `params`:
+
+```json
+{ "ctx": { "chain": "c-81", "call": "1.4.2", "unitLimit": 8, "waitMs": 400 }, "project": "sample", "detail": false }
+```
+
+記録が古いときの最初の応答。`definitions` の下に `analysis` と `derive` が付く:
+
+```json
+{
+  "chain": "c-81", "call": "1.4.2", "seq": 9, "chainState": "pending",
+  "trace": [
+    { "unit": "1.4.2", "name": "scene-graph", "status": "running", "seq": 1 },
+    { "unit": "1.4.2.3", "name": "graph", "after": "1.4.2.2", "status": "accepted", "seq": 4 },
+    { "unit": "1.4.2.1", "name": "manifest", "status": "succeeded", "seq": 5,
+      "result": { "present": true, "stale": true, "staleReasons": ["source-revision-mismatch"], "knowledgeHead": "sha256:4d…" } },
+    { "unit": "1.4.2.2", "name": "definitions", "after": "1.4.2.1", "status": "running", "seq": 6 },
+    { "unit": "1.4.2.2.2", "name": "derive", "after": "1.4.2.2.1", "status": "accepted", "seq": 8 },
+    { "unit": "1.4.2.2.1", "name": "analysis", "status": "running", "seq": 9 }
+  ]
+}
+```
+
+最後の push の `data` は次の形になる。`graph` の結果は、その前の push で先に届く:
+
+```json
+{ "basis": "derived", "sourceRevision": "sha256:9b…", "knowledgeHead": "sha256:4d…", "total": 5, "next": null, "failed": [] }
+```
+
+- `staleReasons` は `project-id-mismatch`、`knowledge-head-mismatch`、`source-revision-mismatch`、
+  `definition-fingerprint-mismatch` (今の口と同じ名前)。記録が無ければ `present` が偽で、`staleReasons` は空になる。
+- 必ず作る単位は 4、`analysis` と `derive` で 6 になる。`detail: false` で呼ぶなら `unitLimit` は 6 以上にする。
 
 ### 応答とエラー
 
@@ -142,7 +178,7 @@ scene-graph
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、導いたシーングラフを正本として残す |
-| 口 | サービス間 transport。番号は未割り当て |
+| 口 | サービス間 transport `0x0a02` |
 | 版 | 1 |
 | 認証と認可 | サービスの資格と、操作した利用者の証明。書く操作 |
 | 副作用 | ドメイン知識の記録に一件足し、`scene-manifest.json`、`scene-edges.jsonl`、`scenes/*.md` を作り直す |
@@ -162,6 +198,9 @@ scene-graph
 | `expectedHead` | 文字列 \| null | 必須 | `scene.graph.read` の `knowledgeHead`。記録がまだ無ければ `null` |
 
 今の口の `confirmSync` は使わない。この操作を呼ぶことが、保存の指示になる。
+
+利用者の証明の確かめ方は AIFormat の `service-transport.md` で未確定なので、決まるまで、本番の常駐はこの操作をいつも
+`ANATOMIA_UNAUTHENTICATED` で断る。証明の無い要求を、利用者のいない要求として通すことはしない。
 
 ### チェーンの形
 

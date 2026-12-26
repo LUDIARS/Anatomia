@@ -21,7 +21,8 @@ Anatomia の外から呼ばれる口の全部を載せる。書き方は AIForma
 
 ## 表の読み方
 
-- 「サービス間の操作」は、C++ 版の常駐に足す目標の口である。まだ実装していない。
+- 「サービス間の操作」は、C++ 版の常駐に足す目標の口である。番号は仮の割り当てで ([common.md](./common.md#番号))、
+  どこまで実装したかは同じ文書の「[進み具合](./common.md#進み具合)」に書く。
 - 「今ある口」の `チェーン (運び方は未確定)` は、解析、git、LLM、ほかのサービスを待つので、これからチェーンにする口を示す。
   名前は、移る先の操作の定義につながる。今は、終わるまで答えないか、202 を返して問い合わせを待つ。
 - `waitMs` と `timeoutMs` は、これからの宣言であり、今の口には時間の上限が無い。`単発` の 1000 も目標とする。
@@ -35,28 +36,28 @@ Anatomia の外から呼ばれる口の全部を載せる。書き方は AIForma
 
 | 名前 | 口 | 答え方 | `waitMs` / `timeoutMs` | 副作用 | 使う相手 |
 |---|---|---|---|---|---|
-| [`scene.graph.read`](./scene-graph.md#scenegraphread) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `praeforma` |
-| [`scene.graph.sync`](./scene-graph.md#scenegraphsync) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | あり | `praeforma`、`browser` |
-| [`project.register`](./web.md#プロジェクト管理manager-モードのみ) | サービス間 transport (番号は未割り当て) | 単発 | 1000 / - | あり | `revisor`、`browser` |
-| [`project.analysis.run`](./analysis.md#projectanalysisrun) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | あり | `revisor`、`concordia`、`browser` |
-| [`project.view.prepare`](./analysis.md#projectviewprepare) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 1200000 | あり | `concordia`、`browser` |
-| [`project.view.read`](./analysis.md#projectviewread) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `browser`、`concordia` |
-| [`domain.map.read`](./analysis.md#domainmapread) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `praeforma` |
-| [`code.graph.select`](./analysis.md#codegraphselect) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `praeforma` |
-| [`code.symbol.search`](./analysis.md#codesymbolsearch) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `concordia` |
-| [`context.bundle.read`](./harness.md#contextbundleread) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `concordia` |
-| [`task.plan.create`](./harness.md#taskplancreate) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | あり | `concordia` |
-| [`change.verify`](./harness.md#changeverify) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 1200000 | なし | 未確定 (今は作業の後の hook) |
-| [`change.review.run`](./harness.md#changereviewrun) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 1500000 | なし | `revisor`、`augur` |
-| [`integral.search`](./harness.md#integralsearch) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | まだ無い |
-| [`corpus.search`](./harness.md#corpussearch) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 300000 | なし | `browser` |
-| [`domain.draft.propose`](./authoring.md#domaindraftpropose) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `browser` |
-| [`domain.orphan.propose`](./authoring.md#domainorphanpropose) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 1500000 | なし | `browser` |
-| [`domain.change.apply`](./authoring.md#domainchangeapply) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 1800000 | あり | `browser` |
-| [`domain.organization.propose`](./authoring.md#domainorganizationpropose) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `browser` |
-| [`spec.link.ratify`](./authoring.md#speclinkratify) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | あり | まだ無い |
-| [`test.suggestion.create`](./authoring.md#testsuggestioncreate) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 900000 | なし | `browser` |
-| [`refactoring.task.issue`](./authoring.md#refactoringtaskissue) | サービス間 transport (番号は未割り当て) | チェーン | 1000 / 120000 | あり | `browser` |
+| [`scene.graph.read`](./scene-graph.md#scenegraphread) | サービス間 transport `0x0a01` | チェーン | 1000 / 900000 | なし | `praeforma` |
+| [`scene.graph.sync`](./scene-graph.md#scenegraphsync) | サービス間 transport `0x0a02` | チェーン | 1000 / 900000 | あり | `praeforma`、`browser` |
+| [`project.register`](./web.md#プロジェクト管理manager-モードのみ) | サービス間 transport `0x0a03` | 単発 | 1000 / - | あり | `revisor`、`browser` |
+| [`project.analysis.run`](./analysis.md#projectanalysisrun) | サービス間 transport `0x0a04` | チェーン | 1000 / 900000 | あり | `revisor`、`concordia`、`browser` |
+| [`project.view.prepare`](./analysis.md#projectviewprepare) | サービス間 transport `0x0a05` | チェーン | 1000 / 1200000 | あり | `concordia`、`browser` |
+| [`project.view.read`](./analysis.md#projectviewread) | サービス間 transport `0x0a06` | チェーン | 1000 / 900000 | なし | `browser`、`concordia` |
+| [`domain.map.read`](./analysis.md#domainmapread) | サービス間 transport `0x0a07` | チェーン | 1000 / 900000 | なし | `praeforma` |
+| [`code.graph.select`](./analysis.md#codegraphselect) | サービス間 transport `0x0a08` | チェーン | 1000 / 900000 | なし | `praeforma` |
+| [`code.symbol.search`](./analysis.md#codesymbolsearch) | サービス間 transport `0x0a09` | チェーン | 1000 / 900000 | なし | `concordia` |
+| [`context.bundle.read`](./harness.md#contextbundleread) | サービス間 transport `0x0a0a` | チェーン | 1000 / 900000 | なし | `concordia` |
+| [`task.plan.create`](./harness.md#taskplancreate) | サービス間 transport `0x0a0b` | チェーン | 1000 / 900000 | あり | `concordia` |
+| [`change.verify`](./harness.md#changeverify) | サービス間 transport `0x0a0c` | チェーン | 1000 / 1200000 | なし | 未確定 (今は作業の後の hook) |
+| [`change.review.run`](./harness.md#changereviewrun) | サービス間 transport `0x0a0d` | チェーン | 1000 / 1500000 | なし | `revisor`、`augur` |
+| [`integral.search`](./harness.md#integralsearch) | サービス間 transport `0x0a0e` | チェーン | 1000 / 900000 | なし | まだ無い |
+| [`corpus.search`](./harness.md#corpussearch) | サービス間 transport `0x0a0f` | チェーン | 1000 / 300000 | なし | `browser` |
+| [`domain.draft.propose`](./authoring.md#domaindraftpropose) | サービス間 transport `0x0a10` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`domain.orphan.propose`](./authoring.md#domainorphanpropose) | サービス間 transport `0x0a11` | チェーン | 1000 / 1500000 | なし | `browser` |
+| [`domain.change.apply`](./authoring.md#domainchangeapply) | サービス間 transport `0x0a12` | チェーン | 1000 / 1800000 | あり | `browser` |
+| [`domain.organization.propose`](./authoring.md#domainorganizationpropose) | サービス間 transport `0x0a13` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`spec.link.ratify`](./authoring.md#speclinkratify) | サービス間 transport `0x0a14` | チェーン | 1000 / 900000 | あり | まだ無い |
+| [`test.suggestion.create`](./authoring.md#testsuggestioncreate) | サービス間 transport `0x0a15` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`refactoring.task.issue`](./authoring.md#refactoringtaskissue) | サービス間 transport `0x0a16` | チェーン | 1000 / 120000 | あり | `browser` |
 
 ## 今ある口: HTTP (93)
 
