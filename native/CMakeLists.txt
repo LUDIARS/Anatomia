@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 
 # Ubuntu installs versioned clang binaries. Honor CC/CXX, -D and toolchain files.
 if(NOT CMAKE_TOOLCHAIN_FILE AND NOT DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
@@ -108,6 +108,7 @@ foreach(entry IN ITEMS cli mcp)
     ANATOMIA_APP_VERSION_PATCH=${PROJECT_VERSION_PATCH})
   target_link_libraries(anatomia_${entry} PRIVATE ${layers})
   target_link_libraries(${exe} PRIVATE anatomia_${entry})
+  anatomia_place_runtime(${exe})
 endforeach()
 
 if(BUILD_TESTING)
@@ -160,6 +161,7 @@ if(BUILD_TESTING)
   anatomia_require_tests(tests/spec spec.evidence spec.link spec.context spec.stability)
   anatomia_require_tests(tests/spec_review spec_review.headers)
   anatomia_require_tests(tests/supply supply.headers)
+  anatomia_require_tests(tests/service service.settings service.link)
   anatomia_require_tests(tests/web web.auth web.idle web.request_usage web.routes web.server)
   anatomia_require_tests(tests/web/export web_export.headers)
 endif()

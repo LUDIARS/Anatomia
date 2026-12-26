@@ -6,6 +6,16 @@ function(anatomia_configure_target target)
   lorica_harden_target(${target})
 endfunction()
 
+# Celeritas needs the Lorica contract runtime, a shared library. Windows looks for it beside the
+# executable and otherwise stops the process at start.
+function(anatomia_place_runtime target)
+  if(WIN32)
+    add_custom_command(TARGET ${target} POST_BUILD COMMAND_EXPAND_LISTS
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        $<TARGET_RUNTIME_DLLS:${target}> $<TARGET_FILE_DIR:${target}>)
+  endif()
+endfunction()
+
 # A layer can supply sources here or via target_sources in its own CMakeLists.txt.
 function(anatomia_add_library layer)
   set(target "anatomia_${layer}")

@@ -9,7 +9,7 @@ G0 で使えるのはビルド、共通型、ハッシュと Merkle、CLI と MC
 
 ## ビルドと検査
 
-Linux は Ubuntu 24.04、clang 18 以上、libstdc++ 13、CMake 3.24 以上、Ninja、
+Linux は Ubuntu 24.04、clang 18 以上、libstdc++ 13、CMake 3.25 以上、Ninja、
 Git、OpenSSL 3 と ICU（uc）の開発ファイルを使います。ASan / UBSan には libclang-rt-18-dev が必要です。
 Windows のツールチェインは clang-cl と lld-link です。
 
@@ -40,7 +40,9 @@ build/verify/anatomia-mcp --version
 | 変数 | 指すディレクトリ |
 |---|---|
 | `FETCHCONTENT_SOURCE_DIR_LAPILLI` | Lapilli `ddb3a35` のルート (`native/` の親) |
-| `FETCHCONTENT_SOURCE_DIR_LORICA` | Lorica `8ca65b8` のルート |
+| `FETCHCONTENT_SOURCE_DIR_LORICA` | Lorica `bf6e494` のルート |
+| `FETCHCONTENT_SOURCE_DIR_PORTUS` | Portus `92c4185` のルート (`cpp/` の親) |
+| `FETCHCONTENT_SOURCE_DIR_CELERITAS` | Celeritas `e59ac62` のルート |
 | `FETCHCONTENT_SOURCE_DIR_JSON` | nlohmann_json 3.11.3 のルート |
 | `FETCHCONTENT_SOURCE_DIR_BOOST` | Boost 1.87.0 の `boost/` を含むルート |
 
@@ -54,6 +56,10 @@ node scripts/native/dump/01-cache.mjs --check
 node scripts/native/dump/01-obs.mjs --check
 node scripts/native/dump/01-fs.mjs --check
 ```
+
+- サービスどうしの接続 (`src/service/`) は Celeritas と Portus を使う。Celeritas が Lorica の契約の実行時
+  (共有ライブラリ) を要るので、Lorica は契約つきで組み立てる。Windows では `lorica_contracts.dll` を実行ファイルの隣に
+  置く必要があり、`anatomia_place_runtime` が組み立ての後に写す。配るときも一緒に置く。
 
 ## 層とテストを追加する
 

@@ -3,11 +3,12 @@ include(FetchContent)
 
 # Define Lorica here so its functions and targets are also available to sibling layers.
 set(LORICA_BUILD_TESTS OFF)
-set(LORICA_BUILD_CONTRACTS OFF)
+# Celeritas checks its contracts at run time.
+set(LORICA_BUILD_CONTRACTS ON)
 set(LORICA_BUILD_PROTECTION OFF)
 FetchContent_Declare(lorica
   GIT_REPOSITORY https://github.com/LUDIARS/Lorica.git
-  GIT_TAG 8ca65b83061d828f2b4cb044c50e0ba20214e64e
+  GIT_TAG bf6e494bb709b9c567e1f73c40968e35553dffe1
   GIT_SUBMODULES "")
 FetchContent_MakeAvailable(lorica)
 lorica_use_iso_cxx23()
