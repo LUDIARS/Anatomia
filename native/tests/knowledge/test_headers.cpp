@@ -23,6 +23,7 @@
 #include "knowledge/domain_correspondence/derive.hpp"
 #include "knowledge/domain_correspondence/types.hpp"
 #include "knowledge/entrypoint/derive.hpp"
+#include "knowledge/entrypoint/project_reader.hpp"
 #include "knowledge/entrypoint/projection.hpp"
 #include "knowledge/entrypoint/sync.hpp"
 #include "knowledge/entrypoint/types.hpp"
@@ -35,7 +36,9 @@
 #include "knowledge/refactoring_tasks.hpp"
 #include "knowledge/scene/derive.hpp"
 #include "knowledge/scene/inventory.hpp"
+#include "knowledge/scene/project_reader.hpp"
 #include "knowledge/scene/projection.hpp"
+#include "knowledge/scene/reader.hpp"
 #include "knowledge/scene/sync.hpp"
 #include "knowledge/scene/types.hpp"
 #include "knowledge/types.hpp"
@@ -55,6 +58,20 @@ namespace anatomia::knowledge {
 
 static_assert(std::same_as<decltype(replay_knowledge_log("")), KnowledgeResult<KnowledgeGraph>>);
 static_assert(noexcept(replay_knowledge_log("")));
+static_assert(noexcept(read_scene_manifest("")));
+static_assert(noexcept(read_scene_annotations("")));
+static_assert(noexcept(validate_scene_annotation(std::declval<const SceneAnnotation&>())));
+static_assert(noexcept(validate_scene_annotation(std::declval<const Json&>())));
+static_assert(std::same_as<decltype(read_scene_manifest), ReadSceneManifest>);
+static_assert(std::same_as<decltype(read_scene_annotations), ReadSceneAnnotations>);
+static_assert(std::same_as<decltype(entry_point_knowledge_paths), ResolveEntryPointKnowledgePaths>);
+static_assert(std::same_as<decltype(scene_knowledge_paths), ResolveSceneKnowledgePaths>);
+static_assert(
+    std::same_as<decltype(compute_entry_point_source_revision), ComputeEntryPointSourceRevision>);
+static_assert(std::same_as<decltype(compute_scene_source_revision), ComputeSceneSourceRevision>);
+static_assert(
+    std::same_as<decltype(read_project_entry_point_inspection), ReadProjectEntryPointInspection>);
+static_assert(std::same_as<decltype(read_project_scene_inspection), ReadProjectSceneInspection>);
 static_assert(
     std::same_as<decltype(EntryPointInspection::manifest), std::optional<EntryPointGraphManifest>>);
 static_assert(
