@@ -22,6 +22,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -103,7 +104,7 @@ struct Key {
 
 // Several tests may run on one machine at once.
 inline std::string unique_name(const std::string& service) {
-    static const std::string run = std::to_string(epoch_ms() % 1'000'000'000);
+    static const std::string run = std::to_string(std::random_device()());
     static std::atomic<int> next{0};
     return service + "-" + run + "-" + std::to_string(next++);
 }
