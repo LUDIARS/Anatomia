@@ -7,12 +7,15 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace anatomia::service {
 
 struct ServicesOptions {
     LinkSettings settings;
+    // The registry and the caches. Empty means the usual place.
+    std::optional<std::string> home_dir;
     // Receives neither credentials nor request bodies.
     std::function<void(const std::string&)> log;
     std::string local_name;
