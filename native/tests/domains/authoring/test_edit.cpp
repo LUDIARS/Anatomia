@@ -53,7 +53,7 @@ LAPILLI_TEST(kStore) {
     const auto docs = domains_dir(root);
     const auto row = cases::derive_fixture().at("workflow");
     const auto draft = parse_drafts(cases::field(row, "reply")).value();
-    auto def = draft_to_editable_def(draft.front()).value();
+    const auto def = draft_to_editable_def(draft.front()).value();
     LAPILLI_CHECK(editable_domain_document_paths(docs).value().empty());
     auto first = row.at("editable");
     first.erase("source");

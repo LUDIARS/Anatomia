@@ -21,6 +21,7 @@ struct SyncInputView {
     const std::optional<std::string>& expected;
     const ReadSourceRevision& current_revision;
 };
+// Return the previous head when the owned node and edge sets are unchanged.
 [[nodiscard]] KnowledgeResult<CommittedSet> commit_set(const SyncInputView& input,
                                                        const std::vector<KnowledgeNode>& nodes,
                                                        const std::vector<KnowledgeEdge>& edges);

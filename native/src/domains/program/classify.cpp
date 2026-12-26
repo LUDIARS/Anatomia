@@ -17,7 +17,7 @@ using Source = ClassifiedModule::Source;
 using Members = std::vector<const ProgramSymbol*>;
 ProgramDomainResult<ClassifiedModule> classify(const Module& module, const Members& members,
                                                const ProgramDomainConfig& config) {
-    auto data = std::make_shared<Module>(module);
+    const auto data = std::make_shared<Module>(module);
     auto paths = module.files;
     if (!members.empty()) {
         paths.clear();

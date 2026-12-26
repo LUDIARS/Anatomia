@@ -11,9 +11,11 @@ inline int compare(std::string_view a, std::string_view b) {
     if (!order) throw std::runtime_error(std::string{js::to_string(order.error())});
     return *order;
 }
+// Use the same locale ordering for both modules and layer rules.
 inline bool before(std::string_view a, std::string_view b) { return compare(a, b) < 0; }
 // Normalize the one leading relative-path marker used by the layer matcher.
 [[nodiscard]] std::string normalized(std::string_view path);
+// Keep declaration and I/O diagnostics distinct for callers.
 inline Unexpected<ProgramDomainFailure> failure(
     std::string message, ProgramDomainError code = ProgramDomainError::InvalidDeclaration) {
     return Unexpected{ProgramDomainFailure{code, std::move(message)}};

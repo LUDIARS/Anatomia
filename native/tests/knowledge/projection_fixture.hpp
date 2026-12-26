@@ -13,6 +13,7 @@ namespace anatomia::knowledge::cases {
 // Split only the fixed fields used by each corpus. Input never selects a filesystem path.
 class ProjectionFixture {
 public:
+    // Separate every replay in a new temporary project with its own write root.
     ProjectionFixture(const std::uint8_t* input, std::size_t size) {
         bytes_.reserve(size);
         for (const auto byte : std::span(input, size)) bytes_.push_back(std::bit_cast<char>(byte));
@@ -25,6 +26,7 @@ public:
 
     // The project and each field borrow this fixture.
     [[nodiscard]] const project::Project& project_data() const& noexcept { return project_; }
+    // Return a view into the owned input, leaving missing trailing fields empty.
     [[nodiscard]] std::string_view next_field() {
         constexpr std::string_view kSeparator = "\n===\n";
         const auto rest = std::string_view{bytes_}.substr(offset_);
