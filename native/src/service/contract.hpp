@@ -14,6 +14,7 @@ inline constexpr std::uint16_t kContractVersion = 1;
 
 // Provisional until the numbers enter AIFormat's register (spec/interface/common.md).
 enum class OperationNumber : std::uint16_t {
+    SceneGraphRead = 0x0a01,
     DomainMapRead = 0x0a07,
     CodeGraphSelect = 0x0a08,
 };

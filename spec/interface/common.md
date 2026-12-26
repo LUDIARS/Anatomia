@@ -33,7 +33,8 @@ status: planned
 | つなぎ方、認証、続きの読み取りと取消 | C++ 版に実装した (`native/src/service/`)。設定が無ければ開かない |
 | 単位 `analysis` を分け合う所 | C++ 版に実装した (`native/src/project/analysis_desk.*`) |
 | `domain.map.read`、`code.graph.select` | C++ 版に実装した (`native/src/service/`) |
-| 残りの 20 の操作 | まだ実装していない |
+| `scene.graph.read` | 本体は C++ 版に書いた (`native/src/service/scene_graph.*`)。シーンの記録を読む所と導く所の移植を待って、受け口に載せる |
+| 残りの 19 の操作 | まだ実装していない |
 
 ## 番号
 

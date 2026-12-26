@@ -4,19 +4,25 @@
 
 #include "fs/test_tree.hpp"
 #include "project/manager.hpp"
+#include "service/entrance.hpp"
+#include "service/jobs.hpp"
+#include "service/link.hpp"
 #include "service/services.hpp"
 #include "support.hpp"
 
 #include <lapilli/fs.hpp>
 
 #include <celeritas/chain_client.hpp>
+#include <celeritas/chain_service.hpp>
 
 #include <future>
 #include <map>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace anatomia::service::test {
 
@@ -129,6 +135,54 @@ private:
     const std::string service_;
 };
 
+// An entrance with the one operation that the test offers. It knows every project.
+class Bench : public Station {
+public:
+    Jobs jobs{3};
+    celeritas::ChainService chains;
+    std::unique_ptr<ServiceLink> link;
+
+    explicit Bench(Offer offer)
+        : Station("praeforma"),
+          chains({.stop = [this](const portus::ChainKey& key,
+                                 std::span<const std::string>) { jobs.stop(key); },
+                  .log = {}}) {
+        jobs.attach(chains.advancer());
+        std::vector<celeritas::ChainEntrance> entrances;
+        entrances.push_back(
+            make_entrance(std::move(offer), jobs, [](const std::string&) { return true; }));
+        auto opened = ServiceLink::open({.settings = settings_for(own, cernere),
+                                         .operations = chains.operations(std::move(entrances)),
+                                         .log = {},
+                                         .local_name = local_name,
+                                         .cernere_local_name = cernere.local_name});
+        if (!opened) throw std::runtime_error(opened.error());
+        link = std::move(*opened);
+    }
+    ~Bench() {
+        caller.reset();
+        link.reset();
+        jobs.close();
+        chains.stop();
+    }
+    Bench(const Bench&) = delete;
+    Bench& operator=(const Bench&) = delete;
+};
+
+// Register the folder `name` of the tree. Gives the project id.
+inline std::string add_project(const fs::test::TestTree& tree, const std::string& home,
+                               const std::string& name) {
+    project::ProjectManagerOptions options;
+    options.home_dir = home;
+    auto manager = project::ProjectManager::load(options);
+    project::ProjectInput input;
+    input.name = name;
+    input.root_path = lapilli::fs::to_utf8(tree.file(name));
+    const auto project = manager->add_project(input);
+    LAPILLI_CHECK(project);
+    return project->id;
+}
+
 // All that Anatomia offers, over projects made for the test.
 class Operations : public Station {
 public:
@@ -149,18 +203,7 @@ public:
     Operations(const Operations&) = delete;
     Operations& operator=(const Operations&) = delete;
 
-    // Register the folder `name` of the tree. Gives the project id.
-    std::string add_project(const std::string& name) {
-        project::ProjectManagerOptions options;
-        options.home_dir = home;
-        auto manager = project::ProjectManager::load(options);
-        project::ProjectInput input;
-        input.name = name;
-        input.root_path = lapilli::fs::to_utf8(tree.file(name));
-        const auto project = manager->add_project(input);
-        LAPILLI_CHECK(project);
-        return project->id;
-    }
+    std::string add_project(const std::string& name) { return test::add_project(tree, home, name); }
 };
 
 } // namespace anatomia::service::test
