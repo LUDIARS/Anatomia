@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,174,'requires 169 rules through analysis and 5 web registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,28);
+assert.equal(filters.length,177,'requires 174 rules through Web and 3 knowledge log registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,29);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -226,6 +226,14 @@ const web=selectColumns([
   ['platform-foundation','^native/registration/10[.]md$','native/registration/10.md'],
   ['supply-verify','^scripts/native/dump/10-server[.]mjs$','scripts/native/dump/10-server.mjs'],
 ]);
+const knowledgeLog=selectColumns([
+  ['domain-modeling','^native/tests/knowledge/(cases\\.hpp|interop\\.mjs|test_(artifact_writer|canonical_json|code_symbol|interop|log)\\.cpp)$',
+    'native/tests/knowledge/cases.hpp','native/tests/knowledge/interop.mjs',
+    ...['artifact_writer','canonical_json','code_symbol','interop','log'].map(name=>'native/tests/knowledge/test_'+name+'.cpp')],
+  ['domain-modeling','^native/tests/golden/08/(knowledge\\.json|transactions\\.jsonl)$',
+    'native/tests/golden/08/knowledge.json','native/tests/golden/08/transactions.jsonl'],
+  ['supply-verify','^scripts/native/dump/08-log\\.mjs$','scripts/native/dump/08-log.mjs'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -236,15 +244,26 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...web.keys()].map(f=>filters.indexOf(f)),[31,32,33,118,173]);
-assert.deepEqual([...web.values()].map(files=>files.length),[14,6,1,1,1]);
+assert.deepEqual([...knowledgeLog.keys()].map(f=>filters.indexOf(f)),[84,85,176]);
+assert.deepEqual([...knowledgeLog.values()].map(files=>files.length),[7,2,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// e9edfed appended the 15 headings from native/registration/08.md.
+const logRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(52);
+assert.equal(logRefs.length,15);
+assert.equal(createHash('sha256').update(JSON.stringify(logRefs)).digest('hex'),
+  '190f8302c5f7878e38ebf916242899cc5724671c47cd57e69fab5e307ac7a821');
+const withWeb=without(defs,knowledgeLog).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,52)} : d);
+const webFilters=withWeb.flatMap(d=>d.membership);
+assert.equal(webFilters.length,174);
+assert.equal(withWeb.find(d=>d.name==='supply-verify').membership.length,28);
+assert.deepEqual([...web.keys()].map(f=>webFilters.indexOf(f)),[31,32,33,118,173]);
+assert.deepEqual([...web.values()].map(files=>files.length),[14,6,1,1,1]);
 // 374f974 appended the six headings from the Web server registration.
-const webRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(46);
+const webRefs=withWeb.find(d=>d.name==='platform-foundation').specRefs.slice(46);
 assert.equal(webRefs.length,6);
 assert.equal(createHash('sha256').update(JSON.stringify(webRefs)).digest('hex'),
   '44ec3bd5d3bcd95b187c9e20c69864a172fa8add65dda82322490383f73bf105');
-const withAnalysis=without(defs,web).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,46)} : d);
+const withAnalysis=without(withWeb,web).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,46)} : d);
 const analysisFilters=withAnalysis.flatMap(d=>d.membership);
 assert.equal(analysisFilters.length,169);
 assert.equal(withAnalysis.find(d=>d.name==='supply-verify').membership.length,27);
@@ -359,7 +378,8 @@ assert.equal(coreFilters.filter(isNative).length,66);
 assert.equal(graphFilters.filter(isNative).length,68);
 assert.equal(stabilityFilters.filter(isNative).length,69);
 assert.equal(analysisFilters.filter(isNative).length,72);
-assert.equal(filters.filter(isNative).length,76);
+assert.equal(webFilters.filter(isNative).length,76);
+assert.equal(filters.filter(isNative).length,78);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -471,8 +491,8 @@ function addExamples(additions){
   }
   for(const [filter,files] of additions){
     for(const path of files){
-      // Read the fresh staged outputs even when both Web artifacts are absent from the checkout.
-      const staged=/^native\/tests\/golden\/(03|05|06|10)\//.test(path) || path==='native/src/web/route_table.inc';
+      // Read staged outputs even when the checkout contains no generated files.
+      const staged=/^native\/tests\/golden\/(03|05|06|08|10)\//.test(path) || path==='native/src/web/route_table.inc';
       const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
@@ -563,6 +583,11 @@ assert.equal(createHash('sha256').update(render(withAnalysis,analysisFilters)).d
   'e7fe05af7ef4a178fc0f78d2b1ad4f86c54324c09daf58578604db7c0dcd82cc');
 addExamples(web);
 assert.equal(paths.size,1997);
+// Retain all 347,478 decisions and the definitions from f7cfccf.
+assert.equal(createHash('sha256').update(render(withWeb,webFilters)).digest('hex'),
+  '47ccef5f1156776517972544a0a6965ce5996f9ad94f6ced8817797f386f609c');
+addExamples(knowledgeLog);
+assert.equal(paths.size,2047);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
