@@ -2,7 +2,7 @@
 // git -> MCP). They must see fresh Node bytes even in --check or on first use.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { copyFileSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { gitRoots } from "./ref-git.mjs";
@@ -21,6 +21,17 @@ export async function references(root, scratch, env) {
   const tests = join(scratch, "native/tests");
   for (const name of ["bin", "dist", "node_modules", "spec"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
+  }
+  // Dumpers resolve files relative to import.meta.url. The graph and log dumpers read
+  // the fresh market and recovery contexts already produced by analysis().
+  const corpus = "native/fuzz/knowledge/corpus/okf_parser";
+  cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
+  mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
+  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs", "08-log.mjs", "10-server.mjs"]) {
+    const dump = join("scripts/native/dump", name);
+    const staged = join(scratch, dump);
+    copyFileSync(join(root, dump), staged);
+    await run(process.execPath, [staged], { cwd: scratch, env });
   }
   for (const name of refDirs) {
     const dir = join(root, "native/tests", name);

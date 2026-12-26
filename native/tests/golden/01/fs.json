@@ -1,0 +1,382 @@
+{
+  "paths": [
+    {
+      "path": "E:/repo/src/a.ts",
+      "root": "E:/repo",
+      "slashes": "E:/repo/src/a.ts",
+      "relative": "src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "src/a.ts",
+      "root": "E:/repo",
+      "slashes": "src/a.ts",
+      "relative": "src/a.ts",
+      "restored": "E:/repo/src/a.ts"
+    },
+    {
+      "path": "E:\\repo\\src\\a.ts",
+      "root": "E:\\repo\\",
+      "slashes": "E:/repo/src/a.ts",
+      "relative": "src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "E:/src/a.ts",
+      "root": "E:/",
+      "slashes": "E:/src/a.ts",
+      "relative": "src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "src/a.ts",
+      "root": "E:/",
+      "slashes": "src/a.ts",
+      "relative": "src/a.ts",
+      "restored": "E:/src/a.ts"
+    },
+    {
+      "path": "/src/a.ts",
+      "root": "/",
+      "slashes": "/src/a.ts",
+      "relative": "src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "src/a.ts",
+      "root": "/",
+      "slashes": "src/a.ts",
+      "relative": "src/a.ts",
+      "restored": "/src/a.ts"
+    },
+    {
+      "path": "E:/Repo/src/a.ts",
+      "root": "e:/repo",
+      "slashes": "E:/Repo/src/a.ts",
+      "relative": "src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "/repo/src/a.ts",
+      "root": "/Repo",
+      "slashes": "/repo/src/a.ts",
+      "relative": "/repo/src/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "D:/other/a.ts",
+      "root": "E:/repo",
+      "slashes": "D:/other/a.ts",
+      "relative": "D:/other/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "<diff>",
+      "root": "E:/repo",
+      "slashes": "<diff>",
+      "relative": "<diff>",
+      "restored": "E:/repo/<diff>"
+    },
+    {
+      "path": "./a/b/",
+      "root": "/repo",
+      "slashes": "a/b",
+      "relative": "a/b",
+      "restored": "/repo/a/b"
+    },
+    {
+      "path": "E:/repo/src/../a.ts",
+      "root": "E:/repo",
+      "slashes": "E:/repo/src/../a.ts",
+      "relative": "a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "E:/repo/../private.txt",
+      "root": "E:/repo",
+      "slashes": "E:/repo/../private.txt",
+      "relative": "E:/private.txt",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "src/../../private.txt",
+      "root": "E:/repo",
+      "slashes": "src/../../private.txt",
+      "relative": "../private.txt",
+      "error": "repo-relative path escapes its root"
+    },
+    {
+      "path": "..",
+      "root": "/repo",
+      "slashes": "..",
+      "relative": "..",
+      "error": "repo-relative path escapes its root"
+    },
+    {
+      "path": "E:/already/abs.ts",
+      "root": "E:/repo",
+      "slashes": "E:/already/abs.ts",
+      "relative": "E:/already/abs.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "/repo",
+      "root": "/repo",
+      "slashes": "/repo",
+      "relative": "/repo",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "/repo2/top",
+      "root": "/repo",
+      "slashes": "/repo2/top",
+      "relative": "/repo2/top",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "C:/É😀/src/Ａ.ts",
+      "root": "c:/é😀",
+      "slashes": "C:/É😀/src/Ａ.ts",
+      "relative": "src/Ａ.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "D:/İ/x",
+      "root": "d:/i̇",
+      "slashes": "D:/İ/x",
+      "relative": "",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "././a//b/",
+      "root": "./a/",
+      "slashes": "./a//b",
+      "relative": "b",
+      "restored": "a/a/b"
+    },
+    {
+      "path": "\\\\HOST\\Share\\dir\\a.ts",
+      "root": "//host/share",
+      "slashes": "//HOST/Share/dir/a.ts",
+      "relative": "dir/a.ts",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "//host///share/../../a",
+      "root": "//HOST/share",
+      "slashes": "//host///share/../../a",
+      "relative": "a",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "///host/share/a",
+      "root": "/host",
+      "slashes": "///host/share/a",
+      "relative": "share/a",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "//./share/../a",
+      "root": "/repo",
+      "slashes": "//./share/../a",
+      "relative": "//./a",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "//?/C:/../a",
+      "root": "/repo",
+      "slashes": "//?/C:/../a",
+      "relative": "//?/a",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "D:",
+      "root": "E:/repo",
+      "slashes": "D:",
+      "relative": "D:.",
+      "restored": "E:/repo/D:."
+    },
+    {
+      "path": "D:relative",
+      "root": "/repo",
+      "slashes": "D:relative",
+      "relative": "D:relative",
+      "restored": "/repo/D:relative"
+    },
+    {
+      "path": "E:/",
+      "root": "/repo",
+      "slashes": "E:",
+      "relative": "E:",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "",
+      "root": "/repo",
+      "slashes": "",
+      "relative": "",
+      "restored": ""
+    },
+    {
+      "path": "a/..",
+      "root": "/repo",
+      "slashes": "a/..",
+      "relative": "",
+      "restored": ""
+    },
+    {
+      "path": "../escape",
+      "root": "",
+      "slashes": "../escape",
+      "relative": "../escape",
+      "restored": "../escape"
+    },
+    {
+      "path": "./",
+      "root": "./",
+      "slashes": "",
+      "relative": "",
+      "restored": ""
+    },
+    {
+      "path": "/",
+      "root": "/",
+      "slashes": "/",
+      "relative": "",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "\\",
+      "root": "/",
+      "slashes": "/",
+      "relative": "",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "//",
+      "root": "/",
+      "slashes": "",
+      "relative": "",
+      "error": "expected a repo-relative path"
+    },
+    {
+      "path": "../a/../b",
+      "root": "/repo",
+      "slashes": "../a/../b",
+      "relative": "../b",
+      "error": "repo-relative path escapes its root"
+    }
+  ],
+  "checkouts": [
+    {
+      "root": "/tmp/checkout-a",
+      "path": "/tmp/checkout-a/src/a.ts",
+      "contentHash": "0123456789abcdef",
+      "normalized": "(statement_block (return_statement (number 1)))",
+      "signature": "(sig)",
+      "anchor": "929c23dcb5afa452",
+      "relativeKey": "131fb867f7aa740521c92922bac2a0e0fd914530a5292e8629c75bce063dd22b",
+      "absoluteKey": "1910f7fecc19f097e907c01bb5c8c3bcc5f4b188dad56fc564ff0648845379c5"
+    },
+    {
+      "root": "E:/worktrees/checkout-b",
+      "path": "E:/worktrees/checkout-b/src/a.ts",
+      "contentHash": "0123456789abcdef",
+      "normalized": "(statement_block (return_statement (number 1)))",
+      "signature": "(sig)",
+      "anchor": "929c23dcb5afa452",
+      "relativeKey": "131fb867f7aa740521c92922bac2a0e0fd914530a5292e8629c75bce063dd22b",
+      "absoluteKey": "c7260c97e19f4e89724cfee867adde5a693ba561f0991a7e8fcc1d44d06d1e14"
+    }
+  ],
+  "extensions": {
+    "cpp": [
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hh",
+      ".hpp",
+      ".hxx"
+    ],
+    "ts": [
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts"
+    ],
+    "analyzed": [
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hh",
+      ".hpp",
+      ".hxx",
+      ".cs",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts"
+    ],
+    "profile": [
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hh",
+      ".hpp",
+      ".hxx",
+      ".cs",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts",
+      ".java",
+      ".go"
+    ],
+    "fingerprint": [
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hh",
+      ".hpp",
+      ".hxx",
+      ".cs",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts",
+      ".java",
+      ".go",
+      ".md"
+    ]
+  },
+  "excludeDirs": [
+    "node_modules",
+    "dist",
+    ".git",
+    ".anatomia"
+  ]
+}

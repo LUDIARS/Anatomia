@@ -1,0 +1,478 @@
+{
+  "entries": [
+    {
+      "ts": 12,
+      "service": "discutere",
+      "sessionId": "S1",
+      "model": "opus",
+      "backend": "api",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    },
+    {
+      "ts": 11,
+      "service": "discutere",
+      "sessionId": "S1",
+      "model": "opus",
+      "backend": "api",
+      "calls": 99,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    },
+    {
+      "ts": 12,
+      "service": "discutere",
+      "sessionId": "S1",
+      "model": "opus",
+      "backend": "api",
+      "calls": 3,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.03
+    },
+    {
+      "ts": 12,
+      "service": "discutere",
+      "sessionId": "S1",
+      "model": "opus",
+      "backend": "cli",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    },
+    {
+      "ts": 12,
+      "service": "discutere",
+      "sessionId": "S2",
+      "model": "haiku",
+      "backend": "api",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.005
+    },
+    {
+      "ts": 12,
+      "service": "anatomia",
+      "sessionId": "S1",
+      "model": "opus",
+      "backend": "api",
+      "calls": 1,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.03
+    },
+    {
+      "ts": 12,
+      "service": "anatomia",
+      "sessionId": "S1",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    },
+    {
+      "ts": 12,
+      "service": "共有",
+      "sessionId": "S1",
+      "model": "同率",
+      "backend": "cli",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    },
+    {
+      "ts": 12,
+      "service": "z",
+      "sessionId": "S1",
+      "model": "tied",
+      "backend": "api",
+      "calls": 2,
+      "inputTokens": 10,
+      "outputTokens": 4,
+      "cacheReadTokens": 100,
+      "cacheCreationTokens": 20,
+      "costUsd": 0.02
+    }
+  ],
+  "aggregate": {
+    "total": {
+      "key": "(total)",
+      "sessions": 5,
+      "calls": 14,
+      "inputTokens": 70,
+      "outputTokens": 28,
+      "cacheReadTokens": 700,
+      "cacheCreationTokens": 140,
+      "costUsd": 0.145
+    },
+    "byService": [
+      {
+        "key": "discutere",
+        "sessions": 2,
+        "calls": 7,
+        "inputTokens": 30,
+        "outputTokens": 12,
+        "cacheReadTokens": 300,
+        "cacheCreationTokens": 60,
+        "costUsd": 0.055
+      },
+      {
+        "key": "anatomia",
+        "sessions": 1,
+        "calls": 3,
+        "inputTokens": 20,
+        "outputTokens": 8,
+        "cacheReadTokens": 200,
+        "cacheCreationTokens": 40,
+        "costUsd": 0.05
+      },
+      {
+        "key": "共有",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.02
+      },
+      {
+        "key": "z",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.02
+      }
+    ],
+    "byModel": [
+      {
+        "key": "opus",
+        "sessions": 2,
+        "calls": 6,
+        "inputTokens": 30,
+        "outputTokens": 12,
+        "cacheReadTokens": 300,
+        "cacheCreationTokens": 60,
+        "costUsd": 0.08
+      },
+      {
+        "key": "(unknown)",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.02
+      },
+      {
+        "key": "同率",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.02
+      },
+      {
+        "key": "tied",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.02
+      },
+      {
+        "key": "haiku",
+        "sessions": 1,
+        "calls": 2,
+        "inputTokens": 10,
+        "outputTokens": 4,
+        "cacheReadTokens": 100,
+        "cacheCreationTokens": 20,
+        "costUsd": 0.005
+      }
+    ],
+    "updatedAt": 12
+  },
+  "empty": {
+    "total": {
+      "key": "(total)",
+      "sessions": 0,
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheCreationTokens": 0,
+      "costUsd": 0
+    },
+    "byService": [],
+    "byModel": [],
+    "updatedAt": null
+  },
+  "lines": [
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":500,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":0.125,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"unknown\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"cli\",\"operation\":\"plan\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"mcp\",\"operation\":\"where\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200.5,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":-1,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"other\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":null,\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":1,\"caller\":\"concordia\",\"status\":200,\"duration_ms\":10,\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia request completed\",\"ctx\":{\"transport\":\"http\",\"operation\":\"GET /api/projects/:id/review\",\"caller\":\"concordia\",\"status\":200,\"duration_ms\":\"10\",\"secret\":\"ignored\"}}",
+    "{\"msg\":\"anatomia cli start\"}",
+    "broken",
+    "",
+    "null",
+    "﻿{}"
+  ],
+  "usage": {
+    "total": 6,
+    "malformedLines": 8,
+    "truncated": false,
+    "groups": [
+      {
+        "transport": "http",
+        "operation": "GET /api/projects/:id/review",
+        "caller": "concordia",
+        "status": 200,
+        "count": 2,
+        "errors": 0,
+        "duration_ms": 10.125
+      },
+      {
+        "transport": "http",
+        "operation": "GET /api/projects/:id/review",
+        "caller": "concordia",
+        "status": 500,
+        "count": 1,
+        "errors": 1,
+        "duration_ms": 10
+      },
+      {
+        "transport": "http",
+        "operation": "GET /api/projects/:id/review",
+        "caller": "unknown",
+        "status": 200,
+        "count": 1,
+        "errors": 0,
+        "duration_ms": 10
+      },
+      {
+        "transport": "cli",
+        "operation": "plan",
+        "caller": "concordia",
+        "status": 200,
+        "count": 1,
+        "errors": 0,
+        "duration_ms": 10
+      },
+      {
+        "transport": "mcp",
+        "operation": "where",
+        "caller": "concordia",
+        "status": 200,
+        "count": 1,
+        "errors": 0,
+        "duration_ms": 10
+      }
+    ]
+  },
+  "completed": [
+    {
+      "transport": "cli",
+      "operation": "verify",
+      "caller": "concordia",
+      "status": 500,
+      "duration_ms": 1
+    }
+  ],
+  "callers": [
+    [
+      "Concordia",
+      "concordia"
+    ],
+    [
+      "node/22",
+      "unknown"
+    ],
+    [
+      "",
+      "unknown"
+    ],
+    [
+      "_test",
+      "unknown"
+    ],
+    [
+      "Test_03-x",
+      "test_03-x"
+    ],
+    [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unknown"
+    ]
+  ],
+  "notices": [
+    [
+      "Cannot find module '@ludiars/vestigium'\nRequire stack:\n- <repo>",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): Cannot find module '@ludiars/vestigium'"
+    ],
+    [
+      "EACCES: permission denied",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): EACCES: permission denied"
+    ],
+    [
+      "permission\u001b[31m denied",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): permission [31m denied"
+    ],
+    [
+      "a‏b󠁡c🚀",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): a b c🚀"
+    ],
+    [
+      " ﻿\t",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): unknown error"
+    ],
+    [
+      "boom\rnext",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): boom"
+    ],
+    [
+      "boom\nnext",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): boom"
+    ],
+    [
+      "boom next",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): boom"
+    ],
+    [
+      "boom next",
+      "[anatomia/vestigium] Vg ログ無効 (解析は継続): boom"
+    ]
+  ],
+  "paths": [
+    [
+      {
+        "code": "EPERM",
+        "path": "C:/work/logs/anatomia/2026-09-04.jsonl"
+      },
+      true
+    ],
+    [
+      {
+        "code": "EBUSY",
+        "path": "C:\\work\\logs\\anatomia\\2026-09-04.jsonl"
+      },
+      true
+    ],
+    [
+      {
+        "code": "EPERM",
+        "path": "C:/work/logs-old/a"
+      },
+      false
+    ],
+    [
+      {
+        "code": "EPERM",
+        "path": "C:/work/cache/a"
+      },
+      false
+    ],
+    [
+      {
+        "code": "ENOENT",
+        "path": "C:/work/logs/a"
+      },
+      false
+    ],
+    [
+      {
+        "code": "EPERM"
+      },
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      "EPERM",
+      false
+    ]
+  ],
+  "ranges": [
+    [
+      "2024-02-28",
+      "2024-03-01",
+      [
+        "2024-02-28",
+        "2024-02-29",
+        "2024-03-01"
+      ]
+    ],
+    [
+      "0000-01-01",
+      "0000-01-01",
+      [
+        "0000-01-01"
+      ]
+    ],
+    [
+      "2026-02-30",
+      "2026-03-01",
+      "Expected UTC dates YYYY-MM-DD"
+    ],
+    [
+      "2026-10-02",
+      "2026-10-01",
+      "Expected an inclusive range of 1 to 31 days"
+    ],
+    [
+      "2026-01-01",
+      "2026-02-01",
+      "Expected an inclusive range of 1 to 31 days"
+    ],
+    [
+      "../secret",
+      "../secret",
+      "Expected UTC dates YYYY-MM-DD"
+    ]
+  ]
+}
