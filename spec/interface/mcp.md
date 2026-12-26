@@ -1,5 +1,7 @@
 # interface: MCP サーバ
 
+口の一覧と、これからチェーンにするものは [API の一覧](./README.md)にある。
+
 `bin/anatomia-mcp.mjs` → `src/adapters/mcp.ts`。stdio transport の MCP サーバ。
 AI ホスト（Claude Code / Famulus / Concordia）から supply / verify / project を直接呼ぶ。
 

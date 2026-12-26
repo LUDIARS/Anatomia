@@ -7,23 +7,44 @@ ProjectManager を背後に持つ（multi-project）か bare AnalysisContext（s
 ルートグループは `src/adapters/web/routes/`（analysis / projects / cache / cost / harness /
 branch / domain-view）。
 
+口の全部と、これからの形は [API の一覧](./README.md)にある。この文書は、今ある HTTP の口の動きを書く。
+
+## 共通の動き
+
+| 項目 | 今の動き |
+|---|---|
+| 認証 | `ANATOMIA_WEB_TOKEN` があるとき、GET / HEAD / OPTIONS 以外に `Authorization: Bearer` を求め、違えば 401。読む口は、設定にかかわらず開いている。loopback の外で待ち受けるには token が要る |
+| 呼び出し元の名前 | `X-Anatomia-Caller` を付けると、`GET /api/request-usage` の集計に名前が出る。認証には使わない |
+| 大きさ | 要求の本文に上限が無い (`/api/domain-map/search` の `q` だけ 4096 文字)。応答にも上限が無い |
+| 時間 | 時間の上限が無い。内容が変わっていれば、解析が終わるまで答えない |
+| エラー | 基本は `{ error: 文 }`。`error` が決まった語のもの、`{ ok: false, reason, message }`、本文だけの 500 が混ざる。文の中身で見分けない |
+| project が無い | 404。ただし `/api/graph`、`/api/metrics`、`/api/domains`、`/api/trace/*` は 500 の本文だけの文になる。解析の失敗も 404 になる口がある。この 2 点は [#32](https://github.com/LUDIARS/Anatomia/pull/32) で直し、未登録は 404、解析の失敗は 500 にそろえる |
+| 単一の project で起動したとき | 書く口と、登録簿が要る口は 501 |
+
+これらの不ぞろいは、新しい操作 ([common.md](./common.md)) で一つの形にする。今の口の形は、相手が移るまで変えない。
+
 ## 静的 / 解析系 read
 
 | メソッド | パス | 返り |
 |---|---|---|
-| GET | `/api/graph` | 関数グラフ互換 payload + `defaultView` + `views.function` / `views.class`（`?project=<id>`） |
+| GET | `/api/graph` | `{ nodes, edges }`。関数グラフの全体（`?project=<id>`） |
 | GET | `/api/metrics` | `NodeMetrics[]`（`?project=<id>`） |
 | GET | `/api/domains` | `{ domains: string[], cards: [] }`（`?project=<id>`） |
 | GET | `/` | 管理パネル SPA（index.html） |
+| GET | `/domain-view-logic.js`、`/web-views-logic.js`、`/deeplink-logic.js`、`/source-view-logic.js`、`/source-view-panel.js` | 管理パネルの部品 |
 
 ## プロジェクト管理（manager モードのみ）
 
 | メソッド | パス | 内容 |
 |---|---|---|
 | GET | `/api/projects` | list + selected |
-| POST | `/api/projects` | add + analyze（body `{ name, rootPath }`） |
+| POST | `/api/projects` | add + analyze（body `{ name, rootPath, knowledgeWriteRoot? }`）。解析が終わってから 201 `{ project, analyzed: { files, functions } }`。`rootPath` が在るかは確かめない |
 | DELETE | `/api/projects/:id` | remove |
-| POST | `/api/projects/:id/analyze` | (再)解析 |
+| POST | `/api/projects/:id/analyze` | (再)解析を順番待ちに入れ、202 `{ jobId, projectId, state }` |
+| GET | `/api/analyze-jobs` | `{ jobs, active }`。`state` は `queued` / `running` / `done` / `failed`。常駐のメモリにだけあり、再起動で消える。`POST /api/projects` の解析は出ない |
+
+新しい口では、登録と解析を分ける。登録は単発の `project.register` とし、`rootPath` が読めるフォルダでなければ何も登録せずに
+`ANATOMIA_INVALID_ARGUMENT` を返す。解析は [`project.analysis.run`](./analysis.md#projectanalysisrun) で行う。
 
 ## per-project データ
 
@@ -40,9 +61,66 @@ branch / domain-view）。
 | POST | `/api/projects/:id/test-suggestions` | Augur の通常提案。`focusedTesting.domains` 指定時は Anatomia 解析に基づく集中的テスト提案（→ feature/focused-testing.md）。Augur は CLI 子プロセスで呼ぶ（→ interface/augur-bridge.md） |
 | GET | `/api/projects/:id/access-patterns` | singleton/Service Locator/Facade のヒューリスティック検出 + アクセス元ドメイン（→ feature/access-patterns.md） |
 | GET | `/api/projects/:id/screens` | 静的画面構成 ScreenGraph（→ feature/screen-composition.md） |
-| GET | `/api/projects/:id/scenes` | `{ derived, manual, merged }` — 呼び出し閉包で導出したシーン層（fingerprint キー付き artifact = シーンキャッシュ）+ 手動シーンのマージ（→ feature/scene-derivation.md） |
+| GET | `/api/projects/:id/scenes` | `{ manifest, scenes, observations, stale, staleReasons }` と、互換の `derived` / `manual` / `merged`。保存済みの SceneManifest を読むだけで、解析しない。無ければ `manifest: null`、`stale: true`（→ feature/scene-derivation.md）。単一の project で起動したときだけ、その場で導く |
+| POST | `/api/projects/:id/scenes/sync` | `{ confirmSync: true, expectedHead }` → SceneManifest を導いて保存する。終わるまで答えない。`expectedHead` を省くか、先頭が違えば 409。文書の書き出しだけ失敗したときは 200 で `projectionsStale: true` |
+| GET | `/scene-knowledge/:id` | シーンの正本を見る画面（HTML） |
+| GET | `/api/projects/:id/review` | 決定的な構造レビュー（`?topHotspots=&maxList=`、→ feature/code-review.md） |
+| GET | `/api/projects/:id/modules` | 機能の区分けと凝集の評価 |
+| GET | `/api/projects/:id/spec-links/candidates` | `{ project, threshold, candidates }` — 確定してよい結び付きの候補 |
+| POST | `/api/projects/:id/spec-links/ratify` | `{ from, to }` → 結び付きを確定して宣言に書く（→ feature/spec-linkage.md） |
+| POST | `/api/projects/:id/refactoring-tasks` | `{ confirm: true, proposalId }` → 直す案を外の作業管理に登録する。束が無いか、案が有効でなければ 409、外の失敗は理由によらず 503 |
 | GET | `/api/projects/:id/spec-config` | spec 正本の解決結果 `{ source: configured\|auto\|root\|missing, dirs? }`（→ feature/spec-source-config.md） |
 | PUT | `/api/projects/:id/spec-config` | `{ specDirs: string[] }` で設定 / `{ specDirs: null }` でクリア（自動検出に戻す）。mutation なので ANATOMIA_WEB_TOKEN ゲート対象 |
+
+## 準備済みの束（Web cache）
+
+`prepare-web-cache` が作った束だけを読み、解析しない。束が無ければ 409 `{ error: "not-prepared", view }`。
+
+| メソッド | パス | 内容 |
+|---|---|---|
+| POST | `/api/projects/:id/prepare-web-cache` | 束を作る仕事を順番待ちに入れ、202。SceneManifest が無いと、仕事が後から失敗する |
+| GET | `/api/prepare-jobs` | `{ jobs, active }`。`/api/analyze-jobs` と同じ形で、`phase` が付く。二つの順番待ちは別々に動く |
+| GET | `/api/projects/:id/web/manifest` | `{ prepared: false }` か `{ prepared: true, preparedAt, fingerprint, views, counts, stale }` |
+| GET | `/api/projects/:id/web/:view` | `{ view, preparedAt, fingerprint, data }`。`view` は 13 種。知らない名前は 404 |
+| GET | `/api/projects/:id/web/graph-slice/:mode/:key` | 一つの群のグラフ。`mode` は `function` / `class` |
+| POST | `/api/projects/:id/web/search` | `{ query }` → `{ query, intent, results }`。LLM を二回待つ。LLM が無ければ 501 |
+| GET | `/api/projects/:id/scene-view` | シーンの束の中身だけ |
+| GET | `/api/projects/:id/entrypoint-graph` | 入口の束の中身だけ |
+| GET | `/api/projects/:id/entrypoint-graph/:entryId` | `{ entry, nodes, edges, diagnostics }`。一つの入口から届く範囲 |
+| GET | `/api/projects/:id/business-domain-view`、`/api/projects/:id/program-domain-view` | 業務とプログラムのドメインの束の中身だけ |
+| GET | `/api/projects/:id/map/domains` | 準備済みのドメインの一覧 |
+| GET | `/api/projects/:id/map/functions/:domainId` | 一つのドメインの関数（`?limit=&offset=&layer=business\|program&name=`） |
+| GET | `/api/projects/:id/map/function/:anchor` | 一つの関数の持ち主のドメイン |
+
+## ドメインの索引（project をまたぐ）
+
+| メソッド | パス | 内容 |
+|---|---|---|
+| GET | `/api/domain-map/search` | `?q=&limit=`（4096 文字、50 件まで）→ `{ query, projects, count, hits, notes }`。変わった project の宣言だけを読み直す。解析しない |
+| GET | `/api/domain-map/:project` | 一つの project の索引 |
+
+## domain organization と knowledge
+
+正本は [feature/domain-organization.md](../feature/domain-organization.md) と
+[data/domain-knowledge-log.md](../data/domain-knowledge-log.md)。失敗は `{ error: 文 }` で、衝突と読める文なら 409、ほかは 400
+（project が無いときも 400）になる。
+
+| メソッド | パス | 内容 |
+|---|---|---|
+| GET | `/domain-organization/:id` | 編成の画面（HTML） |
+| GET | `/api/projects/:id/domain-organization` | ドメイン、関数の持ち主、仕様の結び付きの全体。解析を待つ |
+| GET | `/api/projects/:id/knowledge/status` | `{ projectId, knowledgeHead, sourceRevision, rebuildRequired, sceneProjection, staleReasons }` |
+| POST | `/api/projects/:id/knowledge/migration/plan` | 古い形からの移行の案。書かない |
+| POST | `/api/projects/:id/knowledge/migration/apply` | `{ confirmApply, expectedSourceFingerprint, expectedHead }` → 移行を書く |
+| POST | `/api/projects/:id/domain-organization/proposals/spec` | 仕様から案を作る。解析を待つ。LLM は使わない |
+| POST | `/api/projects/:id/domain-organization/proposals/assignment` | `{ anchorId, domainId }` → 関数を移す案。解析を待つ |
+| POST | `/api/projects/:id/domain-organization/proposals/reconciliation` | `{ inputs }` → ずれの分類と案。解析しない |
+| POST | `/api/projects/:id/domain-organization/proposals/review-notes` | `{ notes }` → 指摘の文から案。受けられない指摘は `rejected` に理由を入れる。解析しない |
+| POST | `/api/projects/:id/domain-organization/gate-a` | 承認したドメインの意味と階層を保存する。解析しない |
+| POST | `/api/projects/:id/domain-organization/gate-b` | 承認した関数の割り当てを保存し、解析し直して残りを数える |
+| POST | `/api/projects/:id/domain-organization/gate-c` | 承認した分割、統合、境界の変更を保存し、解析し直して残りを数える |
+| GET | `/api/projects/:id/adjust/model` | 古い調整の画面が読む分類とシーン |
+| POST | `/api/projects/:id/adjust/domain`、`…/adjust/module`、`…/adjust/scene`、`…/adjust/domain-organization`、`…/adjust/retune` | 廃止ずみ。5 つとも必ず 410。管理パネルには、まだ呼ぶボタンが残っている |
 
 ## 人間承認付きドメイン発見
 
@@ -57,6 +135,7 @@ proposal / inspect は read-only、apply は人間確認と解析 snapshot の�
 | POST | `/api/projects/:id/flow/orphan-proposals` | 選択した大群を LLM で詳細調査し、domain + feature spec draft を返す（保存しない） |
 | POST | `/api/projects/:id/flow/orphan-apply` | Gate B。人間補足済み候補だけを保存し、再解析した残余未所属一覧を返す |
 | GET | `/api/projects/:id/flow/drafts` | 現在保存されている editable domain definitions |
+| GET | `/api/flow/drafts` | `?dir=` のフォルダにある定義 |
 | POST | `/api/flow/draft` | `discordMessageUrl`（または `repoPath` / `specPath`）から proposal。Discord/global 時は `dir` 必須 |
 
 `minGroupFunctions` は正の整数（既定 3）。`snapshotId` が現在解析と異なる場合は
@@ -77,13 +156,16 @@ Discord 添付 mode は `ANATOMIA_DISCORD_BOT_TOKEN` が無ければ `501`。複
 |---|---|---|
 | POST | `/api/verify` | `{ diff, project? }` → `Verdict`（5 ゲート） |
 | GET | `/api/context` | `?project=&task=` → `ContextBundle` |
+| POST | `/api/integral` | `{ project?, entry: { ref, scope }, graph?, range?, judge? }` → `IntegralReport`（→ feature/integral-search.md）。`judge: true` なら LLM を待つ |
 | POST | `/api/plan` | `{ project, projects?, task, llm?, okf? }` → `{ plan, markdown, okf? }`（→ feature/domain-plan.md）。`llm` の既定は true（LLM 分解、10 秒級）。`false` で決定的分解のみ。manager モード専用（単一 context では 501） |
 
 ## キャッシュ / コスト / トレース
 
 | メソッド | パス | 内容 |
 |---|---|---|
-| GET | `/api/cache-stats` | `{ enabled, logPath?, report? }`（A-3 cache hit 率） |
+| GET | `/api/cache-stats` | `{ enabled, logPath?, report?, cost?, session? }`（A-3 cache hit 率。`?session=<id>` で一つの作業に絞る） |
+| GET | `/api/analysis-cache` | 解析の使い回しの置き場所と、当たりの数 |
+| GET | `/api/request-usage` | `?from=&to=`（UTC の日付、31 日まで）→ 口ごとの呼び出しの数と時間 |
 | POST | `/api/cost-feed` | 他サービスからの cost 要約を取り込み（→ data/cost-feed.md） |
 | GET | `/api/cost-feed` | 集計 cost レポート（パネル用） |
 | GET | `/api/trace/timeline` | `TimelineData`（動的 viz、→ feature/dynamic-trace-and-phase.md） |
