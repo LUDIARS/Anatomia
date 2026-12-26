@@ -44,9 +44,10 @@ bool address_in_use(std::string_view message) {
 }
 
 std::jthread idle_timer(const std::shared_ptr<lapilli::http::Server>& server,
-                        const std::shared_ptr<std::atomic<double>>& last_access, double idle_ms) {
+                        const std::shared_ptr<std::atomic<double>>& last_access, double idle_ms,
+                        const std::function<bool()>& in_use) {
     if (!(idle_ms > 0)) return {};
-    return std::jthread([server, last_access, idle_ms](std::stop_token stop) noexcept {
+    return std::jthread([server, last_access, idle_ms, in_use](std::stop_token stop) noexcept {
         std::condition_variable_any wake;
         std::mutex mutex;
         std::unique_lock lock(mutex);
@@ -54,6 +55,7 @@ std::jthread idle_timer(const std::shared_ptr<lapilli::http::Server>& server,
         while (!stop.stop_requested()) {
             wake.wait_for(lock, stop, interval, [] { return false; });
             if (stop.stop_requested()) break;
+            if (in_use && in_use()) last_access->store(now_ms());
             const auto last = last_access->load();
             if (should_shutdown(last, now_ms(), idle_ms)) {
                 server->stop();
@@ -111,8 +113,11 @@ Expected<WebServerStartStatus, std::string> start_server(const WebServerOptions&
             listener, lapilli::http::synchronous(std::move(app)));
         const auto port = server->listen();
         server->stop_on_signals();
+        if (options.before_run) {
+            if (auto problem = options.before_run()) return Unexpected(*std::move(problem));
+        }
         if (options.on_listening) options.on_listening(port);
-        auto timer = idle_timer(server, last, options.idle_ms);
+        auto timer = idle_timer(server, last, options.idle_ms, options.used_elsewhere);
         server->run();
         return should_shutdown(last->load(), now_ms(), options.idle_ms)
                    ? WebServerStartStatus::Idle
