@@ -45,6 +45,10 @@ endif()
 include(cmake/LudiarsCxxBaseline.cmake)
 include(cmake/AnatomiaTargets.cmake)
 include(cmake/dependencies.cmake)
+if(LUDIARS_CXX_SANITIZE STREQUAL "asan-ubsan" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  # Only the layers that opt in to the conversion checks are affected.
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fsanitize-ignorelist=${CMAKE_CURRENT_SOURCE_DIR}/cmake/sanitize-ignore.txt>")
+endif()
 include(CTest)
 
 add_library(anatomia_types INTERFACE)

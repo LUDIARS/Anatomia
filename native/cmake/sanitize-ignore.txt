@@ -1,0 +1,7 @@
+# The checked layers report every implicit conversion that changes a value. Inside the standard
+# library the copy of char into char8_t is such a conversion and is meant. The linker keeps one copy
+# of that inline function for the whole program, so it would also stop layers that are not checked.
+[implicit-integer-truncation]
+src:*/bits/basic_string.h
+[implicit-integer-sign-change]
+src:*/bits/basic_string.h
