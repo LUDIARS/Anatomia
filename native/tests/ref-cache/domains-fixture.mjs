@@ -248,11 +248,18 @@ assert.deepEqual([...knowledgeLog.keys()].map(f=>filters.indexOf(f)),[84,85,176]
 assert.deepEqual([...knowledgeLog.values()].map(files=>files.length),[7,2,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
 // e9edfed appended the 15 headings from native/registration/08.md.
-const logRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(52);
+const foundationRefs=defs.find(d=>d.name==='platform-foundation').specRefs;
+const logRefs=foundationRefs.slice(52,67);
 assert.equal(logRefs.length,15);
 assert.equal(createHash('sha256').update(JSON.stringify(logRefs)).digest('hex'),
   '190f8302c5f7878e38ebf916242899cc5724671c47cd57e69fab5e307ac7a821');
-const withWeb=without(defs,knowledgeLog).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,52)} : d);
+// Keep the 03 registration headings separate from the 08 knowledge log.
+const jsRefs=foundationRefs.slice(67);
+assert.equal(jsRefs.length,8);
+assert.equal(createHash('sha256').update(JSON.stringify(jsRefs)).digest('hex'),
+  '8f5e861920dfce7277f583e44d7d35fa1c58d4658b0f9da4040a71f022e608ce');
+const withLog=defs.map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,67)} : d);
+const withWeb=without(withLog,knowledgeLog).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,52)} : d);
 const webFilters=withWeb.flatMap(d=>d.membership);
 assert.equal(webFilters.length,174);
 assert.equal(withWeb.find(d=>d.name==='supply-verify').membership.length,28);
@@ -588,6 +595,9 @@ assert.equal(createHash('sha256').update(render(withWeb,webFilters)).digest('hex
   '47ccef5f1156776517972544a0a6965ce5996f9ad94f6ced8817797f386f609c');
 addExamples(knowledgeLog);
 assert.equal(paths.size,2047);
+// Reproduce all 362,319 decisions and the definitions at 818b97a.
+assert.equal(createHash('sha256').update(render(withLog,filters)).digest('hex'),
+  'ac2b2daf6f78d539ed88c131a69b092ec4c4e6c1279d4b990ca3c2ab88c702fd');
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
