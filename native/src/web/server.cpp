@@ -1,0 +1,128 @@
+#include "server.hpp"
+
+#include "auth.hpp"
+#include "routes.hpp"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <exception>
+#include <memory>
+#include <mutex>
+#include <stop_token>
+#include <string_view>
+#include <system_error>
+#include <thread>
+#include <utility>
+
+namespace anatomia::web {
+namespace {
+using Clock = std::chrono::steady_clock;
+using Milliseconds = std::chrono::duration<double, std::milli>;
+using Request = lapilli::http::ServerRequest;
+using Response = lapilli::http::ServerResponse;
+
+double now_ms() noexcept { return Milliseconds(Clock::now().time_since_epoch()).count(); }
+
+bool is_report_read(bool reporting, std::string_view method) noexcept {
+    return reporting && (method == "GET" || method == "HEAD");
+}
+
+Response unauthorized() {
+    return Response::text(
+        401,
+        R"({"error":"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"})",
+        "application/json");
+}
+
+// Lapilli's pinned ServerError exposes the OS message, without an error code.
+bool address_in_use(std::string_view message) {
+    return message.starts_with("cannot listen on ") &&
+           (message.ends_with("Address already in use") ||
+            message.find("Only one usage of each socket address") != std::string_view::npos);
+}
+
+std::jthread idle_timer(const std::shared_ptr<lapilli::http::Server>& server,
+                        const std::shared_ptr<std::atomic<double>>& last_access, double idle_ms) {
+    if (!(idle_ms > 0)) return {};
+    return std::jthread([server, last_access, idle_ms](std::stop_token stop) noexcept {
+        std::condition_variable_any wake;
+        std::mutex mutex;
+        std::unique_lock lock(mutex);
+        const auto interval = Milliseconds(std::max(1.0, check_interval_ms(idle_ms)));
+        while (!stop.stop_requested()) {
+            wake.wait_for(lock, stop, interval, [] { return false; });
+            if (stop.stop_requested()) break;
+            const auto last = last_access->load();
+            if (should_shutdown(last, now_ms(), idle_ms)) {
+                server->stop();
+                return;
+            }
+        }
+    });
+}
+} // namespace
+
+lapilli::http::SyncHandler create_app(std::string token, RequestRecorder record,
+                                      std::function<void()> on_access) {
+    return [secret = resolve_web_token(token), record = std::move(record),
+            on_access = std::move(on_access)](const Request& request) {
+        const auto start = Clock::now();
+        const auto path = request_path(request.path);
+        const bool reporting = path == "/api/request-usage";
+        const bool report_get = is_report_read(reporting, request.method);
+        std::string_view operation = "/*";
+        Response response;
+        try {
+            // The report GET is mounted before the activity and authentication middleware.
+            if (!report_get && on_access) on_access();
+            if (!mutation_authorized(request, secret)) {
+                response = unauthorized();
+            } else {
+                const auto route = match_route(request.method, path);
+                if (!route.path.empty()) operation = route.path;
+                response = dispatch(route, request);
+            }
+        } catch (const std::exception&) {
+            response = Response::text(500, "Internal Server Error", "text/plain; charset=UTF-8");
+        }
+        if (!reporting) {
+            record_request(record, request.method, operation,
+                           request.header("X-Anatomia-Caller").value_or(""), response.status,
+                           Milliseconds(Clock::now() - start).count());
+        }
+        return response;
+    };
+}
+
+Expected<WebServerStartStatus, std::string> start_server(const WebServerOptions& options) {
+    const auto address = bind_address(options.hostname, options.token);
+    if (!address) return Unexpected(address.error());
+    lapilli::http::ServerOptions listener;
+    listener.host = *address;
+    listener.port = options.port;
+    listener.limits.header_bytes = 16U << 10;
+    listener.limits.body_bytes = 16U << 20;
+    const auto last = std::make_shared<std::atomic<double>>(now_ms());
+    auto app = create_app(options.token, options.record, [last] { last->store(now_ms()); });
+    try {
+        auto server = std::make_shared<lapilli::http::Server>(
+            listener, lapilli::http::synchronous(std::move(app)));
+        const auto port = server->listen();
+        server->stop_on_signals();
+        if (options.on_listening) options.on_listening(port);
+        auto timer = idle_timer(server, last, options.idle_ms);
+        server->run();
+        return should_shutdown(last->load(), now_ms(), options.idle_ms)
+                   ? WebServerStartStatus::Idle
+                   : WebServerStartStatus::Stopped;
+    } catch (const lapilli::http::ServerError& error) {
+        if (address_in_use(error.what())) return WebServerStartStatus::AddressInUse;
+        return Unexpected(std::string(error.what()));
+    } catch (const std::system_error& error) {
+        return Unexpected(std::string(error.what()));
+    }
+}
+
+} // namespace anatomia::web

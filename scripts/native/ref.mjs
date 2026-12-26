@@ -22,12 +22,12 @@ export async function references(root, scratch, env) {
   for (const name of ["bin", "dist", "node_modules", "spec"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
   }
-  // Dumpers resolve files relative to import.meta.url. The graph dumper reads
+  // Dumpers resolve files relative to import.meta.url. The graph and log dumpers read
   // the fresh market and recovery contexts already produced by analysis().
   const corpus = "native/fuzz/knowledge/corpus/okf_parser";
   cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
   mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
-  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs"]) {
+  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs", "08-log.mjs", "10-server.mjs"]) {
     const dump = join("scripts/native/dump", name);
     const staged = join(scratch, dump);
     copyFileSync(join(root, dump), staged);

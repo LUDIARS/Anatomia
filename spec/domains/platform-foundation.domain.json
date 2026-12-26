@@ -68,6 +68,9 @@
     },
     {
       "pathPattern": "^native/tests/golden/01/(fs|obs)\\.json$"
+    },
+    {
+      "pathPattern": "^native/registration/10[.]md$"
     }
   ],
   "cardTemplate": "Summarise the \"platform-foundation\" domain: Foundational filesystem access used across analyzers: directory walking and extension-based file collection (collectFilesByExt) plus its unit tests.",
@@ -117,6 +120,27 @@
     "05 便3 実解析とプロジェクトの保存形式",
     "05 便3 実解析とプロジェクトの保存形式 / 05 の実装と検査",
     "05 便3 実解析とプロジェクトの保存形式 / 01 の共有登録と02の所属判定への依頼",
-    "05 便3 実解析とプロジェクトの保存形式 / 独立照合と受入に必要な確認"
+    "05 便3 実解析とプロジェクトの保存形式 / 独立照合と受入に必要な確認",
+    "10 便1 Web サーバーの登録依頼",
+    "10 便1 Web サーバーの登録依頼 / 変更パスとテスト",
+    "10 便1 Web サーバーの登録依頼 / 01 への所属追加案",
+    "10 便1 Web サーバーの登録依頼 / 生成器の受付と照合",
+    "10 便1 Web サーバーの登録依頼 / ローカルでの照合結果と登録後の期待値",
+    "10 便1 Web サーバーの登録依頼 / HTTP 境界の確認範囲",
+    "08 便1 公開ヘッダの登録依頼",
+    "08 便1 公開ヘッダの登録依頼 / 公開面",
+    "08 便1 公開ヘッダの登録依頼 / CMake、翻訳単位、テスト",
+    "08 便1 公開ヘッダの登録依頼 / 所属とプログラム層",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期 / 所有、寿命と失敗時の契約",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期 / 便3で01に依頼する配線",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期 / `native/src/knowledge/entrypoint/project_reader.hpp`",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期 / `native/src/knowledge/scene/project_reader.hpp`",
+    "08 便1 公開ヘッダの登録依頼 / 読込3本の公開契約と統合時期 / `native/src/knowledge/scene/reader.hpp`",
+    "08 便1 公開ヘッダの登録依頼 / 08 便2　knowledge log と生成物",
+    "08 便1 公開ヘッダの登録依頼 / 08 便2　knowledge log と生成物 / 実装と試験",
+    "08 便1 公開ヘッダの登録依頼 / 08 便2　knowledge log と生成物 / G2統合後の公開関数の試験",
+    "08 便1 公開ヘッダの登録依頼 / 08 便2　knowledge log と生成物 / 01への登録依頼",
+    "08 便1 公開ヘッダの登録依頼 / 08 便2　knowledge log と生成物 / 02への依頼"
   ]
 }

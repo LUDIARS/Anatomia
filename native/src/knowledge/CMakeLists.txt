@@ -46,3 +46,10 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
     scene/types.hpp
     types.hpp
 )
+
+anatomia_add_library(knowledge
+  artifact_writer.cpp canonical_json.cpp code_symbol.cpp generation.cpp generation.hpp
+  log.cpp log_graph.cpp log_record.cpp log_record.hpp persistence.cpp persistence.hpp
+  symbol_metadata.cpp)
+target_link_libraries(anatomia_knowledge PUBLIC anatomia_knowledge_headers
+  PRIVATE Lapilli::crypto anatomia_js anatomia_knowledge_base)
