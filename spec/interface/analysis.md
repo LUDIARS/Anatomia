@@ -30,7 +30,7 @@ project の解析、表示用の束の準備、解析結果の読み取りをま
 | 口 | サービス間 transport |
 | 認証と認可 | サービスの資格。書く操作 |
 | 副作用 | 解析の使い回しの記録と、入口の一覧を更新する。どちらも作り直せる |
-| 使う相手 | `revisor`、`concordia`、`browser` (中継を通す) |
+| 使う相手 | `revisor`、`concordia`、`browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600 と `entrypoints` 60、`snapshot` 30 の合計 690 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -97,7 +97,7 @@ project-analysis
 | 口 | サービス間 transport |
 | 認証と認可 | サービスの資格。書く操作 |
 | 副作用 | 表示用の束を置き換える。作り直せる |
-| 使う相手 | `concordia`、`browser` (中継を通す) |
+| 使う相手 | `concordia`、`browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 1200000。`analysis` 600、`scenes` 90、`views` 180、`publish` 30 の合計 900 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -166,7 +166,7 @@ project-view-prepare
 | 口 | サービス間 transport |
 | 認証と認可 | サービスの資格。読む操作 |
 | 副作用 | なし |
-| 使う相手 | `browser` (中継を通す)、`concordia` |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作))、`concordia` |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600 と `build` 120、`page` 10 の合計 730 秒に、順番待ちを足した |
 | `retainMs` | 600000。やり直しが安いので短くする |
