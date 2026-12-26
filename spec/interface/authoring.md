@@ -10,7 +10,7 @@ status: planned
 
 ドメインの案を作り、人が承認した内容を保存し、その後の解析で残りを数える操作をまとめる。流れの正本は
 [ドメイン発見](../feature/domain-discovery-workflow.md) と [ドメインの編成](../feature/domain-organization.md)、共通の決まりと
-単位 `analysis` は [common.md](./common.md) である。操作の番号は[一覧](./README.md#サービス間の操作-22)にあり、版はすべて 1 とする。
+単位 `analysis` は [common.md](./common.md) である。操作の番号は [common.md](./common.md#番号) にあり、版はすべて 1 とする。
 
 | 名前 | 使うとき | 今の口 |
 |---|---|---|
