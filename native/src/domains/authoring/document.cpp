@@ -25,11 +25,11 @@ std::string timestamp() {
     const year_month_day date{day};
     const hh_mm_ss time{now - day};
     std::ostringstream text;
-    text << std::setfill('0') << std::setw(4) << int(date.year()) << '-' << std::setw(2)
-         << unsigned(date.month()) << '-' << std::setw(2) << unsigned(date.day()) << 'T'
-         << std::setw(2) << time.hours().count() << ':' << std::setw(2) << time.minutes().count()
-         << ':' << std::setw(2) << time.seconds().count() << '.' << std::setw(3)
-         << time.subseconds().count() << 'Z';
+    text << std::setfill('0') << std::setw(4) << static_cast<int>(date.year()) << '-'
+         << std::setw(2) << static_cast<unsigned>(date.month()) << '-' << std::setw(2)
+         << static_cast<unsigned>(date.day()) << 'T' << std::setw(2) << time.hours().count() << ':'
+         << std::setw(2) << time.minutes().count() << ':' << std::setw(2) << time.seconds().count()
+         << '.' << std::setw(3) << time.subseconds().count() << 'Z';
     return text.str();
 }
 namespace {
