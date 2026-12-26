@@ -22,7 +22,9 @@ status: planned
 | [`test.suggestion.create`](#testsuggestioncreate) | 解析の事実を付けて、Augur に確かめ方の案を頼む | `POST …/test-suggestions` |
 | [`refactoring.task.issue`](#refactoringtaskissue) | 直す案を、作業として外に出す | `POST …/refactoring-tasks` |
 
-承認が要る操作は、利用者の証明を必須にする。サービスだけの資格や、ほかのサービスが代わりに付けた印では通さない。
+ここの 7 つは、Anatomia の画面からだけ呼ぶ。ほかのサービスの中継は通さず、サービス間 transport では受けない。利用者は Anatomia の
+[ログイン](./common.md#画面からの操作)で確かめ、サービスの資格や、共有の token、ほかのサービスが代わりに付けた印では通さない。
+ログインができるまでは、受け口に載せない。
 `gate-a` (承認済みの案の保存) と、解析を待たない `knowledge/migration/*`、`proposals/reconciliation`、`proposals/review-notes` は
 単発のままとし、形は [web.md](./web.md#domain-organization-と-knowledge) が正本になる。
 
@@ -33,10 +35,10 @@ status: planned
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、仕様から作ったドメインの案と、今の定義との差を見る |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格。読む操作 |
+| 口 | 画面の `POST /api/operations/domain.draft.propose` |
+| 認証と認可 | 利用者のログイン。読む操作 |
 | 副作用 | なし。案は保存しない |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`source` 60、`analysis` 600、`draft` 120、`reconcile` 10 の合計 790 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -103,10 +105,10 @@ domain-draft
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、どのドメインにも属さない関数の群について、ドメインと仕様の下書きをもらう |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格。読む操作 |
+| 口 | 画面の `POST /api/operations/domain.orphan.propose` |
+| 認証と認可 | 利用者のログイン。読む操作 |
 | 副作用 | なし。LLM の答えは使い回しの記録に残る |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 1500000。`analysis` 600、`investigate` 60、`proposals` 480 の合計 1140 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -171,10 +173,10 @@ domain-orphan
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が承認したドメインの変更を保存し、まだ属していない関数を数え直す |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格と、承認した利用者の証明。書く操作 |
+| 口 | 画面の `POST /api/operations/domain.change.apply` |
+| 認証と認可 | 利用者のログイン。その人の操作を承認とする。書く操作 |
 | 副作用 | `kind` に応じて、ドメインの定義、仕様の下書き、承認の印、ドメイン知識の記録を書く |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 1800000。`check` 660、`commit` 30、`registry` 10、`residual` 660 の合計 1360 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -241,7 +243,7 @@ domain-change
 | 残りを数える解析が失敗する | 根は `succeeded`、`residual` が `null` |
 | 二人が同じ版を同時に承認する | 一人は `succeeded`、もう一人は `CHAIN_BUSY` か `snapshot-stale` |
 | `commit` の直後に再起動する | 続きから進む。二度は書かない |
-| 利用者の証明が無い | `ANATOMIA_UNAUTHENTICATED` |
+| ログインしていない | `CHAIN_UNAUTHENTICATED` (401) |
 
 ### 切り替え
 
@@ -249,7 +251,7 @@ domain-change
 |---|---|
 | 今の口 | 4 つの POST。`flow/*` は解析し直す前後で 2〜3 回待たせ、保存だけ済んだときに 202 を返す。`gate-b` と `gate-c` は、保存の後の解析に失敗すると、保存が済んでいても失敗と答える |
 | 今の相手 | 管理パネル (`flow/*`) と、`/domain-organization/:id` の画面 (`gate-a`、`gate-b`)。`gate-c` を呼ぶ所は、公開のコードでは見つからない |
-| 変わること | 保存が済んだことが先に届く。`confirmApply` は無くなり、利用者の証明が承認になる |
+| 変わること | 保存が済んだことが先に届く。`confirmApply` は無くなり、ログインした利用者の操作が承認になる |
 | 並べて動かす間 | 両方の画面が移るまで残し、呼び出しが 14 日間無くなったら、消す承認を求める |
 
 ## domain.organization.propose
@@ -259,10 +261,10 @@ domain-change
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、仕様とコードから、編成の案を決まった規則で作る |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格。読む操作 |
+| 口 | 画面の `POST /api/operations/domain.organization.propose` |
+| 認証と認可 | 利用者のログイン。読む操作 |
 | 副作用 | なし |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600 と `propose` 60 の合計 660 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -322,10 +324,10 @@ domain-organization-propose
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、コードと仕様の節の結び付きを確定する |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格と、利用者の証明。書く操作 |
+| 口 | 画面の `POST /api/operations/spec.link.ratify` |
+| 認証と認可 | 利用者のログイン。その人の操作を承認とする。書く操作 |
 | 副作用 | 確定した結び付きを project の宣言に書く |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600 と `commit` 30 の合計 630 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -381,10 +383,10 @@ spec-link-ratify
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が、解析の事実を踏まえた、確かめ方の案をもらう |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格。読む操作 |
+| 口 | 画面の `POST /api/operations/test.suggestion.create` |
+| 認証と認可 | 利用者のログイン。読む操作 |
 | 副作用 | なし |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600、`facts` 60、`plan` 60 の合計 720 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -442,10 +444,10 @@ test-suggestion
 | 項目 | 内容 |
 |---|---|
 | 目的 | 利用者が選んだ直す案を、作業を管理するサービスに登録する |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格と、利用者の証明。書く操作 |
+| 口 | 画面の `POST /api/operations/refactoring.task.issue` |
+| 認証と認可 | 利用者のログイン。その人の操作を承認とする。書く操作 |
 | 副作用 | 外のサービスに作業が一つでき、ドメイン知識の記録に対応が残る |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 120000。`check` 10、`issue` 30、`record` 10 の合計 50 秒に、余裕を足した |
 | `retainMs` | 3600000 |

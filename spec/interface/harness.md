@@ -333,7 +333,7 @@ change-review
 | 口 | サービス間 transport |
 | 認証と認可 | サービスの資格。読む操作 |
 | 副作用 | なし。LLM の判定は使い回しの記録に残る |
-| 使う相手 | まだ無い。画面から使うときは `browser` (中継を通す) |
+| 使う相手 | まだ無い。画面から使うときは `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 900000。`analysis` 600、`search` 60、`judge` 120 の合計 780 秒に、順番待ちを足した |
 | `retainMs` | 3600000 |
@@ -396,10 +396,10 @@ integral-search
 | 項目 | 内容 |
 |---|---|
 | 目的 | 画面の利用者が、文で処理やドメインを探す |
-| 口 | サービス間 transport |
-| 認証と認可 | サービスの資格。読む操作 |
+| 口 | 画面の `POST /api/operations/corpus.search` |
+| 認証と認可 | 利用者のログイン。読む操作 |
 | 副作用 | なし |
-| 使う相手 | `browser` (中継を通す) |
+| 使う相手 | `browser` ([画面から直接](./common.md#画面からの操作)) |
 | `waitMs` | 1000 |
 | `timeoutMs` | 300000。`load` 5、`interpret` 60、`candidates` 5、`rank` 60 の合計 130 秒に、順番待ちを足した |
 | `retainMs` | 600000 |
