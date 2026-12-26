@@ -63,7 +63,7 @@ scene-graph
 | `analysis` | - | 必須 | [共通の単位](./common.md#共通の単位-analysis)のとおり | 同左 | 自分 | 上限 600 秒 |
 | `derive` | `analysis` | 必須 | `scenes:整数, added:整数, removed:整数` (保存済みの記録との差) | `derive-conflict` (参照があいまい、または ID が重なる。再試行不可)、`source-changed` (解析の後に変わった。再試行可) | 自分 | 1 秒、上限 90 秒 |
 | `graph` | `definitions` | 必須 | 下の「グラフの結果」 | `unit-limit` (詳細が 32 件を超える。結果は返す)、`cursor-invalid` (`after` が今の一覧に無い。再試行不可) | 自分 | 0.1 秒、上限 30 秒 |
-| `scene-detail`。`key` はシーンの EntityKey | - | 任意 | 下の「シーンの結果」 | `scene-not-found` (指定した ID が無い。再試行不可) | 自分 | 0.1 秒、上限 30 秒 |
+| `scene-detail`。`key` はシーンの EntityKey | - | 任意 | 下の「シーンの結果」 | `scene-not-found` (指定した ID が無い。再試行不可)、`result-too-large` (指定したシーンが `graph` の結果に収まらない。分けて呼ぶ。再試行不可) | 自分 | 0.1 秒、上限 30 秒 |
 
 - 深さは 3。単位の数は最大 38 (根 1、段 3、`definitions` の子 2、詳細 32)。Praeforma が深さ 3 の単位 (`1.4.2` など) から
   呼んでも、深さ 5 で収まる。必ず作る単位は 4 とし、`unitLimit` がそれより小さければ `CHAIN_LIMIT_EXCEEDED` で拒否する。
@@ -79,7 +79,7 @@ scene-graph
 |---|---|---|
 | `scenes` | 配列、最大 500 件 | `id:EntityId, key:EntityKey, label:文字列, kind:文字列, origin:"static-code"\|"engine-asset"\|"route"\|"workflow", description:文字列\|null, anchor:(Anchor と detector:文字列, reason:文字列)\|null` |
 | `edges` | 配列、最大 2000 件 | `from:EntityId, to:EntityId, kind:"contains"\|"transitions"`。`from` が `scenes` にあるものだけ |
-| `next` | EntityId \| null | 続きがあるとき、次の `after`。二つの上限と、[一つの結果の大きさ](./common.md#大きさ)に収まる所で切る |
+| `next` | EntityId \| null | 続きがあるとき、次の `after`。二つの上限と、[一つの結果の大きさ](./common.md#大きさ)に収まる所で切る。一つのシーンとその `edges` は同じ結果に入れる。最初のシーンの `edges` だけで上限を超えるときは、収まる分だけ返す |
 
 - `label` と `description` は、人の注記があればそれを優先する。
 - `label` は 256 文字、`description` は 1000 文字、`kind`、`detector`、`reason` は 256 文字を超えた分を切る。
