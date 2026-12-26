@@ -17,6 +17,7 @@ enum class OperationNumber : std::uint16_t {
     SceneGraphRead = 0x0a01,
     DomainMapRead = 0x0a07,
     CodeGraphSelect = 0x0a08,
+    CodeSymbolSearch = 0x0a09,
 };
 
 enum class ServiceError : std::uint16_t {

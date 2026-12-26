@@ -428,6 +428,11 @@ code-symbol-search
 
 深さは 2、単位の数は 3 で決まっている。
 
+- 語は、名前か道筋に含まれていれば当たりとする。大文字と小文字は区別しない。
+- `hits` は、当たった語の多い順、名前、ID の順に並べる。`name` は 256 文字を超えた分を切る。
+- `allowStale` で使う前の版は、今の常駐が解析して、まだ持っているものに限る。常駐を起動した直後は `not-analyzed` になる。
+  内容を読めないときも、前の版で答えて `stale` を真とする。
+
 ### 応答とエラー
 
 `data` は `sourceRevision:Revision, stale:真偽, nodes:整数, edges:整数, hits:整数` (`nodes` と `edges` は project 全体の数)。拒否は共通の拒否だけである。
