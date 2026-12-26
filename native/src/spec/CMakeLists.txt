@@ -20,6 +20,6 @@ target_sources(anatomia_spec_headers INTERFACE FILE_SET HEADERS
 target_sources(anatomia_spec_headers INTERFACE FILE_SET HEADERS FILES provider.hpp)
 anatomia_add_library(spec
   cache.cpp embed_cache.cpp explicit.cpp harden.cpp input.hpp parse.cpp persist.cpp
-  provider.cpp semantic.cpp stability.cpp structural.cpp)
+  provider.cpp ratify.cpp semantic.cpp stability.cpp structural.cpp)
 target_link_libraries(anatomia_spec PRIVATE anatomia_cache anatomia_js anatomia_knowledge_base
   Lapilli::crypto)

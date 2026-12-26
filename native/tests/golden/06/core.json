@@ -17,5 +17,135 @@
     "{\n  \"version\": 1,\n  \"entries\": {\n    \"b::節\": {\n      \"streak\": 2,\n      \"lastConfidence\": 0.5,\n      \"lastFingerprint\": \"fp2\"\n    },\n    \"a::節\": {\n      \"streak\": 2,\n      \"lastConfidence\": 0.7,\n      \"lastFingerprint\": \"fp2\"\n    }\n  }\n}\n",
     "{\n  \"version\": 1,\n  \"entries\": {\n    \"b::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.4,\n      \"lastFingerprint\": \"fp3\"\n    },\n    \"a::節\": {\n      \"streak\": 3,\n      \"lastConfidence\": 0.9,\n      \"lastFingerprint\": \"fp3\"\n    }\n  }\n}\n",
     "{\n  \"version\": 1,\n  \"entries\": {}\n}\n"
-  ]
+  ],
+  "commands": {
+    "files": {
+      "sample/spec/feature/orders.md": "# Market orders {#orders}\n",
+      "sample/src/market_orders.cpp": "int market_orders(){return 2;}\n",
+      "rules/check.hpp": "struct Basket { void checkout(); };\n",
+      "rules/edit.cpp": "int changed() { int quantity = 3; return quantity; }\n",
+      "rules/files.txt": " edit.cpp \r\nremoved.cpp\nedit.cpp\n"
+    },
+    "cases": [
+      {
+        "argv": [
+          "spec-review",
+          "--repo",
+          "rules",
+          "-j"
+        ],
+        "status": 0,
+        "out": "{\n  \"project\": \"<cwd>/rules\",\n  \"spec\": false,\n  \"grade\": \"C\",\n  \"criteria\": {\n    \"name\": \"AIFormat\",\n    \"root\": \"<criteria>\",\n    \"files\": [\n      \"FORMAT_SPEC.md\",\n      \"common/REVIEW_QUALITY.md\",\n      \"REVIEW.md\"\n    ]\n  },\n  \"summary\": {\n    \"findings\": 1,\n    \"critical\": 0,\n    \"high\": 1,\n    \"medium\": 0,\n    \"low\": 0,\n    \"presentCategories\": [],\n    \"missingCategories\": [],\n    \"emptyCategories\": []\n  },\n  \"findings\": [\n    {\n      \"severity\": \"High\",\n      \"kind\": \"MISSING_SPEC\",\n      \"path\": \"spec/\",\n      \"message\": \"spec/ directory is missing.\",\n      \"suggestion\": \"Create spec/ and organize durable design docs under data, feature, interface, setup, and test.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §1 and common/REVIEW_QUALITY.md §3\"\n    }\n  ]\n}\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "spec-review",
+          "-r",
+          "sample"
+        ],
+        "status": 0,
+        "out": "Spec review of <cwd>/sample\n  grade=B findings=5 critical=0 high=0 medium=0 low=5\n  criteria=AIFormat (FORMAT_SPEC.md, common/REVIEW_QUALITY.md, REVIEW.md)\n  categories=feature missing=data, interface, setup, test empty=-\n\n# Findings\n  [Low] MISSING_INDEX spec/\n      spec/ has no README.md or index.md navigation file.\n      fix: Add spec/README.md or spec/index.md as a short index for the categorized specs.\n      criterion: AIFormat FORMAT_SPEC.md §1 root index allowance\n  [Low] MISSING_CATEGORY spec/data/\n      Evaluated spec category \"data\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/interface/\n      Evaluated spec category \"interface\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/setup/\n      Evaluated spec category \"setup\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/test/\n      Evaluated spec category \"test\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "code-check",
+          "--repo",
+          "rules",
+          "check.hpp",
+          "--fail-on",
+          "warning",
+          "--json"
+        ],
+        "status": 1,
+        "out": "{\n  \"version\": 1,\n  \"files\": 1,\n  \"findings\": [\n    {\n      \"rule\": \"comment/missing-doc\",\n      \"category\": \"comment\",\n      \"line\": 1,\n      \"column\": 1,\n      \"message\": \"public type `Basket` has no comment saying what it is for\",\n      \"symbol\": \"Basket\",\n      \"file\": \"check.hpp\",\n      \"severity\": \"warning\"\n    },\n    {\n      \"rule\": \"comment/missing-doc\",\n      \"category\": \"comment\",\n      \"line\": 1,\n      \"column\": 17,\n      \"message\": \"public member function `checkout` has no comment saying what it is for\",\n      \"symbol\": \"checkout\",\n      \"file\": \"check.hpp\",\n      \"severity\": \"warning\"\n    }\n  ],\n  \"totals\": {\n    \"error\": 0,\n    \"warning\": 2,\n    \"info\": 0\n  },\n  \"parseErrors\": []\n}\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "code-check",
+          "--repo",
+          "rules",
+          "--files-from",
+          "rules/files.txt"
+        ],
+        "status": 0,
+        "out": "edit.cpp:1:21: info: `quantity` is never modified; declare it const [declaration/const-candidate] (changed)\nedit.cpp:1:35: warning: 2 statements on one line [obfuscation/dense-line] (changed)\n1 file(s): 0 error(s), 1 warning(s), 1 info\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "code-check",
+          "--fail-on",
+          "invalid"
+        ],
+        "status": 2,
+        "out": "",
+        "err": "--fail-on must be error, warning, info or none\nusage: anatomia code-check [<path>...] [--repo <root>] [--files-from <file|->] [--json] [--fail-on error|warning|info|none]\n"
+      },
+      {
+        "argv": [
+          "links",
+          "list",
+          "-r",
+          "sample",
+          "-j"
+        ],
+        "status": 0,
+        "out": "{\n  \"links\": [\n    {\n      \"from\": \"sample/src/market_orders.cpp\",\n      \"to\": \"spec:sample/provisional-09fe6eceebd9122841273bb2?provisional=1#orders\",\n      \"confidence\": 0.8,\n      \"evidence\": \"structural\"\n    }\n  ]\n}\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "links",
+          "candidates",
+          "-r",
+          "sample",
+          "-j"
+        ],
+        "status": 0,
+        "out": "{\n  \"threshold\": 1,\n  \"candidates\": [\n    {\n      \"link\": {\n        \"from\": \"sample/src/market_orders.cpp\",\n        \"to\": \"spec:sample/provisional-09fe6eceebd9122841273bb2?provisional=1#orders\",\n        \"confidence\": 0.8,\n        \"evidence\": \"structural\"\n      },\n      \"streak\": 1\n    }\n  ]\n}\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "links",
+          "ratify",
+          "-r",
+          "sample",
+          "sample/src/market_orders.cpp",
+          "unknown"
+        ],
+        "status": 1,
+        "out": "anatomia links ratify: no such spec clause \"unknown\" — ratification must target a clause from the current analysis\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "links",
+          "ratify",
+          "-r",
+          "sample",
+          "sample/src/market_orders.cpp",
+          "spec:sample/provisional-09fe6eceebd9122841273bb2?provisional=1#orders",
+          "-j"
+        ],
+        "status": 0,
+        "out": "{\n  \"link\": {\n    \"from\": \"sample/src/market_orders.cpp\",\n    \"to\": \"spec:sample/provisional-09fe6eceebd9122841273bb2?provisional=1#orders\",\n    \"confidence\": 1,\n    \"evidence\": \"explicit\",\n    \"ratified\": true\n  },\n  \"path\": \"sample/spec/data/spec-links.json\",\n  \"wasProposed\": true\n}\n",
+        "err": ""
+      },
+      {
+        "argv": [
+          "links",
+          "list",
+          "-r",
+          "sample"
+        ],
+        "status": 0,
+        "out": "sample/src/market_orders.cpp -> spec:sample/provisional-09fe6eceebd9122841273bb2?provisional=1#orders (Market orders)  [explicit conf=1.00 ratified]\n",
+        "err": ""
+      }
+    ]
+  }
 }
