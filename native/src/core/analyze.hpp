@@ -14,18 +14,17 @@
 #include <vector>
 
 namespace anatomia::cache {
-template <class Value>
-struct CacheStore;
-struct CacheTranscript;
+class ICacheStore;
+class ICacheTranscript;
 } // namespace anatomia::cache
+
+namespace anatomia::graph {
+class GraphCache;
+} // namespace anatomia::graph
 
 namespace anatomia::providers {
 struct Providers;
 } // namespace anatomia::providers
-
-namespace anatomia::spec {
-struct SpecLinkResult;
-} // namespace anatomia::spec
 
 namespace anatomia::core {
 
@@ -77,11 +76,12 @@ struct AnalyzeOptions {
     std::optional<std::vector<std::string>> spec_dirs;
     std::optional<std::string> knowledge_write_root;
     std::shared_ptr<const PriorFiles> prior_files;
-    std::shared_ptr<cache::CacheStore<std::vector<DetectionResult>>> detection_cache;
-    std::shared_ptr<cache::CacheStore<graph::CodeGraph>> graph_cache;
-    std::shared_ptr<cache::CacheStore<spec::SpecLinkResult>> spec_link_cache;
+    std::shared_ptr<cache::ICacheStore> detection_cache;
+    // Graph hits reuse an immutable in-process object, including its ordered indexes.
+    std::shared_ptr<graph::GraphCache> graph_cache;
+    std::shared_ptr<cache::ICacheStore> spec_link_cache;
     std::shared_ptr<providers::Providers> providers;
-    std::shared_ptr<cache::CacheTranscript> transcript;
+    std::shared_ptr<cache::ICacheTranscript> transcript;
     std::optional<std::string> session;
     std::optional<AnalysisScope> scope;
     bool retain_ast = false;

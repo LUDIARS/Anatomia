@@ -50,6 +50,12 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
     types.hpp
 )
 
+anatomia_add_library(knowledge
+  artifact_writer.cpp canonical_json.cpp code_symbol.cpp generation.cpp generation.hpp
+  log.cpp log_graph.cpp log_record.cpp log_record.hpp persistence.cpp persistence.hpp
+  symbol_metadata.cpp)
+target_link_libraries(anatomia_knowledge PUBLIC anatomia_knowledge_headers
+  PRIVATE Lapilli::crypto anatomia_js anatomia_knowledge_base)
 # Batch 3 extends the existing knowledge implementation from cpp/08-log.
 target_sources(anatomia_knowledge PRIVATE
   domain/hierarchy.cpp domain/domain_okf.cpp domain/review_notes.cpp projection_text.cpp projection_text.hpp

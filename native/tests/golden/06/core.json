@@ -1,0 +1,21 @@
+{
+  "domain": "domain:repo/foo-b5673cbd57dd",
+  "program": "program-domain:repo/foo-b5673cbd57dd",
+  "entry": "entry-point:repo/foo-b5673cbd57dd",
+  "scene": "scene:repo/foo-b5673cbd57dd",
+  "element": "scene-element:repo/map-60be9861750f/foo-b5673cbd57dd",
+  "symbol": "code:repo/cpp-a5b50343c8ed/foo-a.cpp-ca36513281cb",
+  "document": "spec:repo/foo-b5673cbd57dd",
+  "clause": "spec-clause:repo/foo-b5673cbd57dd",
+  "ontology": "6bfff2524963d848a5a56e3c5f7c66f6ffdcdf90f76013f43230e2e5e3f9e4e9",
+  "detection": "e5469862975dfd6cff0caf34a6b722efd7a1901e8841a74f45336d2bdfb622f8",
+  "content": "130aa05c7cf29d671990fa67817aaaf6a6782a378ae743a6997a587b90baa6f2",
+  "cache": "72b40795df911d02fca5e157cca3c671e6cc97c8d96e67842f59c9aca56cb9f1",
+  "stability": [
+    "{\n  \"version\": 1,\n  \"entries\": {\n    \"a::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.6,\n      \"lastFingerprint\": \"fp1\"\n    },\n    \"b::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.5,\n      \"lastFingerprint\": \"fp1\"\n    },\n    \"gone::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.9,\n      \"lastFingerprint\": \"fp1\"\n    }\n  }\n}\n",
+    "{\n  \"version\": 1,\n  \"entries\": {\n    \"b::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.5,\n      \"lastFingerprint\": \"fp1\"\n    },\n    \"a::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.6,\n      \"lastFingerprint\": \"fp1\"\n    },\n    \"new::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.4,\n      \"lastFingerprint\": \"fp1\"\n    }\n  }\n}\n",
+    "{\n  \"version\": 1,\n  \"entries\": {\n    \"b::節\": {\n      \"streak\": 2,\n      \"lastConfidence\": 0.5,\n      \"lastFingerprint\": \"fp2\"\n    },\n    \"a::節\": {\n      \"streak\": 2,\n      \"lastConfidence\": 0.7,\n      \"lastFingerprint\": \"fp2\"\n    }\n  }\n}\n",
+    "{\n  \"version\": 1,\n  \"entries\": {\n    \"b::節\": {\n      \"streak\": 1,\n      \"lastConfidence\": 0.4,\n      \"lastFingerprint\": \"fp3\"\n    },\n    \"a::節\": {\n      \"streak\": 3,\n      \"lastConfidence\": 0.9,\n      \"lastFingerprint\": \"fp3\"\n    }\n  }\n}\n",
+    "{\n  \"version\": 1,\n  \"entries\": {}\n}\n"
+  ]
+}

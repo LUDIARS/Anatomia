@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.hpp"
+#include "graph/error.hpp"
 #include "graph/type_resolve.hpp"
 
 #include <optional>
@@ -29,10 +30,11 @@ using EdgeInfoMap = lapilli::OrderedMap<AnchorId, FunctionEdgeInfo>;
 // Collect the per-function summaries in file order.
 [[nodiscard]] EdgeInfoMap extract_edge_info(std::span<const FileNode> files);
 // Resolve edges for all files with optional precomputed edge summaries.
-[[nodiscard]] CodeGraph build_graph(std::span<const FileNode> files,
-                                    const EdgeInfoMap* edge_info = nullptr);
+[[nodiscard]] Expected<CodeGraph, GraphError> build_graph(std::span<const FileNode> files,
+                                                          const EdgeInfoMap* edge_info = nullptr);
 // Overlay a diff without modifying the base graph held in the analysis cache.
-[[nodiscard]] CodeGraph augment_graph(const CodeGraph& base, std::span<const FileNode> diff_files,
-                                      const EdgeInfoMap& diff_edge_info);
+[[nodiscard]] Expected<CodeGraph, GraphError> augment_graph(const CodeGraph& base,
+                                                            std::span<const FileNode> diff_files,
+                                                            const EdgeInfoMap& diff_edge_info);
 
 } // namespace anatomia::graph

@@ -50,7 +50,7 @@ endfunction()
 
 function(anatomia_add_layers root)
   set(layers)
-  foreach(group IN ITEMS "." domains knowledge web)
+  foreach(group IN ITEMS "." common domains knowledge web)
     get_filename_component(parent "${root}/${group}" ABSOLUTE)
     anatomia_entries(children "${parent}")
     foreach(child IN LISTS children)

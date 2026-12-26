@@ -1,0 +1,649 @@
+{
+  "annotation.seed": {
+    "route": "scene-annotation",
+    "documentId": "spec:project/provisional-22c7bf47ff504b2793f1dff6?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "scene-annotation",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {
+        "x-anatomia": {
+          "kind": "scene-annotation"
+        }
+      }
+    },
+    "sourceRevision": "sha256:d2252ebb2192eff7c81cd5893a5b4d691875af4ddd1c043d0c3db5caefb7d6f8",
+    "sourceFile": "annotation.seed",
+    "clauses": []
+  },
+  "authored.seed": {
+    "route": "authored-spec",
+    "documentId": "spec:demo/doc",
+    "explicitDocumentId": true,
+    "profile": {
+      "type": "feature",
+      "title": "機能",
+      "service": "Ｓｅｒｖｉｃｅ 2",
+      "domain": "ops",
+      "status": "stable",
+      "anatomia": {
+        "kind": "specification",
+        "id": "spec:demo/doc",
+        "generated": false,
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ]
+      },
+      "raw": {
+        "type": "feature",
+        "title": "機能",
+        "service": "Ｓｅｒｖｉｃｅ 2",
+        "domain": "ops",
+        "status": "stable",
+        "x-anatomia": {
+          "id": "spec:demo/doc",
+          "domain-refs": [
+            "auth",
+            "b",
+            "3",
+            "false"
+          ],
+          "symbol-refs": [
+            "hello",
+            8
+          ],
+          "custom": {
+            "null": null,
+            "nested": [
+              "1"
+            ]
+          }
+        }
+      }
+    },
+    "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2",
+    "sourceFile": "authored.seed",
+    "clauses": [
+      {
+        "id": "spec:demo/doc#first",
+        "documentId": "spec:demo/doc",
+        "explicitId": true,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A",
+        "text": "機能 A",
+        "unitKind": "heading",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/heading[0]",
+        "sourceLines": {
+          "start": 17,
+          "end": 17
+        },
+        "revisionHash": "sha256:2ffb2f63fa2025d60fb751461e78f2e5d37dcb02fa887bd27971158adebfc57d",
+        "modality": "descriptive",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "rule:billing",
+        "documentId": "spec:demo/doc",
+        "explicitId": true,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "must not `fail` @implements SPEC-1\ncontinuation",
+        "unitKind": "list-item",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/list-item[0]",
+        "sourceLines": {
+          "start": 19,
+          "end": 20
+        },
+        "revisionHash": "sha256:a56bc218de9e8638d53e8ee0b066c499c148112ae6d0dc16e094f460bcb7e9da",
+        "modality": "must-not",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [
+          "fail",
+          "SPEC-1"
+        ],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#%E6%A9%9F%E8%83%BD-a/mode/list-item[1]",
+        "documentId": "spec:demo/doc",
+        "explicitId": false,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "shall `pay`",
+        "unitKind": "list-item",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/list-item[1]",
+        "sourceLines": {
+          "start": 21,
+          "end": 21
+        },
+        "revisionHash": "sha256:7e9c8278c8d1c85377beadf8a1adbf574b1ad73915766e287cdbedbe9848bca8",
+        "modality": "must",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [
+          "pay"
+        ],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#row",
+        "documentId": "spec:demo/doc",
+        "explicitId": true,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "Head: 1; Note: 推奨",
+        "unitKind": "table-row",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/table-row[0]",
+        "sourceLines": {
+          "start": 24,
+          "end": 24
+        },
+        "revisionHash": "sha256:d9127b2c32d9a517fd976e02bf41e84d599cf6eca1134479685b19d52251914b",
+        "modality": "should",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#%E6%A9%9F%E8%83%BD-a/mode/definition[0]",
+        "documentId": "spec:demo/doc",
+        "explicitId": false,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "Term: required",
+        "unitKind": "definition",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/definition[0]",
+        "sourceLines": {
+          "start": 25,
+          "end": 25
+        },
+        "revisionHash": "sha256:139c07ba7395714bb7d002dd7d0aa6c63de872a0105e2b5c86bca0dc1c60b1b1",
+        "modality": "must",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#%E6%A9%9F%E8%83%BD-a/mode/code-reference[0]",
+        "documentId": "spec:demo/doc",
+        "explicitId": false,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "```ts\nfoo()\n```",
+        "unitKind": "code-reference",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/code-reference[0]",
+        "sourceLines": {
+          "start": 27,
+          "end": 29
+        },
+        "revisionHash": "sha256:5b11d44d0a86735e1f9d9555f5495bd2fb3fd69a17009a2861ef91b9930a8f80",
+        "modality": "descriptive",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#%E6%A9%9F%E8%83%BD-a/mode/paragraph[0]",
+        "documentId": "spec:demo/doc",
+        "explicitId": false,
+        "sourceFile": "authored.seed",
+        "heading": "機能 A / Mode",
+        "text": "Test may pass.",
+        "unitKind": "paragraph",
+        "structuralAddress": "%E6%A9%9F%E8%83%BD-a/mode/paragraph[0]",
+        "sourceLines": {
+          "start": 31,
+          "end": 31
+        },
+        "revisionHash": "sha256:57d43c1611fbe3b2b144c882fecf81552afdf9fc0d649f277b9992bc45421205",
+        "modality": "may",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:demo/doc#fin/heading[0]",
+        "documentId": "spec:demo/doc",
+        "explicitId": false,
+        "sourceFile": "authored.seed",
+        "heading": "Fin",
+        "text": "Fin",
+        "unitKind": "heading",
+        "structuralAddress": "fin/heading[0]",
+        "sourceLines": {
+          "start": 32,
+          "end": 32
+        },
+        "revisionHash": "sha256:5a2af601e7a29281ca731ce1a9647cc70f51b0902dc18ca62f3d99c46840a6ed",
+        "modality": "descriptive",
+        "domainRefs": [
+          "auth",
+          "b",
+          "3",
+          "false"
+        ],
+        "symbolRefs": [
+          "hello"
+        ],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:1455f91c81711b8704e153f198bc4878fc20490e63879d8e6b85ce1b04c6bfb2"
+        },
+        "embedding": null
+      }
+    ]
+  },
+  "domain.seed": {
+    "route": "domain",
+    "documentId": "spec:project/provisional-bfdeb2c4d4fffec32dfd41ef?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "domain",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {
+        "x-anatomia": {
+          "kind": "domain"
+        }
+      }
+    },
+    "sourceRevision": "sha256:4c1dfe819b17bd4bc36146bc85af9f7a34601f966662256f300e3a1461565aff",
+    "sourceFile": "domain.seed",
+    "clauses": []
+  },
+  "foreign.seed": {
+    "route": "authored-spec",
+    "documentId": "spec:project/provisional-fa085da6a17e23a5277cd558?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "specification",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {
+        "type": "post",
+        "value": 1.25
+      }
+    },
+    "sourceRevision": "sha256:b4d043aeca962eedd61e71934aa0dcf27569de1f30210055f7a030990f66b9f1",
+    "sourceFile": "foreign.seed",
+    "clauses": [
+      {
+        "id": "spec:project/provisional-fa085da6a17e23a5277cd558?provisional=1#root/paragraph[0]",
+        "documentId": "spec:project/provisional-fa085da6a17e23a5277cd558?provisional=1",
+        "explicitId": false,
+        "sourceFile": "foreign.seed",
+        "heading": "",
+        "text": "![alt](x)",
+        "unitKind": "paragraph",
+        "structuralAddress": "root/paragraph[0]",
+        "sourceLines": {
+          "start": 5,
+          "end": 5
+        },
+        "revisionHash": "sha256:7e7c7fcefb2a9b14fe93d83082d20e3c6e8b30b534b0b25407357defa7981448",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:b4d043aeca962eedd61e71934aa0dcf27569de1f30210055f7a030990f66b9f1"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:project/provisional-fa085da6a17e23a5277cd558?provisional=1#root/paragraph[1]",
+        "documentId": "spec:project/provisional-fa085da6a17e23a5277cd558?provisional=1",
+        "explicitId": false,
+        "sourceFile": "foreign.seed",
+        "heading": "",
+        "text": "shall not return `a` or `a`",
+        "unitKind": "paragraph",
+        "structuralAddress": "root/paragraph[1]",
+        "sourceLines": {
+          "start": 7,
+          "end": 7
+        },
+        "revisionHash": "sha256:8bceba872273769c08bcbd4bbcf4406e43ee48e6f2d3023a8b593334eeca6e0f",
+        "modality": "must-not",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [
+          "a"
+        ],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:b4d043aeca962eedd61e71934aa0dcf27569de1f30210055f7a030990f66b9f1"
+        },
+        "embedding": null
+      }
+    ]
+  },
+  "generated.seed": {
+    "route": "generated",
+    "documentId": "spec:project/provisional-60563c43ed7877f777be3352?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "specification",
+        "generated": true,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {
+        "x-anatomia": {
+          "generated": true
+        }
+      }
+    },
+    "sourceRevision": "sha256:4d39aef73c1719be583a1f8aee922e5b356285fa27d72b00c3f0e3d1162e90b5",
+    "sourceFile": "generated.seed",
+    "clauses": []
+  },
+  "invalid.seed": {
+    "error": "unsupported AIFormat type: invoice (invalid.seed)"
+  },
+  "scene.seed": {
+    "route": "scene",
+    "documentId": "spec:project/provisional-64c2c8a31ea2eecdde9eb9ba?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "scene",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {
+        "x-anatomia": {
+          "kind": "scene"
+        }
+      }
+    },
+    "sourceRevision": "sha256:b95bb5d6dd2fc2adeaeaedafd4c179f2eaf665891e606b04695743bdb10be385",
+    "sourceFile": "scene.seed",
+    "clauses": []
+  },
+  "unfinished.seed": {
+    "route": "authored-spec",
+    "documentId": "spec:project/provisional-3be77944ffb9da9741ce6b99?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "specification",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {}
+    },
+    "sourceRevision": "sha256:621770817033a7eb04c8a2df940a9d994b5a5b0b923b7de4382d950575619661",
+    "sourceFile": "unfinished.seed",
+    "clauses": [
+      {
+        "id": "spec:project/provisional-3be77944ffb9da9741ce6b99?provisional=1#root/paragraph[0]",
+        "documentId": "spec:project/provisional-3be77944ffb9da9741ce6b99?provisional=1",
+        "explicitId": false,
+        "sourceFile": "unfinished.seed",
+        "heading": "",
+        "text": "---\nno closing delimiter",
+        "unitKind": "paragraph",
+        "structuralAddress": "root/paragraph[0]",
+        "sourceLines": {
+          "start": 1,
+          "end": 2
+        },
+        "revisionHash": "sha256:a7b5204753207795f94f2500393bda708f5801db4cbc61ac39d54c2c6a123b12",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:621770817033a7eb04c8a2df940a9d994b5a5b0b923b7de4382d950575619661"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:project/provisional-3be77944ffb9da9741ce6b99?provisional=1#root/code-reference[0]",
+        "documentId": "spec:project/provisional-3be77944ffb9da9741ce6b99?provisional=1",
+        "explicitId": false,
+        "sourceFile": "unfinished.seed",
+        "heading": "",
+        "text": "```\nunterminated\n🚀",
+        "unitKind": "code-reference",
+        "structuralAddress": "root/code-reference[0]",
+        "sourceLines": {
+          "start": 3,
+          "end": 6
+        },
+        "revisionHash": "sha256:2ebd8f87f4a5dec233ef8b5e5bd2f1761168c7ab636fe91087013fe8697ad056",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:621770817033a7eb04c8a2df940a9d994b5a5b0b923b7de4382d950575619661"
+        },
+        "embedding": null
+      }
+    ]
+  },
+  "unicode.seed": {
+    "route": "authored-spec",
+    "documentId": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1",
+    "explicitDocumentId": false,
+    "profile": {
+      "anatomia": {
+        "kind": "specification",
+        "generated": false,
+        "domainRefs": [],
+        "symbolRefs": []
+      },
+      "raw": {}
+    },
+    "sourceRevision": "sha256:0858e94a2e4551fe78f9555cc427fa86ec8bd3930b6aaf5ffa56a4f97a0a6a70",
+    "sourceFile": "unicode.seed",
+    "clauses": [
+      {
+        "id": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1#root",
+        "documentId": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1",
+        "explicitId": true,
+        "sourceFile": "unicode.seed",
+        "heading": "𠮷野 家",
+        "text": "日本語　必須\n文字列",
+        "unitKind": "paragraph",
+        "structuralAddress": "%F0%A0%AE%B7%E9%87%8E-%E5%AE%B6/paragraph[0]",
+        "sourceLines": {
+          "start": 2,
+          "end": 3
+        },
+        "revisionHash": "sha256:60c2d627c9fe016505c5c57b6fdf5ead7e320538c2c41e7b5ff7db67a452e6ff",
+        "modality": "must",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:0858e94a2e4551fe78f9555cc427fa86ec8bd3930b6aaf5ffa56a4f97a0a6a70"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1#xxxx/heading[0]",
+        "documentId": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1",
+        "explicitId": false,
+        "sourceFile": "unicode.seed",
+        "heading": "XXXX",
+        "text": "XXXX",
+        "unitKind": "heading",
+        "structuralAddress": "xxxx/heading[0]",
+        "sourceLines": {
+          "start": 4,
+          "end": 4
+        },
+        "revisionHash": "sha256:7b346904f63cc07f1d8cc2d88d7dae08a3f088a0e4159d5214c27a6571a51eb4",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:0858e94a2e4551fe78f9555cc427fa86ec8bd3930b6aaf5ffa56a4f97a0a6a70"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1#xxxx/heading[1]",
+        "documentId": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1",
+        "explicitId": false,
+        "sourceFile": "unicode.seed",
+        "heading": "XXXX",
+        "text": "XXXX",
+        "unitKind": "heading",
+        "structuralAddress": "xxxx/heading[1]",
+        "sourceLines": {
+          "start": 5,
+          "end": 5
+        },
+        "revisionHash": "sha256:7b346904f63cc07f1d8cc2d88d7dae08a3f088a0e4159d5214c27a6571a51eb4",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:0858e94a2e4551fe78f9555cc427fa86ec8bd3930b6aaf5ffa56a4f97a0a6a70"
+        },
+        "embedding": null
+      },
+      {
+        "id": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1#xxxx/heading[2]",
+        "documentId": "spec:project/provisional-82a53b51f62b7cde6409de99?provisional=1",
+        "explicitId": false,
+        "sourceFile": "unicode.seed",
+        "heading": "XXXX",
+        "text": "XXXX",
+        "unitKind": "heading",
+        "structuralAddress": "xxxx/heading[2]",
+        "sourceLines": {
+          "start": 6,
+          "end": 6
+        },
+        "revisionHash": "sha256:7b346904f63cc07f1d8cc2d88d7dae08a3f088a0e4159d5214c27a6571a51eb4",
+        "modality": "descriptive",
+        "domainRefs": [],
+        "symbolRefs": [],
+        "codeReferences": [],
+        "provenance": {
+          "method": "markdown-ast",
+          "sourceRevision": "sha256:0858e94a2e4551fe78f9555cc427fa86ec8bd3930b6aaf5ffa56a4f97a0a6a70"
+        },
+        "embedding": null
+      }
+    ]
+  }
+}
