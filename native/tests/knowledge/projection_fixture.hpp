@@ -1,6 +1,6 @@
 #pragma once
 
-#include "knowledge/cases.hpp"
+#include "cases.hpp"
 #include "knowledge/error.hpp"
 #include "project/types.hpp"
 
@@ -43,9 +43,9 @@ public:
     }
 
 private:
-    Directory temp_;
+    Directory temp_{};
     project::Project project_{};
-    std::string bytes_;
+    std::string bytes_{};
     std::size_t offset_ = 0;
 };
 
