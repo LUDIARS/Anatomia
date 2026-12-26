@@ -614,6 +614,7 @@
     { "source": "native/src/knowledge/log_record.hpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp"] },
     { "source": "native/src/knowledge/persistence.cpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp", "native/tests/knowledge/test_artifact_writer.cpp"] },
     { "source": "native/src/knowledge/persistence.hpp", "tests": ["native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_interop.cpp", "native/tests/knowledge/test_artifact_writer.cpp"] },
-    { "source": "native/src/knowledge/symbol_metadata.cpp", "tests": ["native/tests/knowledge/test_code_symbol.cpp"] }
+    { "source": "native/src/knowledge/symbol_metadata.cpp", "tests": ["native/tests/knowledge/test_code_symbol.cpp"] },
+    { "source": "scripts/native/dump/08-log.mjs", "tests": ["native/tests/knowledge/test_canonical_json.cpp", "native/tests/knowledge/test_log.cpp", "native/tests/knowledge/test_code_symbol.cpp", "native/tests/knowledge/test_artifact_writer.cpp", "native/tests/knowledge/test_interop.cpp"] }
   ]
 }
