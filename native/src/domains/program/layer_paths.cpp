@@ -8,7 +8,7 @@
 
 namespace anatomia::domains {
 ProgramDomainResult<bool> layer_glob_matches(std::string_view glob, std::string_view value) {
-    constexpr std::string_view special = R"(.+^${}()|[]\)";
+    constexpr std::string_view kSpecial = R"(.+^${}()|[]\)";
     std::string source = "^";
     for (std::size_t i = 0; i < glob.size(); ++i) {
         const auto ch = glob[i];
@@ -21,7 +21,7 @@ ProgramDomainResult<bool> layer_glob_matches(std::string_view glob, std::string_
         } else if (ch == '*')
             source += "[^/]*";
         else {
-            if (special.contains(ch)) source += '\\';
+            if (kSpecial.contains(ch)) source += '\\';
             source += ch;
         }
     }

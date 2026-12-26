@@ -96,9 +96,9 @@ KnowledgeResult<LegacyMigrationPlan> validate(const Request& input) {
     if (!plan->can_apply || !plan->conflicts.empty())
         return detail::knowledge_failure(Failure::Conflict,
                                          "legacy migration has unresolved conflicts");
-    constexpr auto message = "legacy migration source changed after dry-run";
+    constexpr auto kStaleMessage = "legacy migration source changed after dry-run";
     if (plan->source_fingerprint != request.expected_source_fingerprint)
-        return detail::knowledge_failure(Failure::StaleRevision, message);
+        return detail::knowledge_failure(Failure::StaleRevision, kStaleMessage);
     if (plan->expected_head != request.expected_head)
         return detail::knowledge_failure(Failure::HeadConflict,
                                          "legacy migration knowledge head conflict");
@@ -107,7 +107,7 @@ KnowledgeResult<LegacyMigrationPlan> validate(const Request& input) {
     const auto stamp = legacy_inventory_fingerprint(latest->artifacts);
     if (!stamp) return Unexpected{stamp.error()};
     if (*stamp != plan->source_fingerprint)
-        return detail::knowledge_failure(Failure::StaleRevision, message);
+        return detail::knowledge_failure(Failure::StaleRevision, kStaleMessage);
     return plan;
 }
 } // namespace

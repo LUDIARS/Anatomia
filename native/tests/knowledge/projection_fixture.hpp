@@ -26,10 +26,10 @@ public:
     // The project and each field borrow this fixture.
     [[nodiscard]] const project::Project& project_data() const& noexcept { return project_; }
     [[nodiscard]] std::string_view next_field() {
-        constexpr std::string_view separator = "\n===\n";
+        constexpr std::string_view kSeparator = "\n===\n";
         const auto rest = std::string_view{bytes_}.substr(offset_);
-        const auto pos = rest.find(separator);
-        offset_ = pos == std::string_view::npos ? bytes_.size() : offset_ + pos + separator.size();
+        const auto pos = rest.find(kSeparator);
+        offset_ = pos == std::string_view::npos ? bytes_.size() : offset_ + pos + kSeparator.size();
         return rest.substr(0, pos);
     }
 

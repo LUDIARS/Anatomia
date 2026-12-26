@@ -193,10 +193,10 @@ WorkflowResult<Proposal> propose(const std::string& snapshot, const Group& group
 } // namespace
 
 std::string workflow::escaped(std::string_view input) {
-    constexpr std::string_view special = R"(.*+?^${}()|[]\)";
+    constexpr std::string_view kSpecial = R"(.*+?^${}()|[]\)";
     std::string result;
     for (const auto ch : input) {
-        if (special.contains(ch)) result += '\\';
+        if (kSpecial.contains(ch)) result += '\\';
         result += ch;
     }
     return result;

@@ -28,13 +28,13 @@ Names read_names(const Json& row, const std::string& key) {
 }
 ProgramDomainConfig read_config(const Json& value) {
     ProgramDomainConfig config;
-    constexpr auto error = "layers must be path-glob/layer declarations";
+    constexpr auto kInvalidLayer = "layers must be path-glob/layer declarations";
     if (!value.contains("layers") || !value.at("layers").is_array())
-        throw std::invalid_argument(error);
+        throw std::invalid_argument(kInvalidLayer);
     for (const auto& item : value.at("layers")) {
         if (!item.contains("glob") || !item.at("glob").is_string() || !item.contains("layer") ||
             !item.at("layer").is_string())
-            throw std::invalid_argument(error);
+            throw std::invalid_argument(kInvalidLayer);
         config.layers.push_back(
             {item.at("glob").get<std::string>(), item.at("layer").get<std::string>()});
     }
