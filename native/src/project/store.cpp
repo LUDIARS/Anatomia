@@ -3,6 +3,7 @@
 #include "project/store.hpp"
 
 #include "project/paths.hpp"
+#include "project/query.hpp"
 
 #include <lapilli/fs.hpp>
 #include <lapilli/text.hpp>
@@ -34,7 +35,9 @@ ProjectResult<std::string> user_home() {
     return Unexpected{ProjectError{"unable to determine user home"}};
 }
 
-Json encode(const Project& p) {
+} // namespace
+
+Json detail::project_json(const Project& p) {
     Json value = {{"id", p.id}, {"name", p.name}, {"rootPath", p.root_path}};
     if (p.languages) {
         auto& languages = value["languages"] = Json::array();
@@ -49,6 +52,25 @@ Json encode(const Project& p) {
     return value;
 }
 
+void detail::RegistryOrder::restore(ProjectRegistry& registry, const Json& projects) {
+    for (const auto& item : projects) {
+        auto& fields = registry.keys_[item.at("id").get<std::string>()];
+        fields.clear();
+        for (auto it = item.begin(); it != item.end(); ++it) fields.push_back(it.key());
+    }
+}
+
+Json detail::RegistryOrder::encode(const ProjectRegistry& registry, const Project& project) {
+    auto fields = project_json(project);
+    const auto found = registry.keys_.find(project.id);
+    if (found == registry.keys_.end()) return fields;
+    auto result = Json::object();
+    for (const auto& key : found->second)
+        if (fields.contains(key)) result[key] = fields.at(key);
+    return result;
+}
+
+namespace {
 Project decode(const Json& value) {
     Project p;
     value.at("id").get_to(p.id);
@@ -126,7 +148,9 @@ ProjectResult<ProjectRegistry> load_registry(std::optional<std::string_view> hom
             snapshot.selected = data.at("selected").get<std::string>();
         for (const auto& p : data.at("projects")) snapshot.projects.push_back(decode(p));
         migrate(snapshot);
-        return ProjectRegistry{snapshot};
+        ProjectRegistry registry{snapshot};
+        detail::RegistryOrder::restore(registry, data.at("projects"));
+        return registry;
     } catch (const lapilli::json::JsonError&) {
         return ProjectRegistry{};
     } catch (const Json::exception& e) {
@@ -145,7 +169,8 @@ ProjectResult<std::string> save_registry(const ProjectRegistry& registry,
     Json data = {{"version", RegistrySnapshot::kVersion},
                  {"selected", selected ? Json(*selected) : Json(nullptr)},
                  {"projects", Json::array()}};
-    for (const auto& p : snapshot.projects) data.at("projects").push_back(encode(p));
+    for (const auto& p : snapshot.projects)
+        data.at("projects").push_back(detail::RegistryOrder::encode(registry, p));
     try {
         lapilli::fs::write_file(lapilli::fs::from_utf8(*file),
                                 lapilli::json::stringify(data, 2) + "\n");
