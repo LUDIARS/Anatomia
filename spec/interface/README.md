@@ -21,6 +21,7 @@ Anatomia の外から呼ばれる口の全部を載せる。書き方は AIForma
 
 ## 表の読み方
 
+- 口が「画面の `POST …`」の操作は、Anatomia の画面からだけ呼ぶ ([画面からの操作](./common.md#画面からの操作))。
 - 「サービス間の操作」は、C++ 版の常駐に足す目標の口である。番号は仮の割り当てで ([common.md](./common.md#番号))、
   どこまで実装したかは同じ文書の「[進み具合](./common.md#進み具合)」に書く。
 - 「今ある口」の `チェーン (運び方は未確定)` は、解析、git、LLM、ほかのサービスを待つので、これからチェーンにする口を示す。
@@ -50,14 +51,14 @@ Anatomia の外から呼ばれる口の全部を載せる。書き方は AIForma
 | [`change.verify`](./harness.md#changeverify) | サービス間 transport `0x0a0c` | チェーン | 1000 / 1200000 | なし | 未確定 (今は作業の後の hook) |
 | [`change.review.run`](./harness.md#changereviewrun) | サービス間 transport `0x0a0d` | チェーン | 1000 / 1500000 | なし | `revisor`、`augur` |
 | [`integral.search`](./harness.md#integralsearch) | サービス間 transport `0x0a0e` | チェーン | 1000 / 900000 | なし | まだ無い |
-| [`corpus.search`](./harness.md#corpussearch) | サービス間 transport `0x0a0f` | チェーン | 1000 / 300000 | なし | `browser` |
-| [`domain.draft.propose`](./authoring.md#domaindraftpropose) | サービス間 transport `0x0a10` | チェーン | 1000 / 900000 | なし | `browser` |
-| [`domain.orphan.propose`](./authoring.md#domainorphanpropose) | サービス間 transport `0x0a11` | チェーン | 1000 / 1500000 | なし | `browser` |
-| [`domain.change.apply`](./authoring.md#domainchangeapply) | サービス間 transport `0x0a12` | チェーン | 1000 / 1800000 | あり | `browser` |
-| [`domain.organization.propose`](./authoring.md#domainorganizationpropose) | サービス間 transport `0x0a13` | チェーン | 1000 / 900000 | なし | `browser` |
-| [`spec.link.ratify`](./authoring.md#speclinkratify) | サービス間 transport `0x0a14` | チェーン | 1000 / 900000 | あり | まだ無い |
-| [`test.suggestion.create`](./authoring.md#testsuggestioncreate) | サービス間 transport `0x0a15` | チェーン | 1000 / 900000 | なし | `browser` |
-| [`refactoring.task.issue`](./authoring.md#refactoringtaskissue) | サービス間 transport `0x0a16` | チェーン | 1000 / 120000 | あり | `browser` |
+| [`corpus.search`](./harness.md#corpussearch) | 画面の `POST /api/operations/corpus.search` | チェーン | 1000 / 300000 | なし | `browser` |
+| [`domain.draft.propose`](./authoring.md#domaindraftpropose) | 画面の `POST /api/operations/domain.draft.propose` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`domain.orphan.propose`](./authoring.md#domainorphanpropose) | 画面の `POST /api/operations/domain.orphan.propose` | チェーン | 1000 / 1500000 | なし | `browser` |
+| [`domain.change.apply`](./authoring.md#domainchangeapply) | 画面の `POST /api/operations/domain.change.apply` | チェーン | 1000 / 1800000 | あり | `browser` |
+| [`domain.organization.propose`](./authoring.md#domainorganizationpropose) | 画面の `POST /api/operations/domain.organization.propose` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`spec.link.ratify`](./authoring.md#speclinkratify) | 画面の `POST /api/operations/spec.link.ratify` | チェーン | 1000 / 900000 | あり | まだ無い |
+| [`test.suggestion.create`](./authoring.md#testsuggestioncreate) | 画面の `POST /api/operations/test.suggestion.create` | チェーン | 1000 / 900000 | なし | `browser` |
+| [`refactoring.task.issue`](./authoring.md#refactoringtaskissue) | 画面の `POST /api/operations/refactoring.task.issue` | チェーン | 1000 / 120000 | あり | `browser` |
 
 ## 今ある口: HTTP (93)
 

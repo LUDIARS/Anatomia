@@ -24,7 +24,7 @@ status: planned
 | 項目 | 決める所 |
 |---|---|
 | 契約と操作の番号 | AIFormat の `protocol/README.md` の台帳。登録するまでは下の「[番号](#番号)」の仮の割り当てを使う |
-| 利用者の証明の確かめ方 | AIFormat の `service-transport.md` の「未確定」。決まるまで、利用者の証明が要る操作は開かない |
+| 利用者の証明の確かめ方 | AIFormat の `service-transport.md` の「未確定」。ほかのサービスが利用者の代わりに呼ぶ操作 (`scene.graph.sync`) に要る。決まるまで開かない |
 
 ## 進み具合
 
@@ -37,6 +37,7 @@ status: planned
 
 契約の番号 `0x0a` と、操作と error の番号は、AIFormat の台帳へ登録するまでの仮の割り当てである。登録で変わったら、版を上げずに
 両側を一度に替える (それまでは試験用の鍵でだけつなぐ)。
+画面からだけ呼ぶ操作の番号は相手に送らず、常駐の中で操作を見分けるために使う。
 
 | 番号 | 操作 | 答え方 |
 |---|---|---|
@@ -89,12 +90,32 @@ status: planned
 - 呼び出しは、サービスの資格で要求ごとに確かめる。資格の無い要求は、loopback や同じ PC からでも通さない。
 - どの操作も、定義の「使う相手」に挙げたサービスだけに許す。表は Anatomia の中に持ち、Cernere では、つないでよい組だけを登録する。
 - 利用者の証明が付いた要求は、確かめ方が決まるまで `ANATOMIA_UNAUTHENTICATED` で断る。
-- Anatomia は project ごとの利用者の権限を持たない。利用者の証明は、利用者の操作をそのまま伝える要求 (シーンの保存、
-  ドメインの承認など) で受け取り、だれの操作かを記録するために使う。
+- 利用者の証明は、ほかのサービスが利用者の代わりに呼ぶ書く操作 (Praeforma からのシーンの保存) でだけ受け取る。Anatomia の画面からの
+  操作には使わない (「[画面からの操作](#画面からの操作)」)。
+- Anatomia は project ごとの利用者の権限を持たない。
+- 利用者の ID は、ドメイン知識の記録に入れない ([決まり](../data/domain-knowledge-log.md))。だれの操作かを残すなら、別の監査の記録にする。
 - 登録していない project と、許していない project は、同じ `ANATOMIA_FORBIDDEN` で返し、有無を見分けられないようにする。
 
 今ある HTTP は、`ANATOMIA_WEB_TOKEN` を設定したときだけ、書く要求に `Authorization: Bearer` を求める。読む要求は設定に
 かかわらず開いている。
+
+## 画面からの操作
+
+「使う相手」の `browser` は、Anatomia 自身の画面 (管理パネル、`/domain-organization/:id`、`/scene-knowledge/:id`) を指す。画面は、
+ほかのサービスの中継を通さずに直接呼ぶ。運び方は AIFormat の `protocol/chain-carriage.md`「画面: HTTPS」と「画面: WebSocket」に従う。
+
+| 項目 | 内容 |
+|---|---|
+| 始める口 | `POST /api/operations/<操作の名前>`。本文は、定義の要求の項目と `ctx` |
+| 続きと取消 | `GET /api/chains/{chain}/{call}?afterSeq=N`、`POST /api/chains/{chain}/{call}/cancel`、画面の WebSocket |
+| 利用者 | Anatomia のログインで確かめる。AIFormat の `FORMAT_AUTH.md` §2.2 のとおり、画面が受け取った一時コードを Anatomia が Cernere と交換し、画面には Anatomia のセッションの cookie (`HttpOnly`) だけを渡す |
+| チェーンの持ち主 | ログインした利用者。ほかの利用者のチェーンは、無いものとして答える |
+| 失効 | Cernere とのセッションが切れるか、利用者が失効したら、Anatomia のセッションを捨て、その利用者のチェーンを `subject-revoked` で終える |
+| 状態を変える要求 | `Origin` を確かめる |
+| 拒否 | ログインが無ければ `CHAIN_UNAUTHENTICATED` (401)。`ANATOMIA_INVALID_ARGUMENT` は 400、`ANATOMIA_FORBIDDEN` は 403、`ANATOMIA_BUSY` は 429、`ANATOMIA_UNAVAILABLE` は 503 |
+
+- 口に「画面の `POST …`」だけを書いた操作は、サービス間 transport では受けない。サービスも使う操作は、定義の口と、この口の両方を持つ。
+- ログインはまだ無い。できるまで、この口は開かない。今ある HTTP は、そのまま残す。
 
 ## 型
 
