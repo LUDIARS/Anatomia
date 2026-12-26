@@ -5,11 +5,14 @@
 #include <lorica/byte_view.hpp>
 #include <lorica/checked_integer.hpp>
 
+#include <span>
+
 namespace anatomia::knowledge::detail {
 Json manifest_json(std::string_view bytes) {
     // Node 22 readFile limits bytes before UTF-8 replacement can expand the input.
     constexpr std::size_t kReadLimit = 0x7fffffff;
-    const auto view = lorica::byte_view::make(bytes.data(), bytes.size(), kReadLimit);
+    const auto raw = std::as_bytes(std::span(bytes));
+    const auto view = lorica::byte_view::make(raw.data(), raw.size(), kReadLimit);
     if (!view) throw std::length_error("Invalid string length");
     const auto text = lapilli::text::sanitize_utf8(bytes.substr(0, view->size()));
     lorica::input_budget budget{
