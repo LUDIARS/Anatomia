@@ -26,6 +26,18 @@ std::optional<std::string> select_file(const Strings& names,
     return std::nullopt;
 }
 
+std::optional<RetuneDiagnostic> invalid_domain(const Json& domains) {
+    for (const auto& row : domains) {
+        if (!row.contains("name") || !row.at("name").is_string())
+            return RetuneDiagnostic{RetuneError::InvalidTaxonomy,
+                                    "invalid taxonomy domain: expected a string name"};
+        const auto valid =
+            assert_domain_definition_name(row.at("name").get_ref<const std::string&>());
+        if (!valid) return RetuneDiagnostic{RetuneError::InvalidTaxonomy, valid.error().message};
+    }
+    return std::nullopt;
+}
+
 DomainPlan decode_domain(const Json& input) {
     DomainPlan domain{input.at("name"), input.value("description", ""), {}};
     if (!input.contains("modules")) return domain;
@@ -78,17 +90,8 @@ Expected<std::optional<Taxonomy>, RetuneDiagnostic> detail::read_taxonomy(
         const auto doc = lapilli::json::parse(*text);
         if (!doc.contains("domains") || !doc.at("domains").is_array())
             return std::optional<Taxonomy>{};
-        for (const auto& row : doc.at("domains")) {
-            if (!row.contains("name") || !row.at("name").is_string())
-                return Unexpected(
-                    RetuneDiagnostic{RetuneError::InvalidTaxonomy,
-                                     "invalid taxonomy domain: expected a string name"});
-            const auto valid =
-                assert_domain_definition_name(row.at("name").get_ref<const std::string&>());
-            if (!valid)
-                return Unexpected(
-                    RetuneDiagnostic{RetuneError::InvalidTaxonomy, valid.error().message});
-        }
+        const auto invalid = invalid_domain(doc.at("domains"));
+        if (invalid) return Unexpected(*invalid);
         Taxonomy result;
         result.project = doc.value("project", "");
         if (doc.contains("iterations")) result.iterations = count_field(doc, "iterations");

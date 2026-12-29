@@ -30,7 +30,8 @@ std::string_view kind(const ScreenNode& screen) {
 
 ModulePlan module_for(const std::string& key, const Group& group) {
     constexpr std::size_t kSample = 6;
-    std::vector<std::string> paths, names;
+    std::vector<std::string> paths;
+    std::vector<std::string> names;
     for (const auto* screen : group) {
         paths.push_back(escape_regex(screen->file) + "$");
         if (names.size() < kSample) names.push_back(screen->name);
@@ -84,6 +85,7 @@ std::optional<DomainPlan> screens_to_domain_plan(const screens::ScreenGraph& gra
     return plan;
 }
 
+// Preserve detector order and emit route, containment and navigation only when present.
 std::vector<std::string> summarize_screens(const screens::ScreenGraph& graph, std::size_t limit) {
     std::vector<std::string> lines;
     for (const auto& screen : graph.screens) {

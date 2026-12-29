@@ -19,6 +19,7 @@ std::optional<std::string> document(std::string_view repo, std::string_view dir,
     }
 }
 
+// Keep the first four matching lines, including an empty title after JS whitespace.
 void headings(std::vector<std::string>& out, const std::string& name, std::string_view text) {
     std::size_t count = 0;
     while (!text.empty() && count < 4) {
@@ -47,12 +48,13 @@ std::string gather_purpose(std::string_view repo_path) {
 }
 
 std::vector<std::string> gather_spec_headings(std::string_view repo_path) {
-    constexpr std::string_view kDir = "spec/feature";
     std::vector<std::string> result;
     try {
+        constexpr std::string_view kDir = "spec/feature";
         for (const auto& name : detail::entries(detail::directory(repo_path, kDir))) {
             if (!name.ends_with(".md")) continue;
-            if (const auto text = document(repo_path, kDir, name)) headings(result, name, *text);
+            const auto text = document(repo_path, kDir, name);
+            if (text) headings(result, name, *text);
         }
     } catch (const std::exception&) {
         return {};

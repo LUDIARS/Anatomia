@@ -22,36 +22,37 @@ using screens::ScreenKind;
 using screens::ScreenStack;
 using Strings = std::vector<std::string>;
 
+// Decode the Node input graph without invoking or simulating a detector.
 ScreenGraph graph_input(const Json& input) {
     ScreenGraph graph;
     for (const auto& row : input.at("screens")) {
-        auto& s = graph.screens.emplace_back();
-        s.name = row.at("name").get<std::string>();
-        s.file = row.at("file").get<std::string>();
-        s.line = row.at("line");
+        auto& screen = graph.screens.emplace_back();
+        screen.name = row.at("name").get<std::string>();
+        screen.file = row.at("file").get<std::string>();
+        screen.line = row.at("line");
         if (row.at("kind") == "page")
-            s.kind = ScreenKind::Page;
+            screen.kind = ScreenKind::Page;
         else if (row.at("kind") == "scene")
-            s.kind = ScreenKind::Scene;
+            screen.kind = ScreenKind::Scene;
         else {
             LAPILLI_CHECK(row.at("kind") == "menu");
-            s.kind = ScreenKind::Menu;
+            screen.kind = ScreenKind::Menu;
         }
         if (row.at("stack") == "web")
-            s.stack = ScreenStack::Web;
+            screen.stack = ScreenStack::Web;
         else if (row.at("stack") == "unity")
-            s.stack = ScreenStack::Unity;
+            screen.stack = ScreenStack::Unity;
         else {
             LAPILLI_CHECK(row.at("stack") == "native");
-            s.stack = ScreenStack::Native;
+            screen.stack = ScreenStack::Native;
         }
-        if (row.contains("route")) s.route = row.at("route").get<std::string>();
-        s.contains = row.at("contains").get<Strings>();
+        if (row.contains("route")) screen.route = row.at("route").get<std::string>();
+        screen.contains = row.at("contains").get<Strings>();
         if (row.contains("containsQualified"))
-            s.contains_qualified = row.at("containsQualified").get<Strings>();
-        s.navigates_to = row.at("navigatesTo").get<Strings>();
-        s.reason = row.at("reason").get<std::string>();
-        s.domains = row.at("domains").get<Strings>();
+            screen.contains_qualified = row.at("containsQualified").get<Strings>();
+        screen.navigates_to = row.at("navigatesTo").get<Strings>();
+        screen.reason = row.at("reason").get<std::string>();
+        screen.domains = row.at("domains").get<Strings>();
     }
     const auto& summary = input.at("summary");
     graph.summary.total = summary.at("total");
@@ -61,7 +62,9 @@ ScreenGraph graph_input(const Json& input) {
     return graph;
 }
 
-LAPILLI_TEST("Grounding reads optional documents and the first four headings in Node order") {
+constexpr auto kGrounding =
+    "Grounding reads optional documents and the first four headings in Node order";
+LAPILLI_TEST(kGrounding) {
     const TestTree tree;
     const auto data = cases::read("artifacts.json");
     LAPILLI_CHECK(gather_purpose(tree.root()).empty());
@@ -82,7 +85,9 @@ void check_resolver(const TestTree& tree, const Json& lookups) {
     }
 }
 
-LAPILLI_TEST("Screen projection, registration, history and all seven files match Node bytes") {
+constexpr auto kProjection =
+    "Screen projection, registration, history and all seven files match Node bytes";
+LAPILLI_TEST(kProjection) {
     const TestTree tree;
     const auto data = cases::read("artifacts.json");
     const auto graph = graph_input(data.at("graph"));
@@ -124,7 +129,9 @@ LAPILLI_TEST("Screen projection, registration, history and all seven files match
     LAPILLI_CHECK(load_state(tree.root(), taxonomy.project).history.empty());
 }
 
-LAPILLI_TEST("Preferred taxonomy, fallback, resolver lifetime and invalid identity diagnostics") {
+constexpr auto kLoad =
+    "Preferred taxonomy, fallback, resolver lifetime and invalid identity diagnostics";
+LAPILLI_TEST(kLoad) {
     const TestTree tree;
     const auto data = cases::read("artifacts.json");
     LAPILLI_CHECK(!load_taxonomy_resolver(tree.root()));
@@ -149,7 +156,9 @@ LAPILLI_TEST("Preferred taxonomy, fallback, resolver lifetime and invalid identi
     LAPILLI_CHECK_EQ((*resolver)("E:/repo/src/c/file.ts", "x").value(), "specific");
 }
 
-LAPILLI_TEST("Validate names and file boundaries before deleting or creating any artifacts") {
+constexpr auto kBoundaries =
+    "Validate names and file boundaries before deleting or creating any artifacts";
+LAPILLI_TEST(kBoundaries) {
     const TestTree tree;
     tree.write("spec/domains/old.domain.json", "old");
     auto plan = empty_taxonomy("demo");
@@ -172,7 +181,9 @@ LAPILLI_TEST("Validate names and file boundaries before deleting or creating any
                      "old");
 }
 
-LAPILLI_TEST("Analyze committed ownership and use the real implementor for focused testing") {
+constexpr auto kAnalysis =
+    "Analyze committed ownership and use the real implementor for focused testing";
+LAPILLI_TEST(kAnalysis) {
     namespace focus = focused_testing;
     const TestTree tree;
     tree.write("src/lib/data.ts", "export function read(size: number) { return size + 1; }\n");
