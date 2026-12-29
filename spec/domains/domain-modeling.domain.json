@@ -123,6 +123,12 @@
     },
     {
       "pathPattern": "^native/fuzz/knowledge/(fuzz_okf_parser\\.cpp|corpus/okf_parser/[^/]+\\.seed)$"
+    },
+    {
+      "pathPattern": "^native/tests/knowledge/(cases\\.hpp|interop\\.mjs|test_(artifact_writer|canonical_json|code_symbol|interop|log)\\.cpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/golden/08/(knowledge\\.json|transactions\\.jsonl)$"
     }
   ],
   "cardTemplate": "Summarise the \"domain-modeling\" domain: コードを top-level 目的（ドメイン）と凝集サブ単位（module）へ分類する。検出・オントロジー・仕様シードの authoring・自己調整(re-tune)を含む建築規約の中心。",

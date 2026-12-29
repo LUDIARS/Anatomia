@@ -1,0 +1,1023 @@
+{
+  "canonical": [
+    {
+      "input": {
+        "2": false,
+        "10": [
+          {
+            "z": [],
+            "a": {}
+          },
+          null
+        ],
+        "": "\b\f\u0000",
+        "𐀀": " "
+      },
+      "bytes": "{\"10\":[{\"a\":{},\"z\":[]},null],\"2\":false,\"𐀀\":\" \",\"\":\"\\b\\f\\u0000\"}"
+    },
+    {
+      "input": [
+        0,
+        1e-7,
+        0.000001,
+        100000000000000000000,
+        1e+21,
+        5e-324,
+        9007199254740992,
+        1.7976931348623157e+308
+      ],
+      "bytes": "[0,1e-7,0.000001,100000000000000000000,1e+21,5e-324,9007199254740992,1.7976931348623157e+308]"
+    },
+    {
+      "input": {
+        "abc": [
+          "\\",
+          "\"",
+          "\n",
+          "あ",
+          "/",
+          true
+        ]
+      },
+      "bytes": "{\"abc\":[\"\\\\\",\"\\\"\",\"\\n\",\"あ\",\"/\",true]}"
+    }
+  ],
+  "invalid": [
+    "canonical JSON rejects non-finite numbers",
+    "canonical JSON rejects non-finite numbers",
+    "canonical JSON rejects non-finite numbers",
+    "canonical JSON rejects non-plain object Uint8Array",
+    "canonical JSON rejects undefined"
+  ],
+  "errors": [
+    {
+      "text": "\n",
+      "message": "knowledge line 1 is empty"
+    },
+    {
+      "text": "{}",
+      "message": "knowledge log must end with LF"
+    },
+    {
+      "text": "{}\r\n",
+      "message": "knowledge log must use LF line endings"
+    },
+    {
+      "text": "{\n",
+      "message": "knowledge line 1 is invalid JSON"
+    },
+    {
+      "text": "[]\n",
+      "message": "knowledge line 1 must be an object"
+    },
+    {
+      "text": "{}\n",
+      "message": "knowledge line 1 has unknown schema"
+    },
+    {
+      "text": "{\"schemaVersion\":1}\n",
+      "message": "knowledge line 1 has no transactionId"
+    },
+    {
+      "text": "{\"schemaVersion\":1,\"transactionId\":\"x\"}\n",
+      "message": "knowledge line 1 has no operations"
+    },
+    {
+      "text": "{\"schemaVersion\":1,\"transactionId\":\"x\",\"operations\":[]}\n",
+      "message": "knowledge line 1 has no hash"
+    },
+    {
+      "text": " {\"analysisSnapshotId\":\"analysis:a\",\"operations\":[],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:b86905b42d3dff5ea6b721578b85fea189edcbaa8d357383214b9af957376267\",\"transactionId\":\"malformed\"}\n",
+      "message": "knowledge line 1 is not canonical JSON"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[],\"origin\":\"human-approval\",\"previousHead\":\"not-the-head\",\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:7adbd820f23acf96b1911a1478895f9c28fa31e2c141e2385429c03b18625396\",\"transactionId\":\"malformed\"}\n",
+      "message": "knowledge line 1 breaks hash chain"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:b86905b42d3dff5ea6b721578b85fea189edcbaa8d357383214b9af957376267\",\"transactionId\":\"changed\"}\n",
+      "message": "knowledge line 1 has invalid transaction hash"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:b86905b42d3dff5ea6b721578b85fea189edcbaa8d357383214b9af957376267\",\"transactionId\":\"malformed\"}\n{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[],\"origin\":\"human-approval\",\"previousHead\":\"sha256:b86905b42d3dff5ea6b721578b85fea189edcbaa8d357383214b9af957376267\",\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:ad8a6d694aae408f1321b6f6b16180e02625ab9a6e05672e5a3435f108982ff0\",\"transactionId\":\"malformed\"}\n",
+      "message": "duplicate transaction malformed"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"alien\"}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:861a699c21adbfc7d3249e133de1d0b101f24f74ae303655e7461bd6c0eab030\",\"transactionId\":\"malformed\"}\n",
+      "message": "unknown knowledge operation alien"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"ab\",\"kind\":\"subdomain-of\",\"to\":\"b\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:23cc742c3990be7f8ff9aa701e989b2853ddf5bd1896358c3f1714f182b8dedc\",\"transactionId\":\"malformed\"}\n",
+      "message": "dangling edge ab"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"a\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"b\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"c\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"ab\",\"kind\":\"subdomain-of\",\"to\":\"b\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"b\",\"id\":\"ba\",\"kind\":\"subdomain-of\",\"to\":\"a\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:2043a8ce86582953b5a17ff8e2bd81a7b524f2794f17e159072d9ade96a9d3f7\",\"transactionId\":\"malformed\"}\n",
+      "message": "subdomain-of cycle includes a"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"a\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"b\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"c\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"ab\",\"kind\":\"subdomain-of\",\"to\":\"b\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"ac\",\"kind\":\"subdomain-of\",\"to\":\"c\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:7c391353d70252f0f3bf5dbad53a276d3a64b61d4dbfe22153c98ca6efbf7578\",\"transactionId\":\"malformed\"}\n",
+      "message": "a has multiple subdomain-of parents"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"a\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"b\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"c\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"a\",\"kind\":\"domain-owns-code\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"b\",\"id\":\"b\",\"kind\":\"domain-owns-code\",\"to\":\"code\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:aad11b629b11ba8821c718bdff4f4b9275d532b74a03be232141615d6207fa6b\",\"transactionId\":\"malformed\"}\n",
+      "message": "code has multiple semantic owners"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"a\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"b\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"c\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"a\",\"kind\":\"domain-owns-code\",\"to\":\"code\"}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:c65b0f1e5b0121c96d4b2c62c3e35dffb17b00d3981da38dcbd4a847a4c392b8\",\"transactionId\":\"malformed\"}\n",
+      "message": "edge a has invalid endpoint kinds"
+    },
+    {
+      "text": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"a\",\"kind\":\"scene\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"a\",\"id\":\"loop\",\"kind\":\"subscene-of\",\"to\":\"a\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":\"PR-1\"},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:417a7bad20c4c0ceab61859a9e9e77e61d816f1f7bbcf376ab6266269da52ae3\",\"transactionId\":\"malformed\"}\n",
+      "message": "subscene-of cycle includes a"
+    }
+  ],
+  "relations": "{\"analysisSnapshotId\":\"analysis:a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"parent\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"document\",\"kind\":\"spec-document\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"spec\",\"kind\":\"spec-clause\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"program\",\"kind\":\"program-domain\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"scene\",\"kind\":\"scene\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"super\",\"kind\":\"scene\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"element\",\"kind\":\"scene-element\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"entry\",\"kind\":\"entry-point\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"proposal\",\"kind\":\"refactoring-proposal\",\"revision\":{\"contentFingerprint\":\"sha256:a\",\"sourceRevision\":\"git:a\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"domain\",\"id\":\"subdomain-of\",\"kind\":\"subdomain-of\",\"to\":\"parent\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"parent\",\"id\":\"domain-relates-domain\",\"kind\":\"domain-relates-domain\",\"to\":\"domain\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"domain\",\"id\":\"domain-owns-spec\",\"kind\":\"domain-owns-spec\",\"to\":\"spec\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"parent\",\"id\":\"domain-relates-spec\",\"kind\":\"domain-relates-spec\",\"to\":\"spec\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"domain\",\"id\":\"domain-owns-code\",\"kind\":\"domain-owns-code\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"program\",\"id\":\"program-domain-contains-code\",\"kind\":\"program-domain-contains-code\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"parent\",\"id\":\"domain-uses-code\",\"kind\":\"domain-uses-code\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"code\",\"id\":\"code-relates-spec\",\"kind\":\"code-relates-spec\",\"to\":\"spec\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"scene-contains\",\"kind\":\"scene-contains\",\"to\":\"element\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"subscene-of\",\"kind\":\"subscene-of\",\"to\":\"super\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"super\",\"id\":\"scene-transitions-to\",\"kind\":\"scene-transitions-to\",\"to\":\"scene\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"scene-has-entry\",\"kind\":\"scene-has-entry\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"scene-activates-code\",\"kind\":\"scene-activates-code\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"scene-activates-domain\",\"kind\":\"scene-activates-domain\",\"to\":\"domain\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"scene\",\"id\":\"scene-relates-spec\",\"kind\":\"scene-relates-spec\",\"to\":\"spec\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"element\",\"id\":\"scene-element-realized-by\",\"kind\":\"scene-element-realized-by\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"entry\",\"id\":\"entry-point-has-symbol\",\"kind\":\"entry-point-has-symbol\",\"to\":\"code\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"entry\",\"id\":\"entry-point-activates-domain\",\"kind\":\"entry-point-activates-domain\",\"to\":\"domain\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"agent\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":{\"contentFingerprint\":\"sha256:a\",\"gitHead\":\"git:a\"},\"spec\":\"sha256:a\",\"trace\":null},\"transactionHash\":\"sha256:c984d6a31a858ad73d0263a9ba92597947d0d7fda1e18281e528177613884a9a\",\"transactionId\":\"schema\"}\n",
+  "artifacts": {
+    "files": [
+      [
+        "a/10",
+        "3130"
+      ],
+      [
+        "a/2",
+        "32"
+      ],
+      [
+        "a/two.md",
+        "e381820a"
+      ],
+      [
+        "é.md",
+        "c3a9"
+      ],
+      [
+        "é.md",
+        "65cc81"
+      ],
+      [
+        "Z/one.md",
+        "610a620a"
+      ],
+      [
+        "Ω.bin",
+        "000d0aff"
+      ]
+    ],
+    "comparisons": [
+      [
+        "a/10",
+        "a/10",
+        0
+      ],
+      [
+        "a/10",
+        "a/2",
+        -1
+      ],
+      [
+        "a/10",
+        "a/two.md",
+        -1
+      ],
+      [
+        "a/10",
+        "é.md",
+        -1
+      ],
+      [
+        "a/10",
+        "é.md",
+        -1
+      ],
+      [
+        "a/10",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "a/10",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "a/10",
+        "a/./2",
+        1
+      ],
+      [
+        "a/2",
+        "a/10",
+        1
+      ],
+      [
+        "a/2",
+        "a/2",
+        0
+      ],
+      [
+        "a/2",
+        "a/two.md",
+        -1
+      ],
+      [
+        "a/2",
+        "é.md",
+        -1
+      ],
+      [
+        "a/2",
+        "é.md",
+        -1
+      ],
+      [
+        "a/2",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "a/2",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "a/2",
+        "a/./2",
+        1
+      ],
+      [
+        "a/two.md",
+        "a/10",
+        1
+      ],
+      [
+        "a/two.md",
+        "a/2",
+        1
+      ],
+      [
+        "a/two.md",
+        "a/two.md",
+        0
+      ],
+      [
+        "a/two.md",
+        "é.md",
+        -1
+      ],
+      [
+        "a/two.md",
+        "é.md",
+        -1
+      ],
+      [
+        "a/two.md",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "a/two.md",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "a/two.md",
+        "a/./2",
+        1
+      ],
+      [
+        "é.md",
+        "a/10",
+        1
+      ],
+      [
+        "é.md",
+        "a/2",
+        1
+      ],
+      [
+        "é.md",
+        "a/two.md",
+        1
+      ],
+      [
+        "é.md",
+        "é.md",
+        0
+      ],
+      [
+        "é.md",
+        "é.md",
+        0
+      ],
+      [
+        "é.md",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "é.md",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "é.md",
+        "a/./2",
+        1
+      ],
+      [
+        "é.md",
+        "a/10",
+        1
+      ],
+      [
+        "é.md",
+        "a/2",
+        1
+      ],
+      [
+        "é.md",
+        "a/two.md",
+        1
+      ],
+      [
+        "é.md",
+        "é.md",
+        0
+      ],
+      [
+        "é.md",
+        "é.md",
+        0
+      ],
+      [
+        "é.md",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "é.md",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "é.md",
+        "a/./2",
+        1
+      ],
+      [
+        "Z/one.md",
+        "a/10",
+        1
+      ],
+      [
+        "Z/one.md",
+        "a/2",
+        1
+      ],
+      [
+        "Z/one.md",
+        "a/two.md",
+        1
+      ],
+      [
+        "Z/one.md",
+        "é.md",
+        1
+      ],
+      [
+        "Z/one.md",
+        "é.md",
+        1
+      ],
+      [
+        "Z/one.md",
+        "Z/one.md",
+        0
+      ],
+      [
+        "Z/one.md",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "Z/one.md",
+        "a/./2",
+        1
+      ],
+      [
+        "Ω.bin",
+        "a/10",
+        1
+      ],
+      [
+        "Ω.bin",
+        "a/2",
+        1
+      ],
+      [
+        "Ω.bin",
+        "a/two.md",
+        1
+      ],
+      [
+        "Ω.bin",
+        "é.md",
+        1
+      ],
+      [
+        "Ω.bin",
+        "é.md",
+        1
+      ],
+      [
+        "Ω.bin",
+        "Z/one.md",
+        1
+      ],
+      [
+        "Ω.bin",
+        "Ω.bin",
+        0
+      ],
+      [
+        "Ω.bin",
+        "a/./2",
+        1
+      ],
+      [
+        "a/./2",
+        "a/10",
+        -1
+      ],
+      [
+        "a/./2",
+        "a/2",
+        -1
+      ],
+      [
+        "a/./2",
+        "a/two.md",
+        -1
+      ],
+      [
+        "a/./2",
+        "é.md",
+        -1
+      ],
+      [
+        "a/./2",
+        "é.md",
+        -1
+      ],
+      [
+        "a/./2",
+        "Z/one.md",
+        -1
+      ],
+      [
+        "a/./2",
+        "Ω.bin",
+        -1
+      ],
+      [
+        "a/./2",
+        "a/./2",
+        0
+      ]
+    ],
+    "manifest": "{\"files\":[{\"contentHash\":\"sha256:4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5\",\"entityId\":\"scene:p/4\",\"path\":\"a/10\"},{\"contentHash\":\"sha256:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35\",\"entityId\":\"scene:p/5\",\"path\":\"a/2\"},{\"contentHash\":\"sha256:872f53a70d5e2b801dcad8ade42fa36f20a64f64e6c3af6b7de01ca026405843\",\"entityId\":\"scene:p/3\",\"path\":\"a/two.md\"},{\"contentHash\":\"sha256:4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c\",\"entityId\":\"scene:p/1\",\"path\":\"é.md\"},{\"contentHash\":\"sha256:bf12767b0f2a56b2190075bae8169f656e3ce8d6357d4aff184bc6c7ea48f9f6\",\"entityId\":\"scene:p/2\",\"path\":\"é.md\"},{\"contentHash\":\"sha256:911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2\",\"entityId\":\"scene:p/0\",\"path\":\"Z/one.md\"},{\"contentHash\":\"sha256:d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c\",\"entityId\":\"scene:p/6\",\"path\":\"Ω.bin\"}],\"generatorSchema\":1,\"knowledgeHead\":null,\"outputFingerprint\":\"sha256:f9c5f0dd30ebbdc3c1e20cf17471a54660a51a46cfdb8871ec4ae9d17b0ddd7b\",\"projectionSchema\":2,\"schemaVersion\":1,\"sourceFingerprint\":\"sha256:source\",\"sourceRevision\":\"git:a\"}\n",
+    "restored": "2",
+    "unchanged": [
+      "a/10",
+      "a/2",
+      "a/two.md",
+      "é.md",
+      "é.md",
+      "Z/one.md",
+      "Ω.bin"
+    ],
+    "removed": [
+      "a/10",
+      "a/2",
+      "a/two.md",
+      "é.md",
+      "é.md",
+      "Z/one.md",
+      "Ω.bin"
+    ]
+  },
+  "market": [
+    {
+      "path": "src/Cashier.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "504748d2d4a8c5f9",
+        "symbolId": "code:market/c_sharp-2d899f6fc920/sig-scope-cashier-method_declaration-modifier-t--f81afdef2847",
+        "language": "c_sharp",
+        "qualifiedName": "Total",
+        "sourcePath": "src/Cashier.cs",
+        "startLine": 2,
+        "endLine": 2,
+        "signature": "public int Total(int value)",
+        "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t public)) (predefined_type int) (identifier Total) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:504748d2d4a8c5f9"
+      }
+    },
+    {
+      "path": "src/Cashier.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "9aef28103e412f00",
+        "symbolId": "code:market/c_sharp-2d899f6fc920/sig-scope-cashier-method_declaration-modifier-t--4602843df688",
+        "language": "c_sharp",
+        "qualifiedName": "Round",
+        "sourcePath": "src/Cashier.cs",
+        "startLine": 3,
+        "endLine": 3,
+        "signature": "private int Round(int n)",
+        "signatureShape": "(sig (scope Cashier) (method_declaration (modifier (t private)) (predefined_type int) (identifier Round) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:9aef28103e412f00"
+      }
+    },
+    {
+      "path": "src/Receipt.tsx",
+      "extension": ".tsx",
+      "evidence": {
+        "anchorId": "d0d3c0211ed2260a",
+        "symbolId": "code:market/tsx-392874163a96/sig-scope-function_declaration-t-function-identi-cbdc6d264b59",
+        "language": "tsx",
+        "qualifiedName": "Receipt",
+        "sourcePath": "src/Receipt.tsx",
+        "startLine": 1,
+        "endLine": 3,
+        "signature": "function Receipt({ price }: { price: number })",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Receipt) (formal_parameters (t () (required_parameter (object_pattern (t {) (shorthand_property_identifier_pattern price) (t })) (type_annotation (t :) (object_type (t {) (property_signature (property_identifier price) (type_annotation (t :) (predefined_type (t number)))) (t })))) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:d0d3c0211ed2260a"
+      }
+    },
+    {
+      "path": "src/adjust.cxx",
+      "extension": ".cxx",
+      "evidence": {
+        "anchorId": "c0617f29b6917fd1",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-storage_class_spec-ee6bc019adf7",
+        "language": "cpp",
+        "qualifiedName": "adjust",
+        "sourcePath": "src/adjust.cxx",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "static int adjust(int value)",
+        "signatureShape": "(sig (scope ) (function_definition (storage_class_specifier (t static)) (primitive_type int) (function_declarator (identifier adjust) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:c0617f29b6917fd1"
+      }
+    },
+    {
+      "path": "src/checkout.ts",
+      "extension": ".ts",
+      "evidence": {
+        "anchorId": "f700f5d85a3c74a0",
+        "symbolId": "code:market/typescript-969545dde158/sig-scope-function_declaration-t-function-identi-f887eee6ce16",
+        "language": "typescript",
+        "qualifiedName": "checkout",
+        "sourcePath": "src/checkout.ts",
+        "startLine": 2,
+        "endLine": 5,
+        "signature": "function checkout(price: number)",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:f700f5d85a3c74a0"
+      }
+    },
+    {
+      "path": "src/count.cjs",
+      "extension": ".cjs",
+      "evidence": {
+        "anchorId": "6f35e5b5a3692fa6",
+        "symbolId": "code:market/cjs-4efb05bcf22c/sig-scope-function_expression-t-function-identif-0193f871eaed",
+        "language": "cjs",
+        "qualifiedName": "count",
+        "sourcePath": "src/count.cjs",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function count(items)",
+        "signatureShape": "(sig (scope ) (function_expression (t function) (identifier count) (formal_parameters (t () (required_parameter (param-name $p0)) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:6f35e5b5a3692fa6"
+      }
+    },
+    {
+      "path": "src/discount.ts",
+      "extension": ".ts",
+      "evidence": {
+        "anchorId": "c0d0afc635095f19",
+        "symbolId": "code:market/typescript-969545dde158/sig-scope-function_declaration-t-function-identi-478003b82aab",
+        "language": "typescript",
+        "qualifiedName": "discount",
+        "sourcePath": "src/discount.ts",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function discount(price: number): number",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier discount) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t ))) (type_annotation (t :) (predefined_type (t number)))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:c0d0afc635095f19"
+      }
+    },
+    {
+      "path": "src/entry.js",
+      "extension": ".js",
+      "evidence": {
+        "anchorId": "2534a82ef08cead1",
+        "symbolId": "code:market/js-16cedf80ade0/sig-scope-function_declaration-t-function-identi-834cc2d76e17",
+        "language": "js",
+        "qualifiedName": "start",
+        "sourcePath": "src/entry.js",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function start()",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier start) (formal_parameters (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:2534a82ef08cead1"
+      }
+    },
+    {
+      "path": "src/fee.c",
+      "extension": ".c",
+      "evidence": {
+        "anchorId": "214d227759a8fecb",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-c5c82b8d1ee8",
+        "language": "cpp",
+        "qualifiedName": "fee",
+        "sourcePath": "src/fee.c",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int fee(int amount)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier fee) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:214d227759a8fecb"
+      }
+    },
+    {
+      "path": "src/format.cts",
+      "extension": ".cts",
+      "evidence": {
+        "anchorId": "b585ef0bbc94ea3d",
+        "symbolId": "code:market/cts-58d118590928/sig-scope-function_declaration-t-function-identi-8bde2f2e4b8f",
+        "language": "cts",
+        "qualifiedName": "format",
+        "sourcePath": "src/format.cts",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function format(amount: number)",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier format) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:b585ef0bbc94ea3d"
+      }
+    },
+    {
+      "path": "src/limit.hh",
+      "extension": ".hh",
+      "evidence": {
+        "anchorId": "7b623bc9dd1e8920",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-type_qualifier-t-c-7c3ada28613e",
+        "language": "cpp",
+        "qualifiedName": "limit",
+        "sourcePath": "src/limit.hh",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "constexpr int limit()",
+        "signatureShape": "(sig (scope ) (function_definition (type_qualifier (t constexpr)) (primitive_type int) (function_declarator (identifier limit) (parameter_list (t () (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:7b623bc9dd1e8920"
+      }
+    },
+    {
+      "path": "src/order.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "cfa3ee8fbd7e3e88",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-1a5d6d3dbefa",
+        "language": "cpp",
+        "qualifiedName": "order",
+        "sourcePath": "src/order.cpp",
+        "startLine": 1,
+        "endLine": 1,
+        "signature": "int order(int value)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier order) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:cfa3ee8fbd7e3e88"
+      }
+    },
+    {
+      "path": "src/price.cc",
+      "extension": ".cc",
+      "evidence": {
+        "anchorId": "3879c2ad1c120d8a",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-5ee42779c2b1",
+        "language": "cpp",
+        "qualifiedName": "quote",
+        "sourcePath": "src/price.cc",
+        "startLine": 2,
+        "endLine": 2,
+        "signature": "int quote(const Rate& rate, int price)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier quote) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Rate) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:3879c2ad1c120d8a"
+      }
+    },
+    {
+      "path": "src/price.cc",
+      "extension": ".cc",
+      "evidence": {
+        "anchorId": "1b726c2af82c1abd",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-82c301dcb12f",
+        "language": "cpp",
+        "qualifiedName": "sale",
+        "sourcePath": "src/price.cc",
+        "startLine": 3,
+        "endLine": 3,
+        "signature": "int sale(const Sale& rate, int price)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier sale) (parameter_list (t () (parameter_declaration (type_qualifier (t const)) (type_identifier Sale) (reference_declarator (t &) (param-name $p0))) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:1b726c2af82c1abd"
+      }
+    },
+    {
+      "path": "src/price.hpp",
+      "extension": ".hpp",
+      "evidence": {
+        "anchorId": "037f2a7b6b900e2c",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-sale-function_definition-primitive_typ-fa681c533bfe",
+        "language": "cpp",
+        "qualifiedName": "apply",
+        "sourcePath": "src/price.hpp",
+        "startLine": 3,
+        "endLine": 3,
+        "signature": "int apply(int price) const override",
+        "signatureShape": "(sig (scope Sale) (function_definition (primitive_type int) (function_declarator (field_identifier apply) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))) (type_qualifier (t const)) (virtual_specifier (t override)))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:037f2a7b6b900e2c"
+      }
+    },
+    {
+      "path": "src/sum.hxx",
+      "extension": ".hxx",
+      "evidence": {
+        "anchorId": "24435c622119680f",
+        "symbolId": "code:market/cpp-a5b50343c8ed/sig-scope-function_definition-type_identifier-t--25a5b98d25e5",
+        "language": "cpp",
+        "qualifiedName": "sum",
+        "sourcePath": "src/sum.hxx",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "T sum(T a, T b)",
+        "signatureShape": "(sig (scope ) (function_definition (type_identifier T) (function_declarator (identifier sum) (parameter_list (t () (parameter_declaration (type_identifier T) (param-name $p0)) (t ,) (parameter_declaration (type_identifier T) (param-name $p1)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:24435c622119680f"
+      }
+    }
+  ],
+  "recovery": [
+    {
+      "path": "src/fragment.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "b641a23e0a9a1583",
+        "symbolId": "code:recovery/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-f78c485ad373",
+        "language": "cpp",
+        "qualifiedName": "before",
+        "sourcePath": "src/fragment.cpp",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int before()",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier before) (parameter_list (t () (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:b641a23e0a9a1583"
+      }
+    },
+    {
+      "path": "src/fragment.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "1b40b1abc1993b8b",
+        "symbolId": "code:recovery/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-8a9b6ce4e5c0",
+        "language": "cpp",
+        "qualifiedName": "after",
+        "sourcePath": "src/fragment.cpp",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int after()",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier after) (parameter_list (t () (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:1b40b1abc1993b8b"
+      }
+    },
+    {
+      "path": "src/fragment.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "5996d930743ec1bc",
+        "symbolId": "code:recovery/c_sharp-2d899f6fc920/sig-scope-total-method_declaration-void_keyword--0780fc53f215",
+        "language": "c_sharp",
+        "qualifiedName": "Show",
+        "sourcePath": "src/fragment.cs",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "void Show()",
+        "signatureShape": "(sig (scope Total) (method_declaration (void_keyword void) (identifier Show) (parameter_list (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:5996d930743ec1bc"
+      }
+    },
+    {
+      "path": "src/fragment.ts",
+      "extension": ".ts",
+      "evidence": {
+        "anchorId": "575217136bc88a39",
+        "symbolId": "code:recovery/typescript-969545dde158/sig-scope-function_declaration-t-function-identi-02e19d588da4",
+        "language": "typescript",
+        "qualifiedName": "good",
+        "sourcePath": "src/fragment.ts",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function good()",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier good) (formal_parameters (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:575217136bc88a39"
+      }
+    },
+    {
+      "path": "src/invoice.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "ccbfd461e5b30cdd",
+        "symbolId": "code:recovery/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-e5dc19553298",
+        "language": "cpp",
+        "qualifiedName": "partial",
+        "sourcePath": "src/invoice.cpp",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int partial(int n)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier partial) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:ccbfd461e5b30cdd"
+      }
+    },
+    {
+      "path": "src/operator.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "9e9d219fe31d5786",
+        "symbolId": "code:recovery/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-a238a2b27b4e",
+        "language": "cpp",
+        "qualifiedName": "item",
+        "sourcePath": "src/operator.cpp",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int item()",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier item) (parameter_list (t () (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:9e9d219fe31d5786"
+      }
+    },
+    {
+      "path": "src/operator.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "f488aee1a13709ff",
+        "symbolId": "code:recovery/c_sharp-2d899f6fc920/sig-scope-cart-method_declaration-predefined_typ-889a7e6bdcd7",
+        "language": "c_sharp",
+        "qualifiedName": "Count",
+        "sourcePath": "src/operator.cs",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int Count()",
+        "signatureShape": "(sig (scope Cart) (method_declaration (predefined_type int) (identifier Count) (parameter_list (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:f488aee1a13709ff"
+      }
+    },
+    {
+      "path": "src/operator.ts",
+      "extension": ".ts",
+      "evidence": {
+        "anchorId": "ed636efcee00c81d",
+        "symbolId": "code:recovery/typescript-969545dde158/sig-scope-function_declaration-t-function-identi-de34b133b4cb",
+        "language": "typescript",
+        "qualifiedName": "broken",
+        "sourcePath": "src/operator.ts",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function broken()",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier broken) (formal_parameters (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:ed636efcee00c81d"
+      }
+    },
+    {
+      "path": "src/parameter.cpp",
+      "extension": ".cpp",
+      "evidence": {
+        "anchorId": "889d07fa33f0f475",
+        "symbolId": "code:recovery/cpp-a5b50343c8ed/sig-scope-function_definition-primitive_type-int-0acee98a88d3",
+        "language": "cpp",
+        "qualifiedName": "cost",
+        "sourcePath": "src/parameter.cpp",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "int cost(int a,, int b)",
+        "signatureShape": "(sig (scope ) (function_definition (primitive_type int) (function_declarator (identifier cost) (parameter_list (t () (parameter_declaration (primitive_type int) (param-name $p0)) (t ,) (parameter_declaration (primitive_type int) (param-name $p1)) (t ))))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:889d07fa33f0f475"
+      }
+    },
+    {
+      "path": "src/parameter.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "5bb65950cb200fac",
+        "symbolId": "code:recovery/c_sharp-2d899f6fc920/sig-scope-line-method_declaration-void_keyword-v-fbc7411e59da",
+        "language": "c_sharp",
+        "qualifiedName": "Add",
+        "sourcePath": "src/parameter.cs",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "void Add(int x,, int y)",
+        "signatureShape": "(sig (scope Line) (method_declaration (void_keyword void) (identifier Add) (parameter_list (t () (parameter (predefined_type int) (param-name $p0)) (t ,) (parameter (predefined_type int) (param-name $p1)) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:5bb65950cb200fac"
+      }
+    },
+    {
+      "path": "src/parameter.tsx",
+      "extension": ".tsx",
+      "evidence": {
+        "anchorId": "747c0e2a760c3bd9",
+        "symbolId": "code:recovery/tsx-392874163a96/sig-scope-function_declaration-t-function-identi-28a7ea47e68c",
+        "language": "tsx",
+        "qualifiedName": "Card",
+        "sourcePath": "src/parameter.tsx",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function Card()",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Card) (formal_parameters (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:747c0e2a760c3bd9"
+      }
+    },
+    {
+      "path": "src/partial.cs",
+      "extension": ".cs",
+      "evidence": {
+        "anchorId": "a43d58a0ac78b25b",
+        "symbolId": "code:recovery/c_sharp-2d899f6fc920/sig-scope-tag-method_declaration-predefined_type-082c65628f46",
+        "language": "c_sharp",
+        "qualifiedName": "Name",
+        "sourcePath": "src/partial.cs",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "string Name()",
+        "signatureShape": "(sig (scope Tag) (method_declaration (predefined_type string) (identifier Name) (parameter_list (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:a43d58a0ac78b25b"
+      }
+    },
+    {
+      "path": "src/partial.ts",
+      "extension": ".ts",
+      "evidence": {
+        "anchorId": "3a976250a99efc50",
+        "symbolId": "code:recovery/typescript-969545dde158/sig-scope-function_declaration-t-function-identi-eeb1db58eb87",
+        "language": "typescript",
+        "qualifiedName": "partial",
+        "sourcePath": "src/partial.ts",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function partial(x: number)",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier partial) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:3a976250a99efc50"
+      }
+    },
+    {
+      "path": "src/partial.tsx",
+      "extension": ".tsx",
+      "evidence": {
+        "anchorId": "a3be9fe1074cd177",
+        "symbolId": "code:recovery/tsx-392874163a96/sig-scope-function_declaration-t-function-identi-536fb0bc4d30",
+        "language": "tsx",
+        "qualifiedName": "Panel",
+        "sourcePath": "src/partial.tsx",
+        "startLine": 0,
+        "endLine": 0,
+        "signature": "function Panel()",
+        "signatureShape": "(sig (scope ) (function_declaration (t function) (identifier Panel) (formal_parameters (t () (t )))))",
+        "sourceRevision": "git:a",
+        "contentFingerprint": "anchor:a3be9fe1074cd177"
+      }
+    }
+  ]
+}
