@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,183,'requires 177 rules through the JS registration and 6 command registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,29);
+assert.equal(filters.length,188,'requires 183 rules through the 06 commands and 5 retune registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,31);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -250,6 +250,17 @@ const commands=selectColumns([
   ['spec-linkage','^native/tests/(spec/test_commands|spec_review/test_review)\\.cpp$',
     'native/tests/spec/test_commands.cpp','native/tests/spec_review/test_review.cpp'],
 ]);
+const retune=selectColumns([
+  ['domain-modeling','^native/src/domains/focused_testing/(CMakeLists\\.txt|inputs\\.hpp|(context|focused_testing)\\.cpp)$',
+    ...['CMakeLists.txt','inputs.hpp','context.cpp','focused_testing.cpp'].map(name=>'native/src/domains/focused_testing/'+name)],
+  ['domain-modeling','^native/tests/domains/focused_testing/(CMakeLists\\.txt|test_facts\\.cpp)$',
+    'native/tests/domains/focused_testing/CMakeLists.txt','native/tests/domains/focused_testing/test_facts.cpp'],
+  ['domain-modeling','^native/tests/domains/retune/(CMakeLists\\.txt|retune_cases\\.hpp|test_(steps|taxonomy)\\.cpp)$',
+    ...['CMakeLists.txt','retune_cases.hpp','test_steps.cpp','test_taxonomy.cpp'].map(name=>'native/tests/domains/retune/'+name)],
+  ['supply-verify','^scripts/native/dump/04-retune\\.mjs$','scripts/native/dump/04-retune.mjs'],
+  ['supply-verify','^native/tests/golden/04/(focused|retune|taxonomy)\\.json$',
+    ...['focused','retune','taxonomy'].map(name=>'native/tests/golden/04/'+name+'.json')],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -260,15 +271,26 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...commands.keys()].map(f=>filters.indexOf(f)),[6,7,8,37,132,133]);
-assert.deepEqual([...commands.values()].map(files=>files.length),[11,6,1,1,3,2]);
+assert.deepEqual([...retune.keys()].map(f=>filters.indexOf(f)),[90,91,92,186,187]);
+assert.deepEqual([...retune.values()].map(files=>files.length),[4,2,4,1,3]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// The 04 registration adds ten earlier headings and four for this delivery.
+const retuneRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(78);
+assert.equal(retuneRefs.length,14);
+assert.equal(createHash('sha256').update(JSON.stringify(retuneRefs)).digest('hex'),
+  '18069ba68b9880a6bc09e9a5f823d4baa9c8b81c35f926daa594ebae90a67559');
+const beforeRetune=without(defs,retune).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
+const commandFilters=beforeRetune.flatMap(d=>d.membership);
+assert.equal(commandFilters.length,183);
+assert.equal(beforeRetune.find(d=>d.name==='supply-verify').membership.length,29);
+assert.deepEqual([...commands.keys()].map(f=>commandFilters.indexOf(f)),[6,7,8,37,132,133]);
+assert.deepEqual([...commands.values()].map(files=>files.length),[11,6,1,1,3,2]);
 // Restore the complete pre-command definitions, including the 03 headings.
-const commandRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(75);
+const commandRefs=beforeRetune.find(d=>d.name==='platform-foundation').specRefs.slice(75);
 assert.equal(commandRefs.length,3);
 assert.equal(createHash('sha256').update(JSON.stringify(commandRefs)).digest('hex'),
   'e42d98e2913babf6add19884379b49b1db750440cf5e246467c5e684b1b99101');
-const beforeCommands=without(defs,commands).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,75)} : d);
+const beforeCommands=without(beforeRetune,commands).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,75)} : d);
 const priorFilters=beforeCommands.flatMap(d=>d.membership);
 assert.equal(priorFilters.length,177);
 assert.deepEqual([...knowledgeLog.keys()].map(f=>priorFilters.indexOf(f)),[84,85,176]);
@@ -413,7 +435,8 @@ assert.equal(stabilityFilters.filter(isNative).length,69);
 assert.equal(analysisFilters.filter(isNative).length,72);
 assert.equal(webFilters.filter(isNative).length,76);
 assert.equal(priorFilters.filter(isNative).length,78);
-assert.equal(filters.filter(isNative).length,84);
+assert.equal(commandFilters.filter(isNative).length,84);
+assert.equal(filters.filter(isNative).length,88);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -526,7 +549,7 @@ function addExamples(additions){
   for(const [filter,files] of additions){
     for(const path of files){
       // Read staged outputs even when the checkout contains no generated files.
-      const staged=/^native\/tests\/golden\/(03|05|06|08|10)\//.test(path) || path==='native/src/web/route_table.inc';
+      const staged=/^native\/tests\/golden\/(03|04|05|06|08|10)\//.test(path) || path==='native/src/web/route_table.inc';
       const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
@@ -630,6 +653,11 @@ assert.equal(createHash('sha256').update(render(beforeCommands,priorFilters)).di
   '6afc276133f8c8e58ced675a5de01a2909c14a2ab02d5c12e9f649d4c304bd3d');
 addExamples(commands);
 assert.equal(paths.size,2167);
+// Reproduce the 396,561 decisions and all ten definitions at f3bcb63.
+assert.equal(createHash('sha256').update(render(beforeRetune,commandFilters)).digest('hex'),
+  '45476a18c0c22145691ab215e14bb07bb1b4be2a44a7fc13ac84c655fa4179c5');
+addExamples(retune);
+assert.equal(paths.size,2237);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
