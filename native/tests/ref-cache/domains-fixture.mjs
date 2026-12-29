@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,188,'requires 183 rules through the 06 commands and 5 retune registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,31);
+assert.equal(filters.length,190,'requires 188 rules through retune and 2 artifact registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,32);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -261,6 +261,10 @@ const retune=selectColumns([
   ['supply-verify','^native/tests/golden/04/(focused|retune|taxonomy)\\.json$',
     ...['focused','retune','taxonomy'].map(name=>'native/tests/golden/04/'+name+'.json')],
 ]);
+const artifacts=selectColumns([
+  ['domain-modeling','^native/tests/domains/retune/test_artifacts[.]cpp$','native/tests/domains/retune/test_artifacts.cpp'],
+  ['supply-verify','^native/tests/golden/04/artifacts[.]json$','native/tests/golden/04/artifacts.json'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -271,15 +275,21 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...retune.keys()].map(f=>filters.indexOf(f)),[90,91,92,186,187]);
-assert.deepEqual([...retune.values()].map(files=>files.length),[4,2,4,1,3]);
+assert.deepEqual([...artifacts.keys()].map(f=>filters.indexOf(f)),[93,189]);
+assert.deepEqual([...artifacts.values()].map(files=>files.length),[1,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+const beforeArtifacts=without(defs,artifacts);
+const retuneFilters=beforeArtifacts.flatMap(d=>d.membership);
+assert.equal(retuneFilters.length,188);
+assert.equal(beforeArtifacts.find(d=>d.name==='supply-verify').membership.length,31);
+assert.deepEqual([...retune.keys()].map(f=>retuneFilters.indexOf(f)),[90,91,92,186,187]);
+assert.deepEqual([...retune.values()].map(files=>files.length),[4,2,4,1,3]);
 // The 04 registration adds ten earlier headings and four for this delivery.
 const retuneRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(78);
 assert.equal(retuneRefs.length,14);
 assert.equal(createHash('sha256').update(JSON.stringify(retuneRefs)).digest('hex'),
   '18069ba68b9880a6bc09e9a5f823d4baa9c8b81c35f926daa594ebae90a67559');
-const beforeRetune=without(defs,retune).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
+const beforeRetune=without(beforeArtifacts,retune).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
 const commandFilters=beforeRetune.flatMap(d=>d.membership);
 assert.equal(commandFilters.length,183);
 assert.equal(beforeRetune.find(d=>d.name==='supply-verify').membership.length,29);
@@ -436,7 +446,8 @@ assert.equal(analysisFilters.filter(isNative).length,72);
 assert.equal(webFilters.filter(isNative).length,76);
 assert.equal(priorFilters.filter(isNative).length,78);
 assert.equal(commandFilters.filter(isNative).length,84);
-assert.equal(filters.filter(isNative).length,88);
+assert.equal(retuneFilters.filter(isNative).length,88);
+assert.equal(filters.filter(isNative).length,90);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -658,6 +669,11 @@ assert.equal(createHash('sha256').update(render(beforeRetune,commandFilters)).di
   '45476a18c0c22145691ab215e14bb07bb1b4be2a44a7fc13ac84c655fa4179c5');
 addExamples(retune);
 assert.equal(paths.size,2237);
+// Reproduce every byte of the 420,556 decisions and definitions at 3f464b4.
+assert.equal(createHash('sha256').update(render(beforeArtifacts,retuneFilters)).digest('hex'),
+  '11840a2d5ab24b596a4b6c27d40acbeb471f3f9f93e69ba4e9265b62265c64ae');
+addExamples(artifacts);
+assert.equal(paths.size,2247);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
