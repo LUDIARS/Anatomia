@@ -80,6 +80,12 @@
     },
     {
       "pathPattern": "^scripts/native/dump/08-log\\.mjs$"
+    },
+    {
+      "pathPattern": "^scripts/native/dump/04-retune\\.mjs$"
+    },
+    {
+      "pathPattern": "^native/tests/golden/04/(focused|retune|taxonomy)\\.json$"
     }
   ],
   "cardTemplate": "Summarise the \"supply-verify\" domain: 重心となる supply→verify ループ。生成前に着地点・適用ルール・手本・影響半径・重複回避を供給し、生成後に 5 ゲートで検証してレビューを出す。",
