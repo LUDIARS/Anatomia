@@ -1,5 +1,6 @@
 // Node 22 reference for independent domain calculations. Completions are local transcripts.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import * as stats from "../../../dist/domains/retune/graph-stats.js";
 import * as ops from "../../../dist/domains/retune/taxonomy-ops.js";
@@ -7,7 +8,11 @@ import * as grouping from "../../../dist/domains/retune/grouping.js";
 import * as helpers from "../../../dist/domains/retune/llm.js";
 import * as prompts from "../../../dist/domains/retune/prompts.js";
 import * as steps from "../../../dist/domains/retune/steps.js";
-import { recordPass } from "../../../dist/domains/retune/state.js";
+import { gatherPurpose, gatherSpecHeadings } from "../../../dist/domains/retune/gather.js";
+import { loadTaxonomyResolver } from "../../../dist/domains/retune/load-taxonomy.js";
+import { loadTaxonomy, saveTaxonomy } from "../../../dist/domains/retune/taxonomy-store.js";
+import { screensToDomainPlan, summarizeScreens, persistScreenGraph } from "../../../dist/domains/retune/screens.js";
+import { loadState, saveState, recordPass } from "../../../dist/domains/retune/state.js";
 import { renderTaxonomyMd, ONTOLOGY_DIR_REL } from "../../../dist/domains/retune/register.js";
 import { reviewFeedbackNotes } from "../../../dist/domains/retune/pipeline.js";
 import { buildFocusedTestingFacts } from "../../../dist/domains/focused-testing.js";
@@ -179,3 +184,54 @@ emit("focused.json", {
   failures: await Promise.all(failures.map(async request =>
     [request, await diagnostic(() => buildFocusedTestingFacts(ctx, [request]))])),
 });
+
+// Exercise the public persistence functions on a private repository. No detector or provider runs.
+async function artifacts(root) {
+  const docs = {
+    "README.md": "目的\r\n", "DESIGN.md": "Design 🌠\n",
+    "spec/feature/z.md": "#\tTitle\r\n## One\n###　Two \n#### Ignore\n# Three\n# Four",
+    "spec/feature/a.md": " # ignore\n#No\n##   \n# Next\n",
+    "spec/feature/other.MD": "# wrong case", "spec/feature/empty.md": "",
+  };
+  mkdirSync(join(root, "spec/feature"), { recursive: true });
+  for (const [file, content] of Object.entries(docs)) writeFileSync(join(root, file), content);
+  const purpose = await gatherPurpose(root);
+  const headings = await gatherSpecHeadings(root);
+  const screens = Array.from({ length: 7 }, (_, i) => ({
+    name: "View" + i, file: ["ui/[a].tsx", "ui/😀.tsx", "ui/\ue000.tsx"][i % 3],
+    line: i + 1, kind: "page", stack: "web", ...(i ? {} : { route: "/home" }),
+    contains: i ? [] : ["Menu", "Exit"], ...(i ? {} : { containsQualified: ["ui/Menu.tsx#Menu"] }),
+    navigatesTo: i ? [] : ["Login"], reason: "route", domains: ["view"],
+  }));
+  screens.push({ name: "Login", file: "", line: 0, kind: "scene", stack: "unity", route: "Login",
+    contains: [], navigatesTo: [], reason: "scene", domains: [] });
+  screens.push({ name: "Menu", file: "ui/menu+.cpp", line: 1, kind: "menu", stack: "native",
+    contains: [], navigatesTo: [], reason: "class", domains: [] });
+  const graph = { screens, summary: { total: screens.length, byStack: { web: 7, unity: 1, native: 1 },
+    byKind: { page: 7, scene: 1, menu: 1 }, edges: 3 } };
+  const plan = screensToDomainPlan(graph);
+  const original = { ...membership, domains: [...membership.domains, plan] };
+  const { written } = await saveTaxonomy(root, original);
+  const loaded = await loadTaxonomy(root, project);
+  const resolver = await loadTaxonomyResolver(root);
+  const screenPath = await persistScreenGraph(root, project, graph);
+  const at = "2026-06-22T00:00:00Z";
+  await saveState(root, recordPass(await loadState(root, project), loaded, at));
+  const files = Object.fromEntries([...written, screenPath, ".anatomia/retune-state.json"]
+    .map(file => [file, readFileSync(join(root, file), "utf8")]));
+  const lookups = [...probes, ["ui/[a].tsx", "View0"]].map(([path, name]) => [path, name, resolver(path, name)]);
+  const taxFile = join(root, "spec/data", project + ".taxonomy.json");
+  const failures = [];
+  for (const value of [reserved, { domains: [null] }, { domains: [{ name: 2 }] }]) {
+    writeFileSync(taxFile, JSON.stringify(value));
+    failures.push([value, await diagnostic(() => loadTaxonomy(root, project))]);
+  }
+  return { docs, purpose, headings, graph, summary: summarizeScreens(graph), limited: summarizeScreens(graph, 2),
+    loaded, written, lookups, screenPath, at, files, failures };
+}
+const scratch = mkdtempSync(join(tmpdir(), "anatomia-retune-"));
+try {
+  emit("artifacts.json", await artifacts(scratch));
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
