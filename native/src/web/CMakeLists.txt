@@ -1,0 +1,25 @@
+anatomia_add_library(web auth.cpp idle.cpp request_usage.cpp routes.cpp server.cpp source_view_request.cpp)
+target_link_libraries(anatomia_web PUBLIC Lapilli::net PRIVATE Lapilli::crypto)
+ludiars_cxx_enable_strict_warnings(anatomia_web)
+target_sources(anatomia_web PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES auth.hpp idle.hpp request_usage.hpp routes.hpp server.hpp source_view_request.hpp)
+
+# Ship only the assets explicitly served by server.ts, independent of cwd and the source checkout.
+set(panel_dir "${PROJECT_SOURCE_DIR}/../src/adapters/web/public")
+set(panel_code "")
+foreach(asset IN ITEMS index.html domain-view-logic.js web-views-logic.js deeplink-logic.js
+                       source-view-logic.js source-view-panel.js)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${panel_dir}/${asset}")
+  file(READ "${panel_dir}/${asset}" content)
+  string(FIND "${content}" ")ANATOMIA_WEB\"" delimiter)
+  if(NOT delimiter EQUAL -1)
+    message(FATAL_ERROR "Raw string delimiter collision in ${asset}")
+  endif()
+  set(route "/${asset}")
+  if(asset STREQUAL "index.html")
+    set(route "/")
+  endif()
+  string(APPEND panel_code "if (path == \"${route}\") return R\"ANATOMIA_WEB(${content})ANATOMIA_WEB\";\n")
+endforeach()
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/panel_assets.inc" "${panel_code}")
+target_include_directories(anatomia_web PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
