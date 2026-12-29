@@ -14,6 +14,7 @@ SyntaxNodes walk(const AstNode& root) {
     while (!stack.empty()) {
         const auto* current = stack.back();
         stack.pop_back();
+        if (!current) continue;
         result.push_back(current);
         stack.insert(stack.end(), current->children.rbegin(), current->children.rend());
     }
@@ -27,7 +28,8 @@ SyntaxNodes nodes_of_type(const AstNode& root, std::span<const std::string_view>
     return nodes;
 }
 SyntaxNodes function_definitions(const AstNode& root) {
-    auto nodes = root.descendants_of_type("function_definition");
+    constexpr std::array<std::string_view, 1> kTypes{"function_definition"};
+    auto nodes = nodes_of_type(root, kTypes);
     std::erase_if(nodes, [](const AstNode* definition) {
         return definition->child_for_field_name("body") == nullptr;
     });
