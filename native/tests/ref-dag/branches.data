@@ -1,0 +1,51 @@
+legacy|unit.ts|function greet(name: string): string { return name; }
+base|unit.ts|function pick(x:number){if(x>0)return x;return y;}
+crlf|unit.ts|function pick(\r\n x:number\r\n){\r\n if (x > 0) return x;\r\n return y;\r\n}
+comments|unit.ts|function pick(x:number){if /* guard */(x>0)/* here */return x;return y;}
+rename|unit.ts|function pick(value:number){if(value>0)return value;return y;}
+number|unit.ts|function pick(x:number){if(x>7)return x;return y;}
+reverse|unit.ts|function pick(x:number){if(x>0)return y;return x;}
+operator|unit.ts|function pick(x:number){if(x>=0)return x;return y;}
+braces|unit.ts|function pick(x:number){if(x>0){return x;}return y;}
+alternative|unit.ts|function pick(x:number){if(x>0)return x;else return y;}
+blocks|unit.ts|function pick(x:number){if(x>0){return x;}else{return y;}}
+chain|unit.ts|function pick(x:number){if(x>0)return x;else if(x<0)return y;else return z;}
+nested|unit.ts|function pick(x:number){if(x>0){if(y)return x;}else return y;}
+nearest|unit.ts|function pick(x:number){if(x>0)if(y)return x;else return y;}
+nearestBlock|unit.ts|function pick(x:number){if(x>0){if(y)return x;else return y;}}
+double|unit.ts|function pick(x:number){if((x>0))return x;return y;}
+true|unit.ts|function pick(x:number){if(true)return x;return y;}
+false|unit.ts|function pick(x:number){if(false)return x;return y;}
+empty|unit.ts|function pick(x:number){if(x){}else{}}
+assign|unit.ts|function pick(x:number){if(x)result=x;else clear();return result;}
+logic|unit.ts|function pick(x:number){if(x || y)return x;return y;}
+locals|unit.ts|function pick(x:number){if(x){const tmp=x;return tmp;}else{let tmp=y;return tmp;}}
+localRename|unit.ts|function pick(x:number){if(x){const v=x;return v;}else{let v=y;return v;}}
+sameName|unit.ts|function pick(x:number){if(x){function read(){return x;}return read();}else{function read(){return y;}return read();}}
+nested_statements|statements.ts|function ok(){} function outer(){if(true){function same(){}}}
+callback|cb.ts|function bad(x){if(x)return use(y=>{if(y)return x;return y;});return x;}
+method|unit.ts|class C {pick<T extends A & B>(x:T){if(x.ok)return x;return null;}}
+arrow|unit.ts|const pick=(x:boolean)=>{if(x)return true;else return false;};
+unicode|unit.ts|/* 🧩 */ function pick(値:number){if(値){return 値;}return y;}
+view|view.tsx|export function View(x:Props){if(x.ready)return <p>{x}</p>;return <b/>;}
+reject|top.ts|if(x){function hidden(){}}
+reject|empty.ts|function bad(x){if(x);}
+reject|emptyElse.ts|function bad(x){if(x)return x;else;}
+reject|decl.ts|function bad(x){if(x)const a=x;}
+reject|declElse.ts|function bad(x){if(x)return x;else let a=x;}
+reject|func.ts|function bad(x){if(x)function nested(){}}
+reject|var.ts|function bad(x){if(x)var a=x;}
+reject|object.ts|function bad(x){if(x)return {x};}
+reject|string.ts|function bad(x){if(x)return "yes";}
+reject|throw.ts|function bad(x){if(!x)throw x;}
+reject|loop.ts|function bad(x){if(x){while(x)run();}}
+reject|ternary.ts|function bad(x){if(x?y:z)return x;}
+reject|type.ts|function bad<T>(x:T extends A ? B : C){if(x)return x;}
+reject|class.ts|function bad(x){if(x){class Hidden {read(){return x;}}}}
+reject|bare.ts|function bad(x){if(x){{return x;}}}
+reject|inner.ts|function bad(x){if(x)return x;else if(y)return use(()=>{throw y;});}
+reject|condition.ts|function bad(x){if()return x;}
+reject|missing.ts|function bad(x){if(x)return x;else}
+reject|syntax.ts|function bad(x){if(x {return x;}}
+reject|twice.ts|function bad(x){if(x)return x;else else return y;}
+reject|view.tsx|function View(x:Props){if(x.ready)return <p></b>;return x;}

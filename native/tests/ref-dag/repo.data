@@ -1,0 +1,15 @@
+z/same.CPP|int same(int x){return x;} int extra(){return 2;}
+a/same.cpp|int same(int x){return x;}
+b.cc|namespace N { int same(int x){return x;} }
+c.cxx|int same(bool x){return 3;} int same(int x){return 4;}
+d.c|int same(){return 5;}
+e.h|int declaration();
+f.hh|// empty
+g.hpp|struct G { int same(){return 6;} };
+space name.hxx|int same(){return 7;}
+dist/skip.cpp|@
+z/node_modules/skip.cpp|@
+.anatomia/skip.cpp|@
+nested/.git/skip.cpp|@
+nested/skip.cpp|@
+readme.md|@

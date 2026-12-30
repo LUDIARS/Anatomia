@@ -1,0 +1,32 @@
+ok|a.ts|export class Base<T> {same(x:T):T{return x;} only(x:T){return x;}}
+ok|b.ts|class Face {same(x:boolean){return x;}} class Extra {same(x:number){return x;}}
+ok|c.ts|class Child<T extends Item = Default> extends ns.Base<T> implements pkg.Face<T>, Extra, Face<T> {override same<U extends T>(x:Box<U>):U{return super.same<U>(x);}}
+ok|d.ts|class Leaf extends Child<number> { constructor(x:number){super(x);} read<T>(a:T[]):Array<T>{return a;} }
+ok|e.ts|function pick<T extends Base,V = T>(x:T,y:V):V { const a:V=y;return use<T,V>(x,a); }
+ok|f.ts|const id=<T,>(x:T):T=>{return x;}; function wrap<T>(){function pick<Q extends T>(x:Q):Q{return x;}return pick<T>();}
+ok|g.ts|class Left extends Base<number> implements Face {} class Right extends Base<number> implements Face {} class Diamond extends Left implements Right {}
+ok|h.ts|class CycleA extends CycleB {same(){return true;}} class CycleB extends CycleA {same(){return false;}}
+ok|i.ts|class X<T> extends ns.deep.Base<Box<T>> implements ns.Face {map<T>(a:ns.Item<T>):T{return a;}}
+ok|j.ts|class Empty<T> extends Missing<T> {}
+ok|k.ts|class Same<T> extends Base<T> {echo(x:number){return x;}}
+ok|l.ts|class Same<U> extends Face {echo(y:number){return y;}}
+ok|m.ts|/* 😃 */ export class 親<T> {same<X>(x:X){return x;}}\r\nclass 子 extends 親<number> {}
+ok|n.ts|function pick<T>(a:T):T{return a;} function pick<U>(a:U):U{return a;}
+ok|o.ts|class Derived extends Child<number> {run<T>(x:T){return use<T>((v:T)=>{return v;});}}
+ok|p.ts|class Repeat<T> {same(x:T){return x;} same(y:T){return y;}}
+ok|alpha/impl.ts|class Same extends Extra {echo(x:boolean){return x;}}
+ok|zulu/impl.ts|class Same extends Child<number> {echo(x:number){return x;}}
+reject|factory.ts|class C extends factory(Base) {same(){return 1;}}
+reject|dynamic.ts|class C extends ns[key] {same(){return 1;}}
+reject|heritage.ts|class C extends (Base) {same(){return 1;}}
+reject|constraint.ts|function good(){} function pick<T extends A & B>(x:T){return x;}
+reject|union.ts|class C<T extends {id:number}> {run(x:T){return x;}}
+reject|conditional.ts|function f<T>(x:T):T extends A ? B : C {return x;}
+reject|abstract.ts|abstract class A<T> {abstract same(x:T):T;}
+reject|interface.ts|interface A<T> extends Base<T> {same(x:T):T;}
+reject|tuple.ts|function id<T>(a:[T,T]){return a;}
+reject|mapped.ts|function map<T>(x:{[P in keyof T]: T[P]}){return x;}
+reject|fn-type.ts|function use<T>(fn:(x:T)=>T){return fn;}
+reject|bad.ts|class C extends Base<T {same(){return 1;}}
+reject|object.ts|class C<T> extends Base<{x:T}> {}
+reject|mix.ts|class C extends factory().Base {same(){return false;}}

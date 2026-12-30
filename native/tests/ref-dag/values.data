@@ -1,0 +1,41 @@
+branches_ternary|ternary.ts|function bad(x){if(x?y:z)return x;}
+records_value|value.ts|function bad(x){return {a:x?x:0};}
+strings_computed|computed.ts|function bad(x){return x["key"];}
+base|unit.ts|function pick(x,y){return x?y:"none";}
+other|unit.ts|function pick(x,y){return x?y:"other";}
+comments|unit.ts|function pick(x,y){return x /* ? */ ? /* 😀 */ y : "ok";}
+crlf|unit.ts|function pick(x,y){\r\n return x\r\n ? y\r\n : "ok";\r\n}
+reverse|unit.ts|function pick(x,y){return x?"none":y;}
+template|unit.ts|function pick(x,y){return x?y:`hello ${x.id}`;}
+null|unit.ts|function pick(x,y){return test(x)?use(y):null;}
+arrays|unit.ts|function pick(x,y){return x===y?[x]:[y];}
+index|unit.ts|function pick(x,y){return x["id"];}
+key|unit.ts|function pick(x,y){return x["name"];}
+single|unit.ts|function pick(x,y){return x['id'];}
+param|unit.ts|function pick(x,y){return x[y];}
+binary|unit.ts|function pick(x,y){return x[y-1];}
+number|unit.ts|function pick(x,y){return use(x)[0];}
+equal|unit.ts|function pick(x,y){return x===undefined;}
+different|unit.ts|function pick(x,y){return x!==undefined;}
+left|unit.ts|function pick(x,y){return undefined===x;}
+combined|unit.ts|function pick(x,y){const a=x.data["name"];return {name:a!==undefined?use(a):"none"};}
+rename|unit.ts|function pick(x,y){const b=x.data["key"];return {key:b!==undefined?use(b):"other"};}
+callback|cb.ts|function bad(x){return use(x,y=>{return y?y:"none";});}
+view|view.tsx|function View(x:Props){const a=x["tag"];if(a!==undefined)return <p/>;return null;}
+jsx|ui.jsx|function View(x){return use(x?"yes":"no");}
+reject|optional.ts|function bad(x){return x?.["key"];}
+reject|dynamic.ts|function bad(x){return x[f()];}
+reject|sequence.ts|function bad(x){return x[a,b];}
+reject|nested.ts|function bad(x){return x[0][1];}
+reject|empty.ts|function bad(x){return x[];}
+reject|write.ts|function bad(x){x["key"]=2;return x;}
+reject|pair.ts|function bad(x){return {[x["key"]]:x};}
+reject|direct.ts|function bad(){return undefined;}
+reject|loose.ts|function bad(x){return x==undefined;}
+reject|add.ts|function bad(x){return x+undefined;}
+reject|branch.ts|function bad(x){return x?x?x:1:0;}
+reject|missing.ts|function bad(x){return x?x:;}
+reject|arrow.ts|function bad(x){return x?()=>x:null;}
+reject|literal.ts|function bad(x){return `${x[0]}`;}
+reject|jsx.tsx|function Bad(x){return <p>{x?x:"no"}</p>;}
+reject|late.ts|function ok(x){return x["key"];}function bad(x){return x?.[0];}

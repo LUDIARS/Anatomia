@@ -1,0 +1,35 @@
+base|unit.ts|function pick(x,y){return /abc/.test(x);}
+other|unit.ts|function pick(x,y){return /別😀/.test(x);}
+comments|unit.ts|function pick(x,y){return /* c */ /foo/ /* end */ .test(x);}
+crlf|unit.ts|function pick(x,y){\r\n return /[a-z]+/\r\n .test(x);\r\n}
+escaped|unit.ts|function pick(x,y){return /a\\/b/.test(x);}
+class|unit.ts|function pick(x,y){return /[a/b]/.test(x);}
+flag|unit.ts|function pick(x,y){return /abc/i.test(x);}
+global|unit.ts|function pick(x,y){return /xyz/g.test(x);}
+second|unit.ts|function pick(x,y){return /abc/.test(y);}
+argument|unit.ts|function pick(x,y){return use(/abc/,x);}
+reverse|unit.ts|function pick(x,y){return use(x,/abc/);}
+division|unit.ts|function pick(x,y){return x / y / x;}
+replace|unit.ts|function pick(x,y){if(x)return x.replace(/\\s+/g," ");return y;}
+pair|unit.ts|function pick(x,y){return use(/abc/,/foo/i);}
+callback|cb.ts|function bad(x){return use(x,y=>{return /a/.test(y);});}
+view|view.tsx|function View(x:Props){if(/a/.test(x.name))return <p/>;return null;}
+jsx|ui.jsx|function View(x){return use(/a/g,x);}
+reject|return.ts|function bad(){return /x/;}
+reject|variable.ts|function bad(){const r=/a/;return r;}
+reject|array.ts|function bad(){return [/ab/];}
+reject|flag.ts|function bad(){return use(/a/m);}
+reject|duplicate.ts|function bad(){return use(/a/gg);}
+reject|mixed.ts|function bad(x){return /abc/gi.test(x);}
+reject|unknown.ts|function bad(){return use(/a/z);}
+reject|broken.ts|function bad(){return use(/abc);}
+reject|newline.ts|function bad(){return use(/a\nb/);}
+reject|class.ts|function bad(){return use(/[abc/);}
+reject|throw.ts|function bad(){throw new Error(/abc/);}
+reject|default.ts|function bad(x=/abc/){return x;}
+reject|jsx.tsx|function Bad(x){return <p>{/a/.test(x)}</p>;}
+reject|nested.ts|function bad(x){return `${/a/.test(x)}`;}
+reject|late.ts|function ok(x){return /a/.test(x);} function bad(){return use(/x/gg);}
+reject|carriage.ts|function bad(){return use(/a\rb/);}
+reject|separator.ts|function bad(){return use(/a\u2028b/);}
+reject|paragraph.ts|function bad(){return use(/a\u2029b/);}

@@ -1,0 +1,45 @@
+base|unit.ts|function pick(x:string | null){return x;}
+comments|unit.ts|function pick(x:string /* a */ | /* b */ null){return x;}
+crlf|unit.ts|function pick(x:string\r\n | null){return x;}
+rename|unit.ts|function pick(item:string | null){return item;}
+missing|unit.ts|function pick(x:string | undefined){return x;}
+plain|unit.ts|function pick(x:string){return x;}
+type|unit.ts|function pick(x:Name | null){return x;}
+builtin|unit.ts|function pick(x:number | null){return x;}
+return|unit.ts|function pick(x:string):string | null{return x;}
+both|unit.ts|function pick(x:string | null):string | null{return x;}
+changed|unit.ts|function pick(x:string | null){return null;}
+previous|unit.ts|function pick(x:string | Name){return x;}
+named|named.ts|function read(x:Entry | null):Entry | null{if(x)return x;return null;}
+generic|pair.ts|function pair<T extends A & B>(x:T | null,y:string | undefined):T | null{if(y===undefined)return null;return x;}
+combined|pair.ts|function pair(x:A & B,y:string | undefined):C | null{if(y!==undefined)return x.id;return null;}
+sibling|pair.ts|function pair(x:(A | B) & C,y:string | null){return y;}
+two|two.ts|function f(x:string | null){return x;}function f(x:string | undefined){return x;}
+view|view.tsx|function View(x:Props | null){if(x)return <p/>;return null;}
+jsx|ui.jsx|function View(x:string | undefined){return x;}
+reject|bare.ts|function bad(x:null){return x;}
+reject|undef.ts|function bad(x:undefined){return x;}
+reject|return.ts|function bad(x:string):string | undefined{return x;}
+reject|reverse.ts|function bad(x:null | A){return x;}
+reject|both.ts|function bad(x:null | undefined){return x;}
+reject|chain.ts|function bad(x:A | B | null){return x;}
+reject|intersection.ts|function bad(x:A & null){return x;}
+reject|group.ts|function bad(x:(A | null)){return x;}
+reject|mixed.ts|function bad(x:A & B | null){return x;}
+reject|array.ts|function bad(x:A[] | null){return x;}
+reject|generic.ts|function bad(x:Box<A | null>){return x;}
+reject|outer.ts|function bad(x:Box<A> | null){return x;}
+reject|constraint.ts|function bad<T extends A | null>(x:T){return x;}
+reject|optional.ts|function bad(x?:A | null){return x;}
+reject|default.ts|function bad(x:A | null=null){return x;}
+reject|string.ts|function bad(x:A | "ok"){return x;}
+reject|number.ts|function bad(x:A | 0){return x;}
+reject|boolean.ts|function bad(x:A | true){return x;}
+reject|condition.ts|function bad<T>(x:T extends A ? A | null : B){return x;}
+reject|local.ts|function bad(x){const a:A | null=x;return a;}
+reject|class.ts|class C{bad(x:A | null){return x;}}
+reject|arrow.ts|const bad=(x:A | null)=>{return x;};
+reject|bad.ts|function bad(x:A | | null){return x;}
+reject|syntax.ts|function bad(x:A | null |){return x;}
+reject|late.ts|function ok(x:A | null){return x;}function bad(x:A | false){return x;}
+reject|view.tsx|function Bad(x:Props & null){return <p/>;}

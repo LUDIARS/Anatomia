@@ -1,0 +1,26 @@
+ok|a.ts|export class A { same(x:number){return x;} static same(y:number){return y;} } class B {same(x:number){return x;}}
+ok|b.ts|class Counter {private n:number=0; constructor(n:number){this.n=n;} get value(){return this.n;} set value(x:number){this.n=x;} public static same(x:number):number {return x;} private async later(){} #secret(){return true;} }
+ok|c.ts|export const alpha = x => {return x;}, beta = y => {return y;}; let typed = (x:number):number => {const v=x+2;return v;}; var simple=() => {return false;};
+ok|d.ts|class Fields { readonly first = (x:number) => {return x;}; static second = (y:number)=>{return y;}; no = z => z; }
+ok|e.ts|const ignored = (x:number) => x+1; export class Empty {}
+ok|f.ts|// 前置き\r\nexport class 名前 { /* 😃 */ same(x:number)　{return x;} }\nexport const later = async (p:boolean) => {return !p;};
+ok|g.ts|class C { same(x:number){return x;} same(y:number){return y;} } function same(x:number){return x;}
+ok|h.ts|function same(x:number){return x;} class C { same(y:number){return y;} same(x:number){return x;} }
+reject|computed.ts|class C { [name](){return 1;} }
+reject|decorator.ts|@dec class C {same(){return true;}}
+heritage|extends.ts|class C extends Base {same(){return true;}}
+heritage|type.ts|class C<T> {same(x:T){return x;}}
+parameters|pattern.ts|const a=({x})=>{return x;};
+reject|default.ts|const a=(x=2)=>{return x;};
+reject|optional.ts|class C { same(x?:number){return x;} }
+moved|nested.ts|const a=x=>(y=>{return y;});
+moved|callback.ts|[1].map(x=>{return x;});
+reject|object.ts|const a={same(){return 1;}};
+moved|method.ts|class C {same(){} broken(){return call();}}
+moved|expression.ts|const a=function(){return true;};
+reject|generator.ts|class C {*gen(){}}
+reject|signature.ts|class C { same(x:number):number; same(x:number){return x;} }
+reject|syntax.ts|class Broken {good(){} bad(}
+reject|static.ts|class C {static { const f=x=>{return x;}; } }
+reject|typed.ts|let a:(x:number)=>number=x=>{return x;};
+reject|anonymous.ts|export default class {same(){return true;}}

@@ -1,0 +1,83 @@
+[base]
+file "a.ts" 0208101035117b1499237f5a34f977f2fc7788b65158f7dd3d13e1623305737e
+anchor 0 "same" ac2f0e71a4729e25
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 92a853bf673e10570b54fcc7828edce10993ec8c1855e8eb984af4e95fecbd40
+[rename]
+file "a.ts" 0208101035117b1499237f5a34f977f2fc7788b65158f7dd3d13e1623305737e
+anchor 0 "same" ac2f0e71a4729e25
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 92a853bf673e10570b54fcc7828edce10993ec8c1855e8eb984af4e95fecbd40
+[numeric]
+file "a.ts" 0208101035117b1499237f5a34f977f2fc7788b65158f7dd3d13e1623305737e
+anchor 0 "same" ac2f0e71a4729e25
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 92a853bf673e10570b54fcc7828edce10993ec8c1855e8eb984af4e95fecbd40
+[operator]
+file "a.ts" da279fc81c57adff9a8a4586e769206f0918beb16022edc05f5746310082e3f6
+anchor 0 "same" 52124cc420cd4f93
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 00868e679af9e45cf0800188a79d240bf92f54c12517f7d1157c1be980600ebb
+[type]
+file "a.ts" bb18f9e0e12e8a58888367cb7167d7b412f470c77baf675d3b8872814bc9a176
+anchor 0 "same" e4428d8c79ac4a25
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 8e4fc5a0bd429801904612cf521d7d5ee21438919d9e07e01ba8d854e7e14ca0
+[order]
+file "a.ts" e43046e34fd97e47bb6da52ed92d078737d69d4472ae93cbf7fcd8f5675505e9
+anchor 0 "same" eea2b1a895fd3d8f
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 712dc28877acce4e01b77d16757281f93d4abaa9b71bc20a2cced415ee6298a9
+[name]
+file "a.ts" d08c4d26c63731d31cbd32e803bf7394034a604901614112f669af017f314220
+anchor 0 "changed" 351b8f1ecfa872ce
+file "empty.ts" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file "lib/b.TS" 49f384f3781350164ecf6f565a49aa02c52ecadd30cf5ed8fd3bd1cdbcad3e53
+anchor 1 "same" b36bc8b9f6ac8032
+anchor 1 "other" 68d84f858230234c
+file "lib/c.ts" 5f7dba6207205a3770937c7596ad4d65fc1c9d703fa867ac8f7a4f696a4294b6
+anchor 0 "same" a2ad023b9a33b373
+repo 410a6a176d740464db16427ad3710b88bd974baf1f844a6a1693b97bb124578a
+[reject]
+["arrow.ts",false,[]]
+["class.ts",false,["58f7d66db972fc80"]]
+["syntax.ts",true,[]]
+["nested.ts",false,["836b5859a9fcf0d2","d628eed454a29828"]]
+["optional.ts",false,["ace33701b8f643c1"]]
+["default.ts",false,["ee1f61ecb7066375"]]
+["generic.ts",false,["b8f70e85cb634dcd"]]
+["shadow.ts",false,["0f7765dc37503f41"]]
+["mixed.ts",false,["ff8ea3bd562e5420"]]
+["pattern.ts",false,["6613f686818e9dcb"]]
+["call.ts",false,["808ad121258b83ae"]]
+["string.ts",false,["2b76bb66a4610e21"]]

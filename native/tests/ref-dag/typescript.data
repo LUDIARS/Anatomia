@@ -1,0 +1,25 @@
+base|a.ts|export function same(x: number, y: number): number { const v=x+y; let b=v*2; return b; }
+base|lib/b.TS|// 注釈\r\nfunction same(flag: boolean): boolean {return !flag;} function other(){return true;}
+base|lib/c.ts|function same(){return 42}
+base|empty.ts|
+base|types.d.ts|declare function same(x:number): number;
+base|dist/bad.ts|@
+base|node_modules/pkg/bad.ts|@
+rename|a.ts|/* 名前 */ function same( left:number, right:number ):number {const sum=left + right; let out=sum * 2; /* ok */ return out;}
+numeric|a.ts|export function same(x:number,y:number):number{const v=x+y;let b=v*99;return b;}
+operator|a.ts|export function same(x:number,y:number):number{const v=x-y;let b=v*2;return b;}
+type|a.ts|export function same(x:number,y:number):boolean{const v=x+y;let b=v*2;return b;}
+order|a.ts|export function same(x:number,y:number):number{const v=y+x;let b=v*2;return b;}
+name|a.ts|export function changed(x:number,y:number):number{const v=x+y;let b=v*2;return b;}
+reject|arrow.ts|const same = (x:number) => x;
+reject|class.ts|class A { same(x:number){return x;} }
+reject|syntax.ts|function same( { return ;
+reject|nested.ts|function same(){function f(){return 1;}return 1;}
+reject|optional.ts|function same(x?:number){return x;}
+reject|default.ts|function same(x:number=1){return x;}
+reject|generic.ts|function same<T>(x:T){return x;}
+reject|shadow.ts|function same(x:number){ {let x=2;} return x;}
+reject|mixed.ts|function same(){return 2;} const foo = () => 3;
+reject|pattern.ts|function same({x}: {x:number}){return x;}
+reject|call.ts|function same(){return f();}
+reject|string.ts|function same(){return "a";}

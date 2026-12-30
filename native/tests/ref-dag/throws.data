@@ -1,0 +1,59 @@
+base|unit.ts|function pick(x){throw new Error("bad");}
+other|unit.ts|function pick(x){throw new Error("other");}
+comments|unit.ts|function pick(x){throw /* c */ new /* ctor */ Error(/* text */"bad");}
+crlf|unit.ts|function pick(x){\r\n  throw new Error(\r\n    "bad"\r\n  );\r\n}
+comma|unit.ts|function pick(x){throw new Error("bad",);}
+commaLines|unit.ts|function pick(x){throw new Error(\n "bad",\n);}
+join|unit.ts|function pick(x){throw new Error("a"+"b");}
+joinFour|unit.ts|function pick(x){throw new Error(\n"a" + "b" +\n "c" + "d",\n);}
+joinComments|unit.ts|function pick(x){throw new Error("a" /* c */ + "b");}
+single|unit.ts|function pick(x){throw new Error('bad');}
+empty|unit.ts|function pick(x){throw new Error("");}
+noSemi|unit.ts|function pick(x){throw new Error("bad")}
+value|unit.ts|function pick(x){throw x;}
+rename|unit.ts|function pick(y){throw y;}
+free|unit.ts|function pick(x){throw failure;}
+literal|unit.ts|function pick(x){throw "bad";}
+return|unit.ts|function pick(x){return x;}
+arm|unit.ts|function pick(x){if(!x)throw new Error("bad");return x;}
+block|unit.ts|function pick(x){if(!x){throw new Error("bad");}return x;}
+alternative|unit.ts|function pick(x){if(x)return x;else throw new Error("bad");}
+local|unit.ts|function pick(x){const err=x;if(!x)throw err;return x;}
+callback|cb.ts|function bad(x){return use(x,y=>{if(!y)throw new Error("bad",);return y;});}
+method|unit.ts|class C {pick<T extends A & B>(x:T){if(!x)throw new Error("bad");return x;}}
+arrow|unit.ts|const pick=(x:string)=>{throw new Error("a"+"b",);};
+unicode|unit.ts|/* 🧩 */ function pick(値){throw new Error("赤🧩");}
+view|view.tsx|function View(x:Props){if(!x)throw new Error("bad");return <p/>;}
+branches_throw|throw.ts|function bad(x){if(!x)throw x;}
+branches_inner|inner.ts|function bad(x){if(x)return x;else if(y)return use(()=>{throw y;});}
+strings_nested|nested.ts|function bad(){return use("ok",()=>{throw "bad";});}
+reject|bare.ts|function bad(){throw;}
+reject|line.ts|function bad(x){throw\nx;}
+reject|crlf.ts|function bad(x){throw\r\nnew Error("bad");}
+reject|comment.ts|function bad(x){throw /*\n*/ x;}
+reject|slash.ts|function bad(x){throw // comment\nx;}
+reject|sep.ts|function bad(x){throw \u2028x;}
+reject|para.ts|function bad(x){throw /*\u2029*/x;}
+reject|template.ts|function bad(x){throw new Error(`bad ${x}`);}
+reject|escape.ts|function bad(){throw new Error("bad\\n");}
+reject|type.ts|function bad(){throw new TypeError("bad");}
+reject|qualified.ts|function bad(){throw new ns.Error("bad");}
+reject|generic.ts|function bad(){throw new Error<T>("bad");}
+reject|missing.ts|function bad(){throw new Error;}
+reject|none.ts|function bad(){throw new Error();}
+reject|multiple.ts|function bad(){throw new Error("bad","more");}
+reject|options.ts|function bad(x){throw new Error("bad",{cause:x});}
+reject|spread.ts|function bad(x){throw new Error(...x);}
+reject|dynamic.ts|function bad(x){throw new Error(x);}
+reject|plus.ts|function bad(x){throw new Error("bad"+x);}
+reject|minus.ts|function bad(){throw new Error("a"-"b");}
+reject|call.ts|function bad(){throw make();}
+reject|sequence.ts|function bad(x,y){throw x,y;}
+reject|returned.ts|function bad(){return new Error("bad");}
+reject|assigned.ts|function bad(){const e=new Error("bad");throw e;}
+reject|nested.ts|function bad(){throw new Error(new Error("bad"));}
+reject|top.ts|throw new Error("bad");
+reject|try.ts|function bad(x){try{throw x;}catch(e){return e;}}
+reject|broken.ts|function bad(x){if(x)throw new Error("x";else return x;}
+reject|hidden.ts|function bad(x){if(x)throw x;else throw new Error(x);}
+reject|view.tsx|function View(x:Props){throw new Error(x);}

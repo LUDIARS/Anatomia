@@ -1,0 +1,5 @@
+# 正解データと fixture は 1 バイトも変えない (Windows の改行の変換を止める)。
+native/tests/fixtures/** -text
+native/tests/golden/** -text
+native/tests/ref-*/** -text
+native/cmake/grammar-pins/** -text

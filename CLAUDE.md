@@ -23,6 +23,16 @@ GitHub へ直接 push しない。main 直 push 禁止。AI 実装は 1 PR に�
 指摘があれば修正 → 再提出し、マージまで同じ流れで続ける。人間の判断が要る事項だけを
 ask / human-command / human-wait で上げる。
 
+### 例外: C++ 移行 (`native/`)
+
+C++ 移行 ([`spec/plan/cpp-migration.md`](./spec/plan/cpp-migration.md)) が終わるまでの間、その作業に限り
+GitHub の PR で進める (2026-12-22 に利用者が決定)。
+
+- `duet/<話題>`・`cpp/<番号>-<話題>` と統合ブランチ `feat/cpp-native` は GitHub へ直接 push してよい。
+- 担当の PR の base は `feat/cpp-native`。担当は自分の PR をマージしない。
+- `main` への push は今までどおり禁止。`main` への PR をマージするのは利用者だけ。
+- `main` に入れる前に、本社 PC で Revisor の登録テストを回す。
+
 ## コード規約
 
 共通規約は `coding-conventions` スキル（= `AIFormat/RULE_CODE.md`）を正本とする。

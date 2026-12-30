@@ -1,0 +1,37 @@
+base|unit.ts|async function pick(x){const a=await load(x);if(a)return a;return x;}
+comments|unit.ts|async function pick(x){const a=await /* c */ load(x);if(a)return a;return x;}
+crlf|unit.ts|async function pick(x){const a=await\r\n load(x);if(a)return a;return x;}
+rename|unit.ts|async function pick(item){const v=await load(item);if(v)return v;return item;}
+plain|unit.ts|async function pick(x){const a=load(x);if(a)return a;return x;}
+edit|unit.ts|async function pick(x){const a=await save(x);if(a)return a;return x;}
+stmt|unit.ts|async function pick(x){await load(x);if(x)return x;return null;}
+guard|unit.ts|async function pick(xs){for(const x of xs){if(await test(x))return x;}return null;}
+argument|unit.ts|async function pick(xs){for(const x of xs){if(!test(await read(x)))return x;}return null;}
+receiver|unit.ts|async function pick(x){return (await load(x)).items.map(use);}
+skip|unit.ts|function pick(xs){for(const x of xs){if(!x)continue;use(x);}return xs;}
+block|unit.ts|function pick(xs){for(const x of xs){if(!x){continue;}use(x);}return xs;}
+both|unit.ts|async function pick(xs){for(const x of xs){if(!x)continue;await save(x);}return xs;}
+order|unit.ts|async function pick(xs){for(const x of xs){await save(x);if(!x)continue;}return xs;}
+siblings|unit.ts|async function pick(xs,n=1){const a=await read(xs);for(const x of a){if(!x)continue;await save(x,n);}return a;}
+view|view.tsx|export async function View(x){const a=await load(x);if(a)return <p>{a}</p>;return null;}
+jsx|ui.jsx|function View(xs){for(const x of xs){if(!x)continue;use(x);}return null;}
+reject|sync.ts|function bad(x){const a=await load(x);return a;}
+reject|callee.ts|async function bad(x){await x;}
+reject|ret.ts|async function bad(x){return await load(x);}
+reject|op.ts|async function bad(x){const a=await load(x)+1;}
+reject|callback.ts|async function bad(x){return run(()=>{await load(x);});}
+reject|nested.ts|async function bad(x){await save(await read(x));}
+reject|default.ts|async function bad(x=await load()){return x;}
+reject|chain.ts|async function bad(x){await load?.(x);}
+reject|top.ts|await load(x);
+reject|loop.ts|async function bad(xs){for await(const x of xs){if(!x)continue;}}
+reject|bare.ts|function bad(xs){continue;}
+reject|outside.ts|function bad(xs){if(xs)continue;}
+reject|label.ts|function bad(xs){for(const x of xs){if(x)continue outer;}}
+reject|unconditional.ts|function bad(xs){for(const x of xs){continue;}}
+reject|break.ts|function bad(xs){for(const x of xs){if(!x)break;}}
+reject|cross.ts|function bad(xs){for(const x of xs){use(()=>{if(x)continue;});}}
+reject|in.ts|function bad(xs){for(const x in xs){if(x)continue;}}
+reject|syntax.ts|async function bad(x){const a=await load(;return a;}
+reject|late.ts|async function ok(x){await read(x);}function bad(x){if(x)continue;}
+reject|view.tsx|async function Bad(x){return <p>{await read(x)}</p>;}

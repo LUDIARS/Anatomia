@@ -1,0 +1,39 @@
+base|unit.ts|export function run(x:number){return use(x);}
+side|unit.ts|import "./side";\nexport function run(x:number){return use(x);}
+default|unit.ts|import use from 'pkg'; export function run(x:number){return use(x);}
+named|unit.ts|import {use} from "pkg";\r\nexport function run(x:number){return use(x);}
+alias|unit.ts|import {original as use, other,} from "@app/pkg"; export function run(x:number){return use(x);}
+namespace|unit.ts|import * as m from "pkg"; export function run(x:number){return use(x);}
+combined|unit.ts|import m, {helper as use, type T} from "a"; export function run(x:number){return use(x);}
+combined_ns|unit.ts|import d, * as mod from "./file"; export function run(x:number){return use(x);}
+type|unit.ts|import type {T as U} from "types"; export function run(x:number){return use(x);}
+type_default|unit.ts|import type T from "types"; export function run(x:number){return use(x);}
+type_ns|unit.ts|import type * as T from "types"; export function run(x:number){return use(x);}
+comments|unit.ts|import /* 😃 */ { 元 /* hi */ as use } from "日本"; export function run(x:number){return use(x);}
+multiple|unit.ts|import {} from "pkg"\nimport "side"\nimport {default as use} from "alt"\nexport function run(x:number){return use(x);}
+move|unit.ts|export function run(x:number){return use(x);} import use from "later";
+change|unit.ts|import {other} from "pkg"; export function run(x:number){return other(x);}
+empty|unit.ts|
+only|unit.ts|import type {T} from "types"; import "side";
+two|unit.ts|function before(){} import {x} from "pkg"; function after(){return x;}
+tsx_base|import.tsx|function bad(){return <X/>;}
+tsx|import.tsx|import X from "x"; function bad(){return <X/>;}
+jsx|view.jsx|import * as UI from "ui"; export const View=()=>{return <UI.Card/>;};
+reject|require.ts|import A = require("pkg");
+reject|alias.ts|import A = B.C;
+reject|attr.ts|function good(){} import x from "pkg" with { type:"json" };
+reject|assert.ts|import x from "pkg" assert { type:"json" };
+reject|string.ts|import {"not-name" as x} from "pkg";
+reject|dynamic.ts|function good(){} import("pkg");
+reject|inner.ts|function bad(){import "pkg";}
+reject|broken.ts|import {X as } from "pkg";
+reject|export.ts|export {X} from "pkg";
+reject|flow.ts|import typeof X from "pkg";
+reject|spec.ts|import {typeof X} from "pkg";
+reject|side-type.ts|import type "pkg";
+reject|type-combo.ts|import type D, {X} from "pkg";
+reject|type-twice.ts|import type {type X} from "pkg";
+reject|empty.ts|import X from "";
+reject|escape.ts|import "a\\x62";
+reject|jsx.jsx|import type X from "x"; function bad(){return <X/>;}
+reject|spread.tsx|import X from "x"; function bad(p:Props){return <X {...p}/>;}
