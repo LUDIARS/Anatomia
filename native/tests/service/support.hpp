@@ -169,6 +169,8 @@ public:
         options.service = "cernere";
         options.local_name = local_name;
         options.identity = key.identity();
+        // It holds requests that wait for changes, and they never get an answer.
+        options.stop_drain = 100ms;
         options.peer_check = [this](const celeritas::PeerKey& peer) -> std::optional<std::string> {
             if (peer.sha256 == service_fingerprint_) return "anatomia";
             return std::nullopt;
