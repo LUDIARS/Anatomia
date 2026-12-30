@@ -253,18 +253,18 @@ typescript 0.20.4 / 0.21.1) は構文表が一致しない。配布元の `pnpm-
 段0〜5 は、段ごとではなく層ごとに 10 本へ分ける。最初に動くのは 01 と 02 の 2 本で、枠 (G0) が入ってから 10 本になる。
 始める順と関門 (G0〜G5) は [`00-dots.md`](../tasks/cpp-migration/00-dots.md)。G2 の判定は実際の `analyze()` の成立に限る。段1 の CLI を含む完了確認は G2 後、G4 までに行う。G4 では MCP の実ハンドラを直接照合する。G5 では stdio 経由の MCP と段2〜5 の全条件を確かめる。
 
-| 担当 | 中身 | 統合済み (`5e7662e3`、G0・G1 通過、G2 PASS) | 残り (G3 未通過) |
+| 担当 | 中身 | 統合済み (`f3bcb636`、G0・G1 通過、G2 PASS) | 残り (G3 未通過) |
 |---|---|---|---|
 | 01 | 土台・CLI の入口・MCP | 便1 ([#3](https://github.com/LUDIARS/Anatomia/pull/3))、便2 ([#10](https://github.com/LUDIARS/Anatomia/pull/10) で共通 6 層と `cache-stats`)。G0 から層の指定がなかったテスト 4 本も `shared` に登録済み | 便3 (G4 後)。Windows、TSan、実 Redis、Praesidium と Revisor の登録テストは未確認 |
-| 02 | 正解データと突き合わせ | 便1 ([#4](https://github.com/LUDIARS/Anatomia/pull/4))。[#27](https://github.com/LUDIARS/Anatomia/pull/27) で `verify` の判定集計を修正。共通 golden 140 件の連続 2 回の照合と、個別 3 件を含む 143 件の空からの再生成で差分 0 | 便2 ([#16](https://github.com/LUDIARS/Anatomia/pull/16) は未統合)・便3 (G4 後)。`domains-fixture.mjs` の 3 関数の業務ドメイン所属を再確認 |
-| 03 | JS 互換・地図・web-cache | 便1 ([#15](https://github.com/LUDIARS/Anatomia/pull/15) で公開ヘッダ 5 本と契約テスト `common.js_headers`、[#22](https://github.com/LUDIARS/Anatomia/pull/22) で JS 互換の実装と Node 版との照合) | 便2 (地図と web-cache)。仕上げは G3 後 |
-| 04 | 構文解析・DAG・ドメインの再調整 | 便1 ([#7](https://github.com/LUDIARS/Anatomia/pull/7) で公開契約と実パーサ、[#17](https://github.com/LUDIARS/Anatomia/pull/17) で抽出・正規化・Anchor ID。ハッシュと Merkle は dots の実装を使用。4 文法の AST 一致とコーパス回帰を確認) | 便2 のドメイン再調整は G2 通過で着手可能。便3 は G3 後に前提が揃ってから |
-| 05 | グラフ・プロジェクト・`analyze()` | 便1 ([#8](https://github.com/LUDIARS/Anatomia/pull/8) で公開ヘッダと `tests/context/`)、便2 ([#23](https://github.com/LUDIARS/Anatomia/pull/23) でグラフ)、便3 ([#33](https://github.com/LUDIARS/Anatomia/pull/33) で実解析と保存、統合後の独立検証 PASS)。`analyze()` の結果は全 fixture と Anatomia 自身 (87,222,131 バイト、Node 側のみソース発見順) で Node 版と一致。両 preset とも 70/70 | G4 までに `project`・`find`・`callers`・`callees` と MCP 実ハンドラ 7 件を照合。stdio は G5 |
-| 06 | spec・コード検査・ドメインの核 | 便1 ([#18](https://github.com/LUDIARS/Anatomia/pull/18)・[#20](https://github.com/LUDIARS/Anatomia/pull/20) で公開契約と OKF 共有型)、便2 ([#25](https://github.com/LUDIARS/Anatomia/pull/25) で OKF パーサと解析本体、[#34](https://github.com/LUDIARS/Anatomia/pull/34) で `record_analysis` を追加、統合後の独立検証 PASS)。[#33](https://github.com/LUDIARS/Anatomia/pull/33) で全件保存後の呼び出しを確認 | 便3 (コード検査の残りとサブコマンド) |
+| 02 | 正解データと突き合わせ | 便1 ([#4](https://github.com/LUDIARS/Anatomia/pull/4))。[#27](https://github.com/LUDIARS/Anatomia/pull/27) で `verify` の判定集計を修正。G2 で共通 golden 140 件の連続 2 回の照合と、個別 3 件を含む 143 件の空からの再生成で差分 0 | 便2 ([#16](https://github.com/LUDIARS/Anatomia/pull/16) は未統合)・便3 (G4 後)。`domains-fixture.mjs` の 3 関数の業務ドメイン所属を再確認 |
+| 03 | JS 互換・地図・web-cache | 便1 ([#15](https://github.com/LUDIARS/Anatomia/pull/15) で公開ヘッダ 5 本と契約テスト `common.js_headers`、[#22](https://github.com/LUDIARS/Anatomia/pull/22) で JS 互換の実装と Node 版との照合)。[#39](https://github.com/LUDIARS/Anatomia/pull/39) で非 ASCII 文字を含む作業ディレクトリの変換を修正 | 便2 (地図と web-cache)。仕上げは G3 後 |
+| 04 | 構文解析・DAG・ドメインの再調整 | 便1 ([#7](https://github.com/LUDIARS/Anatomia/pull/7) で公開契約と実パーサ、[#17](https://github.com/LUDIARS/Anatomia/pull/17) で抽出・正規化・Anchor ID。ハッシュと Merkle は dots の実装を使用。4 文法の AST 一致とコーパス回帰を確認) | 便2 ([#37](https://github.com/LUDIARS/Anatomia/pull/37) は未統合)。便3 は G3 後に前提が揃ってから |
+| 05 | グラフ・プロジェクト・`analyze()` | 便1 ([#8](https://github.com/LUDIARS/Anatomia/pull/8) で公開ヘッダと `tests/context/`)、便2 ([#23](https://github.com/LUDIARS/Anatomia/pull/23) でグラフ)、便3 ([#33](https://github.com/LUDIARS/Anatomia/pull/33) で実解析と保存、統合後の独立検証 PASS)。`analyze()` の結果は全 fixture と Anatomia 自身 (87,222,131 バイト、Node 側のみソース発見順) で Node 版と一致。両 preset とも 70/70 | [#36](https://github.com/LUDIARS/Anatomia/pull/36) は未統合。G4 までに `project`・`find`・`callers`・`callees` と MCP 実ハンドラ 7 件を照合。stdio は G5 |
+| 06 | spec・コード検査・ドメインの核 | 便1 ([#18](https://github.com/LUDIARS/Anatomia/pull/18)・[#20](https://github.com/LUDIARS/Anatomia/pull/20) で公開契約と OKF 共有型)、便2 ([#25](https://github.com/LUDIARS/Anatomia/pull/25) で OKF パーサと解析本体、[#34](https://github.com/LUDIARS/Anatomia/pull/34) で `record_analysis` を追加、統合後の独立検証 PASS)。[#33](https://github.com/LUDIARS/Anatomia/pull/33) で全件保存後の呼び出しを確認。便3 ([#38](https://github.com/LUDIARS/Anatomia/pull/38) で `links`・`spec-review`・`code-check` を統合) | G4 の累計確認 |
 | 07 | 構造と検索 | 便1 ([#14](https://github.com/LUDIARS/Anatomia/pull/14) で公開ヘッダとトレース共有型) | 安全上の保留を継続。G3 には便2 (トレースの復号を含む) の完了が必要。便3 も未完 |
-| 08 | knowledge・シーン・ドメインの編集 | 便1 ([#9](https://github.com/LUDIARS/Anatomia/pull/9) で公開ヘッダと読込 3 件の契約) | 便2 ([#26](https://github.com/LUDIARS/Anatomia/pull/26) は未統合)・便3 (読込 3 件を含む、G3 まで)・便4 |
-| 09 | supply・verify・review | 便1 ([#12](https://github.com/LUDIARS/Anatomia/pull/12) で公開ヘッダと `bundle`・`verdict` の契約) | 便2 (実施中、G3 まで)・便3・4 |
-| 10 | Web サーバー | — | 便1 ([#11](https://github.com/LUDIARS/Anatomia/pull/11) は未統合)。最初のルートは G2 通過後に必要な層が揃ってから。残りのルートは G3 後、最後の便は G4 後 |
+| 08 | knowledge・シーン・ドメインの編集 | 便1 ([#9](https://github.com/LUDIARS/Anatomia/pull/9) で公開ヘッダと読込 3 件の契約)。便2 ([#26](https://github.com/LUDIARS/Anatomia/pull/26) でログの双方向追記と読込を照合) | 便3 ([#45](https://github.com/LUDIARS/Anatomia/pull/45) は未統合、読込 3 件を含む、G3 まで)・便4 |
+| 09 | supply・verify・review | 便1 ([#12](https://github.com/LUDIARS/Anatomia/pull/12) で公開ヘッダと `bundle`・`verdict` の契約) | 便2 ([#46](https://github.com/LUDIARS/Anatomia/pull/46) の `compute_metrics` を含め未統合、G3 まで)・便3・4 |
+| 10 | Web サーバー | 便1 ([#11](https://github.com/LUDIARS/Anatomia/pull/11) でサーバーの骨組みと静的 6 経路を統合) | 残る 87 経路は 501。必要な層が揃った経路から追加し、残りは G3 後、最後の便は G4 後 |
 
 この表は、PR を統合ブランチに入れた時に dots が書き換える。
 
