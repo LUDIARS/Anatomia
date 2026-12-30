@@ -2,12 +2,10 @@
 // @spec code.graph.select
 #include "service/code_graph.hpp"
 
-#include "common/js/text.hpp"
 #include "fs/repo_path.hpp"
 #include "service/analysis_step.hpp"
 #include "service/budget.hpp"
-
-#include <lapilli/text.hpp>
+#include "service/symbol_text.hpp"
 
 #include <algorithm>
 #include <map>
@@ -24,17 +22,6 @@ using portus::Json;
 constexpr std::size_t kMostEdges = 4000;
 constexpr std::size_t kMostNameLength = 256;
 
-std::string_view name_of(NodeKind kind) {
-    switch (kind) {
-        case NodeKind::Function: return "function";
-        case NodeKind::Method: return "method";
-        case NodeKind::Class: return "class";
-        case NodeKind::Module: return "module";
-        case NodeKind::File: break;
-    }
-    return "file";
-}
-
 std::string_view name_of(EdgeKind kind) {
     switch (kind) {
         case EdgeKind::Calls: return "calls";
@@ -46,11 +33,6 @@ std::string_view name_of(EdgeKind kind) {
         case EdgeKind::Includes: break;
     }
     return "includes";
-}
-
-std::string lower(std::string_view text) {
-    auto out = js::to_lower(text);
-    return out ? std::move(*out) : lapilli::text::ascii_lower(text);
 }
 
 // A node of the graph with what the selection compares.
@@ -107,21 +89,16 @@ private:
     }
 
     void pick_terms() {
-        std::vector<std::pair<std::string, bool>> terms;
-        for (const auto& term : selection_.terms) terms.emplace_back(lower(term), false);
-        if (terms.empty()) return;
+        const Terms terms(selection_.terms);
+        std::set<std::size_t> found;
         for (const auto& [id, node] : graph_.nodes) {
-            const auto name = lower(node.name);
-            const auto path = lower(relative(node));
-            for (auto& [term, found] : terms) {
-                if (name.find(term) == std::string::npos && path.find(term) == std::string::npos)
-                    continue;
-                found = true;
-                picked_.insert(id.value);
-            }
+            const auto here = terms.in(node.name, relative(node));
+            if (here.empty()) continue;
+            found.insert(here.begin(), here.end());
+            picked_.insert(id.value);
         }
-        for (std::size_t i = 0; i < terms.size(); ++i)
-            if (!terms[i].second) unknown_.push_back(selection_.terms[i]);
+        for (std::size_t i = 0; i < selection_.terms.size(); ++i)
+            if (!found.contains(i)) unknown_.push_back(selection_.terms[i]);
     }
 
     [[nodiscard]] std::string relative(const CodeNode& node) const {
@@ -197,7 +174,7 @@ private:
         const auto owner = owners_.find(node.id.value);
         return Json::object({{"id", node.id.value},
                              {"name", cut(node.name, kMostNameLength)},
-                             {"kind", name_of(node.kind)},
+                             {"kind", kind_name(node.kind)},
                              {"path", candidate.path},
                              {"startLine", node.source_range.start.line + 1},
                              {"domain", owner == owners_.end() ? Json() : Json(owner->second)}});

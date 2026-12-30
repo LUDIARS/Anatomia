@@ -18,6 +18,7 @@ using portus::UnitStatus;
 
 constexpr auto kDomainMap = static_cast<std::uint16_t>(OperationNumber::DomainMapRead);
 constexpr auto kCodeGraph = static_cast<std::uint16_t>(OperationNumber::CodeGraphSelect);
+constexpr auto kSymbolSearch = static_cast<std::uint16_t>(OperationNumber::CodeSymbolSearch);
 constexpr int kInvalid = static_cast<int>(ServiceError::InvalidArgument);
 constexpr int kForbidden = static_cast<int>(ServiceError::Forbidden);
 
@@ -231,4 +232,52 @@ LAPILLI_TEST("a failed analysis keeps the declarations, and the process stays up
     LAPILLI_CHECK_EQ(gone.failure("analysis"), "source-unreadable");
     LAPILLI_CHECK_EQ(gone.unit("select").status, UnitStatus::skipped);
     LAPILLI_CHECK(operations.services->take_activity());
+}
+
+LAPILLI_TEST("words are counted in names and paths, and the symbols with most of them come first") {
+    Operations operations("concordia");
+    const auto project = add_shop(operations);
+    const auto terms = Json::array({"PRICE", "tax", "zz"});
+    const auto out =
+        operations.run(kSymbolSearch, Json::object({{"project", project}, {"terms", terms}}));
+    LAPILLI_CHECK_EQ(out.state, ChainState::succeeded);
+    const auto& found = out.result("search");
+    LAPILLI_CHECK_EQ(texts(found.at("counts"), "term"), (Texts{"PRICE", "tax", "zz"}));
+    LAPILLI_CHECK_EQ(found.at("counts").items().at(0).at("matches").as_number(), 2.0);
+    LAPILLI_CHECK_EQ(found.at("counts").items().at(1).at("matches").as_number(), 1.0);
+    LAPILLI_CHECK_EQ(found.at("counts").items().at(2).at("matches").as_number(), 0.0);
+    LAPILLI_CHECK_EQ(texts(found.at("hits"), "name"), (Texts{"withTax", "total"}));
+    LAPILLI_CHECK_EQ(out.data.at("nodes").as_number(), 3.0);
+    LAPILLI_CHECK_EQ(out.data.at("edges").as_number(), 2.0);
+    LAPILLI_CHECK(!out.data.at("stale").as_bool(true));
+    const auto one = operations.run(
+        kSymbolSearch, Json::object({{"project", project}, {"terms", terms}, {"limit", 1}}));
+    LAPILLI_CHECK_EQ(one.data.at("hits").as_number(), 1.0);
+    LAPILLI_CHECK_EQ(operations.run(kSymbolSearch, Json::object({{"project", project}})).code(),
+                     kInvalid);
+}
+
+LAPILLI_TEST("an older analysis answers at once when the caller takes it") {
+    Operations operations("concordia");
+    const auto project = add_shop(operations);
+    const auto search = [&](bool stale) {
+        return operations.run(kSymbolSearch, Json::object({{"project", project},
+                                                           {"terms", Json::array({"total"})},
+                                                           {"allowStale", stale}}));
+    };
+    const auto never = search(true);
+    LAPILLI_CHECK_EQ(never.state, ChainState::failed);
+    LAPILLI_CHECK_EQ(never.failure("analysis"), "not-analyzed");
+    const auto first = search(false);
+    LAPILLI_CHECK_EQ(first.state, ChainState::succeeded);
+    const auto same = search(true);
+    LAPILLI_CHECK(!same.data.at("stale").as_bool(true));
+    LAPILLI_CHECK(same.result("analysis").at("cacheHit").as_bool());
+
+    operations.tree.write("shop/src/more.ts", "export function totals() { return 2; }\n");
+    const auto old = search(true);
+    LAPILLI_CHECK(old.data.at("stale").as_bool());
+    LAPILLI_CHECK(old.data.at("sourceRevision") == first.data.at("sourceRevision"));
+    LAPILLI_CHECK_EQ(old.data.at("hits").as_number(), 1.0);
+    LAPILLI_CHECK_EQ(search(false).data.at("hits").as_number(), 2.0);
 }

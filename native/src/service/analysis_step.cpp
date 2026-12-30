@@ -35,18 +35,19 @@ Failure describe(Kind kind) {
     return {"analysis-failed", true};
 }
 
-portus::Json summarize(const project::DeskAnalysis& analysis) {
-    const auto& context = *analysis.context;
-    return portus::Json::object({{"sourceRevision", revision_of(analysis)},
-                                 {"cacheHit", analysis.cache_hit},
-                                 {"files", context.files.size()},
-                                 {"functions", context.functions.size()},
-                                 {"partial", context.skipped && !context.skipped->empty()}});
-}
 } // namespace
 
 std::string revision_of(const project::DeskAnalysis& analysis) {
     return "sha256:" + analysis.fingerprint;
+}
+
+portus::Json summarize(const project::DeskAnalysis& analysis, bool cache_hit) {
+    const auto& context = *analysis.context;
+    return portus::Json::object({{"sourceRevision", revision_of(analysis)},
+                                 {"cacheHit", cache_hit},
+                                 {"files", context.files.size()},
+                                 {"functions", context.functions.size()},
+                                 {"partial", context.skipped && !context.skipped->empty()}});
 }
 
 Analysis analyze(Job& job, project::AnalysisDesk& desk, const std::string& project,
@@ -84,7 +85,7 @@ Analysis analyze(Job& job, project::AnalysisDesk& desk, const std::string& proje
         job.fail(unit, std::string(failure.kind), failure.retryable);
         return nullptr;
     }
-    job.succeed(unit, summarize(***result));
+    job.succeed(unit, summarize(***result, (**result)->cache_hit));
     return **result;
 }
 

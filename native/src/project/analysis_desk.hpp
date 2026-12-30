@@ -40,7 +40,7 @@ struct AnalysisDeskOptions {
     std::size_t workers = 2;
     // Counted from the start of the analysis, without the wait.
     std::chrono::milliseconds limit{600'000};
-    // Projects whose latest analysis stays in memory.
+    // Projects whose last analysis stays in memory.
     std::size_t kept = 4;
 };
 
@@ -66,6 +66,13 @@ public:
 
     // Read the registration from disk, so that projects added by a command are found.
     [[nodiscard]] std::optional<Project> find(std::string_view id) const;
+    // The last analysis that this desk made of the project, without a wait for a running one.
+    struct Latest {
+        std::shared_ptr<const DeskAnalysis> analysis;
+        // The content is not what was analyzed, or it cannot be read.
+        bool stale = false;
+    };
+    [[nodiscard]] std::optional<Latest> latest(const std::string& project_id) const;
     [[nodiscard]] Ticket request(const std::string& project_id, Events events);
     // Stop waiting. An analysis that nobody waits for is dropped unless it has started.
     void withdraw(Ticket ticket);

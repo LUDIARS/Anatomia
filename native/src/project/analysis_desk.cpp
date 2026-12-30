@@ -69,6 +69,8 @@ struct AnalysisDesk::State {
     std::deque<std::shared_ptr<Turn>> queue;
     std::map<std::string, std::shared_ptr<Turn>> running;
     std::map<std::string, Lane> lanes;
+    // Of the projects in the lanes and of the running ones.
+    std::map<std::string, std::shared_ptr<const DeskAnalysis>> latest;
     Ticket next_ticket = 1;
     std::uint64_t uses = 0;
     // Turns begun so far. Tells the clock to look at the deadlines again.
@@ -118,6 +120,7 @@ struct AnalysisDesk::State {
                 const std::lock_guard lock(mutex);
                 waiters = std::exchange(turn->waiters, {});
                 running.erase(turn->project_id);
+                if (result) latest.insert_or_assign(turn->project_id, *result);
                 keep(turn->project_id, std::move(lane));
                 work.notify_all();
             }
@@ -136,6 +139,9 @@ struct AnalysisDesk::State {
             lanes.erase(std::ranges::min_element(
                 lanes, {}, [](const auto& entry) { return entry.second.used; }));
         }
+        std::erase_if(latest, [this](const auto& entry) {
+            return !lanes.contains(entry.first) && !running.contains(entry.first);
+        });
     }
 
     // Free the waiters at the limit. The analysis goes on and its result serves the next request.
@@ -215,6 +221,23 @@ AnalysisDesk::~AnalysisDesk() = default;
 std::optional<Project> AnalysisDesk::find(std::string_view id) const {
     const auto projects = load_registry(state_->options.manager.home_dir);
     return projects ? projects->get(id) : std::nullopt;
+}
+
+std::optional<AnalysisDesk::Latest> AnalysisDesk::latest(const std::string& project_id) const {
+    Latest out;
+    {
+        const std::lock_guard lock(state_->mutex);
+        const auto found = state_->latest.find(project_id);
+        if (found == state_->latest.end()) return std::nullopt;
+        out.analysis = found->second;
+    }
+    // The manager of the lane may be busy with an analysis, so another one reads the content.
+    auto projects = load_registry(state_->options.manager.home_dir);
+    if (!projects) return std::nullopt;
+    ProjectManager manager(std::move(*projects), state_->options.manager);
+    const auto stamp = manager.fingerprint(project_id);
+    out.stale = !stamp || *stamp != out.analysis->fingerprint;
+    return out;
 }
 
 AnalysisDesk::Ticket AnalysisDesk::request(const std::string& project_id, Events events) {
