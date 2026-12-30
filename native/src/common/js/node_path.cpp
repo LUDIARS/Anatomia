@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <filesystem>
 #include <ranges>
 #include <system_error>
@@ -236,7 +237,7 @@ struct Dialect {
         return normalize(joined);
     }
 
-    // Resolve the drive-specific working directory on Windows before converting to UTF-8.
+    // Convert wide Windows paths to UTF-8. POSIX paths already hold the original bytes.
     Result cwd(View device) const {
         std::error_code error;
         auto path = std::filesystem::current_path(error);
@@ -246,11 +247,12 @@ struct Dialect {
             path = std::filesystem::absolute(std::string{device} + ".", error);
             if (error) return std::string{device} + '\\';
         }
+        const auto encoded = path.u8string();
+        std::string result(std::bit_cast<const char*>(encoded.data()), encoded.size());
 #else
         (void)device;
+        auto result = path.native();
 #endif
-        const auto encoded = path.u8string();
-        std::string result(encoded.begin(), encoded.end());
         if (!lapilli::text::is_valid_utf8(result)) return Unexpected{PathError::InvalidEncoding};
 #ifdef _WIN32
         if (!windows()) {

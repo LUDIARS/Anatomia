@@ -11,3 +11,8 @@ foreach(name IN ITEMS market recovery)
 endforeach()
 file(COPY "${PROJECT_SOURCE_DIR}/tests/fixtures" DESTINATION "originals/native/tests")
 anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" spec.evidence spec.link spec.context spec.stability)
+
+anatomia_add_test(commands DOMAIN spec)
+set_tests_properties(spec.commands PROPERTIES WORKING_DIRECTORY "$<TARGET_FILE_DIR:anatomia>")
+add_dependencies(anatomia_test_spec_commands anatomia)
+anatomia_require_tests("${CMAKE_CURRENT_SOURCE_DIR}" spec.commands)
