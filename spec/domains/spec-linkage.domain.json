@@ -24,6 +24,12 @@
     },
     {
       "pathPattern": "^native/tests/spec/test_stability\\.cpp$"
+    },
+    {
+      "pathPattern": "^native/src/spec_review/((format|review)\\.cpp|report\\.hpp)$"
+    },
+    {
+      "pathPattern": "^native/tests/(spec/test_commands|spec_review/test_review)\\.cpp$"
     }
   ],
   "cardTemplate": "Summarise the \"spec-linkage\" domain: コード機構を仕様節（SpecClause）へ明示的・構造的・意味的にリンクし、生成の意図を仕様に結びつける。",
