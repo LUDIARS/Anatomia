@@ -14,7 +14,7 @@ set(PORTUS_BUILD_WEB OFF)
 set(PORTUS_WITH_POSTGRES OFF)
 FetchContent_Declare(portus
   GIT_REPOSITORY https://github.com/LUDIARS/Portus.git
-  GIT_TAG 92c41857252d036e1107e96edb7fd30f553a9fd5
+  GIT_TAG 32659970a4f9f148aab6de10033bbf2ea40adcc7
   GIT_SUBMODULES ""
   SOURCE_SUBDIR cpp)
 FetchContent_MakeAvailable(portus)
@@ -24,6 +24,6 @@ set(CELERITAS_BUILD_BENCH OFF)
 set(CELERITAS_BUILD_FUZZERS OFF)
 FetchContent_Declare(celeritas
   GIT_REPOSITORY https://github.com/LUDIARS/Celeritas.git
-  GIT_TAG e59ac62f2c1635d1f325eebc95b90a10e45600d0
+  GIT_TAG 551d539022b5783d11239744d60579f4b523e96d
   GIT_SUBMODULES "")
 FetchContent_MakeAvailable(celeritas)
