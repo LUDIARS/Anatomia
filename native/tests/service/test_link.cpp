@@ -141,11 +141,15 @@ LAPILLI_TEST("an unusable key or a name in use keeps the entrance shut") {
     Fixture f;
     auto broken = settings_for(f.own, f.cernere);
     broken.private_key_pem = "-----BEGIN PRIVATE KEY-----\nfixture\n-----END PRIVATE KEY-----\n";
-    const auto unread =
-        Services::open({.settings = broken, .log = {}, .local_name = {}, .cernere_local_name = {}});
+    const auto unread = Services::open({.settings = broken,
+                                        .home_dir = {},
+                                        .log = {},
+                                        .local_name = {},
+                                        .cernere_local_name = {}});
     LAPILLI_CHECK(!unread);
     LAPILLI_CHECK(unread.error().find("fixture") == std::string::npos);
     const auto taken = Services::open({.settings = settings_for(f.own, f.cernere),
+                                       .home_dir = {},
                                        .log = {},
                                        .local_name = f.local_name,
                                        .cernere_local_name = f.cernere.local_name});

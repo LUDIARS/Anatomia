@@ -82,10 +82,11 @@ void configure_from_environment(web::WebServerOptions& options) {
 // ends quietly. Without settings the server runs as before.
 void attach_services(web::WebServerOptions& options, service::LinkSettings settings,
                      std::unique_ptr<service::Services>& services) {
-    options.before_run = [settings = std::move(settings),
+    options.before_run = [settings = std::move(settings), home = options.home_dir,
                           &services]() mutable -> std::optional<std::string> {
         auto opened = service::Services::open(
             {.settings = std::move(settings),
+             .home_dir = home,
              .log =
                  [](const std::string& line) { std::cerr << "[anatomia/service] " + line + "\n"; },
              .local_name = {},

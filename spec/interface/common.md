@@ -32,7 +32,8 @@ status: planned
 |---|---|
 | つなぎ方、認証、続きの読み取りと取消 | C++ 版に実装した (`native/src/service/`)。設定が無ければ開かない |
 | 単位 `analysis` を分け合う所 | C++ 版に実装した (`native/src/project/analysis_desk.*`) |
-| 22 の操作 | まだ実装していない |
+| `domain.map.read`、`code.graph.select` | C++ 版に実装した (`native/src/service/`) |
+| 残りの 20 の操作 | まだ実装していない |
 
 ## 番号
 
@@ -130,9 +131,9 @@ status: planned
 | Project | Id。登録済みの project の `id`。`owner/repo` の形は使えない |
 | EntityId | 文字列、1〜512 文字。`scene:augur/...` や `domain:...` のような、ドメイン知識の記録の ID。`:` と `/` を含むので Id ではない |
 | EntityKey | Id。EntityId の UTF-8 を SHA-256 で要約した先頭 24 桁 (16 進の小文字)。単位の `key` に使う |
-| Revision | 文字列。`sha256:` と 16 進 64 桁。同じ操作の結果どうしが、同じかどうかだけを比べる |
+| Revision | 文字列。`sha256:` と 16 進 32〜64 桁。同じ操作の結果どうしが、同じかどうかだけを比べる |
 | RepoPath | 文字列、1〜1024 文字。リポジトリからの相対の道筋。区切りは `/`。絶対の道筋と `..` は使えない |
-| Anchor | `path:RepoPath, startLine:整数, endLine:整数` |
+| Anchor | `path:RepoPath, startLine:整数, endLine:整数`。行は 1 から数える (ほかの `startLine` も同じ。今の HTTP の口の `sourceRange` は 0 から) |
 
 結果には、サーバの絶対の道筋、環境変数、例外の文をそのまま入れない。
 
