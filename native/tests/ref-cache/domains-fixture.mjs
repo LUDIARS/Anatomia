@@ -9,7 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,177,'requires 174 rules through Web and 3 knowledge log registrations');
+assert.equal(filters.length,184,'requires 183 rules through the 06 commands and the domain fixture registration');
+assert.equal(defs.find(d=>d.name==='domain-modeling').membership.length,43);
 assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,29);
 
 // Identify each added column by its definition and owner. Keep the order
@@ -234,6 +235,25 @@ const knowledgeLog=selectColumns([
     'native/tests/golden/08/knowledge.json','native/tests/golden/08/transactions.jsonl'],
   ['supply-verify','^scripts/native/dump/08-log\\.mjs$','scripts/native/dump/08-log.mjs'],
 ]);
+const commands=selectColumns([
+  ['code-checks',
+    '^native/src/code_checks/((cognitive_complexity|config|families|format|locals|run|syntax)\\.cpp|(evidence|matching|query|report)\\.hpp)$',
+    ...['cognitive_complexity','config','families','format','locals','run','syntax']
+      .map(name=>'native/src/code_checks/'+name+'.cpp'),
+    ...['evidence','matching','query','report'].map(name=>'native/src/code_checks/'+name+'.hpp')],
+  ['code-checks','^native/src/code_checks/rules/(comment|complexity|declaration|memory|obfuscation|placement)\\.cpp$',
+    ...['comment','complexity','declaration','memory','obfuscation','placement']
+      .map(name=>'native/src/code_checks/rules/'+name+'.cpp')],
+  ['code-checks','^native/tests/code_checks/test_rules\\.cpp$','native/tests/code_checks/test_rules.cpp'],
+  ['delivery-surface','^native/src/code_checks/code_check_cli\\.cpp$','native/src/code_checks/code_check_cli.cpp'],
+  ['spec-linkage','^native/src/spec_review/((format|review)\\.cpp|report\\.hpp)$',
+    'native/src/spec_review/format.cpp','native/src/spec_review/review.cpp','native/src/spec_review/report.hpp'],
+  ['spec-linkage','^native/tests/(spec/test_commands|spec_review/test_review)\\.cpp$',
+    'native/tests/spec/test_commands.cpp','native/tests/spec_review/test_review.cpp'],
+]);
+const domainFixture=selectColumns([
+  ['domain-modeling','^native/tests/ref-cache/domains-fixture\\.mjs$','native/tests/ref-cache/domains-fixture.mjs'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -244,15 +264,42 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...knowledgeLog.keys()].map(f=>filters.indexOf(f)),[84,85,176]);
-assert.deepEqual([...knowledgeLog.values()].map(files=>files.length),[7,2,1]);
+assert.deepEqual([...domainFixture.keys()].map(f=>filters.indexOf(f)),[90]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// The G2 status update registers the migration plan and this fixture.
+const planRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(78);
+assert.equal(planRefs.length,18);
+assert.equal(createHash('sha256').update(JSON.stringify(planRefs)).digest('hex'),
+  'cf23aaa11bade80e2bef290aebde91e8840c10b4fa96777b2584f78a05232306');
+const beforePlan=without(defs,domainFixture).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
+const commandFilters=beforePlan.flatMap(d=>d.membership);
+assert.equal(commandFilters.length,183);
+assert.equal(beforePlan.find(d=>d.name==='domain-modeling').membership.length,42);
+assert.deepEqual([...commands.keys()].map(f=>commandFilters.indexOf(f)),[6,7,8,37,132,133]);
+assert.deepEqual([...commands.values()].map(files=>files.length),[11,6,1,1,3,2]);
+// Restore the complete pre-command definitions, including the 03 headings.
+const commandRefs=beforePlan.find(d=>d.name==='platform-foundation').specRefs.slice(75);
+assert.equal(commandRefs.length,3);
+assert.equal(createHash('sha256').update(JSON.stringify(commandRefs)).digest('hex'),
+  'e42d98e2913babf6add19884379b49b1db750440cf5e246467c5e684b1b99101');
+const beforeCommands=without(beforePlan,commands).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,75)} : d);
+const priorFilters=beforeCommands.flatMap(d=>d.membership);
+assert.equal(priorFilters.length,177);
+assert.deepEqual([...knowledgeLog.keys()].map(f=>priorFilters.indexOf(f)),[84,85,176]);
+assert.deepEqual([...knowledgeLog.values()].map(files=>files.length),[7,2,1]);
 // e9edfed appended the 15 headings from native/registration/08.md.
-const logRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(52);
+const foundationRefs=beforeCommands.find(d=>d.name==='platform-foundation').specRefs;
+const logRefs=foundationRefs.slice(52,67);
 assert.equal(logRefs.length,15);
 assert.equal(createHash('sha256').update(JSON.stringify(logRefs)).digest('hex'),
   '190f8302c5f7878e38ebf916242899cc5724671c47cd57e69fab5e307ac7a821');
-const withWeb=without(defs,knowledgeLog).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,52)} : d);
+// Keep the 03 registration headings separate from the 08 knowledge log.
+const jsRefs=foundationRefs.slice(67);
+assert.equal(jsRefs.length,8);
+assert.equal(createHash('sha256').update(JSON.stringify(jsRefs)).digest('hex'),
+  '8f5e861920dfce7277f583e44d7d35fa1c58d4658b0f9da4040a71f022e608ce');
+const withLog=beforeCommands.map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,67)} : d);
+const withWeb=without(withLog,knowledgeLog).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,52)} : d);
 const webFilters=withWeb.flatMap(d=>d.membership);
 assert.equal(webFilters.length,174);
 assert.equal(withWeb.find(d=>d.name==='supply-verify').membership.length,28);
@@ -379,7 +426,9 @@ assert.equal(graphFilters.filter(isNative).length,68);
 assert.equal(stabilityFilters.filter(isNative).length,69);
 assert.equal(analysisFilters.filter(isNative).length,72);
 assert.equal(webFilters.filter(isNative).length,76);
-assert.equal(filters.filter(isNative).length,78);
+assert.equal(priorFilters.filter(isNative).length,78);
+assert.equal(commandFilters.filter(isNative).length,84);
+assert.equal(filters.filter(isNative).length,85);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -588,6 +637,19 @@ assert.equal(createHash('sha256').update(render(withWeb,webFilters)).digest('hex
   '47ccef5f1156776517972544a0a6965ce5996f9ad94f6ced8817797f386f609c');
 addExamples(knowledgeLog);
 assert.equal(paths.size,2047);
+// Reproduce all 362,319 decisions and the definitions at 818b97a.
+assert.equal(createHash('sha256').update(render(withLog,priorFilters)).digest('hex'),
+  'ac2b2daf6f78d539ed88c131a69b092ec4c4e6c1279d4b990ca3c2ab88c702fd');
+// Check the e62c4df snapshot before adding the 24 command paths and 96 near misses.
+assert.equal(createHash('sha256').update(render(beforeCommands,priorFilters)).digest('hex'),
+  '6afc276133f8c8e58ced675a5de01a2909c14a2ab02d5c12e9f649d4c304bd3d');
+addExamples(commands);
+assert.equal(paths.size,2167);
+// Keep the entire f3bcb63 snapshot before adding this path and its four near misses.
+assert.equal(createHash('sha256').update(render(beforePlan,commandFilters)).digest('hex'),
+  '45476a18c0c22145691ab215e14bb07bb1b4be2a44a7fc13ac84c655fa4179c5');
+addExamples(domainFixture);
+assert.equal(paths.size,2172);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {

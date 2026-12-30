@@ -1,7 +1,8 @@
 // Node 22 oracle for the OKF corpus, stable identities, V8 messages and cache keys.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, realpathSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkStabilityPath, recordAnalysis } from "../../../dist/spec/stability.js";
 import { parseOkfContent } from "../../../dist/knowledge/okf-parser.js";
@@ -56,6 +57,55 @@ async function stabilitySnapshots() {
     rmSync(repo, { recursive: true, force: true });
   }
 }
+// Exercise the actual Node entry point. Keep the relative repository name stable:
+// source paths also participate in provisional clause identities.
+function commandSnapshots() {
+  const cwd = mkdtempSync(join(tmpdir(), "anatomia-commands-"));
+  const cli = realpathSync(join(root, "../bin/anatomia.mjs"));
+  const criteria = join(dirname(cli), "../lib/aiformat");
+  const files = {
+    "sample/spec/feature/orders.md": "# Market orders {#orders}\n",
+    "sample/src/market_orders.cpp": "int market_orders(){return 2;}\n",
+    "rules/check.hpp": "struct Basket { void checkout(); };\n",
+    "rules/edit.cpp": "int changed() { int quantity = 3; return quantity; }\n",
+    "rules/files.txt": " edit.cpp \r\nremoved.cpp\nedit.cpp\n",
+  };
+  const cases = [];
+  function capture(...argv) {
+    const env = {
+      ...process.env, HOME: cwd, ANATOMIA_HOME: join(cwd, "home"), ANATOMIA_VESTIGIUM: "0",
+      ANATOMIA_LINK_PROMOTE_STREAK: "1", NODE_USE_ENV_PROXY: "0",
+    };
+    for (const key of ["ANATOMIA_PLUGIN_DIR", "ANATOMIA_BUILTIN_DOMAINS", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete env[key];
+    const result = spawnSync(process.execPath, [cli, ...argv], { cwd, env, encoding: "utf8" });
+    if (result.error || result.signal) throw result.error ?? new Error(result.signal);
+    const mask = text => text.replaceAll(JSON.stringify(criteria).slice(1, -1), "<criteria>")
+      .replaceAll(JSON.stringify(cwd).slice(1, -1), "<cwd>").replaceAll(cwd, "<cwd>");
+    cases.push({ argv, status: result.status, out: mask(result.stdout), err: mask(result.stderr) });
+    return result.stdout;
+  }
+  try {
+    for (const [name, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(cwd, name)), { recursive: true });
+      writeFileSync(join(cwd, name), body);
+    }
+    capture("spec-review", "--repo", "rules", "-j");
+    capture("spec-review", "-r", "sample");
+    capture("code-check", "--repo", "rules", "check.hpp", "--fail-on", "warning", "--json");
+    capture("code-check", "--repo", "rules", "--files-from", "rules/files.txt");
+    capture("code-check", "--fail-on", "invalid");
+    const { links } = JSON.parse(capture("links", "list", "-r", "sample", "-j"));
+    const [{ from, to }] = links;
+    capture("links", "candidates", "-r", "sample", "-j");
+    capture("links", "ratify", "-r", "sample", from, "unknown");
+    capture("links", "ratify", "-r", "sample", from, to, "-j");
+    capture("links", "list", "-r", "sample");
+    return { files, cases };
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
 const project = "repo";
 const key = "_Ｆoo : 🦉";
 const ontology = { domains: new Map(BUILTIN_DOMAINS.map(def => [def.name, def])) };
@@ -75,4 +125,5 @@ emit("core.json", {
   content: specLinkContentKey(spec, files, "model", "x\\y"),
   cache: specLinkCacheKey(spec, files, "model", "x\\y"),
   stability: await stabilitySnapshots(),
+  commands: commandSnapshots(),
 });
