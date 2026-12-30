@@ -266,12 +266,27 @@ assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
 assert.deepEqual([...domainFixture.keys()].map(f=>filters.indexOf(f)),[90]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// The API registration only appends specRefs. Pin each suffix in source order
+// and restore the four prefixes for every historical snapshot below.
+const beforeApi=defs.map(d=>({...d}));
+for(const [name,offset,count,digest] of [
+  ['delivery-surface',12,97,'1ec44bdac995802afda31b8ccaf03282952222c235dcb0e8af493e6173d74021'],
+  ['domain-modeling',9,50,'9e9ea646bdf7474820ccf8047e43a2cb40eeb29cce4337fc6f26eb6f30a73642'],
+  ['platform-foundation',96,11,'54e4887dc418da019b6cd81e06102ed5cb88d83a4d39a4a6548ffe797b89c6a9'],
+  ['static-anatomy',5,59,'4a32371a6ce7c14cf9fc034d23d298c153fafb360988a6bfdf1072522abab286'],
+]){
+  const domain=beforeApi.find(d=>d.name===name);
+  const added=domain.specRefs.slice(offset);
+  assert.equal(added.length,count,name);
+  assert.equal(createHash('sha256').update(JSON.stringify(added)).digest('hex'),digest,name);
+  domain.specRefs=domain.specRefs.slice(0,offset);
+}
 // The G2 status update registers the migration plan and this fixture.
-const planRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(78);
+const planRefs=beforeApi.find(d=>d.name==='platform-foundation').specRefs.slice(78);
 assert.equal(planRefs.length,18);
 assert.equal(createHash('sha256').update(JSON.stringify(planRefs)).digest('hex'),
   'cf23aaa11bade80e2bef290aebde91e8840c10b4fa96777b2584f78a05232306');
-const beforePlan=without(defs,domainFixture).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
+const beforePlan=without(beforeApi,domainFixture).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
 const commandFilters=beforePlan.flatMap(d=>d.membership);
 assert.equal(commandFilters.length,183);
 assert.equal(beforePlan.find(d=>d.name==='domain-modeling').membership.length,42);
@@ -650,6 +665,9 @@ assert.equal(createHash('sha256').update(render(beforePlan,commandFilters)).dige
   '45476a18c0c22145691ab215e14bb07bb1b4be2a44a7fc13ac84c655fa4179c5');
 addExamples(domainFixture);
 assert.equal(paths.size,2172);
+// Preserve all 399,648 decisions and the definitions at 0428aa4.
+assert.equal(createHash('sha256').update(render(beforeApi,filters)).digest('hex'),
+  '7717edf57fc4bb1d2b9b947c12573fec41bbfe872a9350dc0b444e2f5869202b');
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
