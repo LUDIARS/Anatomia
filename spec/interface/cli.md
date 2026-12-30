@@ -1,5 +1,7 @@
 # interface: CLI（bin/anatomia.mjs）
 
+口の一覧と、これからチェーンにするものは [API の一覧](./README.md)にある。
+
 `bin/anatomia.mjs` → `src/adapters/cli.ts`。`dist/` をロードするので**コード変更後は
 `npm run build` 必須**。SRP は arg パース + 出力整形のみ（解析は core.ts、プロジェクト
 ライフサイクルは ProjectManager）。

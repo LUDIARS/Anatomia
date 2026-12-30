@@ -60,6 +60,11 @@ duplication ゲートが「車輪の再発明」を実検出する。
 | `ANATOMIA_CACHE_LOG` | cache の hit/miss と LLM token 使用量を JSONL transcript に追記（MCP / web 経路）。`anatomia cache-stats` で集計。未設定は計測 off（ゼロオーバヘッド） |
 | `ANATOMIA_SESSION_ID` | transcript の session タグ上書き（Lictor 等が端末セッションと cache イベントを対応付ける）。未設定は `pid-時刻` を自動採番 |
 
+### サービス間の接続（任意、C++ 版だけ）
+| 変数 | 効果 |
+|---|---|
+| `ANATOMIA_SERVICE_LINK_KEY` ほか | ほかのサービスからの要求を受ける口を開く。一覧と決まりは [interface/common.md](../interface/common.md#つなぎ方)。未設定なら開かない |
+
 ## 起動経路
 
 - **CLI**: `node bin/anatomia.mjs <subcommand>`（→ interface/cli.md）。
