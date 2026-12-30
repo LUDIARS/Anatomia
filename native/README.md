@@ -41,8 +41,8 @@ build/verify/anatomia-mcp --version
 |---|---|
 | `FETCHCONTENT_SOURCE_DIR_LAPILLI` | Lapilli `ddb3a35` のルート (`native/` の親) |
 | `FETCHCONTENT_SOURCE_DIR_LORICA` | Lorica `bf6e494` のルート |
-| `FETCHCONTENT_SOURCE_DIR_PORTUS` | Portus `92c4185` のルート (`cpp/` の親) |
-| `FETCHCONTENT_SOURCE_DIR_CELERITAS` | Celeritas `e59ac62` のルート |
+| `FETCHCONTENT_SOURCE_DIR_PORTUS` | Portus `3265997` のルート (`cpp/` の親) |
+| `FETCHCONTENT_SOURCE_DIR_CELERITAS` | Celeritas `551d539` のルート |
 | `FETCHCONTENT_SOURCE_DIR_JSON` | nlohmann_json 3.11.3 のルート |
 | `FETCHCONTENT_SOURCE_DIR_BOOST` | Boost 1.87.0 の `boost/` を含むルート |
 
