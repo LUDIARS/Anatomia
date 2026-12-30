@@ -7,3 +7,6 @@ target_sources(anatomia_spec_review_headers INTERFACE FILE_SET HEADERS
     format.hpp
     review.hpp
 )
+
+anatomia_add_library(spec_review format.cpp report.hpp review.cpp)
+target_link_libraries(anatomia_spec_review PRIVATE anatomia_js)

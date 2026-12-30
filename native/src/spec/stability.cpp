@@ -1,8 +1,15 @@
 #include "spec/stability.hpp"
 
+#include "common/js/text.hpp"
 #include "spec/input.hpp"
 
+#include <lapilli/js_math.hpp>
+#include <lapilli/process.hpp>
+#include <lapilli/text.hpp>
+
+#include <algorithm>
 #include <filesystem>
+#include <stdexcept>
 #include <system_error>
 
 namespace anatomia::spec {
@@ -111,5 +118,56 @@ StateResult record_analysis(std::string_view repo_root, std::span<const Link> li
     const auto saved = save_stability(repo_root, next);
     if (!saved) return Unexpected(saved.error());
     return next;
+}
+
+Expected<double, SpecDiagnostic> promote_streak_threshold() noexcept {
+    try {
+        const auto raw = lapilli::process::env_get(lapilli::process::current_environment(),
+                                                   "ANATOMIA_LINK_PROMOTE_STREAK")
+                             .value_or("");
+        if (lapilli::text::js_trim(raw).empty()) return 3.0;
+        const auto value = lapilli::js_math::js_to_number(raw);
+        if (lapilli::js_math::js_is_integer(value) && value >= 1) return value;
+        return Unexpected(SpecDiagnostic{
+            SpecError::InvalidThreshold,
+            "ANATOMIA_LINK_PROMOTE_STREAK must be a positive integer, got \"" + raw + "\""});
+    } catch (const std::exception& error) {
+        return Unexpected(SpecDiagnostic{SpecError::InvalidThreshold, error.what()});
+    }
+}
+namespace {
+// Only observed, non-explicit links have a streak eligible for promotion.
+std::optional<double> proposal_streak(const LinkStabilityState& state, const Link& link) {
+    if (link.evidence == LinkEvidence::Explicit) return std::nullopt;
+    const auto* entry = state.get(link.from.value + "::" + link.to);
+    if (!entry) return std::nullopt;
+    return entry->streak;
+}
+bool candidate_precedes(const PromotionCandidate& lhs, const PromotionCandidate& rhs) {
+    if (lhs.streak != rhs.streak) return lhs.streak > rhs.streak;
+    const auto order = js::locale_compare(lhs.link.from.value, rhs.link.from.value);
+    if (!order) throw std::runtime_error(std::string(js::to_string(order.error())));
+    return *order < 0;
+}
+} // namespace
+Expected<std::vector<PromotionCandidate>, SpecDiagnostic> promotion_candidates(
+    const LinkStabilityState& state, std::span<const Link> links, std::optional<double> threshold) {
+    if (!threshold) {
+        const auto value = promote_streak_threshold();
+        if (!value) return Unexpected(value.error());
+        threshold = *value;
+    }
+    std::vector<PromotionCandidate> result;
+    for (const auto& link : links) {
+        const auto streak = proposal_streak(state, link);
+        if (streak && *streak >= *threshold) result.push_back({link, *streak});
+    }
+    // Equal streaks and collation keys retain analysis order.
+    try {
+        std::stable_sort(result.begin(), result.end(), candidate_precedes);
+    } catch (const std::exception& error) {
+        return Unexpected(SpecDiagnostic{SpecError::LinkFailed, error.what()});
+    }
+    return result;
 }
 } // namespace anatomia::spec
