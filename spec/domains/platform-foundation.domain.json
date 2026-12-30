@@ -170,6 +170,17 @@
     "spec/plan/cpp-migration.md:Anatomia の C++ 移行 (native/) / 段と完了条件 / 判断 C の開発用 CLI",
     "spec/plan/cpp-migration.md:Anatomia の C++ 移行 (native/) / 決まったこと (2026-12-22)",
     "spec/plan/cpp-migration.md:Anatomia の C++ 移行 (native/) / 突き合わせ (parity) のやり方",
-    "spec/plan/cpp-migration.md:Anatomia の C++ 移行 (native/) / 運用の決まり"
+    "spec/plan/cpp-migration.md:Anatomia の C++ 移行 (native/) / 運用の決まり",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / npm スクリプト",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / インストール & ビルド",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 必要環境",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / Anatomia home / プロジェクト",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / キャッシュ backend（優先度 = Redis > File > memory、→ data/llm-cache.md）",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / キャッシュ計測（任意）",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / サービス間の接続（任意、C++ 版だけ）",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / 実 LLM / embedder（任意）",
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 起動経路"
   ]
 }
