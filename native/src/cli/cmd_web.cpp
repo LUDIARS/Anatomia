@@ -1,4 +1,5 @@
 #include "registry.hpp"
+#include "service/services.hpp"
 #include "web/server.hpp"
 
 #include <lapilli/fs.hpp>
@@ -12,6 +13,8 @@
 #include <charconv>
 #include <cstdint>
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -74,12 +77,36 @@ void configure_from_environment(web::WebServerOptions& options) {
             lapilli::fs::from_utf8(lapilli::text::js_trim(dir).empty() ? "logs" : dir));
     }
 }
+
+// Open the entrance for other services once the port is held, so that a duplicate start still
+// ends quietly. Without settings the server runs as before.
+void attach_services(web::WebServerOptions& options, service::LinkSettings settings,
+                     std::unique_ptr<service::Services>& services) {
+    options.before_run = [settings = std::move(settings),
+                          &services]() mutable -> std::optional<std::string> {
+        auto opened = service::Services::open(
+            {.settings = std::move(settings),
+             .log =
+                 [](const std::string& line) { std::cerr << "[anatomia/service] " + line + "\n"; },
+             .local_name = {},
+             .cernere_local_name = {}});
+        if (!opened) return "[anatomia/service] " + opened.error();
+        services = std::move(*opened);
+        return std::nullopt;
+    };
+    options.used_elsewhere = [&services] { return services && services->take_activity(); };
+}
 } // namespace
 
 Result cmd_web(Arguments args) {
+    // Before any thread starts: this drops the secrets from the environment.
+    auto link = service::take_link_settings();
+    if (!link) return Unexpected(Error{.message = "[anatomia/service] " + link.error()});
     auto parsed = parse_web_args(args);
     if (!parsed) return Unexpected(parsed.error());
     auto& options = *parsed;
+    std::unique_ptr<service::Services> services;
+    if (*link) attach_services(options, std::move(**link), services);
     configure_from_environment(options);
     const auto endpoint = options.hostname + ":" + std::to_string(options.port);
     const auto minutes =
