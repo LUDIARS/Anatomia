@@ -1,18 +1,12 @@
 // Domain: delivery-surface
 #include "operations.hpp"
 #include "service/contract.hpp"
-#include "service/entrance.hpp"
-#include "service/jobs.hpp"
-#include "service/link.hpp"
 
-#include <functional>
 #include <memory>
 #include <mutex>
-#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include <vector>
 
 namespace {
 using namespace anatomia::service;
@@ -24,46 +18,18 @@ constexpr auto kNumber = OperationNumber::DomainMapRead;
 constexpr auto kOperation = static_cast<std::uint16_t>(kNumber);
 constexpr int kChainBusy = static_cast<int>(portus::ChainError::busy);
 
-// An entrance with one operation whose body the test writes.
-struct Bench : Station {
-    Jobs jobs{3};
-    celeritas::ChainService chains;
-    std::unique_ptr<ServiceLink> link;
-
-    explicit Bench(Jobs::Body body)
-        : Station("praeforma"),
-          chains({.stop = [this](const portus::ChainKey& key,
-                                 std::span<const std::string>) { jobs.stop(key); },
-                  .log = {}}) {
-        jobs.attach(chains.advancer());
-        Offer offer{.number = kNumber,
-                    .name = "bench",
-                    .units = 2,
-                    .depth = 2,
-                    .per_project = 2,
-                    .callers = {"praeforma"},
-                    .prepare = [body = std::move(body)](Arguments& arguments) {
-                        return Prepared{.project = arguments.project(), .body = body};
-                    }};
-        std::vector<celeritas::ChainEntrance> entrances;
-        entrances.push_back(
-            make_entrance(std::move(offer), jobs, [](const std::string&) { return true; }));
-        auto opened = ServiceLink::open({.settings = settings_for(own, cernere),
-                                         .operations = chains.operations(std::move(entrances)),
-                                         .log = {},
-                                         .local_name = local_name,
-                                         .cernere_local_name = cernere.local_name});
-        LAPILLI_CHECK(opened);
-        link = std::move(*opened);
-    }
-    ~Bench() {
-        caller.reset();
-        link.reset();
-        jobs.close();
-        chains.stop();
-    }
-    Bench(const Bench&) = delete;
-    Bench& operator=(const Bench&) = delete;
+// One operation whose body the test writes.
+struct Workshop : Bench {
+    explicit Workshop(Jobs::Body body)
+        : Bench({.number = kNumber,
+                 .name = "bench",
+                 .units = 2,
+                 .depth = 2,
+                 .per_project = 2,
+                 .callers = {"praeforma"},
+                 .prepare = [body = std::move(body)](Arguments& arguments) {
+                     return Prepared{.project = arguments.project(), .body = body};
+                 }}) {}
 
     [[nodiscard]] celeritas::ChainRequest about(const std::string& project) const {
         return request(kOperation, Json::object({{"project", project}}));
@@ -95,7 +61,7 @@ private:
 
 LAPILLI_TEST("the most jobs of a project and of the process hold, and a repeat still joins") {
     Gate gate;
-    Bench bench([&gate](Job& job) {
+    Workshop bench([&gate](Job& job) {
         gate.pass(job.stop());
         job.finish(Json::object({{"done", true}}));
     });
@@ -116,7 +82,7 @@ LAPILLI_TEST("the most jobs of a project and of the process hold, and a repeat s
 
 LAPILLI_TEST("a cancelled chain ends as cancelled and its body stops") {
     Gate gate;
-    Bench bench([&gate](Job& job) {
+    Workshop bench([&gate](Job& job) {
         const auto unit = job.add(job.root(), {.name = "work"});
         LAPILLI_CHECK(job.start(unit));
         gate.pass(job.stop());
@@ -132,7 +98,7 @@ LAPILLI_TEST("a cancelled chain ends as cancelled and its body stops") {
 }
 
 LAPILLI_TEST("a body that breaks tells nothing but that it broke") {
-    Bench bench([](Job& job) {
+    Workshop bench([](Job& job) {
         const auto unit = job.add(job.root(), {.name = "work"});
         LAPILLI_CHECK(job.start(unit));
         throw std::runtime_error("/a/path/of/this/machine");
@@ -144,7 +110,7 @@ LAPILLI_TEST("a body that breaks tells nothing but that it broke") {
 
 LAPILLI_TEST(
     "a result over the size of a unit fails the unit, and an optional one spares the rest") {
-    Bench bench([](Job& job) {
+    Workshop bench([](Job& job) {
         const auto wide = job.add(job.root(), {.name = "part", .key = "1", .required = false});
         LAPILLI_CHECK(job.start(wide));
         job.succeed(wide, Json::object({{"wide", std::string(300'000, 'x')}}));
@@ -161,6 +127,6 @@ LAPILLI_TEST(
 }
 
 LAPILLI_TEST("a value that a chain cannot carry ends the chain as failed") {
-    Bench bench([](Job& job) { job.finish(Json("no map")); });
+    Workshop bench([](Job& job) { job.finish(Json("no map")); });
     LAPILLI_CHECK_EQ(bench.call("p")->wait().state, ChainState::failed);
 }
