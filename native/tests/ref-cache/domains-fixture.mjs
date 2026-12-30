@@ -9,8 +9,8 @@ const defs=readdirSync(root).filter(f=>f.endsWith('.domain.json')).sort()
   .map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')));
 const filters=defs.flatMap(d=>d.membership);
 assert.equal(defs.length,10);
-assert.equal(filters.length,183,'requires 177 rules through the JS registration and 6 command registrations');
-assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,29);
+assert.equal(filters.length,186,'requires 183 rules through the 06 commands and 3 metrics registrations');
+assert.equal(defs.find(d=>d.name==='supply-verify').membership.length,32);
 
 // Identify each added column by its definition and owner. Keep the order
 // from the domain files in the final matrix, even for interleaved rules.
@@ -250,6 +250,11 @@ const commands=selectColumns([
   ['spec-linkage','^native/tests/(spec/test_commands|spec_review/test_review)\\.cpp$',
     'native/tests/spec/test_commands.cpp','native/tests/spec_review/test_review.cpp'],
 ]);
+const metrics=selectColumns([
+  ['supply-verify','^native/tests/supply/test_metrics\\.cpp$','native/tests/supply/test_metrics.cpp'],
+  ['supply-verify','^scripts/native/dump/09-metrics\\.mjs$','scripts/native/dump/09-metrics.mjs'],
+  ['supply-verify','^native/tests/golden/09/metrics\\.json$','native/tests/golden/09/metrics.json'],
+]);
 assert.equal(parser.size,5);
 assert.equal(js.size,3);
 assert.equal(dag.size,1);
@@ -260,15 +265,26 @@ assert.equal(knowledge.size,3);
 assert.equal(supply.size,6);
 assert.equal(publicContract.size,8);
 assert.equal(jsImplementation.size,5);
-assert.deepEqual([...commands.keys()].map(f=>filters.indexOf(f)),[6,7,8,37,132,133]);
-assert.deepEqual([...commands.values()].map(files=>files.length),[11,6,1,1,3,2]);
+assert.deepEqual([...metrics.keys()].map(f=>filters.indexOf(f)),[183,184,185]);
+assert.deepEqual([...metrics.values()].map(files=>files.length),[1,1,1]);
 const without=(domains,columns)=>domains.map(d=>({...d,membership:d.membership.filter(f=>!columns.has(f))}));
+// Separate the seven 09 registration headings from the earlier 06 commands.
+const metricsRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(78);
+assert.equal(metricsRefs.length,7);
+assert.equal(createHash('sha256').update(JSON.stringify(metricsRefs)).digest('hex'),
+  '3ff15becc9041f14ab07ffa419e1979f1a87b0e1ad4d2556ea3a50c414cd40ff');
+const beforeMetrics=without(defs,metrics).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,78)} : d);
+const commandFilters=beforeMetrics.flatMap(d=>d.membership);
+assert.equal(commandFilters.length,183);
+assert.equal(beforeMetrics.find(d=>d.name==='supply-verify').membership.length,29);
+assert.deepEqual([...commands.keys()].map(f=>commandFilters.indexOf(f)),[6,7,8,37,132,133]);
+assert.deepEqual([...commands.values()].map(files=>files.length),[11,6,1,1,3,2]);
 // Restore the complete pre-command definitions, including the 03 headings.
-const commandRefs=defs.find(d=>d.name==='platform-foundation').specRefs.slice(75);
+const commandRefs=beforeMetrics.find(d=>d.name==='platform-foundation').specRefs.slice(75);
 assert.equal(commandRefs.length,3);
 assert.equal(createHash('sha256').update(JSON.stringify(commandRefs)).digest('hex'),
   'e42d98e2913babf6add19884379b49b1db750440cf5e246467c5e684b1b99101');
-const beforeCommands=without(defs,commands).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,75)} : d);
+const beforeCommands=without(beforeMetrics,commands).map(d=>d.name==='platform-foundation' ? {...d,specRefs:d.specRefs.slice(0,75)} : d);
 const priorFilters=beforeCommands.flatMap(d=>d.membership);
 assert.equal(priorFilters.length,177);
 assert.deepEqual([...knowledgeLog.keys()].map(f=>priorFilters.indexOf(f)),[84,85,176]);
@@ -413,7 +429,8 @@ assert.equal(stabilityFilters.filter(isNative).length,69);
 assert.equal(analysisFilters.filter(isNative).length,72);
 assert.equal(webFilters.filter(isNative).length,76);
 assert.equal(priorFilters.filter(isNative).length,78);
-assert.equal(filters.filter(isNative).length,84);
+assert.equal(commandFilters.filter(isNative).length,84);
+assert.equal(filters.filter(isNative).length,86);
 const frame = g0.map(d=>({...d,membership:d.membership.filter(f=>f!==generator)}));
 const original = frame.map(d=>({...d,membership:d.membership.filter(f=>!isNative(f))}));
 const native = g0.flatMap(d=>d.membership.filter(isNative).map(filter=>({owner:d.name,filter})));
@@ -526,7 +543,7 @@ function addExamples(additions){
   for(const [filter,files] of additions){
     for(const path of files){
       // Read staged outputs even when the checkout contains no generated files.
-      const staged=/^native\/tests\/golden\/(03|05|06|08|10)\//.test(path) || path==='native/src/web/route_table.inc';
+      const staged=/^native\/tests\/golden\/(03|05|06|08|09|10)\//.test(path) || path==='native/src/web/route_table.inc';
       const base=staged ? resolve(import.meta.dirname,'../../..') : repo;
       assert.ok(statSync(resolve(base,path)).isFile(),path);
       assert.deepEqual(filters.filter(f=>matches(path,f)),[filter],path);
@@ -630,6 +647,11 @@ assert.equal(createHash('sha256').update(render(beforeCommands,priorFilters)).di
   '6afc276133f8c8e58ced675a5de01a2909c14a2ab02d5c12e9f649d4c304bd3d');
 addExamples(commands);
 assert.equal(paths.size,2167);
+// Check the full f3bcb63 snapshot before adding the metrics paths and near misses.
+assert.equal(createHash('sha256').update(render(beforeMetrics,commandFilters)).digest('hex'),
+  '45476a18c0c22145691ab215e14bb07bb1b4be2a44a7fc13ac84c655fa4179c5');
+addExamples(metrics);
+assert.equal(paths.size,2182);
 const snapshot=render(defs,filters);
 if(process.argv[2]==='--print') process.stdout.write(snapshot);
 else {
