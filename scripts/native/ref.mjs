@@ -27,7 +27,9 @@ export async function references(root, scratch, env) {
   const corpus = "native/fuzz/knowledge/corpus/okf_parser";
   cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
   mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
-  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs", "08-log.mjs", "09-metrics.mjs", "10-server.mjs"]) {
+  // Every numbered dumper takes part, in name order. Adding one needs no edit here.
+  const dumpers = readdirSync(join(root, "scripts/native/dump")).filter(name => /^\d\d-.*\.mjs$/.test(name)).sort();
+  for (const name of dumpers) {
     const dump = join("scripts/native/dump", name);
     const staged = join(scratch, dump);
     copyFileSync(join(root, dump), staged);

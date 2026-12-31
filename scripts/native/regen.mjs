@@ -22,7 +22,11 @@ const generated = join(scratch, "native/tests");
 // documentation out of the write set. A removed generator must not go unnoticed.
 function inventory(dir) {
   const files = new Set();
-  for (const area of [...refDirs, "golden/ast", "golden/context", "golden/js", "golden/03", "golden/05", "golden/06", "golden/08", "golden/09", "golden/10"]) {
+  const golden = join(dir, "golden");
+  const areas = existsSync(golden)
+    ? readdirSync(golden).filter(name => /^(ast|context|js|\d\d)$/.test(name)).sort().map(name => join("golden", name))
+    : [];
+  for (const area of [...refDirs, ...areas]) {
     const path = join(dir, area);
     if (!existsSync(path)) continue;
     const output = area.startsWith("ref-") ? /\.(golden|inc|inputs|invalid|sources)$/

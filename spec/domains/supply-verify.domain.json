@@ -4,10 +4,18 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
-    { "pathPattern": "^scripts/qs-lock/verify\\.ts$" },
-    { "pathPattern": "^eval/[^/]+\\.mjs$" },
-    { "pathPattern": "^eval/lib/[^/]+\\.mjs$" },
-    { "pathPattern": "^eval/lib/__tests__/[^/]+$" },
+    {
+      "pathPattern": "^scripts/qs-lock/verify\\.ts$"
+    },
+    {
+      "pathPattern": "^eval/[^/]+\\.mjs$"
+    },
+    {
+      "pathPattern": "^eval/lib/[^/]+\\.mjs$"
+    },
+    {
+      "pathPattern": "^eval/lib/__tests__/[^/]+$"
+    },
     {
       "pathPattern": "(^|/)src/supply/__tests__/[^/]+$"
     },
@@ -47,7 +55,9 @@
     {
       "pathPattern": "(^|/)scripts/(measure|self-analyze).mjs$"
     },
-    { "pathPattern": "^scripts/native/[^/]+\\.mjs$" },
+    {
+      "pathPattern": "^scripts/native/[^/]+\\.mjs$"
+    },
     {
       "pathPattern": "^native/src/core/(bundle|verdict)\\.hpp$"
     },
@@ -89,6 +99,15 @@
     },
     {
       "pathPattern": "^native/tests/golden/09/metrics\\.json$"
+    },
+    {
+      "pathPattern": "^scripts/native/dump/04-retune\\.mjs$"
+    },
+    {
+      "pathPattern": "^native/tests/golden/04/(focused|retune|taxonomy)\\.json$"
+    },
+    {
+      "pathPattern": "^native/tests/golden/04/artifacts[.]json$"
     }
   ],
   "cardTemplate": "Summarise the \"supply-verify\" domain: 重心となる supply→verify ループ。生成前に着地点・適用ルール・手本・影響半径・重複回避を供給し、生成後に 5 ゲートで検証してレビューを出す。",
