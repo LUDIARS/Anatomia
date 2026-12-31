@@ -21,6 +21,14 @@ ludiars_cxx_enable_strict_warnings(anatomia_web_flow)
 target_sources(anatomia_web_flow PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES discord_attachment.hpp flow_draft.hpp flow_input.hpp)
 
+# What a test suggestion request asks for, before Augur sees it.
+anatomia_add_library(web_test_suggestions focused_testing_input.cpp ux_critical_policies.cpp)
+target_link_libraries(anatomia_web_test_suggestions PUBLIC anatomia_augur anatomia_domains_focused_testing
+  PRIVATE anatomia_frameworks)
+ludiars_cxx_enable_strict_warnings(anatomia_web_test_suggestions)
+target_sources(anatomia_web_test_suggestions PUBLIC FILE_SET HEADERS
+  BASE_DIRS "${PROJECT_SOURCE_DIR}/src" FILES focused_testing_input.hpp test_suggestions.hpp ux_critical_policies.hpp)
+
 anatomia_add_library(web idle.cpp request_usage.cpp routes.cpp server.cpp)
 target_link_libraries(anatomia_web PUBLIC Lapilli::net anatomia_web_access
   PRIVATE Lapilli::crypto anatomia_routes)

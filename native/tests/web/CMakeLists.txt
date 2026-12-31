@@ -7,10 +7,13 @@ anatomia_add_test(flow DOMAIN web LINK anatomia_routes anatomia_project anatomia
   anatomia_web_flow anatomia_fs)
 anatomia_add_test(source_view DOMAIN web LINK anatomia_routes anatomia_core anatomia_contracts
   anatomia_web_source_view anatomia_fs)
-foreach(name IN ITEMS flow source_view)
+anatomia_add_test(test_suggestions DOMAIN web LINK anatomia_routes anatomia_project anatomia_core
+  anatomia_web_test_suggestions anatomia_fs)
+foreach(name IN ITEMS flow source_view test_suggestions)
   target_include_directories(anatomia_test_web_${name} PRIVATE "${PROJECT_SOURCE_DIR}/tests")
 endforeach()
-set_tests_properties(web.auth web.routes web.request_usage web.source_view web.flow PROPERTIES
+set_tests_properties(web.auth web.routes web.request_usage web.source_view web.flow
+  web.test_suggestions PROPERTIES
   WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests/golden/10")
 set_tests_properties(web.server PROPERTIES WORKING_DIRECTORY "$<TARGET_FILE_DIR:anatomia>"
   TIMEOUT 45 LABELS "web;concurrency")
