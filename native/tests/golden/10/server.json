@@ -2,6 +2,10 @@
   "routes": [
     [
       "GET",
+      "/api/health"
+    ],
+    [
+      "GET",
       "/api/request-usage"
     ],
     [
