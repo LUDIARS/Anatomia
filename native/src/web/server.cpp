@@ -3,10 +3,14 @@
 #include "auth.hpp"
 #include "routes.hpp"
 
+#include <lapilli/json.hpp>
+#include <lapilli/text.hpp>
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstdlib>
 #include <exception>
 #include <memory>
 #include <mutex>
@@ -34,6 +38,15 @@ Response unauthorized() {
         401,
         R"({"error":"unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"})",
         "application/json");
+}
+
+// The fixed-shape liveness response of AIFormat RULE_SRE section 2. A blank version is unknown.
+std::string health_body() {
+    const auto* value = std::getenv("EXCUBITOR_SERVICE_VERSION");
+    auto version = lapilli::text::js_trim(lapilli::text::sanitize_utf8(value ? value : ""));
+    if (version.empty()) version = "unknown";
+    return lapilli::json::stringify(
+        lapilli::Json{{"ok", true}, {"service", "anatomia"}, {"version", std::move(version)}});
 }
 
 // Lapilli's pinned ServerError exposes the OS message, without an error code.
@@ -66,10 +79,14 @@ std::jthread idle_timer(const std::shared_ptr<lapilli::http::Server>& server,
 
 lapilli::http::SyncHandler create_app(std::string token, RequestRecorder record,
                                       std::function<void()> on_access, App* app) {
-    return [secret = resolve_web_token(token), record = std::move(record),
+    return [secret = resolve_web_token(token), health = health_body(), record = std::move(record),
             on_access = std::move(on_access), app](const Request& request) {
         const auto start = Clock::now();
         const auto path = request_path(request.path);
+        // Before request usage, access tracking and authentication: a liveness probe is never
+        // recorded, never keeps an idle warm server alive and never needs a token.
+        if (path == "/api/health" && (request.method == "GET" || request.method == "HEAD"))
+            return Response::text(200, health, "application/json");
         const bool reporting = path == "/api/request-usage";
         const bool report_get = is_report_read(reporting, request.method);
         std::string_view operation = "/*";
@@ -105,7 +122,8 @@ Expected<WebServerStartStatus, std::string> start_server(const WebServerOptions&
     listener.limits.header_bytes = 16U << 10;
     listener.limits.body_bytes = 16U << 20;
     const auto last = std::make_shared<std::atomic<double>>(now_ms());
-    auto app = create_app(options.token, options.record, [last] { last->store(now_ms()); }, options.app);
+    auto app =
+        create_app(options.token, options.record, [last] { last->store(now_ms()); }, options.app);
     try {
         auto server = std::make_shared<lapilli::http::Server>(
             listener, lapilli::http::synchronous(std::move(app)));

@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { parse } from "../parser.js";
+import { extractFunctions } from "../extract.js";
+import { normalize } from "../normalize.js";
+import { MAX_SYNTAX_DEPTH, parse, SyntaxTooDeepError } from "../parser.js";
 
 const CPP = "int add(int a, int b) {\n  return a + b;\n}";
 const CS =
@@ -28,5 +30,14 @@ describe("T03 parser", () => {
     expect(a.rootNode.type).toBe(b.rootNode.type);
     a.delete();
     b.delete();
+  });
+
+  it("refuses a tree deeper than the analysis can walk, and accepts one just below", async () => {
+    const nested = (depth: number): string => `int f() { return ${"(".repeat(depth)}1${")".repeat(depth)}; }`;
+    await expect(parse(nested(MAX_SYNTAX_DEPTH), "cpp")).rejects.toBeInstanceOf(SyntaxTooDeepError);
+    const tree = await parse(nested(MAX_SYNTAX_DEPTH - 10), "cpp");
+    const [fn] = extractFunctions(tree, nested(MAX_SYNTAX_DEPTH - 10));
+    expect(normalize(fn!.bodyAst!)).toContain("parenthesized_expression");
+    tree.delete();
   });
 });

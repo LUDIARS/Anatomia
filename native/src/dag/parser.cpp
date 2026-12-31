@@ -74,6 +74,26 @@ void read_node(AstNode& node, Tree::NodeInfo& info, const TSTreeCursor& cursor,
         lapilli::text::to_utf8(source.substr(node.start_index, info.end_index - node.start_index));
 }
 
+// Without recursion: does any node sit deeper than `limit` below the root?
+bool is_deeper_than(const TSTree& tree, std::size_t limit) {
+    const auto root = ts_tree_root_node(&tree);
+    if (ts_node_descendant_count(root) <= limit) return false;
+    auto raw = ts_tree_cursor_new(root);
+    const std::unique_ptr<TSTreeCursor, decltype(&ts_tree_cursor_delete)> cursor{
+        &raw, ts_tree_cursor_delete};
+    std::size_t depth = 0;
+    for (;;) {
+        if (ts_tree_cursor_goto_first_child(cursor.get())) {
+            if (++depth > limit) return true;
+            continue;
+        }
+        while (!ts_tree_cursor_goto_next_sibling(cursor.get())) {
+            if (!ts_tree_cursor_goto_parent(cursor.get())) return false;
+            --depth;
+        }
+    }
+}
+
 } // namespace
 
 // The deque keeps node addresses stable. No TSNode, source view or cursor escapes the parse.
@@ -142,6 +162,11 @@ Expected<Tree, DagDiagnostic> parse(std::u16string_view source, Lang lang) noexc
                                             TSInputEncodingUTF16LE),
             ts_tree_delete};
         if (!tree) return failure();
+        if (is_deeper_than(*tree, kMaxSyntaxDepth)) {
+            return Unexpected{DagDiagnostic{
+                DagError::SyntaxTooDeep,
+                "syntax is nested deeper than " + std::to_string(kMaxSyntaxDepth) + " levels"}};
+        }
         return Tree{std::make_shared<Tree::Storage>(*tree, source)};
     } catch (const std::bad_alloc&) {
         return Unexpected{DagDiagnostic{DagError::ParserFailure, {}}};
@@ -154,6 +179,7 @@ std::string_view to_string(DagError code) noexcept {
     switch (code) {
         case DagError::InputTooLarge: return "InputTooLarge";
         case DagError::ParserFailure: return "ParserFailure";
+        case DagError::SyntaxTooDeep: return "SyntaxTooDeep";
         case DagError::MissingBody: return "MissingBody";
         case DagError::DigestFailed: return "DigestFailed";
         case DagError::MissingAnchor: return "MissingAnchor";

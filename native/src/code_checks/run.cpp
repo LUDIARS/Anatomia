@@ -72,9 +72,13 @@ Expected<CodeCheckReport, CodeCheckDiagnostic> run_code_checks(
         auto header = matching::compile_pattern(R"(\.(?:h|hh|hpp|hxx|h\+\+|inl|ipp)$)", "i");
         for (const auto& input : inputs) {
             const auto tree = dag::parse(lapilli::text::to_utf16(input.text), Lang::Cpp);
-            if (!tree)
-                return Unexpected(
-                    CodeCheckDiagnostic{CodeCheckError::ParseFailed, tree.error().message});
+            if (!tree) {
+                if (tree.error().code != dag::DagError::SyntaxTooDeep)
+                    return Unexpected(
+                        CodeCheckDiagnostic{CodeCheckError::ParseFailed, tree.error().message});
+                report.parse_errors.push_back(input.file);
+                continue;
+            }
             if (incomplete_parse(*tree)) report.parse_errors.push_back(input.file);
             const auto lines = matching::split_lines(input.text);
             const CheckedSource source{input.file, input.text, lines, tree->root_node(),
