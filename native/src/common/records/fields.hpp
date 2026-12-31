@@ -83,6 +83,8 @@ template <class E>
 }
 
 [[nodiscard]] Json predicate(const Predicate& value);
+// Throws like the other readers. Use it through decode().
+[[nodiscard]] Predicate read_predicate(const Json& data);
 
 // The keys of one record, in the order in which Node's objects receive them. A layer adds its own
 // record with a specialization of Fields, and its own enum with one of Labels.
@@ -533,6 +535,8 @@ struct Reader {
             value.get_to(out);
         } else if constexpr (std::same_as<T, bool> || std::same_as<T, std::string>)
             value.get_to(out);
+        else if constexpr (std::same_as<T, Predicate>)
+            out = read_predicate(value);
         else {
             require(value.is_object());
             Reader reader{value};

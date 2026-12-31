@@ -25,3 +25,4 @@ target_sources(anatomia_entrypoints PUBLIC FILE_SET HEADERS
     entrypoints_cli.hpp
     symbols.hpp
     types.hpp)
+target_link_libraries(anatomia_entrypoints PRIVATE anatomia_graph)
