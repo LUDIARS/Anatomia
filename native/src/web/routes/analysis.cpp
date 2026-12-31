@@ -2,6 +2,7 @@
 #include "domains/core/spec_links.hpp"
 #include "review/build.hpp"
 #include "review/json.hpp"
+#include "supply/hotspots.hpp"
 #include "web/routes/app.hpp"
 
 #include <lapilli/js_math.hpp>
@@ -50,6 +51,26 @@ Response summary(const RouteRequest& request, App& app) {
     // A stale snapshot answers at once and refreshes in the background.
     const auto counts = app.source().summary(id, true);
     return counts ? json_response(summary_body(id, *counts)) : unknown_project(id);
+}
+
+Response hotspots(const RouteRequest& request, App& app) {
+    return artifact(request, app, "hotspots", [](const auto& ctx) -> Built {
+        const auto rows = supply::build_hotspots(ctx);
+        if (!rows) return failed(rows.error().message);
+        auto items = Json::array();
+        for (const auto& row : *rows)
+            items.push_back({{"anchor", row.anchor.value},
+                             {"name", row.name},
+                             {"file", row.file},
+                             {"line", row.line},
+                             {"coupling", row.coupling},
+                             {"cyclomatic", row.cyclomatic},
+                             {"fanIn", row.fan_in},
+                             {"fanOut", row.fan_out},
+                             {"domainOverlap", row.domain_overlap},
+                             {"crossDomainDepth", row.cross_domain_depth}});
+        return items;
+    });
 }
 
 Response spec_links(const RouteRequest& request, App& app) {
@@ -106,6 +127,7 @@ Response structural_review(const RouteRequest& request, App& app) {
 std::span<const RouteHandler> analysis_routes() {
     static constexpr std::array kRoutes{
         RouteHandler{"GET", "/api/projects/:id/summary", summary},
+        RouteHandler{"GET", "/api/projects/:id/hotspots", hotspots},
         RouteHandler{"GET", "/api/projects/:id/spec-links", spec_links},
         RouteHandler{"GET", "/api/projects/:id/domains", detected_domains},
         RouteHandler{"GET", "/api/projects/:id/review", structural_review}};
