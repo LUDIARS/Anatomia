@@ -1743,6 +1743,52 @@
       ]
     },
     "cycle": "invalid .anatomia/layers.json: allow has a dependency cycle: domain -> infrastructure -> domain",
+    "rejected": [
+      {
+        "text": "",
+        "message": "invalid .anatomia/layers.json: Unexpected end of JSON input"
+      },
+      {
+        "text": "{",
+        "message": "invalid .anatomia/layers.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "text": "null",
+        "message": "invalid .anatomia/layers.json: Cannot read properties of null (reading 'layers')"
+      },
+      {
+        "text": "﻿{}",
+        "message": "invalid .anatomia/layers.json: Unexpected token '﻿', \"﻿{}\" is not valid JSON"
+      },
+      {
+        "text": "[]",
+        "message": "invalid .anatomia/layers.json: layers must be path-glob/layer declarations"
+      },
+      {
+        "text": "{\"layers\":[null]}",
+        "message": "invalid .anatomia/layers.json: Cannot read properties of null (reading 'glob')"
+      },
+      {
+        "text": "{\"layers\":[1]}",
+        "message": "invalid .anatomia/layers.json: layers must be path-glob/layer declarations"
+      },
+      {
+        "text": "{\"layers\":[],\"mergeCouplingThreshold\":-1}",
+        "message": "invalid .anatomia/layers.json: mergeCouplingThreshold must be a non-negative number"
+      },
+      {
+        "text": "{\"layers\":[],\"mergeCouplingThreshold\":0,\"order\":[\"\"]}",
+        "message": "invalid .anatomia/layers.json: order must be an array of layer names"
+      },
+      {
+        "text": "{\"layers\":[],\"mergeCouplingThreshold\":0,\"allow\":null}",
+        "message": "invalid .anatomia/layers.json: allow must be an object mapping a layer to the layers it may depend on"
+      },
+      {
+        "text": "{\"layers\":[],\"mergeCouplingThreshold\":0,\"allow\":{\"a\":1}}",
+        "message": "invalid .anatomia/layers.json: allow[\"a\"] must be an array of layer names"
+      }
+    ],
     "diagnosis": {
       "config": {
         "layers": [
