@@ -18,6 +18,8 @@ using Hits = std::vector<graph::SymbolHit>;
 [[nodiscard]] Json hits_json(const Hits& hits);
 // Project records created in memory use the registration key order.
 [[nodiscard]] Json project_json(const Project& project);
+// Append { source, dirs? } to a report, dropping the directories that the status does not name.
+[[nodiscard]] Json spec_config_json(const SpecConfigStatus& status, Json report = Json::object());
 // Loaded projects append new optional properties after the existing keys.
 struct RegistryOrder {
     // Retain the field order before the first patch to a loaded record.

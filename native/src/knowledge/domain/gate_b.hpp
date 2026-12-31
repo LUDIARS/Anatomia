@@ -17,7 +17,7 @@ struct GateBApproval {
     std::vector<DomainAssignmentAction> actions;
     std::optional<std::string> expected_head;
     std::string code_revision;
-    std::optional<std::string> review_ref;
+    OptionalNullable<std::string> review_ref = nullptr;
 };
 
 // Supply trusted project locations and callbacks to recheck residuals after approval.

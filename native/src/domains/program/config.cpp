@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 
 namespace anatomia::domains {
 std::string_view to_string(ProgramDomainError error) noexcept {
@@ -35,8 +36,9 @@ ProgramDomainConfig read_config(const Json& value) {
         if (!item.contains("glob") || !item.at("glob").is_string() || !item.contains("layer") ||
             !item.at("layer").is_string())
             throw std::invalid_argument(kInvalidLayer);
-        config.layers.push_back(
-            {item.at("glob").get<std::string>(), item.at("layer").get<std::string>()});
+        config.layers.push_back({item.at("glob").get<std::string>(),
+                                 item.at("layer").get<std::string>(),
+                                 std::make_shared<const Json>(item)});
     }
     if (!value.contains("mergeCouplingThreshold") ||
         !value.at("mergeCouplingThreshold").is_number() ||

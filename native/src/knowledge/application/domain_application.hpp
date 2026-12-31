@@ -75,6 +75,9 @@ public:
     // Validate notes individually so rejected entries remain visible to reviewers.
     [[nodiscard]] KnowledgeResult<ReviewNoteProposals> propose_from_review_notes(
         std::span<const DomainReviewNoteInput> notes) const;
+    // Check notes as an adapter received them, keeping the diagnostics for wrong field types.
+    [[nodiscard]] KnowledgeResult<ReviewNoteProposals> propose_from_review_notes(
+        const Json& notes) const;
     // Approve domain definitions against the project's current revisions.
     [[nodiscard]] KnowledgeResult<GateApplyResult> gate_a(const GateAApproval& body);
     // Apply approved code ownership changes and refresh residual analysis.

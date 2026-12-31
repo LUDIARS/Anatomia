@@ -17,5 +17,8 @@ namespace anatomia::knowledge {
 [[nodiscard]] KnowledgeResult<KnowledgeProjectPort> knowledge_port_from_manager(
     std::shared_ptr<project::ProjectManager> manager,
     std::optional<std::string_view> requested_id = std::nullopt);
+// Borrow a manager which outlives the port, as the servers and commands own theirs by value.
+[[nodiscard]] KnowledgeResult<KnowledgeProjectPort> knowledge_port_from_manager(
+    project::ProjectManager& manager, std::optional<std::string_view> requested_id = std::nullopt);
 
 } // namespace anatomia::knowledge

@@ -26,8 +26,10 @@ struct GateCApproval {
     std::vector<SemanticDomainProposal> proposals;
     std::vector<SemanticOkfWrite> okf_writes;
     std::vector<KnowledgeOperation> operations;
+    // Set when the operations came from a request. They replace the typed list.
+    std::optional<Json> received_operations = std::nullopt;
     std::optional<std::string> expected_head;
-    std::optional<std::string> review_ref;
+    OptionalNullable<std::string> review_ref = nullptr;
     std::function<KnowledgeStatus()> rebuild_projections;
 };
 
