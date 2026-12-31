@@ -1,6 +1,6 @@
 #include "entrypoints/config.hpp"
 
-#include "common/js/json_error.hpp"
+#include "common/js/json_diagnostic.hpp"
 #include "entrypoints/names.hpp"
 #include "frameworks/scan_text.hpp"
 
@@ -213,7 +213,7 @@ Parsed<LoadedEntryPointConfig> load_entry_point_config(std::string_view repo_pat
                     return LoadedEntryPointConfig{.config = std::move(*config), .diagnostics = {}};
                 why = config.error().message;
             } else
-                why = js::syntax_error(text, why);
+                why = js::json_syntax_error(text, why);
             message = "invalid .anatomia/entrypoints.json: " + why;
         }
         out.diagnostics.push_back(
