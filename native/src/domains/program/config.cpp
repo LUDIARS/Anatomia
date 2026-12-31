@@ -1,5 +1,6 @@
 #include "domains/program/config.hpp"
 
+#include "common/js/json_diagnostic.hpp"
 #include "common/types.hpp"
 #include "domains/program/layer_policy.hpp"
 #include "domains/program/support.hpp"
@@ -27,12 +28,30 @@ Names read_names(const Json& row, const std::string& key) {
         throw std::invalid_argument(key + " must be an array of layer names");
     return row.get<Names>();
 }
+// Node reads a property of null as an error of its own, before any check of the declaration.
+void require_not_null(const Json& value, const std::string& key) {
+    if (value.is_null())
+        throw std::invalid_argument("Cannot read properties of null (reading '" + key + "')");
+}
+Json parse_declaration(const std::string& text) {
+    // JSON.parse refuses a byte order mark, and the parser below skips it.
+    if (text.starts_with("\xEF\xBB\xBF"))
+        throw std::invalid_argument(js::json_syntax_error(text, "invalid JSON"));
+    try {
+        return lapilli::json::parse(text);
+    } catch (const lapilli::json::JsonError& error) {
+        if (error.kind() != lapilli::json::JsonErrorKind::invalid) throw;
+        throw std::invalid_argument(js::json_syntax_error(text, error.what()));
+    }
+}
 ProgramDomainConfig read_config(const Json& value) {
     ProgramDomainConfig config;
     constexpr auto kInvalidLayer = "layers must be path-glob/layer declarations";
+    require_not_null(value, "layers");
     if (!value.contains("layers") || !value.at("layers").is_array())
         throw std::invalid_argument(kInvalidLayer);
     for (const auto& item : value.at("layers")) {
+        require_not_null(item, "glob");
         if (!item.contains("glob") || !item.at("glob").is_string() || !item.contains("layer") ||
             !item.at("layer").is_string())
             throw std::invalid_argument(kInvalidLayer);
@@ -61,10 +80,8 @@ ProgramDomainConfig read_config(const Json& value) {
     }
     const auto valid = validate_layer_declaration(config, config.layers);
     if (!valid) throw std::invalid_argument(valid.error().message);
-    std::ranges::stable_sort(config.layers, [](const auto& l, const auto& r) {
-        const auto diff = program::compare(l.glob, r.glob);
-        return diff == 0 ? program::before(l.layer, r.layer) : diff < 0;
-    });
+    // Keep the declared order: the first matching glob wins, so a repository can list one file
+    // before the directory glob that also covers it.
     return config;
 }
 } // namespace
@@ -81,7 +98,7 @@ ProgramDomainResult<LoadedProgramDomainConfig> load_program_domain_config_with_p
                                     ProgramDomainError::Io);
         const auto text =
             lapilli::text::sanitize_utf8(lapilli::fs::read_file_or_throw(path, 0x7fffffff));
-        return LoadedProgramDomainConfig{.config = read_config(lapilli::json::parse(text)),
+        return LoadedProgramDomainConfig{.config = read_config(parse_declaration(text)),
                                          .present = true};
     } catch (const std::exception& ex) {
         return program::failure("invalid .anatomia/layers.json: " + std::string{ex.what()});

@@ -90,6 +90,8 @@ template <class T>
 using MapResult = Expected<T, MapError>;
 // Encode the current field values in the order retained by the Node object spread.
 [[nodiscard]] MapResult<lapilli::Json> encode_record(const DomainMapRecord& record) noexcept;
+// Encode a whole project map in the order of the prepared artifact.
+[[nodiscard]] MapResult<lapilli::Json> encode_project_map(const ProjectDomainMap& project) noexcept;
 // Append score and matched after all original record fields.
 [[nodiscard]] MapResult<lapilli::Json> encode_hit(const DomainMapHit& hit) noexcept;
 } // namespace anatomia::map

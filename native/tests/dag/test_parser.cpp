@@ -1,5 +1,6 @@
 #include "dag/parser.hpp"
 
+#include <lapilli/json.hpp>
 #include <lapilli/test/check.hpp>
 #include <lapilli/text.hpp>
 
@@ -183,6 +184,34 @@ LAPILLI_TEST(kScannerReset) {
     LAPILLI_CHECK_EQ(tree->root_node().text, lapilli::text::to_utf8(source));
     LAPILLI_CHECK_EQ(tree->node_info(tree->root_node())->end_index, source.size());
     LAPILLI_CHECK(!tree->root_node().descendants_of_type("raw_string_literal").empty());
+}
+
+constexpr auto kDepthLimit =
+    "each grammar accepts the same deepest nesting as Node and refuses one more level";
+LAPILLI_TEST(kDepthLimit) {
+    const auto depth = lapilli::json::parse(read_file("golden/04/main-sync.json")).at("depth");
+    LAPILLI_CHECK_EQ(depth.at("max").get<std::size_t>(), kMaxSyntaxDepth);
+    const auto& limits = depth.at("limits");
+    LAPILLI_CHECK_EQ(limits.size(), 4U);
+    for (std::size_t i = 0; i < limits.size(); ++i) {
+        const auto& shape = limits.at(i).at("shape");
+        const auto part = [&shape](std::size_t at) { return shape.at(at).get<std::string>(); };
+        const auto nested = [&part](std::size_t count) {
+            auto source = part(0);
+            for (std::size_t level = 0; level < count; ++level) source += part(1);
+            source += part(2);
+            for (std::size_t level = 0; level < count; ++level) source += part(3);
+            return lapilli::text::to_utf16(source + part(4));
+        };
+        const auto lang = static_cast<Lang>(i);
+        const auto accepted = limits.at(i).at("accepted").get<std::size_t>();
+        LAPILLI_CHECK(parse(nested(accepted), lang).has_value());
+        const auto refused = parse(nested(accepted + 1), lang);
+        LAPILLI_CHECK(!refused);
+        LAPILLI_CHECK_EQ(refused.error().code, DagError::SyntaxTooDeep);
+        LAPILLI_CHECK_EQ(to_string(refused.error().code), "SyntaxTooDeep");
+        LAPILLI_CHECK_EQ(refused.error().message, limits.at(i).at("message").get<std::string>());
+    }
 }
 
 constexpr auto kInvalidLanguage =
