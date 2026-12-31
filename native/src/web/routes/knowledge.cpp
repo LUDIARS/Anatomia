@@ -1,7 +1,7 @@
 #include "web/routes/knowledge.hpp"
 
+#include "common/js/json_error.hpp"
 #include "domains/authoring/document.hpp"
-#include "domains/retune/json_diagnostic.hpp"
 #include "knowledge/application/manager_port.hpp"
 
 #include <lapilli/text.hpp>
@@ -29,7 +29,7 @@ KnowledgeResult<lapilli::Json> json_body(const RouteRequest& request) {
     try {
         return lapilli::json::parse(text);
     } catch (const lapilli::json::JsonError& error) {
-        return Unexpected{bad_request(domains::retune::detail::syntax_error(text, error.what()))};
+        return Unexpected{bad_request(js::syntax_error(text, error.what()))};
     }
 }
 

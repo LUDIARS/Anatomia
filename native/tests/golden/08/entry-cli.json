@@ -788,6 +788,203 @@
    ]
   },
   {
+   "name": "model drafts",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "anthropic",
+    "ANTHROPIC_API_KEY": "fixture-only",
+    "ANTHROPIC_BASE_URL": "<server>",
+    "ANATOMIA_LLM_MODEL": "claude-opus-4-8",
+    "LUDIARS_MODEL_ROLES_FILE": "<tmp>/roles.json"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"name\\\":\\\"cart\\\",\\\"description\\\":\\\"買い物\\\",\\\"pathPatterns\\\":[\\\"src/cart/\\\"],\\\"specRefs\\\":[\\\"Cart\\\"],\\\"rationale\\\":\\\"prices\\\"},{\\\"name\\\":\\\"orders\\\"}]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    },
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    },
+    {
+     "status": 400,
+     "body": "{\"error\":{\"message\":\"no recording\"}}"
+    },
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"no drafts here\"}]}"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "domain suggestions: 2\n- cart: 買い物 paths=src/cart/ specs=Cart\n  prices\n- orders: \n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": []\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "400 {\"error\":{\"message\":\"no recording\"}}\n"
+    },
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ],
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "cached model drafts",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "anthropic",
+    "ANTHROPIC_API_KEY": "fixture-only",
+    "ANTHROPIC_BASE_URL": "<server>",
+    "ANATOMIA_LLM_MODEL": "claude-opus-4-8",
+    "LUDIARS_MODEL_ROLES_FILE": "<tmp>/roles.json",
+    "ANATOMIA_CACHE_DIR": "<tmp>/cards"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"name\\\":\\\"cart\\\",\\\"pathPatterns\\\":[\\\"src/cart/\\\"]},{\\\"name\\\":\\\"orders\\\",\\\"mechanics\\\":[\\\"m\\\"]}]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": [\n    {\n      \"name\": \"cart\",\n      \"description\": \"\",\n      \"pathPatterns\": [\n        \"src/cart/\"\n      ],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [],\n      \"rationale\": \"\"\n    },\n    {\n      \"name\": \"orders\",\n      \"description\": \"\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [\n        \"m\"\n      ],\n      \"rationale\": \"\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--only",
+      "orders",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": [\n    {\n      \"name\": \"orders\",\n      \"description\": \"\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [\n        \"m\"\n      ],\n      \"rationale\": \"\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--only",
+      "x"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ],
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "unknown model backend",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "other"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ANATOMIA_LLM_BACKEND=\"other\" is not a valid backend (anthropic | claude-cli | stub).\n"
+    }
+   ]
+  },
+  {
+   "name": "stub model",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "stub"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
    "name": "invalid layers",
    "files": {
     ".anatomia/layers.json": "{\"layers\":{}}"

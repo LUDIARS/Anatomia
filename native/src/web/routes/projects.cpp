@@ -2,6 +2,7 @@
 #include "project/analysis_queue.hpp"
 #include "project/cache.hpp"
 #include "project/query.hpp"
+#include "web/routes/card_model.hpp"
 #include "web/routes/knowledge.hpp"
 
 #include <lapilli/text.hpp>
@@ -19,6 +20,8 @@ using project::ProjectManager;
 
 // One queue per server. Its thread is joined before the app gives up the manager and the gate.
 struct AnalysisJobs {
+    // The queue's thread hands contexts over, so the queue is destroyed first.
+    detail::CardWarmer warmer;
     std::unique_ptr<AnalysisQueue> queue;
 };
 
@@ -26,7 +29,8 @@ AnalysisQueue& analysis_queue(App& app) {
     auto& jobs = app.state<AnalysisJobs>();
     if (!jobs.queue)
         jobs.queue = std::make_unique<AnalysisQueue>(
-            [&app](const std::string& id, const AnalysisQueue::SetPhase& set_phase)
+            [&app, &warmer = jobs.warmer](const std::string& id,
+                                          const AnalysisQueue::SetPhase& set_phase)
                 -> Expected<project::AnalysisJobResult, std::string> {
                 const std::scoped_lock lock(app.gate());
                 auto& manager = *app.manager();
@@ -36,6 +40,7 @@ AnalysisQueue& analysis_queue(App& app) {
                 const auto context = manager.analyze_project(id);
                 if (!context) return Unexpected{context.error().message};
                 set_phase("prewarming");
+                warmer.enqueue(*context);
                 return project::AnalysisJobResult{(*context)->files.size(),
                                                   (*context)->functions.size()};
             });
@@ -98,6 +103,7 @@ Response add_project(const RouteRequest& request, App& app) {
     if (!added) uncaught(added.error().message);
     const auto context = app.manager()->analyze_project(added->id);
     if (!context) uncaught(context.error().message);
+    app.state<AnalysisJobs>().warmer.enqueue(*context);
     return json_response(
         {{"project", project::detail::project_json(*added)},
          {"analyzed",

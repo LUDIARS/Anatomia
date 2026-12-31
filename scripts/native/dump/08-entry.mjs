@@ -2,7 +2,9 @@
 // small project: every CLI branch in golden/08/entry-cli.json, every HTTP one in entry-web.json.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -49,6 +51,13 @@ const taxonomy = domains => ({
 });
 // Fingerprints hash the paths of the sources, so a registered root is relative to the case's tree.
 const registered = extra => [{ id: "shop", name: "shop", rootPath: "shop", ...extra, addedAt: "2026-01-02T03:04:05.000Z" }];
+
+// Replies of a model or task service on "<server>", in the order of the requests.
+const model = { ANATOMIA_LLM_BACKEND: "anthropic", ANTHROPIC_API_KEY: "fixture-only", ANTHROPIC_BASE_URL: "<server>",
+  ANATOMIA_LLM_MODEL: "claude-opus-4-8", LUDIARS_MODEL_ROLES_FILE: "<tmp>/roles.json" };
+const drafts = rows => ({ status: 200, body: JSON.stringify({
+  content: [{ type: "text", text: JSON.stringify(rows) }], usage: { input_tokens: 32, output_tokens: 16 },
+}) });
 
 // Each case owns a fresh tree. Its commands share the registry, the cache and the knowledge log.
 const cliCases = [
@@ -115,6 +124,20 @@ const cliCases = [
   }), commands: [
     ["domains", "program"], ["domains", "program", "--json"], ["domains", "program", "--unclassified", "--json"],
   ] },
+  { name: "model drafts", env: model, replies: [
+    drafts([{ name: "cart", description: "買い物", pathPatterns: ["src/cart/"], specRefs: ["Cart"], rationale: "prices" }, { name: "orders" }]),
+    drafts([]), { status: 400, body: '{"error":{"message":"no recording"}}' },
+    { status: 200, body: JSON.stringify({ content: [{ type: "text", text: "no drafts here" }] }) },
+  ], commands: [
+    ["domains", "suggest"], ["domains", "suggest", "--json"], ["domains", "suggest"], ["domains", "suggest"],
+  ] },
+  { name: "cached model drafts", env: { ...model, ANATOMIA_CACHE_DIR: "<tmp>/cards" }, replies: [
+    drafts([{ name: "cart", pathPatterns: ["src/cart/"] }, { name: "orders", mechanics: ["m"] }]),
+  ], commands: [
+    ["domains", "suggest", "--json"], ["domains", "suggest", "--only", "orders", "--json"], ["domains", "suggest", "--only", "x"],
+  ] },
+  { name: "unknown model backend", env: { ANATOMIA_LLM_BACKEND: "other" }, commands: [["domains", "suggest"]] },
+  { name: "stub model", env: { ANATOMIA_LLM_BACKEND: "stub" }, commands: [["domains", "suggest"]] },
   { name: "invalid layers", files: layers({ layers: {} }), commands: [["domains", "program"]] },
 ];
 
@@ -145,9 +168,40 @@ const environment = dir => ({
   ANATOMIA_HOME: join(dir, "home"), ANATOMIA_VESTIGIUM: "0",
 });
 
-async function command(dir, args, registry) {
+// No case may reach a model that this machine is signed in to.
+async function withServer({ env: own, replies }, dir, run) {
+  const env = { ANATOMIA_LLM_BACKEND: "stub", ...own };
+  const sent = [];
+  if (!replies) return await run(expand(env, dir, ""), sent);
+  const server = createServer((request, response) => {
+    const chunks = [];
+    request.on("data", chunk => chunks.push(chunk));
+    request.on("end", () => {
+      const reply = replies[sent.length] ?? { status: 500, body: "unexpected" };
+      const headers = Object.fromEntries(["content-type", "idempotency-key"].filter(name => name in request.headers)
+        .map(name => [name, request.headers[name]]));
+      sent.push({ method: request.method, path: request.url, headers, body: mask(Buffer.concat(chunks).toString("utf8"), dir) });
+      response.writeHead(reply.status, { "content-type": "application/json", ...reply.headers });
+      response.end(reply.body);
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const result = await run(expand(env, dir, "http://127.0.0.1:" + server.address().port), sent);
+    return { ...result, sent };
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
+const expand = (env, dir, server) => Object.fromEntries(Object.entries(env).map(([name, value]) =>
+  [name, value.replaceAll("<tmp>", dir).replaceAll("<server>", server)]));
+
+async function command(dir, args, registry, env) {
   const child = spawn(process.execPath, [join(root, "bin/anatomia.mjs"), ...args], {
-    cwd: registry ? dir : join(dir, "shop"), env: environment(dir), stdio: ["ignore", "pipe", "pipe"], timeout: 120_000,
+    cwd: registry ? dir : join(dir, "shop"), env: { ...environment(dir), ...env }, stdio: ["ignore", "pipe", "pipe"], timeout: 120_000,
   });
   const output = { stdout: [], stderr: [] };
   for (const name of ["stdout", "stderr"]) child[name].on("data", chunk => output[name].push(chunk));
@@ -177,11 +231,11 @@ async function cli() {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let next; (next = queue.shift());) {
       const [{ commands, ...item }, index] = next;
-      rows[index] = { ...item, commands: await inTree(item, async dir => {
+      rows[index] = { ...item, ...await inTree(item, dir => withServer(item, dir, async env => {
         const outputs = [];
-        for (const args of commands) outputs.push(await command(dir, args, item.projects));
-        return outputs;
-      }) };
+        for (const args of commands) outputs.push(await command(dir, args, item.projects, env));
+        return { commands: outputs };
+      })) };
     }
   }));
   return { files, cases: rows };
@@ -320,7 +374,68 @@ async function projects({ get, post, put, remove, settle, dir }) {
   await get("/api/projects");
 }
 
+async function screens({ get }) {
+  await get(api + "/screens");
+  await get("/api/projects/missing/screens");
+}
+
+const proposalId = "refactoring-proposal:shop/total";
+const proposal = { proposalId, rule: "misfit", action: "move", targets: [{ stableId: "fn:合計", file: "src/cart/total.ts", line: 1 }],
+  evidence: { metric: "ties", value: 1.5, threshold: 1, detail: "a" }, impactRadius: { codeSymbols: 1, modules: 2, domains: 0 }, later: [null] };
+const prepared = (data, version = 6) => JSON.stringify({ version, view: "program-domain-view", preparedAt: "2026-01-02T03:04:05.000Z", fingerprint: "f", data });
+const issued = (id, status = "open", code = 200) => ({ status: code, body: JSON.stringify({ id, status }) });
+const tasks = api + "/refactoring-tasks";
+const confirmed = { confirm: true, proposalId };
+
+async function taskBodies({ post }) {
+  await post("/api/projects/missing/refactoring-tasks", "{");
+  for (const body of ["", "{", "null", "5", "[]", "{}", { confirm: "true", proposalId }, { confirm: 1, proposalId }, { confirm: true },
+    { confirm: true, proposalId: 5 }, { confirm: true, proposalId: "missing" }]) await post(tasks, body);
+}
+const issueTask = count => async ({ post }) => { for (let i = 0; i < count; ++i) await post(tasks, confirmed); };
+const memoria = { MEMORIA_TASK_URL: "<server>/api/tasks?from=anatomia" };
+const taskCase = (name, env, replies, count = 1, view = prepared({ proposals: [{ proposalId: "other" }, proposal] })) => ({
+  name: "tasks " + name, projects: registered(), view, env, replies, run: issueTask(count),
+});
+const taskCases = [
+  { name: "task bodies", projects: registered(), view: prepared({ proposals: [proposal] }), run: taskBodies },
+  { name: "tasks without preparation", projects: registered(), run: issueTask(1) },
+  ...[["of another version", prepared({ proposals: [proposal] }, 5)], ["with broken text", "{"], ["with null text", "null"],
+    ["without data", prepared()], ["with null data", prepared(null)], ["with other proposals", prepared({ proposals: {} })],
+    ["with a null proposal", prepared({ proposals: [null, proposal] })], ["with a number", prepared({ proposals: [5, {}, proposal] })],
+    ["with number data", prepared(5)],
+  ].map(([name, view]) => taskCase("from a view " + name, {}, undefined, 1, view)),
+  ...[["other", { ANATOMIA_REFACTORING_TASK_SINK: "other", ...memoria }], ["empty", { ANATOMIA_REFACTORING_TASK_SINK: "", ...memoria }],
+    ["cc without a URL", { ANATOMIA_REFACTORING_TASK_SINK: "cc", ...memoria }], ["a relative URL", { MEMORIA_TASK_URL: "/tasks" }],
+    ["another scheme", { MEMORIA_TASK_URL: "ftp://127.0.0.1/" }], ["credentials", { MEMORIA_TASK_URL: "http://user@127.0.0.1:1/" }],
+    ["a fragment", { MEMORIA_TASK_URL: "http://127.0.0.1:1/#x" }], ["a closed port", { MEMORIA_TASK_URL: "http://127.0.0.1:1/" }],
+  ].map(([name, env]) => taskCase("with sink " + name, env)),
+  taskCase("retried", memoria, [{ status: 500, body: "{}" }, { status: 302, headers: { location: "/other" }, body: "" }, { status: 200, body: "{" },
+    { status: 200, body: "null" }, { status: 200, body: "[]" }, issued(""), issued(" \u3000"), issued(5), issued("a".repeat(257)), issued("task", "later"),
+    issued(" \u3000" + "図".repeat(256) + "\n", "open", 201)], 12),
+  taskCase("in Concordia", { ANATOMIA_REFACTORING_TASK_SINK: " cc ", CONCORDIA_TASK_WORKFLOW_URL: " <server> " }, [issued("task/2", "done")], 2),
+];
+
+const card = summary => ({ status: 200, body: JSON.stringify({ content: [{ type: "text", text: JSON.stringify({
+  summary, rules: ["r"], specRefs: [], complexity: "low" }) }] }) });
+// An analysis distills the cards of its domains in the background. The next one
+// asks only for the card that failed.
+async function warm({ post, settle, arrived }) {
+  await post(api + "/analyze");
+  await settle("/api/analyze-jobs");
+  await arrived(2);
+  await post(api + "/analyze");
+  await settle("/api/analyze-jobs");
+  await arrived(3);
+}
+
 const webCases = [
+  { name: "warmed cards", projects: registered({ ontologyDir: "shop/spec/domains" }), files: ontology, run: warm,
+    env: { ...model, ANATOMIA_INTEGRAL_JUDGE_MODEL: "claude-opus-4-8",
+      ANATOMIA_SEARCH_MODEL: "claude-opus-4-8", ANATOMIA_RETUNE_MODEL: "claude-opus-4-8", ANATOMIA_CACHE_DIR: "<tmp>/cards" }, replies: [card("一"), { status: 400, body: "{}" }, card("二")] },
+  { name: "screens", projects: registered(), run: screens },
+  { name: "single screens", run: async ({ get, post }) => { await get(api + "/screens"); await get("/api/projects/other/screens"); await post(tasks, "{"); } },
+  ...taskCases,
   { name: "gates", projects: registered(), run: gates },
   { name: "migration", projects: registered(), run: migration, files: {
     ...ontology, ...manual([{ id: "scene:web/CartPage", label: "買い物", domains: ["cart"] }]),
@@ -355,11 +470,13 @@ async function web() {
   for (const name of Object.keys(quiet)) console[name] = () => {};
   try {
     const cases = [];
-    for (const { run, ...item } of webCases) cases.push({ ...item, calls: await inTree(item, async dir => {
+    for (const { run, ...item } of webCases) cases.push({ ...item, ...await inTree(item, dir => withServer(item, dir, async (env, sent) => {
       process.chdir(dir);
+      Object.assign(process.env, env);
       const source = item.projects
         ? await ProjectManager.load({ homeDir: join(dir, "home") })
         : await analyze("shop", { quiet: true });
+      if (item.view) plant(join(source.cache.dirFor("shop"), "web"), { "program-domain-view.json": item.view });
       const app = createApp(source);
       const calls = [];
       const send = async (method, path, body, recorded = true) => {
@@ -383,12 +500,22 @@ async function web() {
         }
         throw new Error("the queue did not finish");
       };
+      const arrived = async count => {
+        for (let i = 0; i < 400 && sent.length < count; ++i) await delay(25);
+        await delay(250);
+        assert.equal(sent.length, count);
+        calls.at(-1).sent = count;
+      };
       try { await run({
-        dir, settle, get: path => send("GET", path), post: (path, body) => send("POST", path, body),
+        dir, settle, arrived, get: path => send("GET", path), post: (path, body) => send("POST", path, body),
         put: (path, body) => send("PUT", path, body), remove: path => send("DELETE", path),
-      }); } finally { process.chdir(start); }
-      return calls;
-    }) });
+      }); } finally {
+        process.chdir(start);
+        for (const name of Object.keys(env)) delete process.env[name];
+      }
+      const log = join(dir, "shop/spec/data/domain-map/shop.knowledge.jsonl");
+      return { calls, ...(item.view && item.replies ? { log: mask(readFileSync(log, "utf8"), dir) } : {}) };
+    })) });
     return { files, cases };
   } finally {
     Object.assign(console, quiet);
