@@ -1,6 +1,5 @@
 // The access patterns of one project.
 #include "patterns/detect.hpp"
-
 #include "patterns/json.hpp"
 #include "web/routes/app.hpp"
 

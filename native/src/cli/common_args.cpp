@@ -6,7 +6,6 @@
 #include "project/paths.hpp"
 #include "project/query_adapters.hpp"
 
-
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -37,7 +36,7 @@ private:
     Arguments args_;
 };
 
-std::optional<std::string> CommonArgs::* value_flag(std::string_view flag) {
+std::optional<std::string> CommonArgs::*value_flag(std::string_view flag) {
     if (flag == "--diff" || flag == "-d") return &CommonArgs::diff;
     if (flag == "--file" || flag == "-f") return &CommonArgs::file;
     if (flag == "--task" || flag == "-t") return &CommonArgs::task;
@@ -49,7 +48,7 @@ std::optional<std::string> CommonArgs::* value_flag(std::string_view flag) {
     return nullptr;
 }
 
-bool CommonArgs::* switch_flag(std::string_view flag) {
+bool CommonArgs::*switch_flag(std::string_view flag) {
     if (flag == "--by-layer") return &CommonArgs::by_layer;
     if (flag == "--unrooted") return &CommonArgs::unrooted;
     if (flag == "--frontier") return &CommonArgs::frontier;
@@ -93,8 +92,7 @@ Expected<CommonArgs, Error> parse_common(std::string_view subcommand, Arguments 
     CommonArgs result;
     result.repo = std::move(*cwd);
     const bool exporting = subcommand == "export-graph";
-    const bool lookup =
-        subcommand == "find" || subcommand == "callers" || subcommand == "callees";
+    const bool lookup = subcommand == "find" || subcommand == "callers" || subcommand == "callees";
     Reader reader{args};
     while (!reader.done()) {
         const auto flag = reader.next().value_or("");

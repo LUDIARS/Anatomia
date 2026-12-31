@@ -1,8 +1,9 @@
 // Counters of the analysis results and of the LLM cache. Both are per process, not per project.
+#include "project/cache.hpp"
+
 #include "cache/cost_estimate.hpp"
 #include "cache/stats.hpp"
 #include "cache/transcript.hpp"
-#include "project/cache.hpp"
 #include "web/routes/app.hpp"
 
 #include <lapilli/process.hpp>

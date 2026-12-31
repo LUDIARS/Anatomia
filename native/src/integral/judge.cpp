@@ -13,8 +13,7 @@ providers::ProviderResult<ProviderJudge> resolve_judge() {
     auto config = providers::env_config();
     if (!config) return Unexpected{config.error()};
     const auto env = lapilli::process::current_environment();
-    const auto model =
-        lapilli::process::env_get(env, "ANATOMIA_INTEGRAL_JUDGE_MODEL").value_or("");
+    const auto model = lapilli::process::env_get(env, "ANATOMIA_INTEGRAL_JUDGE_MODEL").value_or("");
     config->llm_model = model.empty() ? "sonnet" : model;
     auto resolved = providers::resolve_providers(*config);
     if (!resolved) return Unexpected{resolved.error()};

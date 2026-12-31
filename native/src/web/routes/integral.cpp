@@ -103,13 +103,11 @@ Response search(const RouteRequest& request, App& app) {
     if (!ref || lapilli::text::js_trim(*ref).empty())
         return error_response("missing entry.ref (non-empty string)", 400);
     const auto scope = integral::scope_from(text_field(*entry, "scope").value_or(""));
-    if (!scope)
-        return error_response("entry.scope must be one of function | domain | scene", 400);
+    if (!scope) return error_response("entry.scope must be one of function | domain | scene", 400);
 
     const auto project = text_field(*body, "project");
     const auto context = app.source().resolve(project);
-    if (!context)
-        return error_response("no such project \"" + project.value_or("") + "\"", 404);
+    if (!context) return error_response("no such project \"" + project.value_or("") + "\"", 404);
     const auto artifact = module_evaluation(app, project);
     if (!artifact) throw std::runtime_error(artifact.error().message);
     const auto evaluation = modules::read_evaluation(*artifact);

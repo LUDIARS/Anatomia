@@ -56,6 +56,8 @@ Files snapshot(const TestTree& tree) {
     for (const auto& entry : disk::recursive_directory_iterator(repo)) {
         if (!entry.is_regular_file()) continue;
         auto name = lapilli::fs::to_utf8(entry.path().lexically_relative(repo));
+        // The logs hold times. The recorder leaves them out as well.
+        if (name.starts_with("logs")) continue;
         out.emplace(swap_all(std::move(name), "\\", "/"),
                     lapilli::fs::read_file_or_throw(entry.path(), lapilli::unlimited));
     }
@@ -120,7 +122,7 @@ LAPILLI_TEST("entrypoints prints every recorded variant") {
     LAPILLI_CHECK_EQ(replay("entrypoints"), 19U);
 }
 LAPILLI_TEST("integral prints every recorded variant") {
-    LAPILLI_CHECK_EQ(replay("integral"), 39U);
+    LAPILLI_CHECK_EQ(replay("integral"), 40U);
 }
 LAPILLI_TEST("trace prints and writes every recorded variant") {
     LAPILLI_CHECK_EQ(replay("trace"), 30U);
