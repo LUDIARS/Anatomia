@@ -75,16 +75,16 @@ Json build_scene_modules(const core::AnalysisContext& ctx,
     std::unordered_map<std::string, std::string> labels;
     for (const auto& module : evaluation.modules) labels.insert_or_assign(module.id, module.label);
     const auto owners = domains_by_module(domains, index);
-    const ModuleMeta meta{
-        [&](const std::string& id) {
-            const auto found = labels.find(id);
-            return found == labels.end() ? id : found->second;
-        },
-        [&](const std::string& id) {
-            const auto found = owners.find(id);
-            if (found == owners.end()) return std::vector<std::string>{};
-            return std::vector<std::string>{found->second.begin(), found->second.end()};
-        }};
+    const ModuleMeta meta{[&](const std::string& id) {
+                              const auto found = labels.find(id);
+                              return found == labels.end() ? id : found->second;
+                          },
+                          [&](const std::string& id) {
+                              const auto found = owners.find(id);
+                              if (found == owners.end()) return std::vector<std::string>{};
+                              return std::vector<std::string>{found->second.begin(),
+                                                              found->second.end()};
+                          }};
     const auto accesses = compute_module_accesses(ctx.graph, index, meta);
     const auto by_domain = domains::build_domain_modules(domains, evaluation);
     std::unordered_map<std::string, Json> slices;

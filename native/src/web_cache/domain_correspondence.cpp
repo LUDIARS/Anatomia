@@ -19,8 +19,8 @@ CacheResult<knowledge::DomainCorrespondenceQuery> prepare_domain_correspondence(
         if (!text) return Unexpected{CacheError{text.error().message}};
         const auto directory = web_dir(project_cache_dir);
         files::make_directory(directory);
-        files::write_text(
-            frameworks::scan::path::join(directory, "domain-correspondence.json"), *text + "\n");
+        files::write_text(frameworks::scan::path::join(directory, "domain-correspondence.json"),
+                          *text + "\n");
         return query;
     } catch (const std::exception& error) {
         return Unexpected{CacheError{error.what()}};

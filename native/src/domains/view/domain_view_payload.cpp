@@ -17,12 +17,9 @@ std::span<const T> items(const std::optional<std::vector<T>>& values) {
 }
 
 Json encode_misfit(const modules::MisfitFunction& misfit) {
-    return {{"anchor", misfit.anchor.value},
-            {"name", misfit.name},
-            {"homeModule", misfit.home_module},
-            {"attractedTo", misfit.attracted_to},
-            {"homeTies", misfit.home_ties},
-            {"attractedTies", misfit.attracted_ties}};
+    return {{"anchor", misfit.anchor.value},    {"name", misfit.name},
+            {"homeModule", misfit.home_module}, {"attractedTo", misfit.attracted_to},
+            {"homeTies", misfit.home_ties},     {"attractedTies", misfit.attracted_ties}};
 }
 } // namespace
 
@@ -58,14 +55,13 @@ Expected<Json, modules::ModuleError> build_domain_view_payload(
     for (const auto& misfit : std::span{evaluation->misfits}.first(
              std::min(evaluation->misfits.size(), kDomainViewMisfitCap)))
         misfits.push_back(encode_misfit(misfit));
-    Json payload = {
-        {"views", std::move(views)},
-        {"modulesByDomain", std::move(by_domain)},
-        {"modularity", evaluation->modularity},
-        {"granularity",
-         evaluation->granularity == modules::ModuleGranularity::Dir ? "dir" : "class"},
-        {"misfits", std::move(misfits)},
-        {"graphByDomain", std::move(graphs)}};
+    Json payload = {{"views", std::move(views)},
+                    {"modulesByDomain", std::move(by_domain)},
+                    {"modularity", evaluation->modularity},
+                    {"granularity",
+                     evaluation->granularity == modules::ModuleGranularity::Dir ? "dir" : "class"},
+                    {"misfits", std::move(misfits)},
+                    {"graphByDomain", std::move(graphs)}};
     js::order_keys(payload);
     return payload;
 }

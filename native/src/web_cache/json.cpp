@@ -8,20 +8,12 @@
 
 namespace anatomia::web_cache {
 namespace {
-using review::RefactoringAction;
-using review::RefactoringSignalRule;
-
-constexpr std::array<std::string_view, 5> kRules{"misfit", "low-cohesion", "layer-violation",
-                                                 "cycle", "structural-dup"};
-constexpr std::array<std::string_view, 5> kActions{"move", "split-module", "break-cycle", "dedupe",
-                                                   "layer-fix"};
 constexpr std::array<std::string_view, 8> kEntryClasses{
     "process",   "http-route",          "cli-command", "event-handler",
     "scheduled", "framework-lifecycle", "screen",      "explicit"};
 constexpr std::array<std::string_view, 9> kDetectors{
-    "explicit-config", "explicit-annotation", "process-main",
-    "http-route",      "cli-command",         "event-handler",
-    "scheduled",       "framework-lifecycle", "screen"};
+    "explicit-config", "explicit-annotation", "process-main",        "http-route", "cli-command",
+    "event-handler",   "scheduled",           "framework-lifecycle", "screen"};
 constexpr std::array<std::string_view, 3> kDiagnostics{"max-depth", "no-entry-detected",
                                                        "config-invalid"};
 
@@ -50,6 +42,18 @@ Json encode(const knowledge::BusinessToProgramCorrespondence& link) {
             {"weight", link.weight},
             {"evidence", encode(link.evidence)}};
 }
+
+Json encode(const BusinessDomain::SpecRef& ref);
+Json encode(const BusinessDomain::Program& program);
+Json encode(const BusinessDomainRelation& relation);
+Json encode(const BusinessDomain& domain);
+Json encode(const BusinessDomainView::Unlinked& unlinked);
+Json encode(const ModuleDependency& dependency);
+Json encode(const ProgramDomainDetail::Module& module);
+Json encode(const ProgramDomainDetail& domain);
+Json encode(const ProgramDomainView::Layer& layer);
+Json encode(const ProgramDomainView::Diagnostic& diagnostic);
+Json encode(const ProgramDomainView::Dependency& dependency);
 
 template <class T>
 Json rows(const std::vector<T>& values) {
@@ -137,29 +141,6 @@ Json encode(const ProgramDomainView::Dependency& dependency) {
             {"layerViolation", dependency.layer_violation},
             {"modules", rows(dependency.modules)}};
 }
-Json encode(const review::RefactoringLocation& target) {
-    return {{"stableId", target.stable_id}, {"file", target.file}, {"line", target.line}};
-}
-Json encode(const review::RefactoringProposal& proposal) {
-    Json row = {{"rule", name(kRules, proposal.rule)},
-                {"action", name(kActions, proposal.action)},
-                {"targets", rows(proposal.targets)},
-                {"evidence",
-                 {{"metric", proposal.evidence.metric},
-                  {"value", proposal.evidence.value},
-                  {"threshold", proposal.evidence.threshold},
-                  {"detail", proposal.evidence.detail}}},
-                {"impactRadius",
-                 {{"codeSymbols", proposal.impact_radius.code_symbols},
-                  {"modules", proposal.impact_radius.modules},
-                  {"domains", proposal.impact_radius.domains}}},
-                {"proposalId", proposal.proposal_id}};
-    if (proposal.task) {
-        const bool open = proposal.task->status == review::RefactoringProposal::Task::Status::Open;
-        row["task"] = {{"id", proposal.task->id}, {"status", open ? "open" : "done"}};
-    }
-    return row;
-}
 } // namespace
 
 Json encode(const SourceRef& ref) {
@@ -181,14 +162,13 @@ Json encode(const knowledge::DomainCorrespondenceQuery& query) {
     for (const auto& row : query.spec_clauses) {
         auto links = Json::array();
         for (const auto& link : row.program_domains)
-            links.push_back(
-                {{"programDomainId", link.program_domain_id},
-                 {"weight", link.weight},
-                 {"evidence",
-                  {{"codeSymbols", web_cache::encode(link.evidence.code_symbols)},
-                   {"specClause", web_cache::encode(link.evidence.spec_clause)}}}});
-        clauses.push_back({{"specClauseId", row.spec_clause_id},
-                           {"programDomains", std::move(links)}});
+            links.push_back({{"programDomainId", link.program_domain_id},
+                             {"weight", link.weight},
+                             {"evidence",
+                              {{"codeSymbols", web_cache::encode(link.evidence.code_symbols)},
+                               {"specClause", web_cache::encode(link.evidence.spec_clause)}}}});
+        clauses.push_back(
+            {{"specClauseId", row.spec_clause_id}, {"programDomains", std::move(links)}});
     }
     return {{"programDomains", std::move(programs)},
             {"businessDomains", std::move(businesses)},
@@ -202,12 +182,11 @@ Json encode(const BusinessDomainView& view) {
 }
 
 Json encode(const ProgramDomainView& view) {
-    return {{"layers", rows(view.layers)},
-            {"diagnostics", rows(view.diagnostics)},
-            {"classDiagram", view.class_diagram},
-            {"dependencies", rows(view.dependencies)},
-            {"modularity", view.modularity},
-            {"proposals", rows(view.proposals)}};
+    auto proposals = Json::array();
+    for (const auto& proposal : view.proposals) proposals.push_back(review::to_json(proposal));
+    return {{"layers", rows(view.layers)},        {"diagnostics", rows(view.diagnostics)},
+            {"classDiagram", view.class_diagram}, {"dependencies", rows(view.dependencies)},
+            {"modularity", view.modularity},      {"proposals", std::move(proposals)}};
 }
 
 Json encode(const entrypoints::EntryPointSummary& entry,

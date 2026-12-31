@@ -29,6 +29,7 @@ struct EntryPointViewOptions {
 
 // Derive the entry graph once, so that opening its tab never does.
 [[nodiscard]] CacheResult<Json> build_entrypoint_view(
-    const core::AnalysisContext& ctx, const EntryPointViewOptions& options = EntryPointViewOptions{});
+    const core::AnalysisContext& ctx,
+    const EntryPointViewOptions& options = EntryPointViewOptions{});
 
 } // namespace anatomia::web_cache

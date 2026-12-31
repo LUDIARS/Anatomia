@@ -50,7 +50,8 @@ Json wireframe(const screens::ScreenNode& screen) {
     return {{"nodes", std::move(nodes)}, {"transitions", screen.navigates_to}};
 }
 
-using Programs = std::unordered_map<std::string_view, const knowledge::BusinessDomainCorrespondence*>;
+using Programs =
+    std::unordered_map<std::string_view, const knowledge::BusinessDomainCorrespondence*>;
 
 Json encode_scene(const knowledge::SceneInspection::Scene& scene,
                   const screens::ScreenGraph& screens, const Programs& programs) {
@@ -74,14 +75,16 @@ Json encode_scene(const knowledge::SceneInspection::Scene& scene,
                 program_ids.add(program.program_domain_id);
     auto sorted = program_ids.values();
     std::ranges::stable_sort(sorted, lapilli::text::JsLess{});
-    const auto& label = scene.annotation && scene.annotation->label ? *scene.annotation->label
-                                                                    : scene.label;
+    const auto& label =
+        scene.annotation && scene.annotation->label ? *scene.annotation->label : scene.label;
     return {{"id", scene.id},
             {"label", label},
             {"kind", scene.kind},
             {"stack", has_screen ? Json(kStacks.at(static_cast<std::size_t>(screen->stack)))
                                  : Json(nullptr)},
-            {"fidelity", has_capture ? "capture" : has_screen ? "wireframe" : "tree"},
+            {"fidelity", has_capture  ? "capture"
+                         : has_screen ? "wireframe"
+                                      : "tree"},
             {"captureUrl", has_capture ? Json(capture->source_anchor.path) : Json(nullptr)},
             {"wireframe", has_screen ? wireframe(*screen) : Json(nullptr)},
             {"elements", std::move(elements)},

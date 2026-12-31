@@ -164,7 +164,9 @@ BusinessDomainView build_business_domain_view(
         if (domain.name.empty()) domain.name = node->id;
         domain.purpose = text(field(node->data, "purpose"));
         domain.boundary = boundary(field(node->data, "boundary"));
-        domain.status = link.has_code ? "implemented" : link.clauses.empty() ? "missing" : "spec-only";
+        domain.status = link.has_code          ? "implemented"
+                        : link.clauses.empty() ? "missing"
+                                               : "spec-only";
         for (const auto& id : link.clauses) {
             const auto clause = parsed.find(id);
             domain.spec_refs.push_back(spec_ref(id, state.nodes.get(id),
@@ -174,8 +176,8 @@ BusinessDomainView build_business_domain_view(
         domain.child_ids = std::move(link.children);
         if (const auto row = programs.find(node->id); row != programs.end())
             for (const auto& program : row->second->program_domains)
-                domain.program_domains.push_back({program.program_domain_id, program.weight,
-                                                  program.evidence.code_symbols});
+                domain.program_domains.push_back(
+                    {program.program_domain_id, program.weight, program.evidence.code_symbols});
         domain.related_scene_ids = std::move(scenes[node->id]);
         sort_ids(domain.related_scene_ids);
         for (const auto& relation : view.relations)

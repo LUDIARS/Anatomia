@@ -58,7 +58,8 @@ std::vector<std::string> words(std::string_view text) {
 // Everything that a keyword can hit in an entry.
 std::string blob(const Json& entry) {
     std::vector<std::string> parts;
-    for (const auto* name : {"title", "text", "file", "module"}) parts.push_back(text_or(entry, name));
+    for (const auto* name : {"title", "text", "file", "module"})
+        parts.push_back(text_or(entry, name));
     std::vector<std::string> domains;
     if (const auto* list = member(entry, "domains"); list != nullptr && list->is_array())
         for (const auto& domain : *list)
@@ -92,8 +93,8 @@ Intent parse_query(const domains::LLMClient& llm, const std::string& query) {
     for (const auto& word : words(query)) keywords.add(word);
     Intent result{keywords.values(), {}, text_or(*parsed, "intent")};
     for (const auto& kind : list("kinds"))
-        if (kind.is_string() && std::ranges::find(kKinds, kind.get_ref<const std::string&>()) !=
-                                    kKinds.end())
+        if (kind.is_string() &&
+            std::ranges::find(kKinds, kind.get_ref<const std::string&>()) != kKinds.end())
             result.kinds.push_back(kind.get<std::string>());
     return result;
 }
@@ -119,8 +120,9 @@ std::string rerank_prompt(std::string_view query, std::span<const Json* const> c
     return "Rank these code-index candidates by relevance to the query and explain each.\n"
            "Return ONLY JSON: an array of {\"ref\": string, \"reason\": string}, best first, "
            "at most " +
-           std::to_string(kSearchResultLimit) + ", dropping irrelevant ones.\n\nQuery: " +
-           std::string{query} + "\n\nCandidates (index\\tkind\\tref\\ttitle\\tsnippet):\n" +
+           std::to_string(kSearchResultLimit) +
+           ", dropping irrelevant ones.\n\nQuery: " + std::string{query} +
+           "\n\nCandidates (index\\tkind\\tref\\ttitle\\tsnippet):\n" +
            lapilli::text::js_join(lines, "\n");
 }
 
@@ -129,8 +131,7 @@ Json rerank(const domains::LLMClient& llm, std::string_view query,
     std::unordered_map<std::string, const Json*> by_ref;
     for (const auto* entry : candidates) by_ref.insert_or_assign(text_or(*entry, "ref"), entry);
     auto results = Json::array();
-    if (const auto ranked =
-            domains::retune::call_llm_json(llm, rerank_prompt(query, candidates))) {
+    if (const auto ranked = domains::retune::call_llm_json(llm, rerank_prompt(query, candidates))) {
         for (const auto& row : domains::retune::as_array(*ranked)) {
             const auto* ref = member(row, "ref");
             if (ref == nullptr || !ref->is_string()) continue;

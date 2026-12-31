@@ -22,15 +22,15 @@ void add_functions(Json& entries, const core::AnalysisContext& ctx,
                 owners[anchor.value].push_back(domain.domain);
     std::unordered_map<std::string_view, std::string_view> signatures;
     for (const auto& fn : ctx.functions)
-        if (fn.id && !fn.id->value.empty())
-            signatures.insert_or_assign(fn.id->value, fn.signature);
+        if (fn.id && !fn.id->value.empty()) signatures.insert_or_assign(fn.id->value, fn.signature);
     for (const auto& [id, node] : ctx.graph.raw().nodes) {
         if (node.kind != NodeKind::Function && node.kind != NodeKind::Method) continue;
-        Json row = {{"kind", "function"},
-                    {"ref", node.id.value},
-                    {"title", node.name},
-                    {"file", frameworks::scan::relative(ctx.repo_path, node.source_range.file_path)},
-                    {"line", node.source_range.start.line}};
+        Json row = {
+            {"kind", "function"},
+            {"ref", node.id.value},
+            {"title", node.name},
+            {"file", frameworks::scan::relative(ctx.repo_path, node.source_range.file_path)},
+            {"line", node.source_range.start.line}};
         if (const auto found = owners.find(node.id.value); found != owners.end())
             row["domains"] = found->second;
         if (const auto* module = index.get(node.id)) row["module"] = *module;
@@ -49,10 +49,10 @@ void add_domains(Json& entries, const core::AnalysisContext& ctx) {
              {"ref", domain.domain},
              {"title", domain.domain},
              {"domains", Json::array({domain.domain})},
-             {"text", std::to_string(domain.implementors.size()) + " functions; " +
-                          (domain.conforms ? "conforms"
-                                           : std::to_string(domain.violations.size()) +
-                                                 " violations")}});
+             {"text",
+              std::to_string(domain.implementors.size()) + " functions; " +
+                  (domain.conforms ? "conforms"
+                                   : std::to_string(domain.violations.size()) + " violations")}});
     }
 }
 } // namespace
