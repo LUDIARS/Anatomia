@@ -31,7 +31,7 @@ KnowledgeResult<T> locked_write(std::string_view root, std::string_view scope, T
                                                        std::vector<std::string> ids,
                                                        const std::string& snapshot,
                                                        const std::string& revision,
-                                                       const std::optional<std::string>& review);
+                                                       const OptionalNullable<std::string>& review);
 // Check the previous content before replacing any document.
 [[nodiscard]] KnowledgeStatus check_okf_writes(const std::vector<SemanticOkfWrite>& files,
                                                std::string_view name);
@@ -41,6 +41,8 @@ enum class WriteMode { Replace, Exclusive };
     const std::vector<SemanticOkfWrite>& files, const std::string& log,
     const KnowledgeTransactionDraft& draft, const std::optional<std::string>& expected,
     WriteMode mode = WriteMode::Replace);
+// Encode assignment signals in the key order of the Node proposals.
+[[nodiscard]] Json evidence_json(const std::vector<DomainAssignmentCandidate::Evidence>& evidence);
 // A failed projection rebuild leaves the authoritative commit intact.
 [[nodiscard]] bool projection_stale(const std::function<KnowledgeStatus()>& rebuild) noexcept;
 // Run residual analysis after releasing the repository lock.

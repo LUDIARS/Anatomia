@@ -16,7 +16,9 @@ struct GateAApproval {
     std::vector<DomainProposal> proposals;
     std::vector<DomainHierarchyEdge> hierarchy;
     std::optional<std::string> expected_head;
-    std::optional<std::string> review_ref;
+    OptionalNullable<std::string> review_ref = nullptr;
+    // Set when a received proposal cannot be rendered. Stale proposals are reported before it.
+    std::optional<std::string> malformed = std::nullopt;
 };
 
 // Combine approval with trusted output locations and snapshot preconditions.

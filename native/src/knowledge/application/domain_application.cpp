@@ -169,29 +169,54 @@ KnowledgeResult<ReconciliationProposals> App::propose_reconciliation(
     if (!proposals) return Unexpected{proposals.error()};
     return ReconciliationProposals{std::move(*revision), std::move(all), std::move(*proposals)};
 }
-KnowledgeResult<ReviewNoteProposals> App::propose_from_review_notes(
-    std::span<const DomainReviewNoteInput> notes) const {
-    auto revision = revisions(port_);
+namespace {
+// Share one pass over typed notes and notes which are still JSON.
+template <class Notes, class Reference>
+KnowledgeResult<ReviewNoteProposals> review(const Port& port, const KnowledgeGraph& graph,
+                                            const Notes& notes, Reference reference) {
+    auto revision = revisions(port);
     if (!revision) return Unexpected{revision.error()};
-    const auto graph = state();
-    if (!graph) return Unexpected{graph.error()};
-    revision->expected_head = graph->head;
+    revision->expected_head = graph.head;
     lapilli::OrderedSet<std::string> known;
-    for (const auto& [id, node] : graph->nodes)
+    for (const auto& [id, node] : graph.nodes)
         if (node.kind == KnowledgeNodeKind::Domain) known.add(id);
     std::vector<AcceptedReviewNote> accepted;
     std::vector<ReviewNoteProposals::Rejection> rejected;
-    for (std::size_t i = 0; i < notes.size(); ++i) {
-        const auto checked = validate_review_note(notes[i], known);
+    std::size_t index = 0;
+    for (const auto& note : notes) {
+        const auto checked = validate_review_note(note, known);
         if (const auto* valid = std::get_if<AcceptedReviewNote>(&checked))
             accepted.push_back(*valid);
         else
             rejected.push_back(
-                {i, notes[i].review_ref, std::get<RejectedReviewNote>(checked).reason});
+                {index, reference(note), std::get<RejectedReviewNote>(checked).reason});
+        ++index;
     }
-    auto proposals = knowledge::propose_from_review_notes(accepted, *revision);
+    auto proposals = propose_from_review_notes(accepted, *revision);
     if (!proposals) return Unexpected{proposals.error()};
     return ReviewNoteProposals{std::move(*revision), std::move(*proposals), std::move(rejected)};
+}
+} // namespace
+KnowledgeResult<ReviewNoteProposals> App::propose_from_review_notes(
+    std::span<const DomainReviewNoteInput> notes) const {
+    const auto graph = state();
+    if (!graph) return Unexpected{graph.error()};
+    return review(port_, *graph, notes, [](const DomainReviewNoteInput& note) {
+        return std::optional<std::string>{note.review_ref};
+    });
+}
+KnowledgeResult<ReviewNoteProposals> App::propose_from_review_notes(const Json& notes) const {
+    const auto graph = state();
+    if (!graph) return Unexpected{graph.error()};
+    for (const auto& note : notes)
+        if (note.is_null())
+            return detail::knowledge_failure(KnowledgeError::InvalidInput,
+                                             "Cannot read properties of null (reading 'domainId')");
+    return review(port_, *graph, notes, [](const Json& note) -> std::optional<std::string> {
+        if (!note.is_object() || !note.contains("reviewRef") || !note.at("reviewRef").is_string())
+            return std::nullopt;
+        return note.at("reviewRef").get<std::string>();
+    });
 }
 KnowledgeResult<GateApplyResult> App::gate_a(const GateAApproval& body) {
     const auto revision = revisions(port_);

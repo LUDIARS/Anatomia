@@ -1,5 +1,7 @@
 // @spec project サブコマンド
 // @spec project analyze の部分実行フラグ
+#include "knowledge/application/manager_port.hpp"
+#include "knowledge/application/service.hpp"
 #include "project/cache.hpp"
 #include "project/paths.hpp"
 #include "project/query_adapters.hpp"
@@ -61,18 +63,6 @@ Expected<RequestView, Error> parse(Arguments args) {
     return request;
 }
 
-Json describe(const SpecConfigStatus& status, Json object = Json::object()) {
-    using Source = SpecConfigStatus::Source;
-    switch (status.source) {
-        case Source::Configured: object["source"] = "configured"; break;
-        case Source::Root: object["source"] = "root"; break;
-        case Source::Missing: object["source"] = "missing"; break;
-        case Source::Auto: object["source"] = "auto"; break;
-    }
-    if (status.dirs) object["dirs"] = *status.dirs;
-    return object;
-}
-
 std::string note(const SpecConfigStatus& status) {
     if (status.source == SpecConfigStatus::Source::Auto)
         return "\n  spec: auto-detected -> " +
@@ -101,7 +91,7 @@ Result spec(ProjectManager& manager, const std::string& id, const RequestView& r
     }
     const auto status = manager.ensure_spec_config(id);
     if (!status) return Unexpected{Error{status.error().message}};
-    const auto description = describe(*status, Json{{"project", id}});
+    const auto description = project::detail::spec_config_json(*status, Json{{"project", id}});
     if (request.json) return detail::formatted(description);
     auto text = "spec source for \"" + id + "\": " + description.at("source").get<std::string>();
     if (status->dirs)
@@ -111,11 +101,49 @@ Result spec(ProjectManager& manager, const std::string& id, const RequestView& r
         "\n  (set: anatomia project spec <id> --set <dir> [--set <dir>...] / clear: --clear)"};
 }
 
+// The entry graph rides on a full analysis, so a write failure is reported and never fails it.
+Json sync_entrypoints(ProjectManager& manager, const std::string& id) {
+    const auto skipped = [](const std::string& reason) {
+        return Json{{"status", "skipped"}, {"reason", reason}};
+    };
+    auto port = knowledge::knowledge_port_from_manager(manager, id);
+    if (!port) return skipped(port.error().message);
+    auto service = knowledge::KnowledgeApplicationService::create(std::move(*port));
+    if (!service) return skipped(service.error().message);
+    const auto result = service->entrypoints().sync();
+    if (!result) return skipped(result.error().message);
+    return {{"status", "synced"}, {"entries", result->manifest.entries.size()}};
+}
+
+std::string entrypoint_note(const Json& entrypoints) {
+    if (entrypoints.at("status") == "synced")
+        return "入口: " + std::to_string(entrypoints.at("entries").get<std::size_t>()) + " entries";
+    return "入口: skipped (" + entrypoints.at("reason").get<std::string>() + ")";
+}
+
+struct PartialNote {
+    Json json = Json::object();
+    std::vector<std::string> flags;
+};
+
+PartialNote describe(const core::AnalysisScope& scope) {
+    PartialNote partial;
+    if (scope.paths) {
+        partial.json["paths"] = *scope.paths;
+        partial.flags.push_back("paths=" + lapilli::text::js_join(*scope.paths, ","));
+    }
+    if (scope.domains == false) {
+        partial.json["domains"] = false;
+        partial.flags.emplace_back("no-domains");
+    }
+    if (scope.spec == false) {
+        partial.json["spec"] = false;
+        partial.flags.emplace_back("no-spec");
+    }
+    return partial;
+}
+
 Result analyze(ProjectManager& manager, const std::string& id, const RequestView& request) {
-    // Full CLI analysis requires KnowledgeApplicationService::entrypoints().sync().
-    // Keep the existing unavailable exit before writing a snapshot until that dependency lands.
-    if (!core::is_partial_scope(request.scope))
-        return Unexpected(Error{.message = "native ではまだ", .exit_code = 2});
     const auto before = manager.cache().hits();
     const auto result = manager.analyze_project(id, request.scope);
     if (!result) return Unexpected{Error{result.error().message}};
@@ -123,37 +151,28 @@ Result analyze(ProjectManager& manager, const std::string& id, const RequestView
     const bool hit = manager.cache().hits() > before;
     const auto status = manager.ensure_spec_config(id);
     if (!status) return Unexpected{Error{status.error().message}};
-    if (!context.partial) return Unexpected{Error{"expected scoped analysis"}};
-    const auto& scope = *context.partial;
-    Json partial = Json::object();
-    std::vector<std::string> flags;
-    if (scope.paths) {
-        partial["paths"] = *scope.paths;
-        flags.push_back("paths=" + lapilli::text::js_join(*scope.paths, ","));
-    }
-    if (scope.domains == false) {
-        partial["domains"] = false;
-        flags.emplace_back("no-domains");
-    }
-    if (scope.spec == false) {
-        partial["spec"] = false;
-        flags.emplace_back("no-spec");
-    }
+    const auto entrypoints = context.partial
+                                 ? Json{{"status", "skipped"}, {"reason", "partial analysis"}}
+                                 : sync_entrypoints(manager, id);
+    std::optional<PartialNote> partial;
+    if (context.partial) partial = describe(*context.partial);
     const auto files = context.files.size();
     const auto functions = context.functions.size();
-    if (request.json)
-        return detail::formatted(
-            {{"project", id},
-             {"files", files},
-             {"functions", functions},
-             {"cacheHit", hit},
-             {"specConfig", describe(*status)},
-             {"entrypoints", {{"status", "skipped"}, {"reason", "partial analysis"}}},
-             {"partial", std::move(partial)}});
-    return Output{"analyzed \"" + id + "\": " + std::to_string(files) + " files, " +
-                  std::to_string(functions) + " functions" + (hit ? " (cache hit)" : "") +
-                  " [partial: " + lapilli::text::js_join(flags, " ") +
-                  "]\n入口: skipped (partial analysis)" + note(*status)};
+    if (request.json) {
+        Json report{{"project", id},
+                    {"files", files},
+                    {"functions", functions},
+                    {"cacheHit", hit},
+                    {"specConfig", project::detail::spec_config_json(*status)},
+                    {"entrypoints", entrypoints}};
+        if (partial) report["partial"] = partial->json;
+        return detail::formatted(report);
+    }
+    auto text = "analyzed \"" + id + "\": " + std::to_string(files) + " files, " +
+                std::to_string(functions) + " functions";
+    if (hit) text += " (cache hit)";
+    if (partial) text += " [partial: " + lapilli::text::js_join(partial->flags, " ") + "]";
+    return Output{text + "\n" + entrypoint_note(entrypoints) + note(*status)};
 }
 
 Result run_project(ProjectManager& manager, const RequestView& request) {
