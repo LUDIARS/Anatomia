@@ -16,6 +16,17 @@ struct CachedSummary {
 
 [[nodiscard]] SummaryCounts summarize(const core::AnalysisContext& context);
 
+// Lookups of built artifacts since the start of the process, as /api/analysis-cache shows them.
+struct ResultCacheStatus {
+    bool redis = false;
+    std::size_t redis_hits = 0;
+    std::size_t redis_misses = 0;
+    std::size_t redis_writes = 0;
+    std::size_t redis_errors = 0;
+    std::size_t artifact_hits = 0;
+    std::size_t artifact_misses = 0;
+};
+
 // Thread-safety: thread-compatible, non-reentrant. Each manager owns one cache.
 class AnalysisCache {
 public:
@@ -31,6 +42,7 @@ public:
     [[nodiscard]] std::optional<CachedSummary> read_snapshot(const std::string& id) const;
     [[nodiscard]] std::size_t hits() const noexcept { return hits_; }
     [[nodiscard]] std::size_t misses() const noexcept { return misses_; }
+    [[nodiscard]] const ResultCacheStatus& status() const noexcept { return status_; }
     [[nodiscard]] ProjectResult<Json> artifact(const std::string& id, std::string_view name,
                                                const std::string& fingerprint,
                                                const std::function<ProjectResult<Json>()>& build);
@@ -41,7 +53,8 @@ private:
         Context context;
     };
     void persist(const std::string& path, const std::string& bytes);
-    void redis_warning();
+    void redis_failure();
+    void write_redis(const std::string& key, const std::string& bytes);
     std::optional<std::string> home_;
     cache::ResolvedTranscript observer_;
     cache::ResolvedResultRedis redis_;
@@ -49,5 +62,6 @@ private:
     std::set<std::string> warned_;
     std::size_t hits_ = 0;
     std::size_t misses_ = 0;
+    ResultCacheStatus status_;
 };
 } // namespace anatomia::project

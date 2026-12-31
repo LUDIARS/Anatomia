@@ -269,10 +269,28 @@ void warn_ontology_skip(const OntologySkip& skip) {
     std::cerr << "[anatomia] ontology definition skipped: " << escape_warning(skip.file) << ": "
               << escape_warning(skip.reason) << '\n';
 }
+namespace {
+// realpathSync() walks down the absolute path and names the first part which is missing.
+fs::path real_repo_path(std::string_view repo_path) {
+    std::error_code code;
+    auto real = fs::canonical(from_utf8(repo_path), code);
+    if (!code) return real;
+    fs::path part;
+    for (const auto& name : fs::absolute(from_utf8(repo_path)).lexically_normal()) {
+        part /= name;
+        if (!fs::exists(fs::symlink_status(part, code)) &&
+            code == std::errc::no_such_file_or_directory)
+            throw DomainDiagnostic{
+                DomainError::ReadFailed,
+                "ENOENT: no such file or directory, lstat '" + to_utf8(part) + "'"};
+    }
+    return fs::canonical(from_utf8(repo_path));
+}
+} // namespace
 Expected<std::optional<std::string>, DomainDiagnostic> resolve_committed_ontology_dir(
     std::string_view repo_path) noexcept {
     try {
-        const auto root = fs::canonical(from_utf8(repo_path));
+        const auto root = real_repo_path(repo_path);
         for (const auto rel :
              {kCommittedOntologyDirRel, kLegacyOntologyDirRels[0], kLegacyOntologyDirRels[1]}) {
             const auto dir = host::join(repo_path, rel);
@@ -283,6 +301,8 @@ Expected<std::optional<std::string>, DomainDiagnostic> resolve_committed_ontolog
                 return std::optional(dir);
         }
         return std::optional<std::string>{};
+    } catch (const DomainDiagnostic& error) {
+        return Unexpected(error);
     } catch (const std::exception& error) {
         return Unexpected(DomainDiagnostic{DomainError::ReadFailed, error.what()});
     }

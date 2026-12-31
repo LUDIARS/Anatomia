@@ -8,3 +8,4 @@ set_tests_properties(web.auth web.routes web.request_usage PROPERTIES
 set_tests_properties(web.server PROPERTIES WORKING_DIRECTORY "$<TARGET_FILE_DIR:anatomia>"
   TIMEOUT 45 LABELS "web;concurrency")
 add_dependencies(anatomia_test_web_server anatomia)
+anatomia_add_test(data_routes DOMAIN web LINK anatomia_routes anatomia_cost anatomia_dynamic)

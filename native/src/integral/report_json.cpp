@@ -19,7 +19,9 @@ Json query_json(const IntegralQuery& q) {
     Json item = {
         {"entry",
          {{"ref", q.entry.ref}, {"scope", kScopes.at(static_cast<std::size_t>(q.entry.scope))}}}};
-    if (q.graph) {
+    if (q.graph && q.graph->source) {
+        item["graph"] = *q.graph->source;
+    } else if (q.graph) {
         auto graph = Json::object();
         if (q.graph->seed_anchors) graph["seedAnchors"] = ids(*q.graph->seed_anchors);
         if (q.graph->known_domains) graph["knownDomains"] = *q.graph->known_domains;
@@ -83,6 +85,11 @@ Json detail::decision_json(const ScopeDecision& d) {
             {"reason", d.reason},
             {"confidence", d.confidence},
             {"answer", d.answer ? Json(*d.answer) : Json(nullptr)}};
+}
+Json report_json(const IntegralReport& report) {
+    return {{"result", detail::result_json(report.result)},
+            {"decision", report.decision ? detail::decision_json(*report.decision) : Json(nullptr)},
+            {"cached", report.cached}};
 }
 Expected<ScopeDecision, IntegralError> detail::read_decision(const Json& value) {
     try {

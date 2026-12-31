@@ -19,7 +19,11 @@ enum class IntegralScope { Function, Domain, Scene };
 
 // Optional seed anchors and known domains or scenes supplied by the caller.
 struct IntegralGraphHint {
+    // The object as the caller sent it. The report repeats it with its own keys and order.
+    std::optional<Json> source;
     std::optional<std::vector<AnchorId>> seed_anchors;
+    // Seeds that are not text. They name no function, but the content key covers them.
+    std::vector<Json> other_seeds;
     std::optional<std::vector<std::string>> known_domains;
     std::optional<std::vector<std::string>> known_scenes;
 };
@@ -28,6 +32,9 @@ struct IntegralGraphHint {
 struct IntegralRange {
     enum class Climb { Function, Module, Domain, Scene, SceneAdjacent };
 
+    // The value as the caller sent it. The report, the judge prompt and the content key all show
+    // it verbatim, with unknown keys and in its own order.
+    std::optional<Json> source;
     // Keep omitted keys distinct from supplied defaults in the prompt and cache input.
     std::optional<double> max_hops;
     std::optional<double> max_nodes;

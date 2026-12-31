@@ -16,8 +16,10 @@
 namespace anatomia::core {
 namespace {
 void phase_error(const AnalysisContext& context, bool quiet, std::string_view phase,
-                 std::string_view message) {
+                 std::string_view reason) {
     const std::string label = std::string{phase} + " failed";
+    // String(error) starts with the name of the error.
+    const std::string message = "Error: " + std::string{reason};
     obs::vg_write("error", "anatomia " + label,
                   {{"repo", project::path::basename(context.repo_path)},
                    {"files", context.files.size()},

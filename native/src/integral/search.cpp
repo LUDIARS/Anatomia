@@ -1,5 +1,6 @@
 #include "integral/search.hpp"
 
+#include "core/analyze.hpp"
 #include "domains/core/detect.hpp"
 #include "graph/query.hpp"
 #include "integral/query_json.hpp"
@@ -227,11 +228,20 @@ void evidence(Search& search, const IntegralContext& ctx, const ModuleLookup& mo
 }
 } // namespace
 
+IntegralContext context_of(const core::AnalysisContext& analysis) {
+    const auto borrow = [](const auto& phase) { return phase ? &*phase : nullptr; };
+    return {analysis.graph,         borrow(analysis.domains),
+            &analysis.functions,    borrow(analysis.spec_clauses),
+            borrow(analysis.links), borrow(analysis.rules)};
+}
+
 Expected<std::string, IntegralError> integral_content_key(std::span<const AnchorId> seeds,
-                                                          const Json& range) {
-    std::vector<std::string> ids;
-    for (const auto& seed : seeds) ids.push_back(seed.value);
-    std::ranges::sort(ids, lapilli::text::JsLess{});
+                                                          const Json& range,
+                                                          std::span<const Json> others) {
+    std::vector<Json> ids;
+    for (const auto& seed : seeds) ids.emplace_back(seed.value);
+    ids.insert(ids.end(), others.begin(), others.end());
+    std::ranges::stable_sort(ids, lapilli::text::JsLess{}, detail::to_js_string);
     const Json data = {{"seeds", ids}, {"range", range}};
     try {
         return lapilli::crypto::sha256_hex(lapilli::json::stringify(data));
@@ -287,7 +297,7 @@ Expected<IntegralResult, IntegralError> integral_search(
     evidence(search, ctx, modules, homes);
     if (out.stop_reason == Stop::Complete && over()) out.stop_reason = Stop::BudgetMs;
     out.truncated = out.stop_reason != Stop::Complete;
-    const auto key = integral_content_key(*resolved, detail::range_json(range));
+    const auto key = integral_content_key(*resolved, detail::range_json(range), hint.other_seeds);
     if (!key) return Unexpected{key.error()};
     out.content_key = *key;
     out.elapsed_ms = elapsed(start);

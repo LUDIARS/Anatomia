@@ -1,5 +1,6 @@
 #include "entrypoints/config.hpp"
 
+#include "common/js/json_diagnostic.hpp"
 #include "entrypoints/names.hpp"
 #include "frameworks/scan_text.hpp"
 
@@ -204,14 +205,15 @@ Parsed<LoadedEntryPointConfig> load_entry_point_config(std::string_view repo_pat
             message = ".anatomia/entrypoints.json unreadable (" + error_code(read) + ")";
         else {
             std::string why;
-            const auto data =
-                lapilli::json::try_parse(lapilli::text::sanitize_utf8(read.bytes), {}, &why);
+            const auto text = lapilli::text::sanitize_utf8(read.bytes);
+            const auto data = lapilli::json::try_parse(text, {}, &why);
             if (data) {
                 auto config = normalize_entry_point_config(*data);
                 if (config)
                     return LoadedEntryPointConfig{.config = std::move(*config), .diagnostics = {}};
                 why = config.error().message;
-            }
+            } else
+                why = js::json_syntax_error(text, why);
             message = "invalid .anatomia/entrypoints.json: " + why;
         }
         out.diagnostics.push_back(

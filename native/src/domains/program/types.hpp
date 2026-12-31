@@ -2,6 +2,7 @@
 
 #include "common/expected.hpp"
 
+#include <lapilli/json.hpp>
 #include <lapilli/ordered.hpp>
 
 #include <cstdint>
@@ -33,6 +34,8 @@ using ProgramDomainResult = Expected<T, ProgramDomainFailure>;
 struct ProgramLayerRule {
     std::string glob;
     std::string layer;
+    // The declaration as written in layers.json, which may carry notes and another key order.
+    std::shared_ptr<const lapilli::Json> declared{};
 };
 
 using LayerPermissions = lapilli::OrderedMap<std::string, std::vector<std::string>>;
