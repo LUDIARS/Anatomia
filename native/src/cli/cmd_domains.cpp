@@ -8,8 +8,8 @@
 #include "domains/core/ontology.hpp"
 #include "domains/program/json.hpp"
 #include "project/config_paths.hpp"
-#include "project/model.hpp"
 #include "project/manager.hpp"
+#include "project/model.hpp"
 #include "project/paths.hpp"
 
 #include <lapilli/text.hpp>
