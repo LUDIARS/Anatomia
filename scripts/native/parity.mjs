@@ -3,7 +3,8 @@
 //   node scripts/native/parity.mjs --bin native/build/verify [--only cli.find,web] [--verbose]
 //
 // Needs dist/ (npm run build), which seeds the fixtures exactly as the recorder does. Every
-// entry in native/tests/golden/{cli,mcp,web} runs. An entry that is not ported yet has an empty
+// entry in native/tests/golden/{cli,mcp,web} runs, and the maintenance commands of
+// native/tests/golden/02/dev-cli as dev.*. An entry that is not ported yet has an empty
 // file in native/tests/parity/pending/. The run fails when any other entry differs, and also
 // when a pending entry matches: delete its file in the change that ports it.
 import assert from "node:assert/strict";
@@ -19,6 +20,7 @@ import { parseArgs } from "node:util";
 
 process.env.ANATOMIA_PARITY = "1";
 const { recordings } = await import("./entry-replay.mjs");
+const { changes, prepare, snapshot } = await import("./dev-cli.mjs");
 const { capture, date, isolated, launch, mask, root } = await import("./entry-fixture.mjs");
 
 const { values: args } = parseArgs({ options: {
@@ -116,6 +118,29 @@ async function commands() {
       if (command === "web" && expected.mode === "invalid") want.stderr = stderr.split("\n")[0].replace(/ \{$/, "") + "\n";
       const problem = difference({ ...actual, responses: [...served] }, want, expected.argv.join(" "));
       report(name, problem);
+    }
+  }
+}
+
+// The maintenance scripts, including every file which they create, change or delete.
+async function maintenance() {
+  const base = join(root, "native/tests/golden/02/dev-cli");
+  for (const command of readdirSync(base).sort()) {
+    const name = "dev." + command;
+    if (!wanted(name)) continue;
+    for (const variant of readdirSync(join(base, command)).sort()) {
+      const read = key => golden(`02/dev-cli/${command}/${variant}/${key}.json`);
+      served.length = 0;
+      const actual = await isolated(async box => {
+        const { argv, env } = prepare(box, command, variant);
+        const before = snapshot(box, command);
+        Object.assign(box.env, env);
+        const result = await capture(native(box, "anatomia"), "", [command, ...argv]).catch(error => ({ crash: String(error) }));
+        return { ...result, ...changes(before, snapshot(box, command)) };
+      });
+      const want = { responses: read("input").responses };
+      for (const key of ["stdout", "stderr", "exitCode", "created", "updated", "deleted"]) want[key] = read(key);
+      report(name, difference({ responses: [...served], ...actual }, want, variant));
     }
   }
 }
@@ -237,6 +262,7 @@ async function tools(box) {
 
 try {
   if (!only.length || only.some(name => name.startsWith("cli"))) await commands();
+  if (!only.length || only.some(name => name.startsWith("dev"))) await maintenance();
   if (!only.length || only.some(name => name.startsWith("web") || name.startsWith("mcp"))) {
     // MCP reads the registry, scene projection and locator which the Web calls leave behind.
     await isolated(async box => {

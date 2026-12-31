@@ -2,8 +2,8 @@
 // accept a caller-supplied target, registry, home, cwd or provider settings.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { copyFileSync, cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { capture, isolated, mask, projectRecord, replayed, root, save } from "./entry-fixture.mjs";
 
@@ -16,7 +16,7 @@ function* projectFiles(folder) {
   }
 }
 
-function snapshot({ repo, dir }, name) {
+export function snapshot({ repo, dir }, name) {
   const files = new Map();
   const mount = name === "self-analyze" ? join(repo, "dist") : null;
   if (mount) {
@@ -58,7 +58,7 @@ function runtimeInfo(folder) {
     lockSha256: sha(readFileSync(join(root, "package-lock.json"))) };
 }
 
-function changes(before, after) {
+export function changes(before, after) {
   const created = [], updated = [], deleted = [];
   for (const [path, content] of after) {
     if (!before.has(path)) created.push({ path, content });
@@ -68,7 +68,7 @@ function changes(before, after) {
   return { created, updated, deleted };
 }
 
-function prepare({ repo, dir }, name, variant) {
+export function prepare({ repo, dir }, name, variant) {
   // self-analyze resolves src relative to import.meta.url. Leave the retune
   // launcher outside its analysis target, and use a read-only input dist tree.
   const sandbox = name === "self-analyze" ? repo : join(dir, "oracle");
@@ -100,6 +100,20 @@ function prepare({ repo, dir }, name, variant) {
       copyFileSync(join(repo, "src/order.cpp"), join(base, "src/combat/order.cpp"));
       copyFileSync(join(repo, "src/fee.h"), join(base, "src/skill/fee.h"));
       copyFileSync(join(repo, "src/fee.c"), join(base, "src/equipment/fee.cpp"));
+    } else if (variant === "edits") {
+      // Scopes, CRLF, repeated names, blanks inside strings, renamed locals and equal bodies.
+      env = { ANATOMIA_SPEC_REPO: repo };
+      const text = {
+        "scope/s.h": "namespace N {\r\nstruct S {\r\n  int get(int a) const noexcept { int b = a;\tint  c = b + b; return c; }\r\n};\r\n}\r\n",
+        "scope/deep/one.cpp": "int f(){ const char* t = \"a  b\"; int 語 = 1; return 語 + g(t); }\nint f(int x){ int y = x; obj.y = y; y(); return y; }\nint f2();\nint twin(){ return 1; }\n",
+        "z/two.CPP": "int twin(){ return 1; }\nint lambda(){ auto h = [](int q){ int w = q; return w; }; return h(2); }\n",
+        "m.cpp": "template <class T> T id(T v) { T k = v; for (int i = 0; i < 3; ++i) k += i; return k; }\nstruct A { A() : a(1) { go(); } };\n",
+      };
+      for (const [path, content] of Object.entries(text)) {
+        mkdirSync(dirname(join(repo, "edits", path)), { recursive: true });
+        writeFileSync(join(repo, "edits", path), content);
+      }
+      argv = ["edits", "missing"];
     } else {
       env = { ANATOMIA_SPEC_REPO: repo };
       mkdirSync(join(repo, "extras"));
@@ -145,6 +159,6 @@ async function collect(dest, name, variant) {
 export async function devCli(dest) {
   assert.equal(process.versions.node.split(".")[0], "22");
   for (const variant of ["registry", "limit"]) await collect(dest, "retune", variant);
-  for (const variant of ["multiple", "defaults"]) await collect(dest, "measure", variant);
+  for (const variant of ["multiple", "defaults", "edits"]) await collect(dest, "measure", variant);
   await collect(dest, "self-analyze", "src");
 }
