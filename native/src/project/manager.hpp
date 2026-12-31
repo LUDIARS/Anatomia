@@ -95,6 +95,8 @@ public:
     [[nodiscard]] std::optional<std::string> selected() const;
     // Set the active project for subsequent requests.
     [[nodiscard]] ProjectResult<std::monostate> select(std::string_view id);
+    // The configured ontology directory while it exists. A missing one is reported once.
+    [[nodiscard]] std::optional<std::string> effective_ontology_dir(const Project& project);
     // Resolve an explicit or selected id and verify that it exists.
     [[nodiscard]] ProjectResult<std::string> resolve_id(
         std::optional<std::string_view> id = std::nullopt) const;

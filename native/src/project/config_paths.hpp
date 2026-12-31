@@ -22,6 +22,8 @@ struct ConfigPaths {
 class ConfigResolver {
 public:
     [[nodiscard]] ConfigPaths resolve(const Project& project);
+    // The registered ontology directory, or nullopt once it is gone from the disk.
+    [[nodiscard]] std::optional<std::string> ontology_dir(const Project& project);
     [[nodiscard]] SpecConfigStatus discover(const Project& project);
 
 private:

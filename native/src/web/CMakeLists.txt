@@ -12,6 +12,15 @@ ludiars_cxx_enable_strict_warnings(anatomia_web_source_view)
 target_sources(anatomia_web_source_view PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES source_view_candidates.hpp source_view_content.hpp source_view_launch.hpp source_view_target.hpp)
 
+# The learning flow behind its routes: body checks, draft proposals and Discord attachments.
+anatomia_add_library(web_flow discord_attachment.cpp flow_draft.cpp flow_input.cpp)
+target_link_libraries(anatomia_web_flow PUBLIC Lapilli::net anatomia_domains_authoring
+    anatomia_domains_discovery anatomia_domains_workflow
+  PRIVATE anatomia_cache anatomia_core anatomia_domains_core anatomia_js anatomia_spec Lapilli::crypto)
+ludiars_cxx_enable_strict_warnings(anatomia_web_flow)
+target_sources(anatomia_web_flow PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES discord_attachment.hpp flow_draft.hpp flow_input.hpp)
+
 anatomia_add_library(web idle.cpp request_usage.cpp routes.cpp server.cpp)
 target_link_libraries(anatomia_web PUBLIC Lapilli::net anatomia_web_access
   PRIVATE Lapilli::crypto anatomia_routes)

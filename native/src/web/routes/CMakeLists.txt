@@ -3,7 +3,8 @@ anatomia_add_library(routes app.cpp adjust.cpp analysis.cpp branch.cpp cache.cpp
   plan.cpp projects.cpp refactoring_tasks.cpp screens.cpp source_view.cpp spec_links.cpp
   test_suggestions.cpp web_cache.cpp)
 target_link_libraries(anatomia_routes PUBLIC anatomia_project Lapilli::net
-  PRIVATE anatomia_contracts anatomia_web_access anatomia_web_source_view)
+  PRIVATE anatomia_contracts anatomia_providers anatomia_spec anatomia_web_access anatomia_web_flow
+    anatomia_web_source_view)
 ludiars_cxx_enable_strict_warnings(anatomia_routes)
 target_sources(anatomia_routes PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES app.hpp)

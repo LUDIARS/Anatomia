@@ -52,12 +52,16 @@ bool ConfigResolver::available(const Project& project, std::string_view field,
     return false;
 }
 
+std::optional<std::string> ConfigResolver::ontology_dir(const Project& project) {
+    if (project.ontology_dir && available(project, "ontologyDir", *project.ontology_dir))
+        return project.ontology_dir;
+    return std::nullopt;
+}
+
 ConfigPaths ConfigResolver::resolve(const Project& project) {
     ConfigPaths config;
-    if (project.ontology_dir && available(project, "ontologyDir", *project.ontology_dir)) {
-        config.ontology = project.ontology_dir;
-        config.inputs.push_back(*config.ontology);
-    }
+    config.ontology = ontology_dir(project);
+    if (config.ontology) config.inputs.push_back(*config.ontology);
     if (project.spec_dirs) {
         for (const auto& dir : *project.spec_dirs) {
             if (!available(project, "specDirs", dir)) continue;

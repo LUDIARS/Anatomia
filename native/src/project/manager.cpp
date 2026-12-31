@@ -165,6 +165,10 @@ ProjectResult<std::monostate> ProjectManager::select(std::string_view id) {
     return state_->projects.select(id);
 }
 
+std::optional<std::string> ProjectManager::effective_ontology_dir(const Project& project) {
+    return state_->active().resolver.ontology_dir(project);
+}
+
 ProjectResult<std::string> ProjectManager::resolve_id(Id id) const {
     const auto target = id ? std::string{*id} : selected().value_or("");
     if (target.empty())
