@@ -14,7 +14,6 @@
 #include "graph/build.hpp"
 #include "graph/in_memory.hpp"
 #include "supply/gates/findings.hpp"
-#include "supply/gates/plan_conformance.hpp"
 #include "supply/verify.hpp"
 #include "supply/verify_inputs.hpp"
 
@@ -190,10 +189,11 @@ Verdict merge_verdicts(const std::vector<Verdict>& verdicts) {
     merged.suggestion = merged_text(std::move(suggestions));
     return merged;
 }
+} // namespace
 
-SupplyResult<Verdict> gate_verdict(const AnalysisContext& ctx, std::string_view diff,
-                                   std::optional<std::string_view> target_path,
-                                   const VerifyOptions& opts) {
+SupplyResult<Verdict> build_verdict(const AnalysisContext& ctx, std::string_view diff,
+                                    std::optional<std::string_view> target_path,
+                                    const VerifyOptions& opts) {
     const auto shared = resources_for(ctx, opts);
     if (!shared) return Unexpected{shared.error()};
     const auto sections = target_path && !target_path->empty() ? std::vector<detail::DiffSection>{}
@@ -210,26 +210,5 @@ SupplyResult<Verdict> gate_verdict(const AnalysisContext& ctx, std::string_view 
         verdicts.push_back(std::move(*verdict));
     }
     return merge_verdicts(verdicts);
-}
-} // namespace
-
-SupplyResult<Verdict> build_verdict(const AnalysisContext& ctx, std::string_view diff,
-                                    std::optional<std::string_view> target_path,
-                                    const VerifyOptions& opts) {
-    auto verdict = gate_verdict(ctx, diff, target_path, opts);
-    if (!verdict || !opts.plan) return verdict;
-    // A file is off the plan only after every plan item was considered, so this gate sees the
-    // whole diff once instead of each file.
-    supply::PlanConformanceOptions options;
-    if (opts.plan_repo && !opts.plan_repo->empty()) options.repo = opts.plan_repo;
-    auto gate = supply::plan_conformance_gate(*opts.plan, detail::diff_target_paths(diff), options);
-    if (!gate) return Unexpected{gate.error()};
-    if (gate->suggestion && !gate->suggestion->empty()) {
-        auto text = verdict->suggestion.value_or("");
-        if (!text.empty()) text += "\n\n";
-        verdict->suggestion = text + "[warn plan_conformance] " + *gate->suggestion;
-    }
-    verdict->gates.push_back(std::move(*gate));
-    return verdict;
 }
 } // namespace anatomia::core
