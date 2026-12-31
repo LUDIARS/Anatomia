@@ -127,7 +127,7 @@ Result<Json> lookup(const DiscordFetch& fetch, const std::string& token,
     request.headers = {{"Authorization", "Bot " + token}, {"Accept", "application/json"}};
     request.redirect = http::RedirectMode::error;
     request.user_agent = kUserAgent;
-    const auto response = send(fetch, request, max_bytes);
+    const auto response = send(fetch, request);
     if (!response) return Unexpected(response.error());
     if (!response->ok()) {
         return refuse("Discord message lookup failed (" + std::to_string(response->status) + ")",
@@ -139,6 +139,16 @@ Result<Json> lookup(const DiscordFetch& fetch, const std::string& token,
         !message->at("attachments").is_array())
         return refuse("Discord message response is malformed", 502);
     return std::move(*message);
+}
+
+// new URL(location, current). A malformed absolute address must not turn into a relative path.
+std::optional<lapilli::url::Url> resolve_location(std::string_view location,
+                                                  std::string_view current) {
+    const auto scheme = location.substr(0, location.find_first_of(":/?#"));
+    if (scheme.size() < location.size() && location.at(scheme.size()) == ':')
+        return lapilli::url::parse(location);
+    const auto base = lapilli::url::parse(current);
+    return base ? base->resolve(location) : std::nullopt;
 }
 
 // Every hop is visible here, so each one is checked before it is requested.
@@ -163,8 +173,7 @@ Result<std::string> download_text(const DiscordFetch& fetch, std::string_view in
         }
         const auto location = response->header("location").value_or("");
         if (location.empty()) return refuse("Discord CDN redirect has no location", 502);
-        const auto base = lapilli::url::parse(*current);
-        const auto next = base ? base->resolve(location) : base;
+        const auto next = resolve_location(location, *current);
         if (!next) return refuse("Invalid URL", 500);
         current = trusted_cdn_url(next);
     }

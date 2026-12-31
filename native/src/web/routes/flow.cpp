@@ -327,7 +327,9 @@ Response explicit_drafts(const RouteRequest& request, App&) {
 }
 
 // The gate comes first, then the analysis, then the caller's threshold.
-Workflow<OrphanInvestigation> investigate_approved(const Scope& scope, const Json* minimum,
+template <class ReadMinimum>
+Workflow<OrphanInvestigation> investigate_approved(const Scope& scope,
+                                                   const ReadMinimum& read_minimum,
                                                    ProjectManager::Context& ctx) {
     const auto gate = domains::require_gate_a_approval(scope.project.root_path, scope.dir);
     if (!gate) return Unexpected(gate.error());
@@ -335,27 +337,32 @@ Workflow<OrphanInvestigation> investigate_approved(const Scope& scope, const Jso
     if (!analyzed) return workflow_error(analyzed.error().message);
     ctx = std::move(*analyzed);
     BodyReader reader;
-    const auto size = reader.group_size(minimum);
+    const double minimum = read_minimum(reader);
     if (reader.failed()) return workflow_error(reader.error());
-    return investigate(*ctx, scope.dir, size);
+    return investigate(*ctx, scope.dir, minimum);
 }
 
 Response orphans(const RouteRequest& request, App&, Scope& scope) {
-    const auto minimum = request.query("minGroupFunctions");
-    const auto value = minimum ? Json(*minimum) : Json(nullptr);
+    const Json minimum = request.query("minGroupFunctions").value_or("");
     ProjectManager::Context ctx;
-    const auto investigation = investigate_approved(scope, &value, ctx);
+    const auto investigation = investigate_approved(
+        scope, [&](BodyReader& reader) { return reader.group_size(&minimum); }, ctx);
     if (!investigation) return refused(investigation.error());
     return json_response({{"project", scope.project.id},
                           {"investigation", domains::discovery::to_json(*investigation)}});
 }
 
 Response orphan_proposals(const RouteRequest& request, App& app, Scope& scope) {
-    const auto body = read_body(request);
+    const auto body = request.json();
     if (!body) return error_response("body must be JSON", 400);
     ProjectManager::Context ctx;
-    const auto investigation =
-        investigate_approved(scope, body_member(*body, "minGroupFunctions"), ctx);
+    const auto minimum = [&](BodyReader& reader) {
+        // Node reads this member inside its try block, so its TypeError becomes the answer.
+        if (body->is_null())
+            reader.fail("Cannot read properties of null (reading 'minGroupFunctions')");
+        return reader.group_size(body_member(*body, "minGroupFunctions"));
+    };
+    const auto investigation = investigate_approved(scope, minimum, ctx);
     if (!investigation) return refused(investigation.error());
     BodyReader reader;
     const auto requested = reader.required(body_member(*body, "snapshotId"), "snapshotId");
