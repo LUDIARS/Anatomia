@@ -1,6 +1,7 @@
 #include "screens/detect.hpp"
 
 #include "core/analyze.hpp"
+#include "screens/json.hpp"
 #include "screens/scan.hpp"
 
 #include <lapilli/fs.hpp>
@@ -9,15 +10,6 @@
 
 namespace anatomia::screens {
 namespace {
-std::string stack_name(ScreenStack stack) {
-    constexpr std::array<std::string_view, 3> kNames{"web", "unity", "native"};
-    return std::string(kNames.at(static_cast<std::size_t>(stack)));
-}
-std::string kind_name(ScreenKind kind) {
-    constexpr std::array<std::string_view, 7> kNames{"page", "view", "panel", "dialog",
-                                                     "menu", "hud",  "scene"};
-    return std::string(kNames.at(static_cast<std::size_t>(kind)));
-}
 void summarize(ScreenGraph& graph) {
     std::stable_sort(graph.screens.begin(), graph.screens.end(), [](const auto& a, const auto& b) {
         const auto stack = detail::scan::compare(stack_name(a.stack), stack_name(b.stack));
@@ -29,8 +21,8 @@ void summarize(ScreenGraph& graph) {
     auto& counts = graph.summary;
     counts.total = graph.screens.size();
     for (const auto& node : graph.screens) {
-        const auto stack = stack_name(node.stack);
-        const auto kind = kind_name(node.kind);
+        const std::string stack{stack_name(node.stack)};
+        const std::string kind{kind_name(node.kind)};
         counts.by_stack.set(stack, counts.by_stack.get_copy(stack).value_or(0) + 1);
         counts.by_kind.set(kind, counts.by_kind.get_copy(kind).value_or(0) + 1);
         counts.edges += node.contains.size() + node.navigates_to.size();

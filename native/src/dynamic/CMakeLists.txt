@@ -25,7 +25,7 @@ inline constexpr char kCsRuntime[] = "@cs_runtime@";
 ]=] @ONLY)
 
 anatomia_add_library(dynamic $<TARGET_OBJECTS:anatomia_trace_input>
-  inject_cpp.cpp inject_csharp.cpp main_loop.cpp phase/signature.cpp
+  inject_cpp.cpp inject_csharp.cpp json.cpp main_loop.cpp phase/signature.cpp
   record/ingest.cpp ringbuffer.cpp stitch.cpp viz/active.cpp viz/timeline.cpp
   viz/trace_source.cpp viz/where.cpp viz/window.hpp)
 target_include_directories(anatomia_dynamic PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
@@ -35,6 +35,7 @@ target_sources(anatomia_dynamic PUBLIC FILE_SET HEADERS
   FILES
     inject_cpp.hpp
     inject_csharp.hpp
+    json.hpp
     phase/signature.hpp
     record/ingest.hpp
     protocol.hpp
