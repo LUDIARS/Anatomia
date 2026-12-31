@@ -1,0 +1,43 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "knowledge",
+      "status",
+      "--project",
+      "market"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "knowledge market: head <empty> / scene missing / manifest-missing\n",
+    "stderr": "",
+    "exitCode": 1
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "knowledge",
+      "status",
+      "--project",
+      "market",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"projectId\": \"market\",\n  \"knowledgeHead\": null,\n  \"sourceRevision\": null,\n  \"rebuildRequired\": true,\n  \"sceneProjection\": \"missing\",\n  \"staleReasons\": [\n    \"manifest-missing\"\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 1
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "knowledge",
+      "unknown"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Unknown knowledge action \"unknown\". Expected: status | migration-plan\n",
+    "exitCode": 1
+  }
+]

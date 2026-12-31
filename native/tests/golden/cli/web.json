@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "web",
+      "--port",
+      "0"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "[anatomia/web] listening on http://127.0.0.1:0\n[anatomia/web] idle shutdown after 0min of no access\n[anatomia/web] idle for 0min — shutting down\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "web",
+      "--port",
+      "0",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "[anatomia/web] listening on http://127.0.0.1:0\n[anatomia/web] idle shutdown after 0min of no access\n[anatomia/web] idle for 0min — shutting down\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "web",
+      "--port",
+      "-1"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia-crash] uncaughtException RangeError [ERR_SOCKET_BAD_PORT]: options.port should be >= 0 and < 65536. Received type number (-1).\n    at Server.listen (node:net:2091:5)\n    at serve (file://<ANATOMIA>/node_modules/@hono/node-server/dist/index.mjs:1032:9)\n    at file://<ANATOMIA>/dist/adapters/web/server.js:335:28\n    at new Promise (<anonymous>)\n    at startServer (file://<ANATOMIA>/dist/adapters/web/server.js:333:15)\n    at async main (file://<ANATOMIA>/dist/adapters/cli.js:1719:13)\n    at async file://<ANATOMIA>/bin/anatomia.mjs:4:1 {\n  code: 'ERR_SOCKET_BAD_PORT'\n}\n",
+    "exitCode": 1
+  }
+]

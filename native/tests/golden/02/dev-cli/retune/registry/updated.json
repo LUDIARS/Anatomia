@@ -1,0 +1,7 @@
+[
+  {
+    "path": ".anatomia/projects.json",
+    "before": "{\n  \"version\": 1,\n  \"selected\": \"market\",\n  \"projects\": [\n    {\n      \"id\": \"market\",\n      \"name\": \"Market\",\n      \"rootPath\": \"<CASE>/market\",\n      \"addedAt\": \"2026-01-02T03:04:05.000Z\"\n    }\n  ]\n}\n",
+    "after": "{\n  \"version\": 1,\n  \"selected\": \"market\",\n  \"projects\": [\n    {\n      \"id\": \"market\",\n      \"name\": \"Market\",\n      \"rootPath\": \"<CASE>/market\",\n      \"addedAt\": \"2026-01-02T03:04:05.000Z\",\n      \"ontologyDir\": \"<CASE>/market/spec/domains\"\n    }\n  ]\n}\n"
+  }
+]
