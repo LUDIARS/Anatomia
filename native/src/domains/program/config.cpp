@@ -59,10 +59,8 @@ ProgramDomainConfig read_config(const Json& value) {
     }
     const auto valid = validate_layer_declaration(config, config.layers);
     if (!valid) throw std::invalid_argument(valid.error().message);
-    std::ranges::stable_sort(config.layers, [](const auto& l, const auto& r) {
-        const auto diff = program::compare(l.glob, r.glob);
-        return diff == 0 ? program::before(l.layer, r.layer) : diff < 0;
-    });
+    // Keep the declared order: the first matching glob wins, so a repository can list one file
+    // before the directory glob that also covers it.
     return config;
 }
 } // namespace

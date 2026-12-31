@@ -11,7 +11,8 @@
  *
  * SRP: persistence only. Key construction + the in-memory store live in store.ts.
  */
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CacheStore } from "./store.js";
 
@@ -46,11 +47,21 @@ export function createFileStore<V>(dir: string): CacheStore<V> {
     async set(key, value) {
       await ensureDir();
       const finalPath = pathFor(key);
-      // Unique-enough tmp name: same key writers produce the same value, so a
-      // clobber is harmless; the suffix just avoids a partial read of finalPath.
-      const tmpPath = `${finalPath}.tmp-${process.pid}`;
-      await writeFile(tmpPath, JSON.stringify(value), "utf8");
-      await rename(tmpPath, finalPath);
+      // One tmp file per write: files of a diff are verified concurrently, so one
+      // process can write the same key twice at once. Sharing a tmp name would let
+      // the first rename take the file away from the second.
+      const tmpPath = `${finalPath}.tmp-${process.pid}-${randomUUID()}`;
+      try {
+        await writeFile(tmpPath, JSON.stringify(value), "utf8");
+        await rename(tmpPath, finalPath);
+      } catch (error) {
+        await rm(tmpPath, { force: true });
+        // Windows can refuse to replace an entry another writer is placing. That
+        // entry holds the same value, so only a missing entry is a failure.
+        await access(finalPath).catch(() => {
+          throw error;
+        });
+      }
     },
   };
 }

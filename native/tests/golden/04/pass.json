@@ -1,0 +1,746 @@
+{
+ "files": {
+  "README.md": "# Harbor\nTracks ships.\n",
+  "spec/feature/harbor.md": "# Harbor\n## Berths\nShips wait for a berth.\n",
+  "src/ui/HomePage.tsx": "import { Tide } from './TidePanel';\nexport function HomePage() { return <main><TidePanel /></main>; }\n",
+  "src/ui/TidePanel.tsx": "export function TidePanel() { const t = readTide(); return <section>{t}</section>; }\n",
+  "src/berth/plan.ts": "export function plan(a: number[]) { let n = 0; for (const x of a) { if (x > 1) n += weigh(x); else n -= 1; } return n; }\nexport function weigh(x: number) { return x > 9 ? round(x) : x; }\nexport function round(x: number) { return x | 0; }\n",
+  "src/berth/queue.ts": "import { plan } from './plan';\nexport function queue(a: number[]) { return a.length ? plan(a) : 0; }\n",
+  "src/tide/read.ts": "export function readTide() { return 3; }\nexport function smooth(a: number) { while (a > 1) a /= 2; return a; }\n",
+  "src/log/log.ts": "export function log(m: string) { return m; }\n",
+  "tools/港.ts": "export function build() { return 1; }\n"
+ },
+ "completions": [
+  "{\"domains\":[{\"name\":\"Berthing\",\"description\":\"Ships and berths\",\"moduleHints\":[{\"name\":\"plan\",\"description\":\"Plans\"}]},{\"name\":\"Tides\",\"description\":\"Water\"}]}",
+  "{\"assignments\":[{\"dir\":\"src/berth\",\"domain\":\"Berthing\",\"module\":\"plan\",\"confidence\":0.9},{\"dir\":\"src/ui\",\"domain\":\"Tides\",\"module\":\"panel\",\"confidence\":0.2},{\"dir\":\"src/tide\",\"domain\":\"Tides\",\"module\":\"read\",\"confidence\":0.8}]}",
+  "{\"groups\":[{\"domain\":\"Tides\",\"module\":\"journal\",\"description\":\"Log\",\"dirs\":[\"src/log\"]}]}",
+  "{\"subdomains\":[{\"name\":\"Water\",\"modules\":[\"read\"]},{\"name\":\"Journal\",\"modules\":[\"journal\"]}]}",
+  "{\"merges\":[{\"domain\":\"Tides\",\"into\":\"notes\",\"description\":\"Small\",\"modules\":[\"read\",\"journal\"]}]}"
+ ],
+ "nodes": [
+  {
+   "id": "489fb29a16c5156f",
+   "name": "plan",
+   "relPath": "src/berth/plan.ts",
+   "dir": "src/berth",
+   "cyclomatic": 2,
+   "fanIn": 1,
+   "fanOut": 1,
+   "coupling": 2,
+   "size": 4
+  },
+  {
+   "id": "a24822bc9c44dbf6",
+   "name": "weigh",
+   "relPath": "src/berth/plan.ts",
+   "dir": "src/berth",
+   "cyclomatic": 2,
+   "fanIn": 1,
+   "fanOut": 1,
+   "coupling": 2,
+   "size": 4
+  },
+  {
+   "id": "ac69756ade2c1397",
+   "name": "TidePanel",
+   "relPath": "src/ui/TidePanel.tsx",
+   "dir": "src/ui",
+   "cyclomatic": 2,
+   "fanIn": 0,
+   "fanOut": 1,
+   "coupling": 1,
+   "size": 3
+  },
+  {
+   "id": "db954f005461b910",
+   "name": "queue",
+   "relPath": "src/berth/queue.ts",
+   "dir": "src/berth",
+   "cyclomatic": 2,
+   "fanIn": 0,
+   "fanOut": 1,
+   "coupling": 1,
+   "size": 3
+  },
+  {
+   "id": "6e37b8ea9d5e6a81",
+   "name": "readTide",
+   "relPath": "src/tide/read.ts",
+   "dir": "src/tide",
+   "cyclomatic": 1,
+   "fanIn": 1,
+   "fanOut": 0,
+   "coupling": 1,
+   "size": 2
+  },
+  {
+   "id": "e2e6ada28321e128",
+   "name": "round",
+   "relPath": "src/berth/plan.ts",
+   "dir": "src/berth",
+   "cyclomatic": 1,
+   "fanIn": 1,
+   "fanOut": 0,
+   "coupling": 1,
+   "size": 2
+  },
+  {
+   "id": "d40e43438e5e0c87",
+   "name": "build",
+   "relPath": "tools/港.ts",
+   "dir": "tools",
+   "cyclomatic": 1,
+   "fanIn": 0,
+   "fanOut": 0,
+   "coupling": 0,
+   "size": 1
+  },
+  {
+   "id": "500099a86126d2c2",
+   "name": "HomePage",
+   "relPath": "src/ui/HomePage.tsx",
+   "dir": "src/ui",
+   "cyclomatic": 1,
+   "fanIn": 0,
+   "fanOut": 0,
+   "coupling": 0,
+   "size": 1
+  },
+  {
+   "id": "81cd7542b895503c",
+   "name": "smooth",
+   "relPath": "src/tide/read.ts",
+   "dir": "src/tide",
+   "cyclomatic": 1,
+   "fanIn": 0,
+   "fanOut": 0,
+   "coupling": 0,
+   "size": 1
+  },
+  {
+   "id": "d5759dc4bbb4a0d1",
+   "name": "log",
+   "relPath": "src/log/log.ts",
+   "dir": "src/log",
+   "cyclomatic": 1,
+   "fanIn": 0,
+   "fanOut": 0,
+   "coupling": 0,
+   "size": 1
+  }
+ ],
+ "plan": {
+  "name": "screen-composition",
+  "description": "自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。",
+  "modules": [
+   {
+    "name": "screens-web-page",
+    "description": "1 web-page 画面: HomePage",
+    "paths": [
+     "src/ui/HomePage\\.tsx$"
+    ]
+   }
+  ]
+ },
+ "runs": [
+  {
+   "options": {
+    "now": "2026-01-02T03:04:05.000Z",
+    "maxModulesPerDomain": 1,
+    "minNodesPerModule": 3
+   },
+   "review": {
+    "domains": [
+     {
+      "domain": "tides",
+      "internalEdges": 1,
+      "boundaryEdges": 4,
+      "cohesion": 0.2
+     }
+    ],
+    "boundaryDrift": [
+     {
+      "name": "readTide",
+      "file": "src/tide/read.ts",
+      "line": 0,
+      "domain": "tides",
+      "suggested": "ui",
+      "votes": [
+       {
+        "domain": "ui",
+        "count": 1
+       }
+      ]
+     }
+    ],
+    "overlap": []
+   },
+   "calls": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "prompts": [
+    "You are designing the DOMAIN taxonomy for the codebase \"harbor\".\nA \"domain\" is a top-level purpose area (what the code is FOR). A \"module\" is a\ncohesive sub-area inside a domain. Base the taxonomy on the project's PURPOSE\nand its spec, not on incidental file layout.\n\n## Purpose (README/DESIGN excerpt)\n# README.md\n# Harbor\nTracks ships.\n\n\n## spec/feature headings\n- harbor.md: Harbor\n-   · Berths\n\n## Source directories (module candidates, heaviest first)\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\n## Detected UI screens (auto-learned screen composition)\nConsider whether a screen/UI-flow domain belongs in the taxonomy.\n- HomePage [web/page]\n\nDecide 4–8 domains, each with 1–4 module hints. Use concise kebab-case names.\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"domains\":[{\"name\":\"...\",\"description\":\"...\",\"moduleHints\":[{\"name\":\"...\",\"description\":\"...\"}]}]}",
+    "Assign each source directory of the codebase to the BEST-FIT domain + module\nfrom the taxonomy skeleton below. If a directory does not clearly fit any\nmodule, set \"module\" to \"\" (it will be handled separately). You MAY introduce\na new module name under an existing domain when a directory clearly belongs to\nthe domain but no listed module fits.\n\n## Taxonomy skeleton\n- domain \"berthing\": Ships and berths\n  modules: plan (Plans)\n- domain \"tides\": Water\n  modules: \n\n## Directories\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"assignments\":[{\"dir\":\"src/...\",\"domain\":\"...\",\"module\":\"...\",\"confidence\":0.0}]}",
+    "These source directories were NOT confidently assigned to any module:\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\nExisting domains: berthing, tides.\n\nPropose new modules that GROUP these leftover directories (a module may cover\nseveral related directories). Attach each new module to an existing domain when\nit fits, else to a new domain named \"misc\" (or a better umbrella). Do not leave\na directory out — every leftover directory must land in exactly one module.\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"groups\":[{\"domain\":\"...\",\"module\":\"...\",\"description\":\"...\",\"dirs\":[\"src/...\"]}]}",
+    "The domain \"tides\" has 2 modules,\nwhich is too many for one domain. Split it into 2–3 cohesive sub-domains,\npartitioning its modules (every module goes to exactly one sub-domain).\n\n## Modules\n- panel: panel [paths: (^|/)src/ui/[^/]+$]\n- journal: Log [paths: (^|/)src/log/[^/]+$]\n\n## Domain review evidence (deterministic structural review)\nUse these measured facts when deciding:\n- domain \"tides\": cohesion 0.20 (internal 1 / boundary 4 calls edges)\n- boundary drift: readTide (src/tide/read.ts:0) assigned=tides neighbours-suggest=ui (votes ui:1)\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"subdomains\":[{\"name\":\"...\",\"description\":\"...\",\"modules\":[\"moduleName\"]}]}",
+    "These modules are very small (few functions each). Propose merges that combine\nrelated tiny modules into a single larger module. Only merge modules that are\ngenuinely related; leave a module alone (omit it) if no good merge exists.\nMerge only WITHIN the same domain.\n\n## Small modules\n- panel (domain water, 2 fns): panel\n- journal (domain journal, 1 fns): Log\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"merges\":[{\"domain\":\"...\",\"into\":\"newOrExistingModuleName\",\"description\":\"...\",\"modules\":[\"a\",\"b\"]}]}"
+   ],
+   "report": {
+    "project": "harbor",
+    "iteration": 1,
+    "taxonomy": {
+     "version": 1,
+     "project": "harbor",
+     "iterations": 1,
+     "domains": [
+      {
+       "name": "berthing",
+       "description": "Ships and berths",
+       "modules": [
+        {
+         "name": "plan",
+         "description": "Plans",
+         "paths": [
+          "(^|/)src/berth/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "water",
+       "description": "water",
+       "modules": [
+        {
+         "name": "panel",
+         "description": "panel",
+         "paths": [
+          "(^|/)src/ui/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "journal",
+       "description": "journal",
+       "modules": [
+        {
+         "name": "journal",
+         "description": "Log",
+         "paths": [
+          "(^|/)src/log/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "screen-composition",
+       "description": "自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。",
+       "modules": [
+        {
+         "name": "screens-web-page",
+         "description": "1 web-page 画面: HomePage",
+         "paths": [
+          "src/ui/HomePage\\.tsx$"
+         ]
+        }
+       ]
+      }
+     ],
+     "unassigned": {
+      "count": 3,
+      "sample": [
+       "src/tide/read.ts:readTide",
+       "tools/港.ts:build",
+       "src/tide/read.ts:smooth"
+      ]
+     }
+    },
+    "steps": [
+     {
+      "step": 1,
+      "title": "目的+specからドメイン/大モジュールを決定",
+      "llm": true,
+      "summary": "2 domains, 1 module hints"
+     },
+     {
+      "step": 2,
+      "title": "大きいノードをドメイン/モジュールに関連付け",
+      "llm": true,
+      "summary": "3/2 dirs assigned"
+     },
+     {
+      "step": 3,
+      "title": "結合できない小ノードを新モジュールにグループ化",
+      "llm": true,
+      "summary": "1 new groups covering 1 dirs"
+     },
+     {
+      "step": 5,
+      "title": "モジュール過多ドメインを分割",
+      "llm": true,
+      "summary": "split 1/1 oversized domains"
+     },
+     {
+      "step": 6,
+      "title": "多すぎる小モジュールを統合",
+      "llm": true,
+      "summary": "2 tiny modules; applied 0 merges"
+     },
+     {
+      "step": 8,
+      "title": "画面構成を自動検出し互換ドメインへ投影",
+      "llm": false,
+      "summary": "1 screens, 1 screen modules, 0 edges"
+     }
+    ],
+    "written": [
+     "spec/domains/berthing.domain.json",
+     "spec/domains/water.domain.json",
+     "spec/domains/journal.domain.json",
+     "spec/domains/screen-composition.domain.json",
+     "spec/data/harbor.taxonomy.json",
+     "spec/feature/domain-taxonomy.harbor.md",
+     "spec/data/harbor.screens.json"
+    ],
+    "ontologyDir": "<REPO>/spec/domains",
+    "haltForHuman": false,
+    "humanReviewNotes": [
+     "低確信の割当 1 件:",
+     "  - src/ui → tides/panel (conf 0.2)",
+     "未割当ノード 3 件（先頭 20）:",
+     "  - src/tide/read.ts:readTide",
+     "  - tools/港.ts:build",
+     "  - src/tide/read.ts:smooth",
+     "低凝集ドメイン 1 件 (cohesion < 0.5):",
+     "  - tides (cohesion 0.20, internal 1 / boundary 4)",
+     "境界ズレ疑い 1 件（先頭 20）:",
+     "  - readTide (src/tide/read.ts:0) tides → ui"
+    ]
+   },
+   "files": {
+    ".anatomia/retune-state.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 1,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 4,\n      \"modules\": 4,\n      \"unassigned\": 3\n    }\n  ],\n  \"lastRunAt\": \"2026-01-02T03:04:05.000Z\"\n}\n",
+    "spec/data/harbor.screens.json": "{\n  \"screens\": [\n    {\n      \"name\": \"HomePage\",\n      \"file\": \"src/ui/HomePage.tsx\",\n      \"line\": 2,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"web component name HomePage\",\n      \"domains\": []\n    }\n  ],\n  \"summary\": {\n    \"total\": 1,\n    \"byStack\": {\n      \"web\": 1\n    },\n    \"byKind\": {\n      \"page\": 1\n    },\n    \"edges\": 0\n  }\n}\n",
+    "spec/data/harbor.taxonomy.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 1,\n  \"domains\": [\n    {\n      \"name\": \"berthing\",\n      \"description\": \"Ships and berths\",\n      \"modules\": [\n        {\n          \"name\": \"plan\",\n          \"description\": \"Plans\",\n          \"paths\": [\n            \"(^|/)src/berth/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"water\",\n      \"description\": \"water\",\n      \"modules\": [\n        {\n          \"name\": \"panel\",\n          \"description\": \"panel\",\n          \"paths\": [\n            \"(^|/)src/ui/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"journal\",\n      \"description\": \"journal\",\n      \"modules\": [\n        {\n          \"name\": \"journal\",\n          \"description\": \"Log\",\n          \"paths\": [\n            \"(^|/)src/log/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"screen-composition\",\n      \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n      \"modules\": [\n        {\n          \"name\": \"screens-web-page\",\n          \"description\": \"1 web-page 画面: HomePage\",\n          \"paths\": [\n            \"src/ui/HomePage\\\\.tsx$\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"unassigned\": {\n    \"count\": 3,\n    \"sample\": [\n      \"src/tide/read.ts:readTide\",\n      \"tools/港.ts:build\",\n      \"src/tide/read.ts:smooth\"\n    ]\n  }\n}\n",
+    "spec/domains/berthing.domain.json": "{\n  \"name\": \"berthing\",\n  \"description\": \"Ships and berths\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/berth/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"berthing\\\" domain: Ships and berths\"\n}\n",
+    "spec/domains/journal.domain.json": "{\n  \"name\": \"journal\",\n  \"description\": \"journal\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/log/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"journal\\\" domain: journal\"\n}\n",
+    "spec/domains/screen-composition.domain.json": "{\n  \"name\": \"screen-composition\",\n  \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"src/ui/HomePage\\\\.tsx$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"screen-composition\\\" domain: 自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\"\n}\n",
+    "spec/domains/water.domain.json": "{\n  \"name\": \"water\",\n  \"description\": \"water\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/ui/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"water\\\" domain: water\"\n}\n",
+    "spec/feature/domain-taxonomy.harbor.md": "# ドメイン taxonomy: harbor\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 1 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## berthing\n\nShips and berths\n\n- **plan** — Plans  `paths: (^|/)src/berth/[^/]+$`\n\n## water\n\nwater\n\n- **panel** — panel  `paths: (^|/)src/ui/[^/]+$`\n\n## journal\n\njournal\n\n- **journal** — Log  `paths: (^|/)src/log/[^/]+$`\n\n## screen-composition\n\n自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\n\n- **screens-web-page** — 1 web-page 画面: HomePage  `paths: src/ui/HomePage\\.tsx$`\n\n## 未割当 (3)\n\nどのモジュールにも属さないノード（次回反復/人間判断の対象）:\n\n- src/tide/read.ts:readTide\n- tools/港.ts:build\n- src/tide/read.ts:smooth\n\n"
+   }
+  },
+  {
+   "options": {
+    "largePercentile": 0.2,
+    "now": "2026-01-03T03:04:05.000Z"
+   },
+   "review": null,
+   "calls": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "prompts": [
+    "You are designing the DOMAIN taxonomy for the codebase \"harbor\".\nA \"domain\" is a top-level purpose area (what the code is FOR). A \"module\" is a\ncohesive sub-area inside a domain. Base the taxonomy on the project's PURPOSE\nand its spec, not on incidental file layout.\n\n## Purpose (README/DESIGN excerpt)\n# README.md\n# Harbor\nTracks ships.\n\n\n## spec/feature headings\n- domain-taxonomy.harbor.md: ドメイン taxonomy: harbor\n-   · berthing\n-   · water\n-   · journal\n- harbor.md: Harbor\n-   · Berths\n\n## Source directories (module candidates, heaviest first)\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\n## Detected UI screens (auto-learned screen composition)\nConsider whether a screen/UI-flow domain belongs in the taxonomy.\n- HomePage [web/page]\n\nDecide 4–8 domains, each with 1–4 module hints. Use concise kebab-case names.\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"domains\":[{\"name\":\"...\",\"description\":\"...\",\"moduleHints\":[{\"name\":\"...\",\"description\":\"...\"}]}]}",
+    "Assign each source directory of the codebase to the BEST-FIT domain + module\nfrom the taxonomy skeleton below. If a directory does not clearly fit any\nmodule, set \"module\" to \"\" (it will be handled separately). You MAY introduce\na new module name under an existing domain when a directory clearly belongs to\nthe domain but no listed module fits.\n\n## Taxonomy skeleton\n- domain \"berthing\": Ships and berths\n  modules: plan (Plans)\n- domain \"tides\": Water\n  modules: \n\n## Directories\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"assignments\":[{\"dir\":\"src/...\",\"domain\":\"...\",\"module\":\"...\",\"confidence\":0.0}]}",
+    "These source directories were NOT confidently assigned to any module:\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\nExisting domains: berthing, tides.\n\nPropose new modules that GROUP these leftover directories (a module may cover\nseveral related directories). Attach each new module to an existing domain when\nit fits, else to a new domain named \"misc\" (or a better umbrella). Do not leave\na directory out — every leftover directory must land in exactly one module.\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"groups\":[{\"domain\":\"...\",\"module\":\"...\",\"description\":\"...\",\"dirs\":[\"src/...\"]}]}",
+    "These modules are very small (few functions each). Propose merges that combine\nrelated tiny modules into a single larger module. Only merge modules that are\ngenuinely related; leave a module alone (omit it) if no good merge exists.\nMerge only WITHIN the same domain.\n\n## Small modules\n- panel (domain tides, 2 fns): panel\n- read (domain tides, 2 fns): read\n- journal (domain tides, 1 fns): Log\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"merges\":[{\"domain\":\"...\",\"into\":\"newOrExistingModuleName\",\"description\":\"...\",\"modules\":[\"a\",\"b\"]}]}"
+   ],
+   "report": {
+    "project": "harbor",
+    "iteration": 2,
+    "taxonomy": {
+     "version": 1,
+     "project": "harbor",
+     "iterations": 2,
+     "domains": [
+      {
+       "name": "berthing",
+       "description": "Ships and berths",
+       "modules": [
+        {
+         "name": "plan",
+         "description": "Plans",
+         "paths": [
+          "(^|/)src/berth/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "tides",
+       "description": "Water",
+       "modules": [
+        {
+         "name": "panel",
+         "description": "panel",
+         "paths": [
+          "(^|/)src/ui/[^/]+$"
+         ]
+        },
+        {
+         "name": "notes",
+         "description": "Small",
+         "paths": [
+          "(^|/)src/tide/[^/]+$",
+          "(^|/)src/log/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "screen-composition",
+       "description": "自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。",
+       "modules": [
+        {
+         "name": "screens-web-page",
+         "description": "1 web-page 画面: HomePage",
+         "paths": [
+          "src/ui/HomePage\\.tsx$"
+         ]
+        }
+       ]
+      }
+     ],
+     "unassigned": {
+      "count": 1,
+      "sample": [
+       "tools/港.ts:build"
+      ]
+     }
+    },
+    "steps": [
+     {
+      "step": 1,
+      "title": "目的+specからドメイン/大モジュールを決定",
+      "llm": true,
+      "summary": "2 domains, 1 module hints"
+     },
+     {
+      "step": 2,
+      "title": "大きいノードをドメイン/モジュールに関連付け",
+      "llm": true,
+      "summary": "3/5 dirs assigned"
+     },
+     {
+      "step": 3,
+      "title": "結合できない小ノードを新モジュールにグループ化",
+      "llm": true,
+      "summary": "1 new groups covering 1 dirs"
+     },
+     {
+      "step": 5,
+      "title": "モジュール過多ドメインを分割",
+      "llm": false,
+      "summary": "no domain over 6 modules"
+     },
+     {
+      "step": 6,
+      "title": "多すぎる小モジュールを統合",
+      "llm": true,
+      "summary": "3 tiny modules; applied 1 merges"
+     },
+     {
+      "step": 8,
+      "title": "画面構成を自動検出し互換ドメインへ投影",
+      "llm": false,
+      "summary": "1 screens, 1 screen modules, 0 edges"
+     }
+    ],
+    "written": [
+     "spec/domains/berthing.domain.json",
+     "spec/domains/tides.domain.json",
+     "spec/domains/screen-composition.domain.json",
+     "spec/data/harbor.taxonomy.json",
+     "spec/feature/domain-taxonomy.harbor.md",
+     "spec/data/harbor.screens.json"
+    ],
+    "ontologyDir": "<REPO>/spec/domains",
+    "haltForHuman": true,
+    "humanReviewNotes": [
+     "反復 2 回に到達（上限 RETUNE_HALT_AFTER）。自動反復を停止し人間判断を仰ぐ（step 7）。",
+     "低確信の割当 1 件:",
+     "  - src/ui → tides/panel (conf 0.2)",
+     "未割当ノード 1 件（先頭 20）:",
+     "  - tools/港.ts:build"
+    ]
+   },
+   "files": {
+    ".anatomia/retune-state.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 2,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 4,\n      \"modules\": 4,\n      \"unassigned\": 3\n    },\n    {\n      \"iteration\": 2,\n      \"domains\": 3,\n      \"modules\": 4,\n      \"unassigned\": 1\n    }\n  ],\n  \"lastRunAt\": \"2026-01-03T03:04:05.000Z\"\n}\n",
+    "spec/data/harbor.screens.json": "{\n  \"screens\": [\n    {\n      \"name\": \"HomePage\",\n      \"file\": \"src/ui/HomePage.tsx\",\n      \"line\": 2,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"web component name HomePage\",\n      \"domains\": []\n    }\n  ],\n  \"summary\": {\n    \"total\": 1,\n    \"byStack\": {\n      \"web\": 1\n    },\n    \"byKind\": {\n      \"page\": 1\n    },\n    \"edges\": 0\n  }\n}\n",
+    "spec/data/harbor.taxonomy.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 2,\n  \"domains\": [\n    {\n      \"name\": \"berthing\",\n      \"description\": \"Ships and berths\",\n      \"modules\": [\n        {\n          \"name\": \"plan\",\n          \"description\": \"Plans\",\n          \"paths\": [\n            \"(^|/)src/berth/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"tides\",\n      \"description\": \"Water\",\n      \"modules\": [\n        {\n          \"name\": \"panel\",\n          \"description\": \"panel\",\n          \"paths\": [\n            \"(^|/)src/ui/[^/]+$\"\n          ]\n        },\n        {\n          \"name\": \"notes\",\n          \"description\": \"Small\",\n          \"paths\": [\n            \"(^|/)src/tide/[^/]+$\",\n            \"(^|/)src/log/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"screen-composition\",\n      \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n      \"modules\": [\n        {\n          \"name\": \"screens-web-page\",\n          \"description\": \"1 web-page 画面: HomePage\",\n          \"paths\": [\n            \"src/ui/HomePage\\\\.tsx$\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"unassigned\": {\n    \"count\": 1,\n    \"sample\": [\n      \"tools/港.ts:build\"\n    ]\n  }\n}\n",
+    "spec/domains/berthing.domain.json": "{\n  \"name\": \"berthing\",\n  \"description\": \"Ships and berths\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/berth/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"berthing\\\" domain: Ships and berths\"\n}\n",
+    "spec/domains/screen-composition.domain.json": "{\n  \"name\": \"screen-composition\",\n  \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"src/ui/HomePage\\\\.tsx$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"screen-composition\\\" domain: 自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\"\n}\n",
+    "spec/domains/tides.domain.json": "{\n  \"name\": \"tides\",\n  \"description\": \"Water\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/ui/[^/]+$\"\n    },\n    {\n      \"pathPattern\": \"(^|/)src/tide/[^/]+$\"\n    },\n    {\n      \"pathPattern\": \"(^|/)src/log/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"tides\\\" domain: Water\"\n}\n",
+    "spec/feature/domain-taxonomy.harbor.md": "# ドメイン taxonomy: harbor\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 2 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## berthing\n\nShips and berths\n\n- **plan** — Plans  `paths: (^|/)src/berth/[^/]+$`\n\n## tides\n\nWater\n\n- **panel** — panel  `paths: (^|/)src/ui/[^/]+$`\n- **notes** — Small  `paths: (^|/)src/tide/[^/]+$, (^|/)src/log/[^/]+$`\n\n## screen-composition\n\n自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\n\n- **screens-web-page** — 1 web-page 画面: HomePage  `paths: src/ui/HomePage\\.tsx$`\n\n## 未割当 (1)\n\nどのモジュールにも属さないノード（次回反復/人間判断の対象）:\n\n- tools/港.ts:build\n\n"
+   }
+  },
+  {
+   "options": {
+    "largePercentile": null
+   },
+   "review": null,
+   "calls": [
+    0,
+    1,
+    2
+   ],
+   "prompts": [
+    "You are designing the DOMAIN taxonomy for the codebase \"harbor\".\nA \"domain\" is a top-level purpose area (what the code is FOR). A \"module\" is a\ncohesive sub-area inside a domain. Base the taxonomy on the project's PURPOSE\nand its spec, not on incidental file layout.\n\n## Purpose (README/DESIGN excerpt)\n# README.md\n# Harbor\nTracks ships.\n\n\n## spec/feature headings\n- domain-taxonomy.harbor.md: ドメイン taxonomy: harbor\n-   · berthing\n-   · tides\n-   · screen-composition\n- harbor.md: Harbor\n-   · Berths\n\n## Source directories (module candidates, heaviest first)\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\n## Detected UI screens (auto-learned screen composition)\nConsider whether a screen/UI-flow domain belongs in the taxonomy.\n- HomePage [web/page]\n\nDecide 4–8 domains, each with 1–4 module hints. Use concise kebab-case names.\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"domains\":[{\"name\":\"...\",\"description\":\"...\",\"moduleHints\":[{\"name\":\"...\",\"description\":\"...\"}]}]}",
+    "Assign each source directory of the codebase to the BEST-FIT domain + module\nfrom the taxonomy skeleton below. If a directory does not clearly fit any\nmodule, set \"module\" to \"\" (it will be handled separately). You MAY introduce\na new module name under an existing domain when a directory clearly belongs to\nthe domain but no listed module fits.\n\n## Taxonomy skeleton\n- domain \"berthing\": Ships and berths\n  modules: plan (Plans)\n- domain \"tides\": Water\n  modules: \n\n## Directories\n\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"assignments\":[{\"dir\":\"src/...\",\"domain\":\"...\",\"module\":\"...\",\"confidence\":0.0}]}",
+    "These source directories were NOT confidently assigned to any module:\n- src/berth  (4 fns, weight 13; e.g. plan, weigh, queue, round)\n- src/ui  (2 fns, weight 4; e.g. TidePanel, HomePage)\n- src/tide  (2 fns, weight 3; e.g. readTide, smooth)\n- tools  (1 fns, weight 1; e.g. build)\n- src/log  (1 fns, weight 1; e.g. log)\n\nExisting domains: berthing, tides.\n\nPropose new modules that GROUP these leftover directories (a module may cover\nseveral related directories). Attach each new module to an existing domain when\nit fits, else to a new domain named \"misc\" (or a better umbrella). Do not leave\na directory out — every leftover directory must land in exactly one module.\n\nReturn ONLY JSON (no prose, no code fence). Shape:\n{\"groups\":[{\"domain\":\"...\",\"module\":\"...\",\"description\":\"...\",\"dirs\":[\"src/...\"]}]}"
+   ],
+   "report": {
+    "project": "harbor",
+    "iteration": 3,
+    "taxonomy": {
+     "version": 1,
+     "project": "harbor",
+     "iterations": 3,
+     "domains": [
+      {
+       "name": "tides",
+       "description": "Log",
+       "modules": [
+        {
+         "name": "journal",
+         "description": "Log",
+         "paths": [
+          "(^|/)src/log/[^/]+$"
+         ]
+        }
+       ]
+      },
+      {
+       "name": "screen-composition",
+       "description": "自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。",
+       "modules": [
+        {
+         "name": "screens-web-page",
+         "description": "1 web-page 画面: HomePage",
+         "paths": [
+          "src/ui/HomePage\\.tsx$"
+         ]
+        }
+       ]
+      }
+     ],
+     "unassigned": {
+      "count": 8,
+      "sample": [
+       "src/berth/plan.ts:plan",
+       "src/berth/plan.ts:weigh",
+       "src/ui/TidePanel.tsx:TidePanel",
+       "src/berth/queue.ts:queue",
+       "src/tide/read.ts:readTide",
+       "src/berth/plan.ts:round",
+       "tools/港.ts:build",
+       "src/tide/read.ts:smooth"
+      ]
+     }
+    },
+    "steps": [
+     {
+      "step": 1,
+      "title": "目的+specからドメイン/大モジュールを決定",
+      "llm": true,
+      "summary": "2 domains, 1 module hints"
+     },
+     {
+      "step": 2,
+      "title": "大きいノードをドメイン/モジュールに関連付け",
+      "llm": true,
+      "summary": "3/0 dirs assigned"
+     },
+     {
+      "step": 3,
+      "title": "結合できない小ノードを新モジュールにグループ化",
+      "llm": true,
+      "summary": "1 new groups covering 1 dirs"
+     },
+     {
+      "step": 5,
+      "title": "モジュール過多ドメインを分割",
+      "llm": false,
+      "summary": "no domain over 6 modules"
+     },
+     {
+      "step": 6,
+      "title": "小モジュールの統合",
+      "llm": false,
+      "summary": "1 tiny modules (<3 fns); nothing to merge"
+     },
+     {
+      "step": 8,
+      "title": "画面構成を自動検出し互換ドメインへ投影",
+      "llm": false,
+      "summary": "1 screens, 1 screen modules, 0 edges"
+     }
+    ],
+    "written": [
+     "spec/domains/tides.domain.json",
+     "spec/domains/screen-composition.domain.json",
+     "spec/data/harbor.taxonomy.json",
+     "spec/feature/domain-taxonomy.harbor.md",
+     "spec/data/harbor.screens.json"
+    ],
+    "ontologyDir": "<REPO>/spec/domains",
+    "haltForHuman": true,
+    "humanReviewNotes": [
+     "反復 3 回に到達（上限 RETUNE_HALT_AFTER）。自動反復を停止し人間判断を仰ぐ（step 7）。",
+     "未割当ノード 8 件（先頭 20）:",
+     "  - src/berth/plan.ts:plan",
+     "  - src/berth/plan.ts:weigh",
+     "  - src/ui/TidePanel.tsx:TidePanel",
+     "  - src/berth/queue.ts:queue",
+     "  - src/tide/read.ts:readTide",
+     "  - src/berth/plan.ts:round",
+     "  - tools/港.ts:build",
+     "  - src/tide/read.ts:smooth"
+    ]
+   },
+   "files": {
+    ".anatomia/retune-state.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 3,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 4,\n      \"modules\": 4,\n      \"unassigned\": 3\n    },\n    {\n      \"iteration\": 2,\n      \"domains\": 3,\n      \"modules\": 4,\n      \"unassigned\": 1\n    },\n    {\n      \"iteration\": 3,\n      \"domains\": 2,\n      \"modules\": 2,\n      \"unassigned\": 8\n    }\n  ],\n  \"lastRunAt\": \"2026-01-03T03:04:05.000Z\"\n}\n",
+    "spec/data/harbor.screens.json": "{\n  \"screens\": [\n    {\n      \"name\": \"HomePage\",\n      \"file\": \"src/ui/HomePage.tsx\",\n      \"line\": 2,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"web component name HomePage\",\n      \"domains\": []\n    }\n  ],\n  \"summary\": {\n    \"total\": 1,\n    \"byStack\": {\n      \"web\": 1\n    },\n    \"byKind\": {\n      \"page\": 1\n    },\n    \"edges\": 0\n  }\n}\n",
+    "spec/data/harbor.taxonomy.json": "{\n  \"version\": 1,\n  \"project\": \"harbor\",\n  \"iterations\": 3,\n  \"domains\": [\n    {\n      \"name\": \"tides\",\n      \"description\": \"Log\",\n      \"modules\": [\n        {\n          \"name\": \"journal\",\n          \"description\": \"Log\",\n          \"paths\": [\n            \"(^|/)src/log/[^/]+$\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"screen-composition\",\n      \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n      \"modules\": [\n        {\n          \"name\": \"screens-web-page\",\n          \"description\": \"1 web-page 画面: HomePage\",\n          \"paths\": [\n            \"src/ui/HomePage\\\\.tsx$\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"unassigned\": {\n    \"count\": 8,\n    \"sample\": [\n      \"src/berth/plan.ts:plan\",\n      \"src/berth/plan.ts:weigh\",\n      \"src/ui/TidePanel.tsx:TidePanel\",\n      \"src/berth/queue.ts:queue\",\n      \"src/tide/read.ts:readTide\",\n      \"src/berth/plan.ts:round\",\n      \"tools/港.ts:build\",\n      \"src/tide/read.ts:smooth\"\n    ]\n  }\n}\n",
+    "spec/domains/screen-composition.domain.json": "{\n  \"name\": \"screen-composition\",\n  \"description\": \"自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"src/ui/HomePage\\\\.tsx$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"screen-composition\\\" domain: 自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\"\n}\n",
+    "spec/domains/tides.domain.json": "{\n  \"name\": \"tides\",\n  \"description\": \"Log\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/log/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"tides\\\" domain: Log\"\n}\n",
+    "spec/feature/domain-taxonomy.harbor.md": "# ドメイン taxonomy: harbor\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 3 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## tides\n\nLog\n\n- **journal** — Log  `paths: (^|/)src/log/[^/]+$`\n\n## screen-composition\n\n自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。\n\n- **screens-web-page** — 1 web-page 画面: HomePage  `paths: src/ui/HomePage\\.tsx$`\n\n## 未割当 (8)\n\nどのモジュールにも属さないノード（次回反復/人間判断の対象）:\n\n- src/berth/plan.ts:plan\n- src/berth/plan.ts:weigh\n- src/ui/TidePanel.tsx:TidePanel\n- src/berth/queue.ts:queue\n- src/tide/read.ts:readTide\n- src/berth/plan.ts:round\n- tools/港.ts:build\n- src/tide/read.ts:smooth\n\n"
+   }
+  }
+ ],
+ "whole": {
+  "calls": [
+   0,
+   1,
+   2,
+   4
+  ],
+  "report": {
+   "project": "again",
+   "iteration": 1,
+   "taxonomy": {
+    "version": 1,
+    "project": "again",
+    "iterations": 1,
+    "domains": [
+     {
+      "name": "berthing",
+      "description": "Ships and berths",
+      "modules": [
+       {
+        "name": "plan",
+        "description": "Plans",
+        "paths": [
+         "(^|/)src/berth/[^/]+$"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "tides",
+      "description": "Water",
+      "modules": [
+       {
+        "name": "panel",
+        "description": "panel",
+        "paths": [
+         "(^|/)src/ui/[^/]+$"
+        ]
+       },
+       {
+        "name": "journal",
+        "description": "Log",
+        "paths": [
+         "(^|/)src/log/[^/]+$"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "screen-composition",
+      "description": "自動学習した画面構成（UI screens）: 1 画面 / 0 構成・遷移エッジ。",
+      "modules": [
+       {
+        "name": "screens-web-page",
+        "description": "1 web-page 画面: HomePage",
+        "paths": [
+         "src/ui/HomePage\\.tsx$"
+        ]
+       }
+      ]
+     }
+    ],
+    "unassigned": {
+     "count": 3,
+     "sample": [
+      "src/tide/read.ts:readTide",
+      "tools/港.ts:build",
+      "src/tide/read.ts:smooth"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "step": 1,
+     "title": "目的+specからドメイン/大モジュールを決定",
+     "llm": true,
+     "summary": "2 domains, 1 module hints"
+    },
+    {
+     "step": 2,
+     "title": "大きいノードをドメイン/モジュールに関連付け",
+     "llm": true,
+     "summary": "3/2 dirs assigned"
+    },
+    {
+     "step": 3,
+     "title": "結合できない小ノードを新モジュールにグループ化",
+     "llm": true,
+     "summary": "1 new groups covering 1 dirs"
+    },
+    {
+     "step": 5,
+     "title": "モジュール過多ドメインを分割",
+     "llm": false,
+     "summary": "no domain over 6 modules"
+    },
+    {
+     "step": 6,
+     "title": "多すぎる小モジュールを統合",
+     "llm": true,
+     "summary": "2 tiny modules; applied 0 merges"
+    },
+    {
+     "step": 8,
+     "title": "画面構成を自動検出し互換ドメインへ投影",
+     "llm": false,
+     "summary": "1 screens, 1 screen modules, 0 edges"
+    }
+   ],
+   "written": [
+    "spec/domains/berthing.domain.json",
+    "spec/domains/tides.domain.json",
+    "spec/domains/screen-composition.domain.json",
+    "spec/data/again.taxonomy.json",
+    "spec/feature/domain-taxonomy.again.md",
+    "spec/data/again.screens.json"
+   ],
+   "ontologyDir": "<REPO>/spec/domains",
+   "haltForHuman": false,
+   "humanReviewNotes": [
+    "低確信の割当 1 件:",
+    "  - src/ui → tides/panel (conf 0.2)",
+    "未割当ノード 3 件（先頭 20）:",
+    "  - src/tide/read.ts:readTide",
+    "  - tools/港.ts:build",
+    "  - src/tide/read.ts:smooth"
+   ]
+  }
+ },
+ "failure": "retune LLM returned non-JSON output: SyntaxError: Unexpected token 'o', \"nothing\" is not valid JSON\n--- raw (first 500 chars) ---\nnothing"
+}

@@ -3,6 +3,7 @@
 #include "common/js/text.hpp"
 #include "domains/retune/artifacts.hpp"
 #include "domains/retune/taxonomy_ops.hpp"
+#include "screens/detect.hpp"
 #include "screens/types.hpp"
 
 #include <lapilli/text.hpp>
@@ -100,6 +101,16 @@ std::vector<std::string> summarize_screens(const screens::ScreenGraph& graph, st
         lines.push_back(std::move(line));
     }
     return lines;
+}
+
+Expected<ScreenPlan, RetuneDiagnostic> detect_screen_plan(const core::AnalysisContext& ctx) {
+    auto graph = screens::detect_screens(ctx);
+    if (!graph)
+        return Unexpected(RetuneDiagnostic{RetuneError::Analysis,
+                                           std::string(screens::to_string(graph.error()))});
+    ScreenPlan result{std::make_shared<const screens::ScreenGraph>(std::move(*graph)), {}};
+    result.plan = screens_to_domain_plan(*result.graph);
+    return result;
 }
 
 Expected<std::string, RetuneDiagnostic> persist_screen_graph(std::string_view repo_path,
