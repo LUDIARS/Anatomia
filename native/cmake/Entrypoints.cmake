@@ -31,6 +31,8 @@ target_sources(anatomia_cli PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/cli/
 ludiars_cxx_enable_strict_warnings(anatomia_cli)
 anatomia_add_library(mcp
   src/mcp/registry.cpp
+  src/mcp/map_support.cpp
+  src/mcp/map_support.hpp
   src/mcp/schema.cpp
   src/mcp/session.cpp
   src/mcp/tool_map_domains.cpp
