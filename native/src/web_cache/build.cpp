@@ -99,12 +99,14 @@ Json domain_summaries(const core::AnalysisContext& ctx) {
 // The map comes from committed declarations and not from the graph. It is prepared with the other
 // views, so that the search across projects starts from the file instead of every repository.
 Json domain_map(const core::AnalysisContext& ctx, const BuildOptions& options) {
-    const auto roster = map::fetch_project_codes();
-    auto result = map::build_project_domain_map(
-        {.id = options.project_id.value_or("repo"), .root_path = ctx.repo_path},
-        {.roster = roster.codes, .roster_error = roster.error});
-    if (!result) fail(result.error().message);
-    return map::to_json(*result);
+    const auto required = [](auto result) {
+        if (!result) fail(std::move(result.error().message));
+        return std::move(*result);
+    };
+    map::BuildProjectMapOptions build;
+    build.roster = required(map::fetch_project_codes());
+    return required(map::encode_project_map(required(map::build_project_domain_map(
+        {options.project_id.value_or("repo"), ctx.repo_path, std::nullopt}, build))));
 }
 
 web::VisData vis_data(const core::AnalysisContext& ctx) {

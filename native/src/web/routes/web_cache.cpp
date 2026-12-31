@@ -11,6 +11,7 @@
 #include "web_cache/store.hpp"
 
 #include <lapilli/js_math.hpp>
+#include <lapilli/process.hpp>
 #include <lapilli/text.hpp>
 
 #include <algorithm>
@@ -99,9 +100,7 @@ JobQueue& prepare_queue(App& app) {
 Response unknown_project(const RouteRequest& request) {
     return error_response("no such project \"" + request.param("id") + "\"", 404);
 }
-Response manager_required() {
-    return error_response("web cache requires manager mode", 501);
-}
+Response manager_required() { return error_response("web cache requires manager mode", 501); }
 
 Response prepare(const RouteRequest& request, App& app) {
     if (app.manager() == nullptr) return manager_required();
@@ -146,7 +145,7 @@ Response manifest(const RouteRequest& request, App& app) {
     // Without a current fingerprint the prepared data counts as fresh.
     const auto id = app.manager()->resolve_id(request.param("id"));
     const auto current = web_cache::source_fingerprint(*app.manager(), *id);
-    body["stale"] = current && *current != stored->at("fingerprint");
+    body["stale"] = current && stored->at("fingerprint") != Json(*current);
     return json_response(body);
 }
 
@@ -244,17 +243,20 @@ Response entrypoint_tree(const RouteRequest& request, App& app) {
                            })}});
 }
 
-// The model of the corpus search, resolved from the environment on first use.
+// The model of the corpus search, resolved from the environment on first use. Node resolves it at
+// startup and refuses to start with a wrong setting. Here only the search reports it.
 struct SearchModel {
-    providers::Providers providers;
-    SearchModel() {
+    providers::ProviderResult<providers::Providers> providers = resolve();
+
+private:
+    static providers::ProviderResult<providers::Providers> resolve() {
         auto config = providers::env_config();
-        if (!config) throw std::runtime_error(config.error().message);
-        const auto model = lapilli::env::get("ANATOMIA_SEARCH_MODEL").value_or("");
+        if (!config) return Unexpected{config.error()};
+        const auto model = lapilli::process::env_get(lapilli::process::current_environment(),
+                                                     "ANATOMIA_SEARCH_MODEL")
+                               .value_or("");
         config->llm_model = model.empty() ? "haiku" : model;
-        auto resolved = providers::resolve_providers(*config);
-        if (!resolved) throw std::runtime_error(resolved.error().message);
-        providers = std::move(*resolved);
+        return providers::resolve_providers(*config);
     }
 };
 
@@ -265,7 +267,9 @@ constexpr std::string_view kSearchNeedsModel =
 
 Response search(const RouteRequest& request, App& app) {
     if (app.manager() == nullptr) return manager_required();
-    const auto& model = app.state<SearchModel>().providers;
+    const auto& resolved = app.state<SearchModel>().providers;
+    if (!resolved) return error_response(resolved.error().message, 500);
+    const auto& model = *resolved;
     if (model.llm_model_id == "stub-llm") return error_response(kSearchNeedsModel, 501);
     const auto dir = web_dir(request, app);
     if (!dir) return dir.error();

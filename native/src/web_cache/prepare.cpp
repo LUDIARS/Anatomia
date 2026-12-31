@@ -66,8 +66,7 @@ Inputs read_inputs(project::ProjectManager& manager, const std::string& id) {
     inputs.screens = std::move(*screens);
     inputs.knowledge = take(service.domains().state());
     inputs.cache_dir = take(manager.cache().dir_for(id));
-    inputs.correspondence =
-        take(prepare_domain_correspondence(inputs.cache_dir, inputs.knowledge));
+    inputs.correspondence = take(prepare_domain_correspondence(inputs.cache_dir, inputs.knowledge));
     return inputs;
 }
 
@@ -89,13 +88,13 @@ Json run(project::ProjectManager& manager, std::recursive_mutex& gate, const std
         inputs = read_inputs(manager, id);
     }
     set_phase("building views");
-    const auto build = take(build_web_cache(*inputs.context,
-                                            {.project_id = id,
-                                             .scene_model = &inputs.scene_model,
-                                             .scene_inspection = &inputs.scenes,
-                                             .screen_graph = &inputs.screens,
-                                             .correspondence = &inputs.correspondence,
-                                             .knowledge_state = &inputs.knowledge}));
+    const auto build =
+        take(build_web_cache(*inputs.context, {.project_id = id,
+                                               .scene_model = &inputs.scene_model,
+                                               .scene_inspection = &inputs.scenes,
+                                               .screen_graph = &inputs.screens,
+                                               .correspondence = &inputs.correspondence,
+                                               .knowledge_state = &inputs.knowledge}));
     set_phase("writing");
     const auto prepared_at = project::iso_timestamp(project::epoch_milliseconds());
     const auto manifest = take(write_web_cache(
@@ -112,8 +111,7 @@ Json run(project::ProjectManager& manager, std::recursive_mutex& gate, const std
 CacheResult<std::string> source_fingerprint(project::ProjectManager& manager,
                                             const std::string& project_id) {
     const auto project = manager.get(project_id);
-    if (!project)
-        return Unexpected{CacheError{"no such project \"" + project_id + "\""}};
+    if (!project) return Unexpected{CacheError{"no such project \"" + project_id + "\""}};
     const auto sources = manager.fingerprint(project_id);
     if (!sources) return Unexpected{CacheError{sources.error().message}};
     const auto entries = entrypoints::compute_entry_point_config_revision(project->root_path);
