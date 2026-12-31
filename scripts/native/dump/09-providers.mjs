@@ -104,7 +104,7 @@ for (const { path = "/v1", key, input = ["a", "b"], replies } of [
   { key: "", input: ["漢字\n\"quote\"\u2028"], replies: [vectors([{ embedding: [1], index: 0 }])] },
   { input: [], replies: [] },
   { replies: [{ status: 401, body: "{\"error\":\"no key\"}" }] },
-  ...["<html>", "", "[1,", "null", "\ufeff{\"data\":[]}"].map(body => ({ replies: [{ status: 200, body }] })),
+  ...["<html>", "", "[1,", "null", "\ufeff{\"data\":[{\"embedding\":[1]},{\"embedding\":[2]}]}"].map(body => ({ replies: [{ status: 200, body }] })),
   { replies: [{ status: 429, body: "混雑".repeat(150) }] },
   { replies: [{ status: 503, body: "" }] },
   { replies: [{ status: 307, headers: { location: "/moved" }, body: "" }, vectors([{ embedding: [3] }, { embedding: [4] }])] },
