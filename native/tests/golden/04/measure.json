@@ -1,0 +1,620 @@
+{
+ "corpus": {
+  "sameMeaning": [
+   {
+    "category": "comment",
+    "name": "line",
+    "base": "int f(int a){ return a; }",
+    "variant": "int f(int a){ // note 😀\n return a; }"
+   },
+   {
+    "category": "formatting",
+    "name": "spaces",
+    "base": "int f(int a){ return a+1; }",
+    "variant": "int f( int a )\n{\n  return a + 1;\n}"
+   },
+   {
+    "category": "local_rename",
+    "name": "parameter",
+    "base": "int f(int a){ int b=a; return b; }",
+    "variant": "int f(int x){ int y=x; return y; }"
+   },
+   {
+    "category": "comment",
+    "name": "changed",
+    "base": "int f(int a){ return a; }",
+    "variant": "int f(int a){ return -a; }"
+   }
+  ],
+  "structure": [
+   {
+    "name": "operator",
+    "base": "int f(int a){ return a+1; }",
+    "variant": "int f(int a){ return a-1; }"
+   },
+   {
+    "name": "same",
+    "base": "int f(){ return 1; }",
+    "variant": "int f() { return 1; }"
+   }
+  ],
+  "distinct": [
+   {
+    "name": "one",
+    "source": "int f(){ return 1; }"
+   },
+   {
+    "name": "",
+    "source": "int g(){ return 2; }"
+   },
+   {
+    "name": "two",
+    "source": "int f() { return 1; }"
+   },
+   {
+    "name": "three",
+    "source": "int g(){ return 2; }"
+   },
+   {
+    "name": "four",
+    "source": "int g(){return 2;}"
+   }
+  ]
+ },
+ "report": {
+  "falseInvalidationRate": 0.25,
+  "falseCollisionRate": 0.2,
+  "missedStructureChanges": 1,
+  "perCategory": [
+   {
+    "category": "comment",
+    "total": 2,
+    "ok": 1,
+    "wrong": 1
+   },
+   {
+    "category": "formatting",
+    "total": 1,
+    "ok": 1,
+    "wrong": 0
+   },
+   {
+    "category": "local_rename",
+    "total": 1,
+    "ok": 1,
+    "wrong": 0
+   },
+   {
+    "category": "body_change",
+    "total": 2,
+    "ok": 1,
+    "wrong": 1
+   }
+  ],
+  "totalSameMeaning": 4,
+  "totalDistinct": 5,
+  "collisions": [
+   [
+    "one",
+    "two"
+   ],
+   [
+    "three",
+    "four"
+   ]
+  ]
+ },
+ "empty": {
+  "falseInvalidationRate": 0,
+  "falseCollisionRate": 0,
+  "missedStructureChanges": 0,
+  "perCategory": [],
+  "totalSameMeaning": 0,
+  "totalDistinct": 0,
+  "collisions": []
+ },
+ "rows": [
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": null,
+   "occurrence": null,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ /* anatomia-probe */  go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "hash": "3124844810dd18d5",
+   "probedHash": "3124844810dd18d5",
+   "memory": "c4468ef636d285ec"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": null,
+   "occurrence": 1,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { /* anatomia-probe */  return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "hash": "4c14656fa82763e9",
+   "probedHash": "4c14656fa82763e9",
+   "memory": "eb04a70a2415a22b"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "get",
+   "occurrence": null,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { /* anatomia-probe */  return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "hash": "4c14656fa82763e9",
+   "probedHash": "4c14656fa82763e9",
+   "memory": "eb04a70a2415a22b"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "get",
+   "occurrence": 1,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ /* anatomia-probe */  return 2; }\nint get(int a){ return a; }",
+   "hash": "8d6885e447b78ca6",
+   "probedHash": "8d6885e447b78ca6",
+   "memory": "b703bbd529444897"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "get",
+   "occurrence": 2,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ /* anatomia-probe */  return a; }",
+   "hash": "93883d841395916d",
+   "probedHash": "93883d841395916d",
+   "memory": "60de4b08951fc253"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "get",
+   "occurrence": 9,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "shape",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "v",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "",
+   "occurrence": 0,
+   "probed": "/* 😀 */ namespace N { struct S { S(){ /* anatomia-probe */  go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "hash": "3124844810dd18d5",
+   "probedHash": "3124844810dd18d5",
+   "memory": "c4468ef636d285ec"
+  },
+  {
+   "lang": "cpp",
+   "source": "/* 😀 */ namespace N { struct S { S(){ go(); } int get() const { return 1; } }; }\nint get(){ return 2; }\nint get(int a){ return a; }",
+   "name": "missing",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": null,
+   "occurrence": null,
+   "probed": "function shape(x: number): { a: number } { /* anatomia-probe */  const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "hash": "ecdf0c1f760deba3",
+   "probedHash": "ecdf0c1f760deba3",
+   "memory": "a1b50c7a3b01b4af"
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": null,
+   "occurrence": 1,
+   "probed": "function shape(x: number): { a: number } { const f = (y: number) => { /* anatomia-probe */  return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "hash": "bfa418c293d09576",
+   "probedHash": "bfa418c293d09576",
+   "memory": "c79172718b1075b6"
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "get",
+   "occurrence": null,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "get",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "get",
+   "occurrence": 2,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "get",
+   "occurrence": 9,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "shape",
+   "occurrence": 0,
+   "probed": "function shape(x: number): { a: number } { /* anatomia-probe */  const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "hash": "ecdf0c1f760deba3",
+   "probedHash": "ecdf0c1f760deba3",
+   "memory": "a1b50c7a3b01b4af"
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "v",
+   "occurrence": 1,
+   "probed": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { /* anatomia-probe */  this.x = x; } }",
+   "hash": "26f697789958c11b",
+   "probedHash": "26f697789958c11b",
+   "memory": "fbea6b8285fd8e42"
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "",
+   "occurrence": 0,
+   "probed": "function shape(x: number): { a: number } { /* anatomia-probe */  const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "hash": "ecdf0c1f760deba3",
+   "probedHash": "ecdf0c1f760deba3",
+   "memory": "a1b50c7a3b01b4af"
+  },
+  {
+   "lang": "typescript",
+   "source": "function shape(x: number): { a: number } { const f = (y: number) => { return y; }; return { a: f(x) }; }\nconst run = () => 1;\nclass K { get v() { return 1; } set v(x) { this.x = x; } }",
+   "name": "missing",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": null,
+   "occurrence": null,
+   "probed": "export const View = () => { /* anatomia-probe */  return <p title=\"語\">{x}</p>; };",
+   "hash": "222991057263a1a1",
+   "probedHash": "222991057263a1a1",
+   "memory": "551bbbebaf98d350"
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": null,
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "get",
+   "occurrence": null,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "get",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "get",
+   "occurrence": 2,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "get",
+   "occurrence": 9,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "shape",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "v",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "",
+   "occurrence": 0,
+   "probed": "export const View = () => { /* anatomia-probe */  return <p title=\"語\">{x}</p>; };",
+   "hash": "222991057263a1a1",
+   "probedHash": "222991057263a1a1",
+   "memory": "551bbbebaf98d350"
+  },
+  {
+   "lang": "tsx",
+   "source": "export const View = () => { return <p title=\"語\">{x}</p>; };",
+   "name": "missing",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": null,
+   "occurrence": null,
+   "probed": "class A { int F() => 1; int G() { /* anatomia-probe */  return 2; } }",
+   "hash": "f46861f560706c29",
+   "probedHash": "f46861f560706c29",
+   "memory": "fdfd4a8014f51376"
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": null,
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "get",
+   "occurrence": null,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "get",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "get",
+   "occurrence": 2,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "get",
+   "occurrence": 9,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "shape",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "v",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "",
+   "occurrence": 0,
+   "probed": "class A { int F() => 1; int G() { /* anatomia-probe */  return 2; } }",
+   "hash": "f46861f560706c29",
+   "probedHash": "f46861f560706c29",
+   "memory": "fdfd4a8014f51376"
+  },
+  {
+   "lang": "c_sharp",
+   "source": "class A { int F() => 1; int G() { return 2; } }",
+   "name": "missing",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": null,
+   "occurrence": null,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": null,
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "get",
+   "occurrence": null,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "get",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "get",
+   "occurrence": 2,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "get",
+   "occurrence": 9,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "shape",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "v",
+   "occurrence": 1,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  },
+  {
+   "lang": "cpp",
+   "source": "int only_declared();",
+   "name": "missing",
+   "occurrence": 0,
+   "probed": null,
+   "hash": null,
+   "probedHash": null,
+   "memory": null
+  }
+ ],
+ "missing": "no function found in snippet",
+ "custom": "int f(){ // 語 }"
+}

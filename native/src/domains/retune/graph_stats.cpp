@@ -1,5 +1,9 @@
 #include "domains/retune/graph_stats.hpp"
 
+#include "common/js/node_path.hpp"
+#include "core/analyze.hpp"
+#include "supply/metrics.hpp"
+
 #include <lapilli/ordered.hpp>
 
 #include <algorithm>
@@ -9,6 +13,52 @@
 #include <utility>
 
 namespace anatomia::domains::retune {
+namespace {
+#ifdef _WIN32
+namespace path = node_path::win32;
+#else
+namespace path = node_path::posix;
+#endif
+
+std::string posix_path(std::string value) {
+    std::ranges::replace(value, '\\', '/');
+    return value;
+}
+
+// The repository-relative path, or the raw path when there is no current directory to resolve by.
+std::string relative_path(const CodeNode& node, std::string_view repo) {
+    auto relative = path::relative(repo, node.source_range.file_path);
+    return posix_path(relative ? std::move(*relative) : node.source_range.file_path);
+}
+} // namespace
+
+Expected<std::vector<NodeSummary>, RetuneDiagnostic> summarize_nodes(
+    const core::AnalysisContext& ctx) {
+    const auto metrics = supply::compute_metrics(ctx.graph);
+    if (!metrics)
+        return Unexpected{RetuneDiagnostic{RetuneError::Analysis, metrics.error().message}};
+    lapilli::OrderedMap<std::string, const supply::NodeMetrics*> by_anchor;
+    for (const auto& row : *metrics) by_anchor.set(row.anchor.value, &row);
+    std::vector<NodeSummary> result;
+    for (const auto& node : ctx.graph.all_nodes()) {
+        NodeSummary summary{.id = node.id.value,
+                            .name = node.name,
+                            .rel_path = relative_path(node, ctx.repo_path),
+                            .dir = {},
+                            .cyclomatic = 1};
+        if (const auto* row = by_anchor.get(node.id.value)) {
+            summary.cyclomatic = static_cast<double>((*row)->cyclomatic);
+            summary.fan_in = static_cast<double>((*row)->fan_in);
+            summary.fan_out = static_cast<double>((*row)->fan_out);
+        }
+        summary.dir = posix_path(path::dirname(summary.rel_path));
+        summary.coupling = summary.fan_in + summary.fan_out;
+        summary.size = node_size(summary.cyclomatic, summary.fan_in, summary.fan_out);
+        result.push_back(std::move(summary));
+    }
+    std::ranges::stable_sort(result, std::greater{}, &NodeSummary::size);
+    return result;
+}
 
 double node_size(double cyclomatic, double fan_in, double fan_out) noexcept {
     return cyclomatic + fan_in + fan_out;
@@ -16,6 +66,8 @@ double node_size(double cyclomatic, double fan_in, double fan_out) noexcept {
 
 double percentile(std::span<const double> values, double fraction) {
     if (values.empty()) return 0;
+    // Node indexes with NaN and compares sizes with undefined, so no node is large.
+    if (std::isnan(fraction)) return fraction;
     std::vector<double> sorted(values.begin(), values.end());
     std::ranges::sort(sorted);
     const auto rank = std::ceil(fraction * static_cast<double>(values.size()));
