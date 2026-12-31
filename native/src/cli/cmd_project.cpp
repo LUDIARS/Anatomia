@@ -1,5 +1,6 @@
 // @spec project サブコマンド
 // @spec project analyze の部分実行フラグ
+#include "entrypoints/types.hpp"
 #include "knowledge/application/manager_port.hpp"
 #include "knowledge/application/service.hpp"
 #include "project/cache.hpp"
@@ -112,7 +113,7 @@ Json sync_entrypoints(ProjectManager& manager, const std::string& id) {
     if (!service) return skipped(service.error().message);
     const auto result = service->entrypoints().sync();
     if (!result) return skipped(result.error().message);
-    return {{"status", "synced"}, {"entries", result->manifest.entries.size()}};
+    return {{"status", "synced"}, {"entries", result->manifest.graph->entries.size()}};
 }
 
 std::string entrypoint_note(const Json& entrypoints) {
