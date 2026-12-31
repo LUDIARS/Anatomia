@@ -24,6 +24,10 @@ struct WebServerOptions {
     double idle_ms = kDefaultIdleMs;
     RequestRecorder record;
     std::function<void(std::uint16_t)> on_listening;
+    // Runs after the port is held and before the first request. A message keeps the server down.
+    std::function<std::optional<std::string>()> before_run;
+    // Whether anything but this listener was in use since the last call. Delays the idle stop.
+    std::function<bool()> used_elsewhere;
     // Borrowed until start_server returns.
     App* app = nullptr;
 };

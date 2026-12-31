@@ -28,9 +28,13 @@ status: planned
 
 ## 進み具合
 
-| 操作 | 状態 |
+| 物 | 状態 |
 |---|---|
-| 全部 | まだ実装していない |
+| つなぎ方、認証、続きの読み取りと取消 | C++ 版に実装した (`native/src/service/`)。設定が無ければ開かない |
+| 単位 `analysis` を分け合う所 | C++ 版に実装した (`native/src/project/analysis_desk.*`) |
+| `domain.map.read`、`code.graph.select`、`code.symbol.search` | C++ 版に実装した (`native/src/service/`) |
+| `scene.graph.read` | 本体は C++ 版に書いた (`native/src/service/scene_graph.*`)。シーンの記録を読む所と導く所の移植を待って、受け口に載せる |
+| 残りの 18 の操作 | まだ実装していない |
 
 ## 番号
 
@@ -128,9 +132,9 @@ status: planned
 | Project | Id。登録済みの project の `id`。`owner/repo` の形は使えない |
 | EntityId | 文字列、1〜512 文字。`scene:augur/...` や `domain:...` のような、ドメイン知識の記録の ID。`:` と `/` を含むので Id ではない |
 | EntityKey | Id。EntityId の UTF-8 を SHA-256 で要約した先頭 24 桁 (16 進の小文字)。単位の `key` に使う |
-| Revision | 文字列。`sha256:` と 16 進 64 桁 |
+| Revision | 文字列。`sha256:` と 16 進 32〜64 桁。同じ操作の結果どうしが、同じかどうかだけを比べる |
 | RepoPath | 文字列、1〜1024 文字。リポジトリからの相対の道筋。区切りは `/`。絶対の道筋と `..` は使えない |
-| Anchor | `path:RepoPath, startLine:整数, endLine:整数` |
+| Anchor | `path:RepoPath, startLine:整数, endLine:整数`。行は 1 から数える (ほかの `startLine` も同じ。今の HTTP の口の `sourceRange` は 0 から) |
 
 結果には、サーバの絶対の道筋、環境変数、例外の文をそのまま入れない。
 
@@ -169,7 +173,7 @@ project の内容を解析し、その版の解析結果を後の単位に渡す
 |---|---|
 | 動き | 内容の指紋を計り、同じ指紋の解析結果があればそれを使う。無ければ解析する |
 | 結果 | `sourceRevision:Revision, cacheHit:真偽, files:整数, functions:整数, partial:真偽` |
-| 失敗の理由 | `source-unreadable` (登録した場所が読めない。再試行不可)、`analysis-failed` (解析の途中で失敗した。再試行可) |
+| 失敗の理由 | `source-unreadable` (登録した場所が読めない。再試行不可)、`analysis-failed` (解析の途中で失敗した。再試行可)、`time-limit` (上限を超えた。再試行可) |
 | 目安の時間 | 使い回せれば 0.1〜1 秒。初めての解析は規模による (下の実測)。上限 600 秒 |
 
 - 同じ project の同じ指紋の解析は、同時に一つだけ走らせ、待っている全部のチェーンで結果を分ける。
@@ -177,7 +181,8 @@ project の内容を解析し、その版の解析結果を後の単位に渡す
   始めた解析は途中で止められないので、裏で最後まで進めて、結果を使い回しの記録に残す。
 - 解析の実行は、受付と、使い回しの読み取りを止めない別のスレッドで行う。解析の間も、ほかの操作は答える。
 - 解析は全体で同時に 2 つまでとし、超えた分は順番を待つ。待つ間の状態は `accepted` のままにする。
-- 上限の 600 秒は、順番を待つ間を含めず、解析を始めてから数える。超えたら単位を `timed_out` で閉じる。
+- 上限の 600 秒は、順番を待つ間を含めず、解析を始めてから数える。超えたら単位を
+  `failed` (`time-limit`、再試行可) で閉じる。`timed_out` は、チェーン全体の期限のときだけ使う。
 - 登録した場所が無くなった project は、解析せずに `source-unreadable` とする。ファイル 0 件の成功にはしない。
 
 実測 (2026-12-25、クラウドの 4 コア、Node 版、LLM を使わない設定):
