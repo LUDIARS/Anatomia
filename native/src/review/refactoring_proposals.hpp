@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/types.hpp"
 #include "review/error.hpp"
 
 #include <cstddef>
@@ -55,6 +56,11 @@ struct RefactoringProposal : RefactoringSignal {
     std::optional<Task> task;
 };
 
+// The names shared by the report, the task list and the identifier.
+[[nodiscard]] std::string to_string(RefactoringSignalRule rule);
+[[nodiscard]] std::string to_string(RefactoringAction action);
+// Field order of the proposal built in src/review/refactoring-proposals.ts.
+[[nodiscard]] Json to_json(const RefactoringProposal& proposal);
 // Calculate the reproducible identifier for a refactoring candidate.
 [[nodiscard]] ReviewResult<std::string> refactoring_proposal_id(const RefactoringIdentity& signal);
 // Convert detected signals into proposals with stable identifiers.
