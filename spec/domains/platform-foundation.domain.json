@@ -4,11 +4,21 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
-    { "pathPattern": "^praesidium\\.json$" },
-    { "pathPattern": "^native/(CMakeLists\\.txt|CMakePresets\\.json|\\.clang-(format|tidy)|README\\.md|registration/01\\.md)$" },
-    { "pathPattern": "^native/cmake/(AnatomiaTargets|AnatomiaTest|Entrypoints|LudiarsCxxBaseline|dependencies)\\.cmake$" },
-    { "pathPattern": "^native/src/common/(expected|types)\\.hpp$" },
-    { "pathPattern": "^native/tests/(common/test_expected|cli/test_types)\\.cpp$" },
+    {
+      "pathPattern": "^praesidium\\.json$"
+    },
+    {
+      "pathPattern": "^native/(CMakeLists\\.txt|CMakePresets\\.json|\\.clang-(format|tidy)|README\\.md|registration/01\\.md)$"
+    },
+    {
+      "pathPattern": "^native/cmake/(AnatomiaTargets|AnatomiaTest|Entrypoints|LudiarsCxxBaseline|dependencies)\\.cmake$"
+    },
+    {
+      "pathPattern": "^native/src/common/(expected|types)\\.hpp$"
+    },
+    {
+      "pathPattern": "^native/tests/(common/test_expected|cli/test_types)\\.cpp$"
+    },
     {
       "pathPattern": "(^|/)src/obs/[^/]+$"
     },
@@ -181,6 +191,13 @@
     "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / キャッシュ計測（任意）",
     "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / サービス間の接続（任意、C++ 版だけ）",
     "spec/setup/environment.md:setup: 環境・依存・環境変数 / 環境変数 / 実 LLM / embedder（任意）",
-    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 起動経路"
+    "spec/setup/environment.md:setup: 環境・依存・環境変数 / 起動経路",
+    "09 便1 公開ヘッダの登録依頼",
+    "09 便1 公開ヘッダの登録依頼 / パスとテスト対応",
+    "09 便1 公開ヘッダの登録依頼 / ドメインへの追加",
+    "09 便1 公開ヘッダの登録依頼 / 呼び出し側との取り決め",
+    "09 便1 公開ヘッダの登録依頼 / 09 便2 先行分 compute_metrics",
+    "09 便1 公開ヘッダの登録依頼 / 09 便2 先行分 compute_metrics / 01 への依頼",
+    "09 便1 公開ヘッダの登録依頼 / 09 便2 先行分 compute_metrics / 02 の登録後照合と後続の接続"
   ]
 }

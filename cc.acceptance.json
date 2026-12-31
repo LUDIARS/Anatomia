@@ -387,7 +387,7 @@
     { "source": "native/src/supply/hotspots.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
     { "source": "native/src/supply/katakana_latin.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
     { "source": "native/src/supply/landing.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
-    { "source": "native/src/supply/metrics.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
+    { "source": "native/src/supply/metrics.hpp", "tests": ["native/tests/supply/test_headers.cpp", "native/tests/supply/test_metrics.cpp"] },
     { "source": "native/src/supply/plan/build.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
     { "source": "native/src/supply/plan/collect.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
     { "source": "native/src/supply/plan/conformance.hpp", "tests": ["native/tests/supply/test_headers.cpp"] },
@@ -637,6 +637,8 @@
     { "source": "native/src/spec/ratify.cpp", "tests": ["native/tests/spec/test_commands.cpp"] },
     { "source": "native/src/spec_review/format.cpp", "tests": ["native/tests/spec_review/test_review.cpp"] },
     { "source": "native/src/spec_review/report.hpp", "tests": ["native/tests/spec_review/test_review.cpp"] },
-    { "source": "native/src/spec_review/review.cpp", "tests": ["native/tests/spec_review/test_review.cpp"] }
+    { "source": "native/src/spec_review/review.cpp", "tests": ["native/tests/spec_review/test_review.cpp"] },
+    { "source": "native/src/supply/metrics.cpp", "tests": ["native/tests/supply/test_metrics.cpp"] },
+    { "source": "scripts/native/dump/09-metrics.mjs", "tests": ["native/tests/supply/test_metrics.cpp"] }
   ]
 }
