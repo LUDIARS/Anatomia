@@ -46,6 +46,24 @@ void compare(const AnalysisContext& context, const std::string& expected) {
                                  "\nNode:   " + expected.substr(start, 180));
 }
 
+constexpr auto kDeepFile = "a file nested too deeply is skipped with Node's reason";
+LAPILLI_TEST(kDeepFile) {
+    const auto depth = lapilli::json::parse(files::read_file_or_throw(
+                                                "native/tests/golden/04/main-sync.json", 1U << 20))
+                           .at("depth");
+    const fs::test::TestTree tree;
+    tree.write("deep.cpp", depth.at("deep").get<std::string>());
+    tree.write("plain.cpp", "int plain(){return 1;}\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    const auto context = analyze(tree.root(), options);
+    LAPILLI_CHECK(context.has_value() && context->skipped);
+    auto actual =
+        lapilli::Json{{"skipped", lapilli::Json::array()}, {"functions", lapilli::Json::array()}};
+    for (const auto& file : *context->skipped) actual["skipped"].push_back(file.reason);
+    for (const auto& fn : context->functions) actual["functions"].push_back(fn.name);
+    LAPILLI_CHECK_EQ(actual, depth.at("analysis"));
+}
 constexpr auto kAnalyze =
     "Analyze all originals, including recovery trees, and compare every context field in order";
 LAPILLI_TEST(kAnalyze) {

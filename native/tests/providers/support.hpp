@@ -53,9 +53,10 @@ private:
         if (index >= replies_.size()) return {.status = 500, .headers = {}, .body = "unexpected"};
         const auto& reply = replies_.at(index);
         lapilli::http::ServerResponse response{.status = reply.at("status").get<int>(),
-                                               .headers = {{"content-type", "application/json"}},
+                                               .headers = {},
                                                .body = reply.at("body").get<std::string>()};
-        const auto headers = reply.value("headers", Json::object());
+        auto headers = reply.value("headers", Json::object());
+        if (!headers.contains("content-type")) headers["content-type"] = "application/json";
         for (const auto& [name, value] : headers.items())
             response.headers.emplace_back(name, value.template get<std::string>());
         return response;
