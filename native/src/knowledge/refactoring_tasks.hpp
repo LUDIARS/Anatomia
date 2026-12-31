@@ -5,10 +5,6 @@
 #include <functional>
 #include <string>
 
-namespace anatomia::review {
-struct RefactoringProposal;
-} // namespace anatomia::review
-
 namespace anatomia::knowledge {
 
 enum class RefactoringTaskStatus { Open, Done };
@@ -19,9 +15,10 @@ struct RefactoringTask {
     RefactoringTaskStatus status = RefactoringTaskStatus::Open;
 };
 
-// Inject task issuance independently of the project's log persistence.
+// Inject task issuance independently of the project's log persistence. A proposal is the document
+// of the prepared view, which is sent and recorded unchanged. Its proposalId is a string.
 struct RefactoringTaskSink {
-    std::function<KnowledgeResult<RefactoringTask>(const review::RefactoringProposal&)> issue;
+    std::function<KnowledgeResult<RefactoringTask>(const Json&)> issue;
 };
 
 // Use the proposal identity to recover a previously issued task from the log.
@@ -31,8 +28,7 @@ public:
     [[nodiscard]] static KnowledgeResult<RefactoringTaskService> create(KnowledgeProjectPort port,
                                                                         RefactoringTaskSink sink);
     // Reuse an existing task and recheck for concurrent issuance on a head conflict.
-    [[nodiscard]] KnowledgeResult<RefactoringTask> issue(
-        const review::RefactoringProposal& proposal);
+    [[nodiscard]] KnowledgeResult<RefactoringTask> issue(const Json& proposal);
 
 private:
     RefactoringTaskService(KnowledgeProjectPort port, RefactoringTaskSink sink,

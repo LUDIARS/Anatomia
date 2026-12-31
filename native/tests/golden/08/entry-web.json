@@ -11,6 +11,1018 @@
  },
  "cases": [
   {
+   "name": "warmed cards",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "ontologyDir": "shop/spec/domains",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]"
+   },
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "anthropic",
+    "ANTHROPIC_API_KEY": "fixture-only",
+    "ANTHROPIC_BASE_URL": "<server>",
+    "ANATOMIA_LLM_MODEL": "claude-opus-4-8",
+    "LUDIARS_MODEL_ROLES_FILE": "<tmp>/roles.json",
+    "ANATOMIA_INTEGRAL_JUDGE_MODEL": "claude-opus-4-8",
+    "ANATOMIA_SEARCH_MODEL": "claude-opus-4-8",
+    "ANATOMIA_RETUNE_MODEL": "claude-opus-4-8",
+    "ANATOMIA_CACHE_DIR": "<tmp>/cards"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"summary\\\":\\\"一\\\",\\\"rules\\\":[\\\"r\\\"],\\\"specRefs\\\":[],\\\"complexity\\\":\\\"low\\\"}\"}]}"
+    },
+    {
+     "status": 400,
+     "body": "{}"
+    },
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"summary\\\":\\\"二\\\",\\\"rules\\\":[\\\"r\\\"],\\\"specRefs\\\":[],\\\"complexity\\\":\\\"low\\\"}\"}]}"
+    }
+   ],
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/analyze",
+     "status": 202,
+     "contentType": "application/json",
+     "text": "{\"jobId\":\"analysis-1-<ms>\",\"projectId\":\"shop\",\"state\":\"queued\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/analyze-jobs",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"jobs\":[{\"id\":\"analysis-1-<ms>\",\"projectId\":\"shop\",\"state\":\"done\",\"phase\":null,\"enqueuedAt\":\"<time>\",\"startedAt\":\"<time>\",\"finishedAt\":\"<time>\",\"error\":null,\"result\":{\"files\":6,\"functions\":7}}],\"active\":false}",
+     "settle": true,
+     "sent": 2
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/analyze",
+     "status": 202,
+     "contentType": "application/json",
+     "text": "{\"jobId\":\"analysis-2-<ms>\",\"projectId\":\"shop\",\"state\":\"queued\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/analyze-jobs",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"jobs\":[{\"id\":\"analysis-1-<ms>\",\"projectId\":\"shop\",\"state\":\"done\",\"phase\":null,\"enqueuedAt\":\"<time>\",\"startedAt\":\"<time>\",\"finishedAt\":\"<time>\",\"error\":null,\"result\":{\"files\":6,\"functions\":7}},{\"id\":\"analysis-2-<ms>\",\"projectId\":\"shop\",\"state\":\"done\",\"phase\":null,\"enqueuedAt\":\"<time>\",\"startedAt\":\"<time>\",\"finishedAt\":\"<time>\",\"error\":null,\"result\":{\"files\":6,\"functions\":7}}],\"active\":false}",
+     "settle": true,
+     "sent": 3
+    }
+   ],
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"Domain: cart\\nImplementing functions (2):\\n  - total [anchor=09eb9b0d2761fa3b] @ shop/src/cart/total.ts:0\\n  - add [anchor=1640941e4273b6bd] @ shop/src/cart/total.ts:3\\nViolations (0):\\nConforms: true\\n\\nReturn a JSON object with fields: summary (string), rules (string[]), specRefs (string[]), complexity ('low'|'medium'|'high').\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"Domain: orders\\nImplementing functions (2):\\n  - load [anchor=50cbbdaa85ed1da7] @ shop/src/orders/store.ts:0\\n  - record [anchor=e7ee72f94234ba0f] @ shop/src/orders/store.ts:3\\nViolations (0):\\nConforms: true\\n\\nReturn a JSON object with fields: summary (string), rules (string[]), specRefs (string[]), complexity ('low'|'medium'|'high').\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"Domain: orders\\nImplementing functions (2):\\n  - load [anchor=50cbbdaa85ed1da7] @ shop/src/orders/store.ts:0\\n  - record [anchor=e7ee72f94234ba0f] @ shop/src/orders/store.ts:3\\nViolations (0):\\nConforms: true\\n\\nReturn a JSON object with fields: summary (string), rules (string[]), specRefs (string[]), complexity ('low'|'medium'|'high').\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "screens",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/screens",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"screens\":[{\"name\":\"CartPage\",\"file\":\"src/pages/CartPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/CartPage\",\"contains\":[],\"navigatesTo\":[\"OrdersPage\"],\"reason\":\"web component name CartPage\",\"domains\":[]},{\"name\":\"OrdersPage\",\"file\":\"src/pages/OrdersPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/OrdersPage\",\"contains\":[],\"navigatesTo\":[],\"reason\":\"web component name OrdersPage\",\"domains\":[]}],\"summary\":{\"total\":2,\"byStack\":{\"web\":2},\"byKind\":{\"page\":2},\"edges\":1}}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/screens",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"no such project \\\"missing\\\"\"}"
+    }
+   ]
+  },
+  {
+   "name": "single screens",
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/screens",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"screens\":[{\"name\":\"CartPage\",\"file\":\"src/pages/CartPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/CartPage\",\"contains\":[],\"navigatesTo\":[\"OrdersPage\"],\"reason\":\"web component name CartPage\",\"domains\":[]},{\"name\":\"OrdersPage\",\"file\":\"src/pages/OrdersPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/OrdersPage\",\"contains\":[],\"navigatesTo\":[],\"reason\":\"web component name OrdersPage\",\"domains\":[]}],\"summary\":{\"total\":2,\"byStack\":{\"web\":2},\"byKind\":{\"page\":2},\"edges\":1}}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/other/screens",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"screens\":[{\"name\":\"CartPage\",\"file\":\"src/pages/CartPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/CartPage\",\"contains\":[],\"navigatesTo\":[\"OrdersPage\"],\"reason\":\"web component name CartPage\",\"domains\":[]},{\"name\":\"OrdersPage\",\"file\":\"src/pages/OrdersPage.tsx\",\"line\":2,\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/OrdersPage\",\"contains\":[],\"navigatesTo\":[],\"reason\":\"web component name OrdersPage\",\"domains\":[]}],\"summary\":{\"total\":2,\"byStack\":{\"web\":2},\"byKind\":{\"page\":2},\"edges\":1}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring tasks require manager mode\"}"
+    }
+   ]
+  },
+  {
+   "name": "task bodies",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/refactoring-tasks",
+     "body": "{",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"unknown project\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"body must be JSON\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"body must be JSON\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "null",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "5",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "[]",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":\"true\",\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":1,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"human_confirmation_required: confirm must be true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"proposalId must be a string\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":5}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"proposalId must be a string\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"missing\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"proposal is not active\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks without preparation",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"not-prepared\",\"view\":\"program-domain-view\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view of another version",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":5,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"not-prepared\",\"view\":\"program-domain-view\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with broken text",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"not-prepared\",\"view\":\"program-domain-view\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with null text",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "null",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"not-prepared\",\"view\":\"program-domain-view\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view without data",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\"}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with null data",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":null}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with other proposals",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":{}}}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"proposal is not active\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with a null proposal",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[null,{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with a number",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[5,{},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks from a view with number data",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":5}",
+   "env": {},
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"proposal is not active\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink other",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "ANATOMIA_REFACTORING_TASK_SINK": "other",
+    "MEMORIA_TASK_URL": "<server>/api/tasks?from=anatomia"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink empty",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "ANATOMIA_REFACTORING_TASK_SINK": "",
+    "MEMORIA_TASK_URL": "<server>/api/tasks?from=anatomia"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink cc without a URL",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "ANATOMIA_REFACTORING_TASK_SINK": "cc",
+    "MEMORIA_TASK_URL": "<server>/api/tasks?from=anatomia"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink a relative URL",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "/tasks"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink another scheme",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "ftp://127.0.0.1/"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink credentials",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "http://user@127.0.0.1:1/"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink a fragment",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "http://127.0.0.1:1/#x"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks with sink a closed port",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "http://127.0.0.1:1/"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    }
+   ]
+  },
+  {
+   "name": "tasks retried",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "MEMORIA_TASK_URL": "<server>/api/tasks?from=anatomia"
+   },
+   "replies": [
+    {
+     "status": 500,
+     "body": "{}"
+    },
+    {
+     "status": 302,
+     "headers": {
+      "location": "/other"
+     },
+     "body": ""
+    },
+    {
+     "status": 200,
+     "body": "{"
+    },
+    {
+     "status": 200,
+     "body": "null"
+    },
+    {
+     "status": 200,
+     "body": "[]"
+    },
+    {
+     "status": 200,
+     "body": "{\"id\":\"\",\"status\":\"open\"}"
+    },
+    {
+     "status": 200,
+     "body": "{\"id\":\" 　\",\"status\":\"open\"}"
+    },
+    {
+     "status": 200,
+     "body": "{\"id\":5,\"status\":\"open\"}"
+    },
+    {
+     "status": 200,
+     "body": "{\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"open\"}"
+    },
+    {
+     "status": 200,
+     "body": "{\"id\":\"task\",\"status\":\"later\"}"
+    },
+    {
+     "status": 201,
+     "body": "{\"id\":\" 　図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図\\n\",\"status\":\"open\"}"
+    }
+   ],
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 503,
+     "contentType": "application/json",
+     "text": "{\"error\":\"refactoring task issuance failed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"task\":{\"id\":\"図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図\",\"status\":\"open\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"task\":{\"id\":\"図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図\",\"status\":\"open\"}}"
+    }
+   ],
+   "log": "{\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"data\":{\"proposal\":{\"action\":\"move\",\"evidence\":{\"detail\":\"a\",\"metric\":\"ties\",\"threshold\":1,\"value\":1.5},\"impactRadius\":{\"codeSymbols\":1,\"domains\":0,\"modules\":2},\"later\":[null],\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"targets\":[{\"file\":\"src/cart/total.ts\",\"line\":1,\"stableId\":\"fn:合計\"}]},\"task\":{\"id\":\"図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図図\",\"status\":\"open\"}},\"id\":\"refactoring-proposal:shop/total\",\"kind\":\"refactoring-proposal\",\"revision\":{\"contentFingerprint\":\"sha256:0fb148cfb0358ed51e2cb9c285d0676d33c31edcaccc91fd679bd1b1fb9b8649\",\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\"}}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[\"refactoring-proposal:shop/total\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:206380cfc5b9e0bc8867bc00ed3f899ea1ddd6f0a21774fcfca2cf0877b0f2ca\",\"transactionId\":\"tx:refactoring-task/0746b1443f6202c9c20bd154b2809c77ffefafe9b34b965ab5e1e29dbc8e1b63\"}\n",
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks?from=anatomia",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    }
+   ]
+  },
+  {
+   "name": "tasks in Concordia",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "view": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"f\",\"data\":{\"proposals\":[{\"proposalId\":\"other\"},{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}]}}",
+   "env": {
+    "ANATOMIA_REFACTORING_TASK_SINK": " cc ",
+    "CONCORDIA_TASK_WORKFLOW_URL": " <server> "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"id\":\"task/2\",\"status\":\"done\"}"
+    }
+   ],
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"task\":{\"id\":\"task/2\",\"status\":\"done\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/refactoring-tasks",
+     "body": "{\"confirm\":true,\"proposalId\":\"refactoring-proposal:shop/total\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"task\":{\"id\":\"task/2\",\"status\":\"done\"}}"
+    }
+   ],
+   "log": "{\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"data\":{\"proposal\":{\"action\":\"move\",\"evidence\":{\"detail\":\"a\",\"metric\":\"ties\",\"threshold\":1,\"value\":1.5},\"impactRadius\":{\"codeSymbols\":1,\"domains\":0,\"modules\":2},\"later\":[null],\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"targets\":[{\"file\":\"src/cart/total.ts\",\"line\":1,\"stableId\":\"fn:合計\"}]},\"task\":{\"id\":\"task/2\",\"status\":\"done\"}},\"id\":\"refactoring-proposal:shop/total\",\"kind\":\"refactoring-proposal\",\"revision\":{\"contentFingerprint\":\"sha256:a4c02d21f2de5a73ce3ad06f295df5ae6d922958a7721cbd5a57f112a4984310\",\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\"}}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[\"refactoring-proposal:shop/total\"]},\"schemaVersion\":1,\"sourceRevisions\":{\"code\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"spec\":null,\"trace\":null},\"transactionHash\":\"sha256:f4bdf34094ea5c8da4a26666b442fe41782d41b86d87e26f39cc6938c02df743\",\"transactionId\":\"tx:refactoring-task/6a72d44d080b66f96a7926a5d83bf36a7f89e2de71fd7d204a9f97b8c8a6986b\"}\n",
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/",
+     "headers": {
+      "content-type": "application/json",
+      "idempotency-key": "refactoring-proposal:shop/total"
+     },
+     "body": "{\"proposalId\":\"refactoring-proposal:shop/total\",\"proposal\":{\"proposalId\":\"refactoring-proposal:shop/total\",\"rule\":\"misfit\",\"action\":\"move\",\"targets\":[{\"stableId\":\"fn:合計\",\"file\":\"src/cart/total.ts\",\"line\":1}],\"evidence\":{\"metric\":\"ties\",\"value\":1.5,\"threshold\":1,\"detail\":\"a\"},\"impactRadius\":{\"codeSymbols\":1,\"modules\":2,\"domains\":0},\"later\":[null]}}"
+    }
+   ]
+  },
+  {
    "name": "gates",
    "projects": [
     {

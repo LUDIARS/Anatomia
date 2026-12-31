@@ -3,6 +3,7 @@
 #include "scenes/json.hpp"
 #include "scenes/store.hpp"
 #include "screens/detect.hpp"
+#include "screens/json.hpp"
 #include "web/routes/knowledge.hpp"
 #include "web/routes/knowledge_pages.hpp"
 
@@ -17,6 +18,16 @@ using lapilli::Json;
 
 Response page(const RouteRequest& request, App&) {
     return html_response(scene_knowledge_page(request.param("id")));
+}
+
+// Every failure reads as an unknown project.
+Response read_screens(const RouteRequest& request, App& app) {
+    const auto& id = request.param("id");
+    const auto context = app.source().resolve(id);
+    if (context)
+        if (const auto graph = screens::detect_screens(**context))
+            return json_response(screens::graph_json(*graph));
+    return error_response("no such project \"" + id + "\"", 404);
 }
 
 // Without a registry the legacy layers are derived on every request, and a failure is a plain 500.
@@ -103,6 +114,7 @@ Response sync_scenes(const RouteRequest& request, App& app) {
 std::span<const RouteHandler> screens_routes() {
     static constexpr std::array kRoutes{
         RouteHandler{"GET", "/scene-knowledge/:id", page, true},
+        RouteHandler{"GET", "/api/projects/:id/screens", read_screens},
         RouteHandler{"GET", "/api/projects/:id/scenes", read_scenes},
         RouteHandler{"POST", "/api/projects/:id/scenes/sync", sync_scenes},
     };

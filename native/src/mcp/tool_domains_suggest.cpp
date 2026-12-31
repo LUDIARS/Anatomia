@@ -1,11 +1,13 @@
 // @spec domains サブコマンド
 #include "domains/authoring/json.hpp"
 #include "domains/authoring/suggest.hpp"
+#include "project/model.hpp"
 #include "project/query_adapters.hpp"
 
 namespace anatomia::mcp {
 Result tool_domains_suggest(const ToolContext& source, const Json& args) {
     domains::SuggestOptions options;
+    options.model = [] { return project::detail::draft_model(true); };
     if (args.is_object() && args.contains("noLlm")) {
         if (!args.at("noLlm").is_boolean()) return Unexpected{Error{"noLlm must be a boolean"}};
         options.no_llm = args.at("noLlm").get<bool>();

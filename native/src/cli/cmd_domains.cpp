@@ -9,6 +9,7 @@
 #include "domains/program/json.hpp"
 #include "project/config_paths.hpp"
 #include "project/manager.hpp"
+#include "project/model.hpp"
 #include "project/paths.hpp"
 
 #include <lapilli/text.hpp>
@@ -197,8 +198,8 @@ Result with_target(Target& target, bool quiet,
 
 Result diagnose(const DomainArgs& args, Target& target) {
     return with_target(target, true, [&](const core::AnalysisContext& context) -> Result {
-        const auto report = domains::diagnose_program_domains(
-            {target.repo, context.functions, {}, nullptr});
+        const auto report =
+            domains::diagnose_program_domains({target.repo, context.functions, {}, nullptr});
         if (!report) return Unexpected{Error{report.error().message}};
         if (args.json)
             return json_output(args.unclassified ? domains::encode_unclassified(*report)
@@ -223,8 +224,10 @@ Result suggest(const DomainArgs& args, Target& target) {
     return with_target(target, false, [&](const core::AnalysisContext& context) -> Result {
         domains::DraftInputs inputs{context.spec_clauses.value_or(std::vector<SpecClause>{}), {}};
         for (const auto& file : context.files) inputs.file_paths.push_back(file.path);
-        const auto drafts =
-            domains::suggest_domain_drafts(inputs, {.no_llm = args.no_llm, .only = args.only});
+        const auto drafts = domains::suggest_domain_drafts(
+            inputs, {.no_llm = args.no_llm, .only = args.only, .model = [] {
+                         return project::detail::draft_model(false);
+                     }});
         if (!drafts) return Unexpected{Error{drafts.error().message}};
         if (args.json) return json_output({{"drafts", domains::encode(*drafts)}});
         return Output{drafts_text(*drafts)};
