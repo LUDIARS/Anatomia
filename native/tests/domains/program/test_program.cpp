@@ -76,6 +76,12 @@ LAPILLI_TEST(kLayerPolicy) {
     const auto invalid = load_program_domain_config(root);
     LAPILLI_CHECK(!invalid);
     LAPILLI_CHECK_EQ(invalid.error().message, cases::field(row, "cycle"));
+    for (const auto& test : row.at("rejected")) {
+        lapilli::fs::write_file(file, cases::field(test, "text"));
+        const auto rejected = load_program_domain_config(root);
+        LAPILLI_CHECK(!rejected);
+        LAPILLI_CHECK_EQ(rejected.error().message, cases::field(test, "message"));
+    }
     ProgramDomainConfig config;
     LAPILLI_CHECK(!build_layer_policy(config).allows("domain", "presentation").value());
     config.order = Names{"infrastructure", "domain"};
