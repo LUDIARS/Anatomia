@@ -1,8 +1,11 @@
 // @spec ルートのマウント順
 #include "domains/core/spec_links.hpp"
+#include "domains/retune/load_taxonomy.hpp"
 #include "review/build.hpp"
 #include "review/json.hpp"
 #include "supply/hotspots.hpp"
+#include "web/export/document.hpp"
+#include "web/export/vis_data.hpp"
 #include "web/routes/app.hpp"
 
 #include <lapilli/js_math.hpp>
@@ -96,6 +99,17 @@ Response detected_domains(const RouteRequest& request, App& app) {
     });
 }
 
+Response vis_data(const RouteRequest& request, App& app) {
+    return artifact(request, app, "vis-data-v2", [](const auto& ctx) -> Built {
+        VisBuildOptions options;
+        if (auto resolver = domains::retune::load_taxonomy_resolver(ctx.repo_path))
+            options.module_resolver = std::move(*resolver);
+        const auto data = build_vis_data(ctx, std::nullopt, options);
+        if (!data) return failed(std::string{to_string(data.error())});
+        return detail::graph_payload(*data);
+    });
+}
+
 // Number(query), if it is a usable limit.
 std::optional<double> limit(const RouteRequest& request, std::string_view name) {
     const auto text = request.query(name);
@@ -130,6 +144,7 @@ std::span<const RouteHandler> analysis_routes() {
         RouteHandler{"GET", "/api/projects/:id/hotspots", hotspots},
         RouteHandler{"GET", "/api/projects/:id/spec-links", spec_links},
         RouteHandler{"GET", "/api/projects/:id/domains", detected_domains},
+        RouteHandler{"GET", "/api/projects/:id/vis-data", vis_data},
         RouteHandler{"GET", "/api/projects/:id/review", structural_review}};
     return kRoutes;
 }
