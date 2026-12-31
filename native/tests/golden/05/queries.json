@@ -1,0 +1,509 @@
+{
+  "fixture": {
+    "src/shop.ts": "export function pay() { return total() + tax(); }\nexport function total() { return tax(); }\nexport function tax() { return 3; }\nexport function café() { return pay(); }\n",
+    "src/main.ts": "import { pay } from \"./shop\";\nexport function start() { return pay(); }\n",
+    "src/names.ts": "function item0() {}\nfunction item1() {}\nfunction item2() {}\nfunction item3() {}\nfunction item4() {}\nfunction item5() {}\nfunction item6() {}\nfunction item7() {}\nfunction item8() {}\nfunction item9() {}\nfunction item10() {}\nfunction item11() {}\nfunction item12() {}\nfunction item13() {}\nfunction item14() {}\nfunction item15() {}\nfunction item16() {}\nfunction item17() {}\nfunction item18() {}\nfunction item19() {}\nfunction item20() {}\nfunction item21() {}\n",
+    "spec/手順.md": "# 注文\n\n注文の手順\n",
+    "manual/index.md": "# 支払\n"
+  },
+  "cli": [
+    {
+      "argv": [
+        "project",
+        "list"
+      ],
+      "code": 0,
+      "stdout": "(no projects registered)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "list",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"projects\": [],\n  \"selected\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "analyze",
+        "absent"
+      ],
+      "code": 1,
+      "stdout": "ProjectManager: unknown project \"absent\"\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "add",
+        "Shop Demo",
+        ".",
+        "--json"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"id\": \"shop-demo\",\n  \"name\": \"Shop Demo\",\n  \"rootPath\": \"<tmp>/shop\",\n  \"addedAt\": \"<time>\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "add",
+        "Other",
+        "../sibling"
+      ],
+      "code": 0,
+      "stdout": "added project \"other\" -> <tmp>/sibling\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "list"
+      ],
+      "code": 0,
+      "stdout": "* shop-demo\tShop Demo\t<tmp>/shop\n  other\tOther\t<tmp>/sibling\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "spec",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"project\": \"shop-demo\",\n  \"source\": \"root\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "spec",
+        "shop-demo",
+        "--set",
+        "manual",
+        "--set",
+        "spec"
+      ],
+      "code": 0,
+      "stdout": "spec source for \"shop-demo\": configured\n  <tmp>/shop/manual\n  <tmp>/shop/spec\n  (set: anatomia project spec <id> --set <dir> [--set <dir>...] / clear: --clear)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "list",
+        "--json"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"projects\": [\n    {\n      \"id\": \"shop-demo\",\n      \"name\": \"Shop Demo\",\n      \"rootPath\": \"<tmp>/shop\",\n      \"addedAt\": \"<time>\",\n      \"specDirs\": [\n        \"<tmp>/shop/manual\",\n        \"<tmp>/shop/spec\"\n      ]\n    },\n    {\n      \"id\": \"other\",\n      \"name\": \"Other\",\n      \"rootPath\": \"<tmp>/sibling\",\n      \"addedAt\": \"<time>\"\n    }\n  ],\n  \"selected\": \"shop-demo\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "spec",
+        "shop-demo",
+        "--set",
+        "missing"
+      ],
+      "code": 1,
+      "stdout": "spec dir does not exist or is not a directory: <tmp>/shop/missing\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "spec",
+        "shop-demo",
+        "--clear",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"project\": \"shop-demo\",\n  \"source\": \"root\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "analyze",
+        "shop-demo",
+        "--path",
+        "src/shop.ts",
+        "--no-spec",
+        "--json"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"project\": \"shop-demo\",\n  \"files\": 1,\n  \"functions\": 4,\n  \"cacheHit\": false,\n  \"specConfig\": {\n    \"source\": \"root\"\n  },\n  \"entrypoints\": {\n    \"status\": \"skipped\",\n    \"reason\": \"partial analysis\"\n  },\n  \"partial\": {\n    \"paths\": [\n      \"src/shop.ts\"\n    ],\n    \"spec\": false\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "analyze",
+        "--path",
+        "src/main.ts",
+        "--path",
+        "src/shop.ts",
+        "--no-domains"
+      ],
+      "code": 0,
+      "stdout": "analyzed \"shop-demo\": 2 files, 5 functions [partial: paths=src/main.ts,src/shop.ts no-domains]\n入口: skipped (partial analysis)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "pay"
+      ],
+      "code": 0,
+      "stdout": "pay  <tmp>/shop/src/shop.ts:0  fanIn=2 fanOut=2  cb60d8251b3a80b9\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "--mode",
+        "prefix",
+        "ITEM",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"item0\",\n      \"signature\": \"function item0()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 0,\n      \"endLine\": 0,\n      \"anchor\": \"3dd31abfb81e073e\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item1\",\n      \"signature\": \"function item1()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 1,\n      \"endLine\": 1,\n      \"anchor\": \"7b1467228a6102ac\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item2\",\n      \"signature\": \"function item2()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 2,\n      \"endLine\": 2,\n      \"anchor\": \"134e83e12f98d327\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item3\",\n      \"signature\": \"function item3()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 3,\n      \"endLine\": 3,\n      \"anchor\": \"4a65944343618185\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item4\",\n      \"signature\": \"function item4()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 4,\n      \"endLine\": 4,\n      \"anchor\": \"63c32a1ba0ddfbb6\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item5\",\n      \"signature\": \"function item5()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 5,\n      \"endLine\": 5,\n      \"anchor\": \"456938a77413ded2\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item6\",\n      \"signature\": \"function item6()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 6,\n      \"endLine\": 6,\n      \"anchor\": \"047296d07584042c\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item7\",\n      \"signature\": \"function item7()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 7,\n      \"endLine\": 7,\n      \"anchor\": \"a2163a4c4aede564\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item8\",\n      \"signature\": \"function item8()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 8,\n      \"endLine\": 8,\n      \"anchor\": \"3979db2309a228ce\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item9\",\n      \"signature\": \"function item9()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 9,\n      \"endLine\": 9,\n      \"anchor\": \"3de8c2de03cf9906\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item10\",\n      \"signature\": \"function item10()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 10,\n      \"endLine\": 10,\n      \"anchor\": \"07c7a67d75b7c06f\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item11\",\n      \"signature\": \"function item11()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 11,\n      \"endLine\": 11,\n      \"anchor\": \"a3f5cbe1e98962dc\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item12\",\n      \"signature\": \"function item12()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 12,\n      \"endLine\": 12,\n      \"anchor\": \"fd64f62a22793b8c\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item13\",\n      \"signature\": \"function item13()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 13,\n      \"endLine\": 13,\n      \"anchor\": \"0db6b888f6255033\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item14\",\n      \"signature\": \"function item14()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 14,\n      \"endLine\": 14,\n      \"anchor\": \"7b2ef997a4a7d8f5\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item15\",\n      \"signature\": \"function item15()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 15,\n      \"endLine\": 15,\n      \"anchor\": \"1b8c526b4473ecad\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item16\",\n      \"signature\": \"function item16()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 16,\n      \"endLine\": 16,\n      \"anchor\": \"2b166dc04f94d5e2\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item17\",\n      \"signature\": \"function item17()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 17,\n      \"endLine\": 17,\n      \"anchor\": \"b4d6142415bc73bf\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item18\",\n      \"signature\": \"function item18()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 18,\n      \"endLine\": 18,\n      \"anchor\": \"9f567d8ad3424981\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    },\n    {\n      \"name\": \"item19\",\n      \"signature\": \"function item19()\",\n      \"filePath\": \"<tmp>/shop/src/names.ts\",\n      \"startLine\": 19,\n      \"endLine\": 19,\n      \"anchor\": \"0d8cd2e3a95153fa\",\n      \"fanIn\": 0,\n      \"fanOut\": 0\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "AFÉ",
+        "--repo",
+        ".",
+        "--json"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"café\",\n      \"signature\": \"function café()\",\n      \"filePath\": \"src/shop.ts\",\n      \"startLine\": 3,\n      \"endLine\": 3,\n      \"anchor\": \"2f2e2184e0228fcf\",\n      \"fanIn\": 0,\n      \"fanOut\": 1\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "-p",
+        "shop-demo",
+        "--repo",
+        "../sibling",
+        "a",
+        "--mode",
+        "substring",
+        "--limit",
+        "2tail",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"start\",\n      \"signature\": \"function start()\",\n      \"filePath\": \"<tmp>/shop/src/main.ts\",\n      \"startLine\": 1,\n      \"endLine\": 1,\n      \"anchor\": \"ec498605b7133008\",\n      \"fanIn\": 0,\n      \"fanOut\": 1\n    },\n    {\n      \"name\": \"pay\",\n      \"signature\": \"function pay()\",\n      \"filePath\": \"<tmp>/shop/src/shop.ts\",\n      \"startLine\": 0,\n      \"endLine\": 0,\n      \"anchor\": \"cb60d8251b3a80b9\",\n      \"fanIn\": 2,\n      \"fanOut\": 2\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "absent"
+      ],
+      "code": 0,
+      "stdout": "(no hits)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "item",
+        "--limit",
+        "-2"
+      ],
+      "code": 0,
+      "stdout": "item0  <tmp>/shop/src/names.ts:0  fanIn=0 fanOut=0  3dd31abfb81e073e\nitem1  <tmp>/shop/src/names.ts:1  fanIn=0 fanOut=0  7b1467228a6102ac\nitem2  <tmp>/shop/src/names.ts:2  fanIn=0 fanOut=0  134e83e12f98d327\nitem3  <tmp>/shop/src/names.ts:3  fanIn=0 fanOut=0  4a65944343618185\nitem4  <tmp>/shop/src/names.ts:4  fanIn=0 fanOut=0  63c32a1ba0ddfbb6\nitem5  <tmp>/shop/src/names.ts:5  fanIn=0 fanOut=0  456938a77413ded2\nitem6  <tmp>/shop/src/names.ts:6  fanIn=0 fanOut=0  047296d07584042c\nitem7  <tmp>/shop/src/names.ts:7  fanIn=0 fanOut=0  a2163a4c4aede564\nitem8  <tmp>/shop/src/names.ts:8  fanIn=0 fanOut=0  3979db2309a228ce\nitem9  <tmp>/shop/src/names.ts:9  fanIn=0 fanOut=0  3de8c2de03cf9906\nitem10  <tmp>/shop/src/names.ts:10  fanIn=0 fanOut=0  07c7a67d75b7c06f\nitem11  <tmp>/shop/src/names.ts:11  fanIn=0 fanOut=0  a3f5cbe1e98962dc\nitem12  <tmp>/shop/src/names.ts:12  fanIn=0 fanOut=0  fd64f62a22793b8c\nitem13  <tmp>/shop/src/names.ts:13  fanIn=0 fanOut=0  0db6b888f6255033\nitem14  <tmp>/shop/src/names.ts:14  fanIn=0 fanOut=0  7b2ef997a4a7d8f5\nitem15  <tmp>/shop/src/names.ts:15  fanIn=0 fanOut=0  1b8c526b4473ecad\nitem16  <tmp>/shop/src/names.ts:16  fanIn=0 fanOut=0  2b166dc04f94d5e2\nitem17  <tmp>/shop/src/names.ts:17  fanIn=0 fanOut=0  b4d6142415bc73bf\nitem18  <tmp>/shop/src/names.ts:18  fanIn=0 fanOut=0  9f567d8ad3424981\nitem19  <tmp>/shop/src/names.ts:19  fanIn=0 fanOut=0  0d8cd2e3a95153fa\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "item",
+        "--limit",
+        "NaN",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "callers",
+        "tax",
+        "-r",
+        ".",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"pay\",\n      \"signature\": \"function pay()\",\n      \"filePath\": \"src/shop.ts\",\n      \"startLine\": 0,\n      \"endLine\": 0,\n      \"anchor\": \"cb60d8251b3a80b9\",\n      \"fanIn\": 2,\n      \"fanOut\": 2\n    },\n    {\n      \"name\": \"total\",\n      \"signature\": \"function total()\",\n      \"filePath\": \"src/shop.ts\",\n      \"startLine\": 1,\n      \"endLine\": 1,\n      \"anchor\": \"9a8f4dcfa0d6043a\",\n      \"fanIn\": 1,\n      \"fanOut\": 1\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "callers",
+        "cb60d8251b3a80b9",
+        "--project",
+        "shop-demo"
+      ],
+      "code": 0,
+      "stdout": "start  <tmp>/shop/src/main.ts:1  fanIn=0 fanOut=1  ec498605b7133008\ncafé  <tmp>/shop/src/shop.ts:3  fanIn=0 fanOut=1  2f2e2184e0228fcf\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "callees",
+        "pay",
+        "--limit",
+        "1",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"total\",\n      \"signature\": \"function total()\",\n      \"filePath\": \"<tmp>/shop/src/shop.ts\",\n      \"startLine\": 1,\n      \"endLine\": 1,\n      \"anchor\": \"9a8f4dcfa0d6043a\",\n      \"fanIn\": 1,\n      \"fanOut\": 1\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "callees",
+        "cb60d8251b3a80b9"
+      ],
+      "code": 0,
+      "stdout": "total  <tmp>/shop/src/shop.ts:1  fanIn=1 fanOut=1  9a8f4dcfa0d6043a\ntax  <tmp>/shop/src/shop.ts:2  fanIn=2 fanOut=0  e828c8a3da1b68c2\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "callees",
+        "0000000000000000"
+      ],
+      "code": 0,
+      "stdout": "(no hits)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "find",
+        "pay",
+        "--mode",
+        "invalid"
+      ],
+      "code": 1,
+      "stdout": "",
+      "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n"
+    },
+    {
+      "argv": [
+        "project",
+        "list",
+        "--path",
+        "src"
+      ],
+      "code": 1,
+      "stdout": "",
+      "stderr": "anatomia: --path / --no-domains / --no-spec only apply to `project analyze`\n"
+    },
+    {
+      "argv": [
+        "project",
+        "spec",
+        "--clear",
+        "--set",
+        "."
+      ],
+      "code": 1,
+      "stdout": "",
+      "stderr": "anatomia: --set and --clear are mutually exclusive\n"
+    },
+    {
+      "argv": [
+        "project",
+        "remove",
+        "absent",
+        "--json"
+      ],
+      "code": 1,
+      "stdout": "{\"removed\":false,\"id\":\"absent\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "remove",
+        "shop-demo"
+      ],
+      "code": 0,
+      "stdout": "removed project \"shop-demo\"\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "list",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\n  \"projects\": [\n    {\n      \"id\": \"other\",\n      \"name\": \"Other\",\n      \"rootPath\": \"<tmp>/sibling\",\n      \"addedAt\": \"<time>\"\n    }\n  ],\n  \"selected\": \"other\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "project",
+        "remove",
+        "other",
+        "-j"
+      ],
+      "code": 0,
+      "stdout": "{\"removed\":true,\"id\":\"other\"}\n",
+      "stderr": ""
+    }
+  ],
+  "mcp": [
+    {
+      "scope": "single",
+      "method": "anatomia.find",
+      "input": {
+        "name": "ITEM",
+        "project": "ignored"
+      },
+      "result": "{\"hits\":[{\"name\":\"item0\",\"signature\":\"function item0()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":0,\"endLine\":0,\"anchor\":\"3dd31abfb81e073e\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item1\",\"signature\":\"function item1()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":1,\"endLine\":1,\"anchor\":\"7b1467228a6102ac\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item2\",\"signature\":\"function item2()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":2,\"endLine\":2,\"anchor\":\"134e83e12f98d327\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item3\",\"signature\":\"function item3()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":3,\"endLine\":3,\"anchor\":\"4a65944343618185\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item4\",\"signature\":\"function item4()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":4,\"endLine\":4,\"anchor\":\"63c32a1ba0ddfbb6\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item5\",\"signature\":\"function item5()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":5,\"endLine\":5,\"anchor\":\"456938a77413ded2\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item6\",\"signature\":\"function item6()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":6,\"endLine\":6,\"anchor\":\"047296d07584042c\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item7\",\"signature\":\"function item7()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":7,\"endLine\":7,\"anchor\":\"a2163a4c4aede564\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item8\",\"signature\":\"function item8()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":8,\"endLine\":8,\"anchor\":\"3979db2309a228ce\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item9\",\"signature\":\"function item9()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":9,\"endLine\":9,\"anchor\":\"3de8c2de03cf9906\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item10\",\"signature\":\"function item10()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":10,\"endLine\":10,\"anchor\":\"07c7a67d75b7c06f\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item11\",\"signature\":\"function item11()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":11,\"endLine\":11,\"anchor\":\"a3f5cbe1e98962dc\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item12\",\"signature\":\"function item12()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":12,\"endLine\":12,\"anchor\":\"fd64f62a22793b8c\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item13\",\"signature\":\"function item13()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":13,\"endLine\":13,\"anchor\":\"0db6b888f6255033\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item14\",\"signature\":\"function item14()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":14,\"endLine\":14,\"anchor\":\"7b2ef997a4a7d8f5\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item15\",\"signature\":\"function item15()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":15,\"endLine\":15,\"anchor\":\"1b8c526b4473ecad\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item16\",\"signature\":\"function item16()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":16,\"endLine\":16,\"anchor\":\"2b166dc04f94d5e2\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item17\",\"signature\":\"function item17()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":17,\"endLine\":17,\"anchor\":\"b4d6142415bc73bf\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item18\",\"signature\":\"function item18()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":18,\"endLine\":18,\"anchor\":\"9f567d8ad3424981\",\"fanIn\":0,\"fanOut\":0},{\"name\":\"item19\",\"signature\":\"function item19()\",\"filePath\":\"<tmp>/shop/src/names.ts\",\"startLine\":19,\"endLine\":19,\"anchor\":\"0d8cd2e3a95153fa\",\"fanIn\":0,\"fanOut\":0}]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.find",
+      "input": {
+        "name": "TO",
+        "mode": "prefix",
+        "limit": 1
+      },
+      "result": "{\"hits\":[{\"name\":\"total\",\"signature\":\"function total()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":1,\"endLine\":1,\"anchor\":\"9a8f4dcfa0d6043a\",\"fanIn\":1,\"fanOut\":1}]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.callers",
+      "input": {
+        "symbol": "cb60d8251b3a80b9"
+      },
+      "result": "{\"hits\":[{\"name\":\"start\",\"signature\":\"function start()\",\"filePath\":\"<tmp>/shop/src/main.ts\",\"startLine\":1,\"endLine\":1,\"anchor\":\"ec498605b7133008\",\"fanIn\":0,\"fanOut\":1},{\"name\":\"café\",\"signature\":\"function café()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":3,\"endLine\":3,\"anchor\":\"2f2e2184e0228fcf\",\"fanIn\":0,\"fanOut\":1}]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.callees",
+      "input": {
+        "symbol": "pay"
+      },
+      "result": "{\"hits\":[{\"name\":\"total\",\"signature\":\"function total()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":1,\"endLine\":1,\"anchor\":\"9a8f4dcfa0d6043a\",\"fanIn\":1,\"fanOut\":1},{\"name\":\"tax\",\"signature\":\"function tax()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":2,\"endLine\":2,\"anchor\":\"e828c8a3da1b68c2\",\"fanIn\":2,\"fanOut\":0}]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.impact",
+      "input": {
+        "anchor": "cb60d8251b3a80b9"
+      },
+      "result": "{\"anchors\":[\"9a8f4dcfa0d6043a\",\"e828c8a3da1b68c2\"]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.impact",
+      "input": {
+        "anchor": "unknown"
+      },
+      "result": "{\"anchors\":[]}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.projects.list",
+      "input": {},
+      "result": "{\"projects\":[],\"selected\":null}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.projects.add",
+      "input": {
+        "name": "Shop Demo",
+        "rootPath": "<tmp>/shop"
+      },
+      "result": "{\"project\":{\"id\":\"shop-demo\",\"name\":\"Shop Demo\",\"rootPath\":\"<tmp>/shop\",\"addedAt\":\"<time>\"}}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.projects.list",
+      "input": {},
+      "result": "{\"projects\":[{\"id\":\"shop-demo\",\"name\":\"Shop Demo\",\"rootPath\":\"<tmp>/shop\",\"addedAt\":\"<time>\"}],\"selected\":\"shop-demo\"}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.projects.analyze",
+      "input": {},
+      "result": "{\"project\":\"shop-demo\",\"files\":3,\"functions\":27,\"cacheHit\":false}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.projects.analyze",
+      "input": {
+        "project": "shop-demo"
+      },
+      "result": "{\"project\":\"shop-demo\",\"files\":3,\"functions\":27,\"cacheHit\":true}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.find",
+      "input": {
+        "name": "afÉ",
+        "mode": "substring",
+        "project": "shop-demo"
+      },
+      "result": "{\"hits\":[{\"name\":\"café\",\"signature\":\"function café()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":3,\"endLine\":3,\"anchor\":\"2f2e2184e0228fcf\",\"fanIn\":0,\"fanOut\":1}]}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.callers",
+      "input": {
+        "symbol": "tax",
+        "limit": 1
+      },
+      "result": "{\"hits\":[{\"name\":\"pay\",\"signature\":\"function pay()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":0,\"endLine\":0,\"anchor\":\"cb60d8251b3a80b9\",\"fanIn\":2,\"fanOut\":2}]}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.callees",
+      "input": {
+        "symbol": "cb60d8251b3a80b9",
+        "project": "shop-demo"
+      },
+      "result": "{\"hits\":[{\"name\":\"total\",\"signature\":\"function total()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":1,\"endLine\":1,\"anchor\":\"9a8f4dcfa0d6043a\",\"fanIn\":1,\"fanOut\":1},{\"name\":\"tax\",\"signature\":\"function tax()\",\"filePath\":\"<tmp>/shop/src/shop.ts\",\"startLine\":2,\"endLine\":2,\"anchor\":\"e828c8a3da1b68c2\",\"fanIn\":2,\"fanOut\":0}]}"
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.impact",
+      "input": {
+        "anchor": "cb60d8251b3a80b9"
+      },
+      "result": "{\"anchors\":[\"9a8f4dcfa0d6043a\",\"e828c8a3da1b68c2\"]}"
+    },
+    {
+      "scope": "single",
+      "method": "anatomia.projects.list",
+      "input": {},
+      "error": "Project tools require a ProjectManager-backed server (single-project mode has no registry)."
+    },
+    {
+      "scope": "managed",
+      "method": "anatomia.find",
+      "input": {
+        "name": "pay",
+        "project": "absent"
+      },
+      "error": "ProjectManager: unknown project \"absent\""
+    }
+  ]
+}
