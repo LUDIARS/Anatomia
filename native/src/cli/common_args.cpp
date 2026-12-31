@@ -1,12 +1,11 @@
 #include "cli/common_args.hpp"
 
+#include "common/js/text.hpp"
 #include "core/analyze.hpp"
 #include "project/manager.hpp"
 #include "project/paths.hpp"
 #include "project/query_adapters.hpp"
 
-#include <lapilli/js_math.hpp>
-#include <lapilli/text.hpp>
 
 #include <cmath>
 #include <limits>
@@ -88,14 +87,6 @@ std::optional<Error> read_export_target(CommonArgs& result, const std::string& w
 }
 } // namespace
 
-double parse_int(std::string_view text) {
-    const auto trimmed = lapilli::text::js_trim_start(text);
-    const auto sign = trimmed.starts_with('+') || trimmed.starts_with('-') ? 1U : 0U;
-    const auto end = trimmed.find_first_not_of("0123456789", sign);
-    if (trimmed.size() == sign || end == sign) return std::numeric_limits<double>::quiet_NaN();
-    return lapilli::js_math::js_to_number(std::string_view{trimmed}.substr(0, end));
-}
-
 Expected<CommonArgs, Error> parse_common(std::string_view subcommand, Arguments args) {
     auto cwd = project::path::resolve(".");
     if (!cwd) return invalid(std::string{node_path::to_string(cwd.error())});
@@ -119,9 +110,9 @@ Expected<CommonArgs, Error> parse_common(std::string_view subcommand, Arguments 
         } else if (flag == "--entry" && subcommand == "entrypoints") {
             result.entry_ref = reader.next();
         } else if (flag == "--limit") {
-            result.limit = parse_int(reader.next().value_or(""));
+            result.limit = js::parse_int(reader.next().value_or(""));
         } else if (flag == "--max-depth") {
-            const auto depth = parse_int(reader.next().value_or(""));
+            const auto depth = js::parse_int(reader.next().value_or(""));
             if (!std::isfinite(depth) || depth < 1)
                 return invalid("--max-depth expects a positive integer");
             constexpr auto kMax = static_cast<double>(std::numeric_limits<std::ptrdiff_t>::max());
