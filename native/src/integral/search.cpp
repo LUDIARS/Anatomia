@@ -1,5 +1,6 @@
 #include "integral/search.hpp"
 
+#include "core/analyze.hpp"
 #include "domains/core/detect.hpp"
 #include "graph/query.hpp"
 #include "integral/query_json.hpp"
@@ -226,6 +227,13 @@ void evidence(Search& search, const IntegralContext& ctx, const ModuleLookup& mo
     }
 }
 } // namespace
+
+IntegralContext context_of(const core::AnalysisContext& analysis) {
+    const auto borrow = [](const auto& phase) { return phase ? &*phase : nullptr; };
+    return {analysis.graph,         borrow(analysis.domains),
+            &analysis.functions,    borrow(analysis.spec_clauses),
+            borrow(analysis.links), borrow(analysis.rules)};
+}
 
 Expected<std::string, IntegralError> integral_content_key(std::span<const AnchorId> seeds,
                                                           const Json& range) {

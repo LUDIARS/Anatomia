@@ -1,4 +1,4 @@
-#include "domains/retune/json_diagnostic.hpp"
+#include "common/js/json_error.hpp"
 
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace anatomia::domains::retune::detail {
+namespace anatomia::js {
 namespace {
 
 // Only inspect text already rejected for syntax. Oversize and depth errors bypass this code.
@@ -202,4 +202,4 @@ std::string syntax_error(std::string_view text, std::string_view fallback) {
     return LocationView(units).describe(fallback);
 }
 
-} // namespace anatomia::domains::retune::detail
+} // namespace anatomia::js
