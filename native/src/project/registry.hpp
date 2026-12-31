@@ -1,7 +1,13 @@
 #pragma once
 #include "project/manager.hpp"
 
+#include <map>
+
 namespace anatomia::project {
+namespace detail {
+struct RegistryOrder;
+} // namespace detail
+
 // Normalize a project name with NFKD before taking its lowercase ASCII slug.
 [[nodiscard]] ProjectResult<std::string> slug(std::string_view name);
 // Hash the slash-normalized root when no slug is available or a name is already in use.
@@ -25,6 +31,9 @@ public:
     [[nodiscard]] RegistrySnapshot to_snapshot() const;
 
 private:
+    // Keys in a loaded JSON object retain their insertion order across updates.
+    friend struct detail::RegistryOrder;
+    std::map<std::string, std::vector<std::string>> keys_;
     lapilli::OrderedMap<std::string, Project> projects_;
     std::optional<std::string> selected_;
 };

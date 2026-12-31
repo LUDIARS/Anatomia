@@ -1,0 +1,36 @@
+{
+  "fixture": "market",
+  "cwd": "<CASE>/market",
+  "argv": [
+    "src",
+    "extras"
+  ],
+  "env": {
+    "ANATOMIA_SPEC_REPO": "<CASE>/market"
+  },
+  "inputs": {
+    ".anatomia/entrypoints.json": "8734cbd90e6fe2c78ddb2578fdb4087f7f5079fc9f0e1a71e85a8669cf770c50",
+    "extras/fee.cpp": "b5268a4f88a5e7091a0eda4ddcabab644c78bceefacf80f0af19df489da27d82",
+    "spec/domains/market.domain.json": "989257bc8708c974c6cf16a58ae844801302dc804099d3f7055ff4c139fe1bdf",
+    "spec/feature/market.md": "5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c",
+    "src/Badge.jsx": "81706f074d4776f4ddcc314d2fdb78815ed41831985617c25877e86eb3cb47ef",
+    "src/Cashier.cs": "82948a1cea9f51de43f1bc7803de5be810766adc42f537d547ba70310c000081",
+    "src/Receipt.tsx": "087f2ae8916daf36ea7836b6dccd0e3622498de248bb0366661304ef27d394ae",
+    "src/adjust.cxx": "55f5393dc875bace87a7f54f7c31fe95cdd35589547417e682b2975b14427ccb",
+    "src/checkout.ts": "dd168a98fa15c45553033bb127d94f157132568ebd823144766049a5c0dcfc9a",
+    "src/count.cjs": "96c4e48d62bc3203213a846e56b8aa6b620e23af1333d471939a965e4c7a929b",
+    "src/discount.ts": "a77a6cd123d4e5309f8392872eb6dbcb712b73bf5966a68e460d9f4936fc73f9",
+    "src/entry.js": "f99003f45930d5ba736a54b71620eb84a52de8417b2d040decc92a3a39eff550",
+    "src/fee.c": "b5268a4f88a5e7091a0eda4ddcabab644c78bceefacf80f0af19df489da27d82",
+    "src/fee.h": "74c0442567a3294bb1789e831c06bb0443c7b4193b9e288f9724c2f77bcbe6b6",
+    "src/format.cts": "2cc7d14e4e38545685d26f0fbb5ba074c70a63657e8aff7b37bb662f95e6a0bd",
+    "src/items.mjs": "0541e5e5dfca9affc09480c47577aa84c41d784b0c21dfe066b64b193da4fd06",
+    "src/limit.hh": "21686af64326fdaa5e3dab56e56676dd902c200fa784386826341e847c8274bb",
+    "src/order.cpp": "1f23b3ca971a5116365005330edf5bc0cb9bcbcfc0ba36cc44ee738e8972dbad",
+    "src/price.cc": "218fe224b0874a9aa323dd82ab950049ce38ea1d3125ad3d4eb104137adc6c5c",
+    "src/price.hpp": "2ec028feb17c4d0476ae8176d145148377993c68eb7699ba5e77449818feaaa7",
+    "src/price.mts": "5495a29c1eaf38438b1e9db1c60aa4298dbfb0dde9ffca8c91d94bd3de7652d0",
+    "src/sum.hxx": "33d493af8fae0aa974c8a7d833224d42fedc304a4f20ba5ae0ece53ef672e683"
+  },
+  "responses": []
+}

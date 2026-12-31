@@ -1,0 +1,6 @@
+[
+  {
+    "path": "spec/domains/market.domain.json",
+    "content": "{\n  \"name\": \"market\",\n  \"description\": \"商品の代金を計算する\",\n  \"presetRules\": [\n    {\n      \"preset\": \"forbiddenCall\",\n      \"params\": {\n        \"callerPattern\": \"^checkout$\",\n        \"calleePattern\": \"^discount$\"\n      }\n    }\n  ],\n  \"templateRules\": [\n    {\n      \"id\": \"fee-call\",\n      \"pattern\": \"fee($PRICE)\",\n      \"metavars\": [\n        \"PRICE\"\n      ],\n      \"language\": \"cpp\",\n      \"positive\": false\n    }\n  ],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/\"\n    }\n  ],\n  \"specRefs\": [\n    \"spec/feature/market.md\"\n  ]\n}\n"
+  }
+]

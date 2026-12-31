@@ -8,6 +8,8 @@
 
 namespace anatomia::web {
 
+class App;
+
 // All views refer to the generated table's string literals.
 struct RouteView {
     std::string_view method;
@@ -21,7 +23,9 @@ struct RouteView {
 // Resolve a method and path to a template. An empty view denotes no match.
 [[nodiscard]] RouteView match_route(std::string_view method, std::string_view path) noexcept;
 // Serve a matched request or the HTTP error response for an unmatched route.
+// Without an app only the panel assets and the request guards answer.
 [[nodiscard]] lapilli::http::ServerResponse dispatch(RouteView route,
-                                                     const lapilli::http::ServerRequest& request);
+                                                     const lapilli::http::ServerRequest& request,
+                                                     App* app = nullptr);
 
 } // namespace anatomia::web

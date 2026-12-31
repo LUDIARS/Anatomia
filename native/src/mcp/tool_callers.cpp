@@ -1,9 +1,7 @@
-#include "registry.hpp"
+#include "project/query_adapters.hpp"
 
 namespace anatomia::mcp {
-
-Result tool_callers(const ToolContext&, const lapilli::Json&) {
-    return Unexpected(Error{.message = "native ではまだ", .exit_code = 2});
+Result tool_callers(const ToolContext& source, const Json& args) {
+    return detail::symbols(source, args, detail::Lookup::Callers);
 }
-
 } // namespace anatomia::mcp

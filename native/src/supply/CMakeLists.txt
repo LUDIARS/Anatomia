@@ -44,3 +44,6 @@ target_sources(anatomia_supply_headers INTERFACE
     verify.hpp
     verify_inputs.hpp
 )
+
+anatomia_add_library(supply metrics.cpp)
+target_link_libraries(anatomia_supply PUBLIC anatomia_supply_headers anatomia_graph)
