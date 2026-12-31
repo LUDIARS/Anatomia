@@ -1,5 +1,5 @@
 anatomia_add_library(analysis_records records.cpp records.hpp)
-target_link_libraries(anatomia_analysis_records PRIVATE anatomia_js)
+target_link_libraries(anatomia_analysis_records PRIVATE anatomia_records)
 anatomia_add_library(core analyze.cpp analysis_phases.hpp detection.cpp linking.cpp sources.cpp)
 target_link_libraries(anatomia_core PUBLIC anatomia_graph
   PRIVATE anatomia_analysis_records anatomia_cache anatomia_domains_core anatomia_fs anatomia_js
