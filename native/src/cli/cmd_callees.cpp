@@ -1,9 +1,8 @@
-#include "registry.hpp"
+// @spec caller / callee
+#include "project/query_adapters.hpp"
 
 namespace anatomia::cli {
-
-Result cmd_callees(Arguments) {
-    return Unexpected(Error{.message = "native ではまだ", .exit_code = 2});
+Result cmd_callees(Arguments args) {
+    return detail::run_symbol(args, detail::Lookup::Callees, "callees");
 }
-
 } // namespace anatomia::cli

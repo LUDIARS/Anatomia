@@ -1,0 +1,45 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "map",
+      "search",
+      "checkout",
+      "--repo",
+      "."
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "ドメインマップ検索: checkout\n  索引に無い。新規コンテンツか表記ゆれの可能性があります。\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "map",
+      "search",
+      "checkout",
+      "--repo",
+      ".",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"query\": \"checkout\",\n  \"projects\": [\n    \"market\"\n  ],\n  \"hits\": [],\n  \"notes\": [\n    \"[market] プロジェクト名の索引を取得できないため名前ベースのリンクを省きました (Concordia endpoint is not configured by Excubitor (CONCORDIA_URL))。\",\n    \"[market] .anatomia/layers.json が無いためプログラムドメインは空です。\",\n    \"[market] spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。\"\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "map",
+      "search"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: map search requires a query: anatomia map search \"<指示文>\"\n",
+    "exitCode": 1
+  }
+]

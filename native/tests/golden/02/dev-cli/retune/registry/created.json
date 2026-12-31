@@ -1,0 +1,22 @@
+[
+  {
+    "path": ".anatomia/retune-state.json",
+    "content": "{\n  \"version\": 1,\n  \"project\": \"market\",\n  \"iterations\": 1,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 1,\n      \"modules\": 1,\n      \"unassigned\": 0\n    }\n  ],\n  \"lastRunAt\": \"<TIME>\"\n}\n"
+  },
+  {
+    "path": "logs/contracts.jsonl",
+    "content": "{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-3\",\"id\":\"70c8087b\",\"where\":\"src/providers/anthropic-llm.ts:51\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-3\",\"id\":\"70c8087b\",\"where\":\"src/providers/anthropic-llm.ts:51\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n{\"time\":\"<TIME>\",\"msg\":\"contract observed\",\"ctx\":{\"contract\":\"C-4\",\"id\":\"836d3589\",\"where\":\"src/core.ts:396\",\"observed_at\":\"<TIME>\",\"phase\":\"ok\"}}\n"
+  },
+  {
+    "path": "spec/data/market.taxonomy.json",
+    "content": "{\n  \"version\": 1,\n  \"project\": \"market\",\n  \"iterations\": 1,\n  \"domains\": [\n    {\n      \"name\": \"checkout\",\n      \"description\": \"商品会計\",\n      \"modules\": [\n        {\n          \"name\": \"pricing\",\n          \"description\": \"金額計算\",\n          \"paths\": [\n            \"(^|/)src/[^/]+$\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"unassigned\": {\n    \"count\": 0,\n    \"sample\": []\n  }\n}\n"
+  },
+  {
+    "path": "spec/domains/checkout.domain.json",
+    "content": "{\n  \"name\": \"checkout\",\n  \"description\": \"商品会計\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"checkout\\\" domain: 商品会計\"\n}\n"
+  },
+  {
+    "path": "spec/feature/domain-taxonomy.market.md",
+    "content": "# ドメイン taxonomy: market\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 1 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## checkout\n\n商品会計\n\n- **pricing** — 金額計算  `paths: (^|/)src/[^/]+$`\n\n"
+  }
+]

@@ -89,6 +89,7 @@ ProjectResult<Project> ProjectRegistry::add(const ProjectInput& input) {
               input.knowledge_write_root,
               {},
               existing ? existing->added_at : std::format("{:%FT%T}Z", now)};
+    keys_.erase(*id);
     projects_.set(*id, p);
     if (!selected_) selected_ = *id;
     return p;
@@ -107,6 +108,20 @@ std::vector<Project> ProjectRegistry::list() const {
 std::optional<Project> ProjectRegistry::update(const Project& settings) {
     auto* p = projects_.get(settings.id);
     if (!p) return std::nullopt;
+    if (auto found = keys_.find(settings.id); found != keys_.end()) {
+        auto& keys = found->second;
+        const auto patch = [&](std::string_view field, bool present) {
+            if (!present)
+                std::erase(keys, field);
+            else if (std::ranges::find(keys, field) == keys.end())
+                keys.emplace_back(field);
+        };
+        patch("languages", settings.languages.has_value());
+        patch("ontologyDir", settings.ontology_dir.has_value());
+        patch("specDirs", settings.spec_dirs.has_value());
+        patch("specDirsAuto", settings.spec_dirs_auto.has_value());
+        patch("knowledgeWriteRoot", settings.knowledge_write_root.has_value());
+    }
     p->name = settings.name;
     p->languages = settings.languages;
     p->ontology_dir = settings.ontology_dir;
@@ -118,6 +133,7 @@ std::optional<Project> ProjectRegistry::update(const Project& settings) {
 
 bool ProjectRegistry::remove(std::string_view id) {
     if (!projects_.erase(std::string{id})) return false;
+    keys_.erase(std::string{id});
     if (selected_ == id) {
         selected_.reset();
         if (!projects_.empty()) selected_ = projects_.begin()->first;

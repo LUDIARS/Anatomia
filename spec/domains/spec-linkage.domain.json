@@ -14,22 +14,7 @@
       "pathPattern": "(^|/)src/spec/[^/]+$"
     },
     {
-      "pathPattern": "^native/src/spec_review/(CMakeLists\\.txt|(format|review)\\.hpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/(spec|spec_review)/(CMakeLists\\.txt|test_headers\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/spec/test_(context|evidence|link)\\.cpp$"
-    },
-    {
-      "pathPattern": "^native/tests/spec/test_stability\\.cpp$"
-    },
-    {
-      "pathPattern": "^native/src/spec_review/((format|review)\\.cpp|report\\.hpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/(spec/test_commands|spec_review/test_review)\\.cpp$"
+      "pathPattern": "^native/(src|tests)/(spec|spec_review)/"
     }
   ],
   "cardTemplate": "Summarise the \"spec-linkage\" domain: コード機構を仕様節（SpecClause）へ明示的・構造的・意味的にリンクし、生成の意図を仕様に結びつける。",

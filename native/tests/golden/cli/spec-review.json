@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "spec-review"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "Spec review of <CASE>/market\n  grade=C findings=6 critical=0 high=1 medium=0 low=5\n  criteria=AIFormat (FORMAT_SPEC.md, common/REVIEW_QUALITY.md, REVIEW.md)\n  categories=feature missing=data, interface, setup, test empty=-\n\n# Findings\n  [High] NONCANONICAL_DIR spec/domains\n      spec/ contains noncanonical category \"domains\".\n      fix: Move the document under one of data, faq, feature, interface, plan, setup, or test.\n      criterion: AIFormat FORMAT_SPEC.md §1; scripts/check-spec-structure.mjs NONCANONICAL_DIR\n  [Low] MISSING_INDEX spec/\n      spec/ has no README.md or index.md navigation file.\n      fix: Add spec/README.md or spec/index.md as a short index for the categorized specs.\n      criterion: AIFormat FORMAT_SPEC.md §1 root index allowance\n  [Low] MISSING_CATEGORY spec/data/\n      Evaluated spec category \"data\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/interface/\n      Evaluated spec category \"interface\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/setup/\n      Evaluated spec category \"setup\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n  [Low] MISSING_CATEGORY spec/test/\n      Evaluated spec category \"test\" is not present.\n      fix: Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\n      criterion: AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "spec-review",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"project\": \"<CASE>/market\",\n  \"spec\": true,\n  \"grade\": \"C\",\n  \"criteria\": {\n    \"name\": \"AIFormat\",\n    \"root\": \"<ANATOMIA>/lib/aiformat\",\n    \"files\": [\n      \"FORMAT_SPEC.md\",\n      \"common/REVIEW_QUALITY.md\",\n      \"REVIEW.md\"\n    ]\n  },\n  \"summary\": {\n    \"findings\": 6,\n    \"critical\": 0,\n    \"high\": 1,\n    \"medium\": 0,\n    \"low\": 5,\n    \"presentCategories\": [\n      \"feature\"\n    ],\n    \"missingCategories\": [\n      \"data\",\n      \"interface\",\n      \"setup\",\n      \"test\"\n    ],\n    \"emptyCategories\": []\n  },\n  \"findings\": [\n    {\n      \"severity\": \"High\",\n      \"kind\": \"NONCANONICAL_DIR\",\n      \"path\": \"spec/domains\",\n      \"message\": \"spec/ contains noncanonical category \\\"domains\\\".\",\n      \"suggestion\": \"Move the document under one of data, faq, feature, interface, plan, setup, or test.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §1; scripts/check-spec-structure.mjs NONCANONICAL_DIR\"\n    },\n    {\n      \"severity\": \"Low\",\n      \"kind\": \"MISSING_INDEX\",\n      \"path\": \"spec/\",\n      \"message\": \"spec/ has no README.md or index.md navigation file.\",\n      \"suggestion\": \"Add spec/README.md or spec/index.md as a short index for the categorized specs.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §1 root index allowance\"\n    },\n    {\n      \"severity\": \"Low\",\n      \"kind\": \"MISSING_CATEGORY\",\n      \"path\": \"spec/data/\",\n      \"message\": \"Evaluated spec category \\\"data\\\" is not present.\",\n      \"suggestion\": \"Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\"\n    },\n    {\n      \"severity\": \"Low\",\n      \"kind\": \"MISSING_CATEGORY\",\n      \"path\": \"spec/interface/\",\n      \"message\": \"Evaluated spec category \\\"interface\\\" is not present.\",\n      \"suggestion\": \"Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\"\n    },\n    {\n      \"severity\": \"Low\",\n      \"kind\": \"MISSING_CATEGORY\",\n      \"path\": \"spec/setup/\",\n      \"message\": \"Evaluated spec category \\\"setup\\\" is not present.\",\n      \"suggestion\": \"Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\"\n    },\n    {\n      \"severity\": \"Low\",\n      \"kind\": \"MISSING_CATEGORY\",\n      \"path\": \"spec/test/\",\n      \"message\": \"Evaluated spec category \\\"test\\\" is not present.\",\n      \"suggestion\": \"Add the category when it applies; otherwise treat this as a reviewer note rather than a structural failure.\",\n      \"criterion\": \"AIFormat FORMAT_SPEC.md §9 and common/REVIEW_QUALITY.md §3\"\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "spec-review",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]
