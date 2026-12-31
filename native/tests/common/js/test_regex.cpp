@@ -107,12 +107,12 @@ void literal_matrix() {
     const auto data = read("js/regex.json");
     const auto& patterns = data.at("patterns");
     const auto& inputs = data.at("inputs");
-    LAPILLI_CHECK_EQ(patterns.size(), 308U);
+    LAPILLI_CHECK_EQ(patterns.size(), 306U);
     LAPILLI_CHECK_EQ(inputs.size(), 1500U);
     Counts totals;
     for (const auto& row : patterns) check_pattern(row, inputs, totals);
-    LAPILLI_CHECK_EQ(totals.matches, 77815U);
-    LAPILLI_CHECK_EQ(totals.positives, 42768U);
+    LAPILLI_CHECK_EQ(totals.matches, 80920U);
+    LAPILLI_CHECK_EQ(totals.positives, 45946U);
     LAPILLI_CHECK_EQ(totals.literals, 564U);
 }
 

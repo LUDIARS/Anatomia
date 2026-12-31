@@ -160,6 +160,12 @@ void skip(AnalysisContext& context, bool quiet, const std::string& path,
     if (!quiet) std::cerr << "[anatomia/analyze] skipping " << path << ": " << reason << '\n';
 }
 
+// String(error) in the Node version: the class name, then the message.
+std::string error_text(const dag::DagDiagnostic& error) {
+    const bool deep = error.code == dag::DagError::SyntaxTooDeep;
+    return (deep ? "SyntaxTooDeepError: " : "Error: ") + error.message;
+}
+
 void record_hit(const AnalyzeOptions& options, bool hit, std::string_view hash) {
     if (!options.transcript) return;
     const auto now = std::chrono::system_clock::now().time_since_epoch();
@@ -194,7 +200,7 @@ Expected<std::monostate, AnalysisError> collect_sources(
             auto parsed = parse_file(context.repo_path, path, source);
             if (!parsed) {
                 skip(context, options.quiet, path,
-                     "parse/extract failed (" + parsed.error().message + ")");
+                     "parse/extract failed (" + error_text(parsed.error()) + ")");
                 continue;
             }
             file = std::move(*parsed);

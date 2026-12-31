@@ -30,7 +30,11 @@ struct Decomposition {
     std::vector<std::string> questions;
 };
 
-extern const std::string_view dependency_limit_note;
+// What a ranked list of domains cannot say. An invented order would invent the very fact that the
+// layer warnings are about.
+inline constexpr std::string_view kDependencyLimitNote =
+    "決定的検出は item 間の依存方向を確定できないため dependsOn は空です "
+    "(層間依存の事前警告は出ません)。";
 // Assign work from repository evidence when model decomposition is unavailable.
 [[nodiscard]] Decomposition decompose_deterministically(
     std::string_view task, std::span<const PlanRepo> repos,

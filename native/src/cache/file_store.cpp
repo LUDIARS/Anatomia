@@ -12,6 +12,18 @@ using lapilli::Json;
 constexpr lapilli::json::JsonLimits kFileLimits{.max_bytes = lapilli::unlimited,
                                                 .max_elements = lapilli::unlimited};
 
+// Every write has its own temporary file, so writers of one key never share it.
+void place_entry(const std::filesystem::path& path, std::string_view bytes) {
+    try {
+        lapilli::fs::write_file_atomic(path, bytes);
+    } catch (const std::exception&) {
+        // Windows can refuse to replace an entry another writer is placing. That entry holds the
+        // same value, so only a missing entry is a failure.
+        std::error_code unreadable;
+        if (!std::filesystem::exists(path, unreadable)) throw;
+    }
+}
+
 class FileStore final : public ICacheStore {
 public:
     explicit FileStore(std::string_view directory) : directory_(directory) {}
@@ -35,7 +47,7 @@ public:
     Expected<bool, std::string> set_value(std::string_view key,
                                           const CacheValue& value) const override {
         try {
-            lapilli::fs::write_file_atomic(path_for(key), value.stringify());
+            place_entry(path_for(key), value.stringify());
             return true;
         } catch (const std::exception& error) {
             return Unexpected(std::string(error.what()));

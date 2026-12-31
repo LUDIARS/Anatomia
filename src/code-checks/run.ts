@@ -10,7 +10,7 @@
  * configured severities and switches, and assembling the report.
  */
 
-import { parse } from "../dag/parser.js";
+import { parse, SyntaxTooDeepError } from "../dag/parser.js";
 import { CHECK_FAMILIES, defaultSeverities } from "./families.js";
 import type { CheckedSource, CodeCheckConfig, CodeCheckReport, CodeFinding, Severity } from "./types.js";
 import { DEFAULT_CONFIG } from "./config.js";
@@ -63,7 +63,15 @@ export async function runCodeChecks(
   const parseErrors: string[] = [];
 
   for (const input of inputs) {
-    const { source, hasErrors, release } = await prepare(input);
+    let prepared: Awaited<ReturnType<typeof prepare>>;
+    try {
+      prepared = await prepare(input);
+    } catch (err) {
+      if (!(err instanceof SyntaxTooDeepError)) throw err;
+      parseErrors.push(input.file);
+      continue;
+    }
+    const { source, hasErrors, release } = prepared;
     // tree-sitter recovers from errors, so the rest of the file is still judged;
     // the caller is told the findings for this file may be incomplete.
     if (hasErrors) parseErrors.push(input.file);

@@ -52,6 +52,16 @@ Json record_json(const DomainMapRecord& record) {
 MapResult<lapilli::Json> encode_record(const DomainMapRecord& record) noexcept {
     return detail::checked(record_json, record);
 }
+MapResult<lapilli::Json> encode_project_map(const ProjectDomainMap& project) noexcept {
+    return detail::checked([&]() -> Json {
+        auto records = Json::array();
+        for (const auto& record : project.records) records.push_back(record_json(record));
+        return {{"version", project.version},      {"project", project.project},
+                {"builtAt", project.built_at},     {"sourceKey", project.source_key},
+                {"rosterKey", project.roster_key}, {"records", std::move(records)},
+                {"notes", project.notes}};
+    });
+}
 MapResult<lapilli::Json> encode_hit(const DomainMapHit& hit) noexcept {
     return detail::checked([&] {
         auto row = record_json(hit);
