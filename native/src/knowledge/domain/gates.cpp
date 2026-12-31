@@ -9,6 +9,7 @@
 #include <lapilli/text.hpp>
 
 #include <algorithm>
+#include <array>
 #include <fstream>
 
 namespace anatomia::knowledge::detail {
@@ -32,7 +33,7 @@ bool already_approved(const KnowledgeGraph& state, const std::string& id) {
 }
 KnowledgeTransactionDraft approval_draft(std::string gate, std::vector<std::string> ids,
                                          const std::string& snapshot, const std::string& revision,
-                                         const std::optional<std::string>& review) {
+                                         const OptionalNullable<std::string>& review) {
     KnowledgeTransactionDraft draft;
     draft.analysis_snapshot_id = snapshot;
     draft.origin = KnowledgeTransactionDraft::Origin::HumanApproval;
@@ -99,6 +100,20 @@ KnowledgeResult<KnowledgeTransaction> write_approved(const std::vector<SemanticO
     const auto& error = std::get<domains::WorkflowCause>(result.error());
     return knowledge_failure(KnowledgeError::Io,
                              std::visit([](const auto& e) { return e.message; }, error));
+}
+Json evidence_json(const std::vector<DomainAssignmentCandidate::Evidence>& evidence) {
+    static constexpr auto kKinds = std::to_array<std::string_view>(
+        {"explicit-annotation", "ratified-spec-link", "signature", "call-neighborhood",
+         "path-pattern", "name-pattern", "negative-boundary"});
+    auto rows = Json::array();
+    for (const auto& item : evidence) {
+        Json row = {{"kind", kKinds.at(static_cast<std::size_t>(item.kind))},
+                    {"detail", item.detail},
+                    {"confidence", item.confidence}};
+        if (item.source_anchor) row["sourceAnchor"] = *item.source_anchor;
+        rows.push_back(std::move(row));
+    }
+    return rows;
 }
 bool projection_stale(const std::function<KnowledgeStatus()>& rebuild) noexcept {
     try {

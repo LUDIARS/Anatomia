@@ -35,6 +35,8 @@ inline constexpr auto kEdgeRules = std::to_array<EdgeRuleView>({
     {"entry-point-activates-domain", KnowledgeNodeKind::EntryPoint, KnowledgeNodeKind::Domain},
 });
 
+// Serialize the caller's part of a transaction in the key order of the Node literals.
+[[nodiscard]] Json draft_record(const KnowledgeTransactionDraft& draft);
 // Serialize a transaction, omitting the digest only while materializing a draft.
 [[nodiscard]] Json transaction_record(const KnowledgeTransaction& transaction);
 // Map a verified wire record to an owning transaction.

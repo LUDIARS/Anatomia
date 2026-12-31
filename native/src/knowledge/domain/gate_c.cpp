@@ -27,6 +27,7 @@ KnowledgeResult<KnowledgeTransaction> commit_semantic(const GateCRequest& reques
         "c/" + std::string{kKinds.at(static_cast<std::size_t>(request.kind))}, ids,
         request.analysis_snapshot_id, request.source_revision, request.review_ref);
     draft.operations = request.operations;
+    draft.received_operations = request.received_operations;
     return detail::write_approved(writes, request.knowledge_log_path, draft, request.expected_head);
 }
 } // namespace

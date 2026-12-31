@@ -109,6 +109,8 @@ struct RouteHandler {
     std::string_view method;
     std::string_view path;
     Response (*invoke)(const RouteRequest&, App&);
+    // Reads only state with a lock of its own, so it answers while a background job holds gate().
+    bool ungated = false;
 };
 
 // c.json(value, status): compact JSON.stringify output with Hono's content type.
@@ -118,8 +120,9 @@ struct RouteHandler {
 // c.html(text)
 [[nodiscard]] Response html_response(std::string text);
 
-// One table per file of src/adapters/web/routes/, in the same mounting order. Each routes/<name>.cpp
-// defines its own. Leave a route out of the table until it works: the server answers 501.
+// One table per file of src/adapters/web/routes/, in the same mounting order. Each
+// routes/<name>.cpp defines its own. Leave a route out of the table until it works: the server
+// answers 501.
 [[nodiscard]] std::span<const RouteHandler> projects_routes();
 [[nodiscard]] std::span<const RouteHandler> domain_organization_routes();
 [[nodiscard]] std::span<const RouteHandler> analysis_routes();

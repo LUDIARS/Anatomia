@@ -4,6 +4,7 @@
 #include "knowledge/domain/gates.hpp"
 #include "knowledge/domain/hierarchy.hpp"
 #include "knowledge/inspection.hpp"
+#include "knowledge/json.hpp"
 
 #include <algorithm>
 #include <set>
@@ -14,46 +15,13 @@ using Domains = std::vector<ApprovedDomain>;
 using Writes = std::vector<SemanticOkfWrite>;
 using Operations = std::vector<KnowledgeOperation>;
 
-Json nullable(const std::optional<std::string>& value) {
-    return value ? Json(*value) : Json(nullptr);
-}
 Json boundary(const DomainBoundary& scope) {
     return {{"inScope", scope.in_scope}, {"outOfScope", scope.out_of_scope}};
 }
-// The approval fingerprint hashes JSON.stringify in authored proposal order.
-Json proposal_record(const DomainProposal& p) {
-    Json row = {{"proposalId", p.proposal_id},
-                {"candidateId", p.candidate_id},
-                {"name", p.name},
-                {"purpose", p.purpose},
-                {"responsibilities", p.responsibilities},
-                {"boundary", boundary(p.boundary)},
-                {"assignable", p.assignable}};
-    if (p.ux_critical) row["uxCritical"] = *p.ux_critical;
-    row["sourceClauseIds"] = p.source_clause_ids;
-    row["sourceRevision"] = p.source_revision;
-    row["analysisSnapshotId"] = p.analysis_snapshot_id;
-    row["expectedHead"] = nullable(p.expected_head);
-    row["expectedDomainContentHash"] = nullable(p.expected_domain_content_hash);
-    row["parentCandidateId"] = nullable(p.parent_candidate_id);
-    row["assumptions"] = p.assumptions;
-    row["unresolvedQuestions"] = p.unresolved_questions;
-    Json evidence = {
-        {"deterministic", Json::array()}, {"llm", Json::array()}, {"human", Json::array()}};
-    for (const auto& item : p.evidence.deterministic)
-        evidence["deterministic"].push_back(
-            {{"clauseId", item.clause_id}, {"reason", item.reason}});
-    for (const auto& item : p.evidence.llm)
-        evidence["llm"].push_back(
-            {{"field", item.field}, {"value", item.value}, {"confidence", item.confidence}});
-    for (const auto& item : p.evidence.human)
-        evidence["human"].push_back(
-            {{"field", item.field}, {"value", item.value}, {"reviewRef", item.review_ref}});
-    row["evidence"] = std::move(evidence);
-    return row;
-}
 ApprovedDomain approve(const DomainProposal& p) {
-    const auto hash = detail::sha256_digest(lapilli::json::stringify(proposal_record(p)));
+    // The approval fingerprint hashes JSON.stringify of the proposal in its own key order.
+    const auto hash =
+        detail::sha256_digest(lapilli::json::stringify(p.received ? *p.received : encode(p)));
     return {p.candidate_id,     p.name,     p.purpose,
             p.responsibilities, p.boundary, p.assignable,
             p.ux_critical,      {},         {p.source_revision, hash, {}, {}}};
@@ -64,12 +32,11 @@ KnowledgeNode domain_record(const ApprovedDomain& d) {
                  {"purpose", d.purpose},
                  {"responsibilities", d.responsibilities},
                  {"boundary", boundary(d.boundary)},
-                 {"assignable", d.assignable},
-                 {"aliases", d.aliases},
-                 {"revision",
-                  {{"sourceRevision", d.revision.source_revision},
-                   {"contentFingerprint", d.revision.content_fingerprint}}}};
+                 {"assignable", d.assignable}};
     if (d.ux_critical) data["uxCritical"] = *d.ux_critical;
+    data["aliases"] = d.aliases;
+    data["revision"] = {{"sourceRevision", d.revision.source_revision},
+                        {"contentFingerprint", d.revision.content_fingerprint}};
     return {d.id, KnowledgeNodeKind::Domain, d.aliases, d.revision, std::move(data)};
 }
 Operations approval_operations(const GateARequest& request, const Domains& domains) {
@@ -158,6 +125,8 @@ KnowledgeResult<GateApplyResult> apply_gate_a(const GateARequest& request) noexc
                 return detail::knowledge_failure(KnowledgeError::StaleRevision,
                                                  prefix + "expected head changed");
         }
+        if (request.malformed)
+            return detail::knowledge_failure(KnowledgeError::InvalidInput, *request.malformed);
         Domains domains;
         Writes files;
         for (const auto& p : request.proposals) {
