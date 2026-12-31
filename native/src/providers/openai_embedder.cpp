@@ -1,6 +1,7 @@
 // @spec 実 LLM / embedder（任意）
 #include "providers/openai_embedder.hpp"
 
+#include "common/external_wait.hpp"
 #include "common/types.hpp"
 #include "providers/http_post.hpp"
 
@@ -99,7 +100,10 @@ ProviderResult<Vectors> request_embeddings(const OpenAiEmbedderConfig& config,
     auto request = json_post(url, lapilli::json::stringify(body));
     if (config.api_key && !config.api_key->empty())
         request.headers.emplace_back("authorization", "Bearer " + *config.api_key);
-    const auto response = lapilli::http::try_fetch(request);
+    const auto response = [&] {
+        const ExternalWait wait;
+        return lapilli::http::try_fetch(request);
+    }();
     if (!response) return failure(ProviderError::Transport, "fetch failed");
     if (!response->ok()) {
         const auto text = lapilli::text::sanitize_utf8(response->body);

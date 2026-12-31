@@ -2,6 +2,7 @@
 #include "providers/anthropic_llm.hpp"
 
 #include "cache/transcript.hpp"
+#include "common/external_wait.hpp"
 #include "common/types.hpp"
 #include "providers/contracts/anthropic_model.contract.hpp"
 #include "providers/http_post.hpp"
@@ -194,6 +195,8 @@ std::string status_message(const ClientResponse& response) {
 }
 
 ProviderResult<ClientResponse> post_message(const lapilli::http::ClientRequest& request) {
+    // The pause before a retry is part of the wait.
+    const ExternalWait wait;
     for (int retry = 0;; ++retry) {
         lapilli::http::FetchFailure problem;
         auto response = lapilli::http::try_fetch(request, &problem);

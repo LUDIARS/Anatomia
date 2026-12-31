@@ -1,6 +1,8 @@
 // @spec リファクタリング提案生成 + 調整タスク発行 (task sink)
 #include "web/routes/refactoring_task_sink.hpp"
 
+#include "common/external_wait.hpp"
+
 #include <lapilli/http/client.hpp>
 #include <lapilli/text.hpp>
 #include <lapilli/url.hpp>
@@ -51,7 +53,10 @@ KnowledgeResult<RefactoringTask> issue(const std::string& endpoint, const Json& 
     request.timeout = kTimeout;
     request.user_agent = "anatomia";
     lapilli::http::FetchFailure failed;
-    const auto response = lapilli::http::try_fetch(request, &failed);
+    const auto response = [&] {
+        const ExternalWait wait;
+        return lapilli::http::try_fetch(request, &failed);
+    }();
     if (!response) return failure(failed.message);
     if (!response->ok()) return failure("task sink failed: " + std::to_string(response->status));
     return decode_task(response->json());

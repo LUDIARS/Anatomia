@@ -1,4 +1,5 @@
 #include "registry.hpp"
+#include "obs/vestigium.hpp"
 #include "project/manager.hpp"
 #include "web/routes/app.hpp"
 #include "web/server.hpp"
@@ -13,6 +14,7 @@
 
 #include <charconv>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -98,6 +100,12 @@ Result cmd_web(Arguments args) {
     if (!manager) return Unexpected(Error{.message = manager.error().message});
     web::App app{web::ContextSource{*manager}};
     options.app = &app;
+    // A model can take minutes. Its answer has no reader any more.
+    options.on_abandon = [] {
+        obs::vg_shutdown();
+        std::cout.flush();
+        std::_Exit(0);
+    };
     const auto result = web::start_server(options);
     if (!result) return Unexpected(Error{.message = result.error()});
     if (*result == web::WebServerStartStatus::AddressInUse) {

@@ -1,5 +1,6 @@
 #include "web/discord_attachment.hpp"
 
+#include "common/external_wait.hpp"
 #include "domains/authoring/document.hpp"
 
 #include <lapilli/js_math.hpp>
@@ -112,6 +113,7 @@ Result<Json> select_attachment(const Json& message, const DiscordAttachmentReque
 Result<http::ClientResponse> send(const DiscordFetch& fetch, const http::ClientRequest& request,
                                   std::optional<std::size_t> limit = std::nullopt) {
     try {
+        const ExternalWait wait;
         return fetch(request);
     } catch (const http::FetchError& error) {
         if (limit && error.kind() == http::FetchErrorKind::too_large) return too_large(*limit);

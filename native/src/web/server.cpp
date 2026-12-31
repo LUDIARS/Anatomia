@@ -2,6 +2,7 @@
 
 #include "auth.hpp"
 #include "routes.hpp"
+#include "workers.hpp"
 
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -27,6 +28,11 @@ using Milliseconds = std::chrono::duration<double, std::milli>;
 using Request = lapilli::http::ServerRequest;
 using Response = lapilli::http::ServerResponse;
 
+// More than a browser and a few agents open at once. Nearly all of them wait, for the gate of the
+// app or for a model.
+constexpr std::size_t kWorkers = 32;
+constexpr std::chrono::milliseconds kGrace{500};
+
 double now_ms() noexcept { return Milliseconds(Clock::now().time_since_epoch()).count(); }
 
 bool is_report_read(bool reporting, std::string_view method) noexcept {
@@ -47,6 +53,26 @@ std::string health_body() {
     if (version.empty()) version = "unknown";
     return lapilli::json::stringify(
         lapilli::Json{{"ok", true}, {"service", "anatomia"}, {"version", std::move(version)}});
+}
+
+// Every route behind /api/ can read a repository or wait for another request. Assets and the
+// liveness probe answer at once.
+bool may_wait(std::string_view target) {
+    return target.starts_with("/api/") && request_path(target) != "/api/health";
+}
+
+lapilli::http::Handler on_workers(lapilli::http::SyncHandler app, Workers& workers) {
+    // A task can outlive the server.
+    const auto shared = std::make_shared<const lapilli::http::SyncHandler>(std::move(app));
+    return [shared, &workers](Request&& request, lapilli::http::Responder responder) {
+        if (!may_wait(request.path)) {
+            responder.send((*shared)(request));
+            return;
+        }
+        workers.submit([shared, request = std::move(request), responder = std::move(responder)] {
+            responder.send((*shared)(request));
+        });
+    };
 }
 
 // Lapilli's pinned ServerError exposes the OS message, without an error code.
@@ -125,13 +151,15 @@ Expected<WebServerStartStatus, std::string> start_server(const WebServerOptions&
     auto app =
         create_app(options.token, options.record, [last] { last->store(now_ms()); }, options.app);
     try {
-        auto server = std::make_shared<lapilli::http::Server>(
-            listener, lapilli::http::synchronous(std::move(app)));
+        Workers workers{kWorkers};
+        auto server =
+            std::make_shared<lapilli::http::Server>(listener, on_workers(std::move(app), workers));
         const auto port = server->listen();
         server->stop_on_signals();
         if (options.on_listening) options.on_listening(port);
         auto timer = idle_timer(server, last, options.idle_ms);
         server->run();
+        if (!workers.drain(kGrace) && options.on_abandon) options.on_abandon();
         return should_shutdown(last->load(), now_ms(), options.idle_ms)
                    ? WebServerStartStatus::Idle
                    : WebServerStartStatus::Stopped;

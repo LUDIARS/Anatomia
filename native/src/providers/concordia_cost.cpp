@@ -1,6 +1,7 @@
 // @spec 実 LLM / embedder（任意）
 #include "providers/concordia_cost.hpp"
 
+#include "common/external_wait.hpp"
 #include "providers/http_post.hpp"
 
 #include <lapilli/fs.hpp>
@@ -86,7 +87,10 @@ void report_concordia_cost_one_shot(const ConcordiaCostOneShot& payload) {
         auto request = json_post(base_url(env) + "/v1/cost/one-shots", line);
         request.connect_timeout = std::chrono::seconds{2};
         request.timeout = std::chrono::seconds{10};
-        const auto response = lapilli::http::try_fetch(request);
+        const auto response = [&] {
+        const ExternalWait wait;
+        return lapilli::http::try_fetch(request);
+    }();
         if (response && response->ok()) return;
         lapilli::fs::append_file(queue_path(env), line + "\n");
     } catch (const std::exception&) {

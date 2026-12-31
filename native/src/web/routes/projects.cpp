@@ -32,7 +32,7 @@ AnalysisQueue& analysis_queue(App& app) {
             [&app, &warmer = jobs.warmer](const std::string& id,
                                           const AnalysisQueue::SetPhase& set_phase)
                 -> Expected<project::AnalysisJobResult, std::string> {
-                const std::scoped_lock lock(app.gate());
+                const ServingLock serving(app.gate());
                 auto& manager = *app.manager();
                 set_phase("invalidating cache");
                 manager.cache().invalidate(id);

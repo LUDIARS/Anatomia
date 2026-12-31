@@ -1,5 +1,6 @@
 #include "augur/plan.hpp"
 
+#include "common/external_wait.hpp"
 #include "common/js/node_path.hpp"
 
 #include <lapilli/fs.hpp>
@@ -60,7 +61,10 @@ PlanResult spawn_augur(const std::string& cli_path, const lapilli::Json& request
     spec.argv = {options.node, cli_path, "plan", "--request", "-", "--json"};
     spec.stdin_data = lapilli::json::stringify(request);
     spec.timeout = options.timeout;
-    const auto run = lapilli::process::run(spec);
+    const auto run = [&] {
+        const ExternalWait wait;
+        return lapilli::process::run(spec);
+    }();
     PlanResult result;
     result.out = lapilli::text::sanitize_utf8(run.out);
     result.err = lapilli::text::sanitize_utf8(run.err);

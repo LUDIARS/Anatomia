@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/expected.hpp"
+#include "common/external_wait.hpp"
 #include "project/manager.hpp"
 
 #include <lapilli/http/server.hpp>
@@ -55,8 +56,10 @@ private:
     std::string single_id_;
 };
 
-// State shared by the routes of one server. Requests run one at a time on the I/O thread.
-// A route which starts a thread must hold gate() while that thread uses the source.
+// State shared by the routes of one server. Requests come from several threads and hold gate(), so
+// that one at a time uses the source. A request gives the gate up in an ExternalWait: read shared
+// state again after a call that can wait for a model or another service. A route which starts a
+// thread must hold a ServingLock on gate() while that thread uses the source.
 class App {
 public:
     explicit App(ContextSource source) : source_(std::move(source)) {}
@@ -68,24 +71,27 @@ public:
 
     [[nodiscard]] const ContextSource& source() const noexcept { return source_; }
     [[nodiscard]] project::ProjectManager* manager() const noexcept { return source_.manager(); }
-    [[nodiscard]] std::recursive_mutex& gate() noexcept { return gate_; }
+    [[nodiscard]] std::mutex& gate() noexcept { return gate_; }
 
     // Own one T per server, built on first use: queues, caches, resolved providers. Tests
-    // install a replacement before the first request. Call only on the I/O thread.
+    // install a replacement before the first request. The reference stays valid.
     template <class T>
     [[nodiscard]] T& state() {
+        const std::scoped_lock lock(state_mutex_);
         auto& slot = state_[typeid(T)];
         if (!slot.has_value()) slot = std::make_shared<T>();
         return *std::any_cast<std::shared_ptr<T>&>(slot);
     }
     template <class T>
     void install(std::shared_ptr<T> value) {
+        const std::scoped_lock lock(state_mutex_);
         state_[typeid(T)] = std::move(value);
     }
 
 private:
     ContextSource source_;
-    std::recursive_mutex gate_;
+    std::mutex gate_;
+    std::mutex state_mutex_;
     std::map<std::type_index, std::any> state_;
 };
 

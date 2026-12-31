@@ -141,8 +141,8 @@ std::optional<Response> invoke_route(std::string_view method, std::string_view r
             if (names.at(i).starts_with(':'))
                 matched.params.emplace(names.at(i).substr(1),
                                        lapilli::url::percent_decode(values.at(i)));
-        std::unique_lock lock(app.gate(), std::defer_lock);
-        if (!found->ungated) lock.lock();
+        std::optional<ServingLock> serving;
+        if (!found->ungated) serving.emplace(app.gate());
         return found->invoke(matched, app);
     }
     return std::nullopt;

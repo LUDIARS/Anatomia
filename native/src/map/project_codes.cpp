@@ -1,5 +1,6 @@
 #include "map/project_codes.hpp"
 
+#include "common/external_wait.hpp"
 #include "map/detail.hpp"
 
 #include <lapilli/crypto.hpp>
@@ -51,7 +52,10 @@ Expected<RosterResponse, RosterFailure> request(std::string_view url, double tim
     request.timeout = std::chrono::milliseconds{static_cast<long long>(std::max(1.0, timeout_ms))};
     request.connect_timeout = request.timeout;
     lapilli::http::FetchFailure failure;
-    const auto response = lapilli::http::try_fetch(request, &failure);
+    const auto response = [&] {
+        const ExternalWait wait;
+        return lapilli::http::try_fetch(request, &failure);
+    }();
     if (response) return RosterResponse{response->status, response->body};
     return Unexpected{RosterFailure{
         failure.kind == lapilli::http::FetchErrorKind::timeout ? "AbortError" : "TypeError"}};

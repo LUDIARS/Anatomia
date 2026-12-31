@@ -2,6 +2,7 @@
 #include "providers/claude_cli_llm.hpp"
 
 #include "cache/transcript.hpp"
+#include "common/external_wait.hpp"
 #include "providers/anthropic_llm.hpp"
 #include "providers/concordia_cost.hpp"
 #include "providers/http_post.hpp"
@@ -121,7 +122,10 @@ ProviderResult<std::string> run_claude(const Command& command, std::string_view 
     options.max_stdout = kMaxText;
     options.max_stderr = kMaxText;
     options.stderr_tail_only = false;
-    const auto result = one_shot::run(launch, prompt, options);
+    const auto result = [&] {
+        const ExternalWait wait;
+        return one_shot::run(launch, prompt, options);
+    }();
     if (result.spawn_error)
         return failure(ProviderError::Process, "claude CLI failed to spawn (bin=\"" + command.bin +
                                                    "\"): spawn " + launch.file + " " +
