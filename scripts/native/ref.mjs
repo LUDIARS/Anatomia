@@ -28,7 +28,10 @@ export async function references(root, scratch, env) {
     cpSync(join(root, input), join(scratch, input), { recursive: true });
   }
   mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
-  copyFileSync(join(root, "scripts/native/analysis.mjs"), join(scratch, "scripts/native/analysis.mjs"));
+  // The entry-* helpers run a command in a project of its own.
+  for (const name of ["analysis.mjs", "entry-fixture.mjs", "entry-replay.mjs"]) {
+    copyFileSync(join(root, "scripts/native", name), join(scratch, "scripts/native", name));
+  }
   // Every numbered dumper takes part, in name order. Adding one needs no edit here.
   const dumpers = readdirSync(join(root, "scripts/native/dump")).filter(name => /^\d\d-.*\.mjs$/.test(name)).sort();
   // 08-derive replays the transactions which 08-log has just written.

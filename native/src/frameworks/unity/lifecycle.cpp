@@ -5,6 +5,7 @@
 #include <lapilli/text.hpp>
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 #include <tuple>
@@ -185,5 +186,12 @@ lapilli::OrderedMap<AnchorId, UnityLifecycleMatch> resolve_unity_lifecycle_funct
         }
     }
     return out;
+}
+
+std::string_view phase_name(UnityLifecyclePhase phase) {
+    constexpr std::array<std::string_view, 8> kPhases{"initialization", "editor",  "focus",
+                                                      "physics",        "update",  "animation",
+                                                      "rendering",      "teardown"};
+    return kPhases.at(static_cast<std::size_t>(phase));
 }
 } // namespace anatomia::frameworks::unity
