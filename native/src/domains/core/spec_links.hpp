@@ -28,5 +28,7 @@ struct SpecLinkRow {
 // Preserve the original anchor and clause ids even when display metadata is unavailable.
 [[nodiscard]] Expected<std::vector<SpecLinkRow>, DomainDiagnostic> build_spec_links(
     const anatomia::core::AnalysisContext& context);
+// Field order of the panel row in src/domains/spec-links.ts.
+[[nodiscard]] Json to_json(const SpecLinkRow& row);
 
 } // namespace anatomia::domains
