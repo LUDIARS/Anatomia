@@ -1,4 +1,4 @@
-anatomia_add_library(entrypoints coloring.cpp definition.cpp definition.hpp symbols.cpp config.cpp detect.cpp context.cpp names.hpp detectors/evidence.hpp
+anatomia_add_library(entrypoints coloring.cpp definition.cpp definition.hpp symbols.cpp config.cpp derive.cpp detect.cpp context.cpp names.hpp detectors/evidence.hpp
   detectors/cli_command.cpp detectors/event_handler.cpp detectors/explicit.cpp
   detectors/framework_lifecycle.cpp detectors/http_route.cpp detectors/index.cpp
   detectors/process_main.cpp detectors/scan.cpp detectors/scheduled.cpp detectors/screen.cpp)

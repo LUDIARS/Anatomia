@@ -8,18 +8,6 @@
       "pathPattern": "^praesidium\\.json$"
     },
     {
-      "pathPattern": "^native/(CMakeLists\\.txt|CMakePresets\\.json|\\.clang-(format|tidy)|README\\.md|registration/01\\.md)$"
-    },
-    {
-      "pathPattern": "^native/cmake/(AnatomiaTargets|AnatomiaTest|Entrypoints|LudiarsCxxBaseline|dependencies)\\.cmake$"
-    },
-    {
-      "pathPattern": "^native/src/common/(expected|types)\\.hpp$"
-    },
-    {
-      "pathPattern": "^native/tests/(common/test_expected|cli/test_types)\\.cpp$"
-    },
-    {
       "pathPattern": "(^|/)src/obs/[^/]+$"
     },
     {
@@ -32,55 +20,13 @@
       "pathPattern": "(^|/)src/__tests__/fixtures/mini/[^/]+$"
     },
     {
-      "pathPattern": "^native/registration/04\\.md$"
+      "pathPattern": "^native/(cmake|registration)/"
     },
     {
-      "pathPattern": "^native/cmake/(deps/tree-sitter\\.cmake|grammar-pins/c_sharp\\.sha256)$"
+      "pathPattern": "^native/[^/]+$"
     },
     {
-      "pathPattern": "^native/src/common/js/(gzip|node_path|object|regex|text)\\.hpp$"
-    },
-    {
-      "pathPattern": "^native/tests/common/js/test_headers\\.cpp$"
-    },
-    {
-      "pathPattern": "^native/registration/03\\.md$"
-    },
-    {
-      "pathPattern": "^native/registration/06\\.md$"
-    },
-    {
-      "pathPattern": "^native/registration/05\\.md$"
-    },
-    {
-      "pathPattern": "^native/registration/07\\.md$"
-    },
-    {
-      "pathPattern": "^native/registration/08\\.md$"
-    },
-    {
-      "pathPattern": "^native/registration/09\\.md$"
-    },
-    {
-      "pathPattern": "^native/cmake/deps/(icu|js-regexp)\\.cmake$"
-    },
-    {
-      "pathPattern": "^native/src/common/js/(CMakeLists\\.txt|(gzip|node_path|object|regex|regex_syntax|text)\\.cpp|regex_syntax\\.hpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/common/js/(CMakeLists\\.txt|golden\\.hpp|test_(gzip|node_path|object|regex|text)\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/src/contracts/(CMakeLists\\.txt|(checks|runtime)\\.(cpp|hpp))$"
-    },
-    {
-      "pathPattern": "^native/tests/(fs/(CMakeLists\\.txt|test_(git_ignore|repo_path|walk)\\.cpp|test_tree\\.hpp)|obs/(CMakeLists\\.txt|test_(contracts|request_usage|request_usage_report|vestigium)\\.cpp|support\\.hpp))$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/01/(fs|obs)\\.json$"
-    },
-    {
-      "pathPattern": "^native/registration/10[.]md$"
+      "pathPattern": "^native/(src|tests)/(common|contracts|fs|obs)/"
     }
   ],
   "cardTemplate": "Summarise the \"platform-foundation\" domain: Foundational filesystem access used across analyzers: directory walking and extension-based file collection (collectFilesByExt) plus its unit tests.",

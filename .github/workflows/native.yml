@@ -1,0 +1,84 @@
+# Build and test the C++ port (native/). The Node implementation is built too, because the
+# goldens have to match what it prints at the same commit.
+name: native
+
+on:
+  pull_request:
+    paths:
+      - "native/**"
+      - "src/**"
+      - "scripts/native/**"
+      - "lib/**"
+      - "runtime/**"
+      - "package-lock.json"
+      - ".github/workflows/native.yml"
+  push:
+    branches: [feat/cpp-native]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_COMPILERCHECK: content
+  CCACHE_MAXSIZE: 1500M
+  CMAKE_C_COMPILER_LAUNCHER: ccache
+  CMAKE_CXX_COMPILER_LAUNCHER: ccache
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [verify, asan-ubsan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install the toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-18 libclang-rt-18-dev ninja-build ccache libicu-dev libssl-dev zlib1g-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The entry point comparison runs the Node version beside the executables.
+      - name: Build the Node version
+        run: npm ci && npm run build
+      - uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: native-${{ matrix.preset }}-${{ github.sha }}
+          restore-keys: native-${{ matrix.preset }}-
+      - name: Configure
+        working-directory: native
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        working-directory: native
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test
+        working-directory: native
+        run: ctest --preset ${{ matrix.preset }} -j "$(nproc)"
+
+  golden:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - name: Compare the goldens with the Node version
+        run: node scripts/native/regen.mjs --check
+      - name: Check that every native file belongs to one domain
+        run: node scripts/native/ownership.mjs

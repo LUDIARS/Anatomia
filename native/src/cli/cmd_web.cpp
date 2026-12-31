@@ -1,4 +1,6 @@
 #include "registry.hpp"
+#include "project/manager.hpp"
+#include "web/routes/app.hpp"
 #include "web/server.hpp"
 
 #include <lapilli/fs.hpp>
@@ -90,6 +92,12 @@ Result cmd_web(Arguments args) {
             std::cout << "[anatomia/web] idle shutdown after " << minutes << "min of no access\n";
         std::cout.flush();
     };
+    project::ProjectManagerOptions project_options;
+    project_options.home_dir = options.home_dir;
+    auto manager = project::ProjectManager::load(std::move(project_options));
+    if (!manager) return Unexpected(Error{.message = manager.error().message});
+    web::App app{web::ContextSource{*manager}};
+    options.app = &app;
     const auto result = web::start_server(options);
     if (!result) return Unexpected(Error{.message = result.error()});
     if (*result == web::WebServerStartStatus::AddressInUse) {

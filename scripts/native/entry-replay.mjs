@@ -4,14 +4,16 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-if (process.env.ANTHROPIC_BASE_URL !== "https://replay.invalid" ||
-    process.env.ANTHROPIC_API_KEY !== "fixture-only") throw new Error("isolated replay environment required");
-const trace = join(process.env.TMPDIR, "replay.jsonl");
-writeFileSync(trace, "", { flag: "wx" });
+// parity.mjs imports the recordings to serve them over HTTP. It must not replace its own fetch.
+const preloaded = process.env.ANTHROPIC_BASE_URL === "https://replay.invalid" &&
+  process.env.ANTHROPIC_API_KEY === "fixture-only";
+if (!preloaded && !process.env.ANATOMIA_PARITY) throw new Error("isolated replay environment required");
+const trace = preloaded ? join(process.env.TMPDIR, "replay.jsonl") : "";
+if (preloaded) writeFileSync(trace, "", { flag: "wx" });
 const log = row => appendFileSync(trace, JSON.stringify(row) + "\n");
 
 // Fixed synthetic recordings, following src/domains/retune/steps.test.ts.
-const recordings = [
+export const recordings = [
   ["taxonomy", "designing the DOMAIN taxonomy", { domains: [
     { name: "checkout", description: "商品会計", moduleHints: [{ name: "pricing", description: "金額計算" }] },
   ] }],
@@ -32,7 +34,7 @@ const recordings = [
   }],
 ];
 
-globalThis.fetch = async (input, init) => {
+if (preloaded) globalThis.fetch = async (input, init) => {
   const request = new Request(input, init);
   const url = new URL(request.url);
   if (url.origin === "https://replay.invalid" && url.pathname === "/v1/messages" && request.method === "POST") {

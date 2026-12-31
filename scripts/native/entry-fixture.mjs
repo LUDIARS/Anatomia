@@ -85,12 +85,16 @@ export async function isolated(run, git = false) {
 // Keep whitespace, line endings, exit status, file contents and error messages.
 export function mask(text, dir) {
   return text.replaceAll(dir, "<CASE>").replaceAll(root, "<ANATOMIA>")
+    // A Node stack names Node's own source lines, which move between patch releases.
+    .replaceAll(/\n {4}at [^\n]*/g, "")
     .replaceAll(/(elapsed )\d+ms/g, "$1<TIME>ms")
     .replaceAll(/("elapsedMs": *)\d+(?:\.\d+)?/g, '$1"<TIME>"')
     .replaceAll(/\b20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, value => value === date ? value : "<TIME>");
 }
 
-export function launch({ repo, env, cwd = repo }, script, args) {
+// A box with `exe` runs that native executable with the same arguments instead of the script.
+export function launch({ repo, env, cwd = repo, exe }, script, args) {
+  if (exe) return spawn(exe, args, { env, cwd, stdio: ["pipe", "pipe", "pipe"], timeout: 120_000 });
   const replay = pathToFileURL(join(import.meta.dirname, "entry-replay.mjs")).href;
   return spawn(process.execPath, ["--import", replay, resolve(root, script), ...args], {
     env, cwd, stdio: ["pipe", "pipe", "pipe"], timeout: 120_000,
@@ -106,6 +110,7 @@ export async function capture(box, script, args, input = "") {
     child.once("error", reject);
     child.once("close", (code, signal) => signal ? reject(new Error(script + " " + signal)) : resolve(code));
   });
+  child.stdin.on("error", () => {}); // The command may exit without reading its input.
   child.stdin.end(input);
   const exitCode = await status;
   const read = parts => mask(Buffer.concat(parts).toString("utf8"), box.dir);

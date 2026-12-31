@@ -65,9 +65,9 @@ std::jthread idle_timer(const std::shared_ptr<lapilli::http::Server>& server,
 } // namespace
 
 lapilli::http::SyncHandler create_app(std::string token, RequestRecorder record,
-                                      std::function<void()> on_access) {
+                                      std::function<void()> on_access, App* app) {
     return [secret = resolve_web_token(token), record = std::move(record),
-            on_access = std::move(on_access)](const Request& request) {
+            on_access = std::move(on_access), app](const Request& request) {
         const auto start = Clock::now();
         const auto path = request_path(request.path);
         const bool reporting = path == "/api/request-usage";
@@ -82,7 +82,7 @@ lapilli::http::SyncHandler create_app(std::string token, RequestRecorder record,
             } else {
                 const auto route = match_route(request.method, path);
                 if (!route.path.empty()) operation = route.path;
-                response = dispatch(route, request);
+                response = dispatch(route, request, app);
             }
         } catch (const std::exception&) {
             response = Response::text(500, "Internal Server Error", "text/plain; charset=UTF-8");
@@ -105,7 +105,7 @@ Expected<WebServerStartStatus, std::string> start_server(const WebServerOptions&
     listener.limits.header_bytes = 16U << 10;
     listener.limits.body_bytes = 16U << 20;
     const auto last = std::make_shared<std::atomic<double>>(now_ms());
-    auto app = create_app(options.token, options.record, [last] { last->store(now_ms()); });
+    auto app = create_app(options.token, options.record, [last] { last->store(now_ms()); }, options.app);
     try {
         auto server = std::make_shared<lapilli::http::Server>(
             listener, lapilli::http::synchronous(std::move(app)));

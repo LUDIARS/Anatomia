@@ -56,58 +56,19 @@
       "pathPattern": "(^|/)scripts/(measure|self-analyze).mjs$"
     },
     {
-      "pathPattern": "^scripts/native/[^/]+\\.mjs$"
+      "pathPattern": "^native/src/core/(bundle|verdict)\\."
     },
     {
-      "pathPattern": "^native/src/core/(bundle|verdict)\\.hpp$"
+      "pathPattern": "^native/src/(map|review|supply)/"
     },
     {
-      "pathPattern": "^native/tests/(review|supply)/(test_headers\\.cpp|CMakeLists\\.txt)$"
+      "pathPattern": "^native/tests/(map|review|supply|parity|fixtures|golden)/"
     },
     {
-      "pathPattern": "^scripts/native/dump/03-js\\.mjs$"
+      "pathPattern": "^native/tests/ref-[^/]+/"
     },
     {
-      "pathPattern": "^native/tests/golden/03/js\\.json$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/01-(cache|fs|obs)\\.mjs$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/06-core\\.mjs$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/06/(core|okf|regex)\\.json$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/05-graph\\.mjs$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/05/graph\\.json$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/10-server[.]mjs$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/08-log\\.mjs$"
-    },
-    {
-      "pathPattern": "^native/tests/supply/test_metrics\\.cpp$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/09-metrics\\.mjs$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/09/metrics\\.json$"
-    },
-    {
-      "pathPattern": "^scripts/native/dump/04-retune\\.mjs$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/04/(focused|retune|taxonomy)\\.json$"
-    },
-    {
-      "pathPattern": "^native/tests/golden/04/artifacts[.]json$"
+      "pathPattern": "^scripts/native/"
     }
   ],
   "cardTemplate": "Summarise the \"supply-verify\" domain: 重心となる supply→verify ループ。生成前に着地点・適用ルール・手本・影響半径・重複回避を供給し、生成後に 5 ゲートで検証してレビューを出す。",
