@@ -3,6 +3,8 @@
 #include "integral/types.hpp"
 
 namespace anatomia::integral::detail {
+// String(value) for a parsed JSON value.
+[[nodiscard]] std::string to_js_string(const Json& value);
 // Preserve omitted range fields in both judge input and content hashing.
 [[nodiscard]] Json range_json(const IntegralRange& range);
 // Return the path the search took to this anchor.

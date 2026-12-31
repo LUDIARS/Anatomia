@@ -1,4 +1,4 @@
-#include "common/js/json_diagnostic.hpp"
+#include "common/js/json_error.hpp"
 
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -197,7 +197,7 @@ private:
 
 } // namespace
 
-std::string json_syntax_error(std::string_view text, std::string_view fallback) {
+std::string syntax_error(std::string_view text, std::string_view fallback) {
     const auto units = lapilli::text::to_utf16(text);
     return LocationView(units).describe(fallback);
 }

@@ -22,20 +22,10 @@ std::string scope_name(IntegralScope scope) {
     return {};
 }
 
-std::string string_value(const Json& value) {
-    if (value.is_string()) return value.get<std::string>();
-    if (value.is_object()) return "[object Object]";
-    if (value.is_array()) {
-        std::vector<std::string> fields;
-        for (const auto& item : value) fields.push_back(item.is_null() ? "" : string_value(item));
-        return lapilli::text::js_join(fields, ",");
-    }
-    return lapilli::json::stringify(value);
-}
 std::vector<std::string> strings(const Json& value) {
     std::vector<std::string> out;
     if (value.is_array()) {
-        for (const auto& item : value) out.push_back(string_value(item));
+        for (const auto& item : value) out.push_back(detail::to_js_string(item));
     } else if (value.is_string() &&
                !lapilli::text::js_trim(value.get_ref<const std::string&>()).empty()) {
         out.push_back(value.get<std::string>());
@@ -47,8 +37,9 @@ double confidence(const Json& data) {
     if (it == data.end()) return 0.5;
     if (it->is_null()) return 0;
     if (it->is_boolean()) return it->get<bool>() ? 1 : 0;
-    const double score = it->is_number() ? lapilli::json::js_number_value(*it)
-                                         : lapilli::js_math::js_to_number(string_value(*it));
+    const double score = it->is_number()
+                             ? lapilli::json::js_number_value(*it)
+                             : lapilli::js_math::js_to_number(detail::to_js_string(*it));
     return std::isfinite(score) ? std::clamp(score, 0.0, 1.0) : 0.5;
 }
 ScopeDecision fallback(std::string_view text, const IntegralResult& result) {
