@@ -1,4 +1,5 @@
 #include "knowledge/base/identity.hpp"
+#include "knowledge/base/markdown_line.hpp"
 #include "knowledge/base/okf_parser.hpp"
 #include "knowledge/base/write_root.hpp"
 
@@ -88,6 +89,51 @@ LAPILLI_TEST(kDocuments) {
         LAPILLI_CHECK_EQ(lapilli::json::stringify(encode(*parsed)),
                          lapilli::json::stringify(value));
         LAPILLI_CHECK_EQ(lapilli::json::stringify(encode(*read)), lapilli::json::stringify(value));
+    }
+}
+Json main_sync() {
+    return lapilli::json::parse(lapilli::fs::read_file_or_throw("main-sync.json", 1U << 20));
+}
+Json heading_json(std::string_view line, std::size_t max) {
+    const auto found = kb::heading_line(line, max);
+    if (!found) return nullptr;
+    return Json{{"level", found->level}, {"text", found->text}};
+}
+constexpr auto kLines = "read headings, definitions, pairs and items of one line exactly like Node";
+LAPILLI_TEST(kLines) {
+    const auto oracle = main_sync().at("markdown");
+    for (const auto& row : oracle.at("textAfterSpace")) {
+        const auto found = kb::text_after_space(row.at(0).get<std::string>());
+        LAPILLI_CHECK_EQ(found ? Json(*found) : Json(), row.at(1));
+    }
+    for (const auto& row : oracle.at("headingLine")) {
+        const auto line = row.at(0).get<std::string>();
+        LAPILLI_CHECK_EQ(heading_json(line, 1), row.at(1));
+        LAPILLI_CHECK_EQ(heading_json(line, 3), row.at(2));
+        LAPILLI_CHECK_EQ(heading_json(line, 6), row.at(3));
+    }
+    for (const auto& row : oracle.at("definitionLine")) {
+        const auto found = kb::definition_line(row.at(0).get<std::string>());
+        const auto actual = found ? Json{{"term", found->term}, {"text", found->text}} : Json();
+        LAPILLI_CHECK_EQ(actual, row.at(1));
+    }
+    for (const auto& row : oracle.at("keyValueLine")) {
+        const auto found = kb::key_value_line(row.at(0).get<std::string>());
+        const auto actual = found ? Json{{"key", found->key}, {"value", found->value}} : Json();
+        LAPILLI_CHECK_EQ(actual, row.at(1));
+    }
+}
+constexpr auto kLineDocuments =
+    "documents with nested lists, odd fields, labels, definitions and tables match Node";
+LAPILLI_TEST(kLineDocuments) {
+    const auto documents = main_sync().at("documents");
+    LAPILLI_CHECK_EQ(documents.size(), 5U);
+    for (const auto& row : documents) {
+        const auto parsed = kb::parse_okf_content(row.at(1).get<std::string>(),
+                                                  row.at(0).get<std::string>() + ".md");
+        LAPILLI_CHECK(parsed);
+        LAPILLI_CHECK_EQ(lapilli::json::stringify(encode(*parsed)),
+                         lapilli::json::stringify(row.at(2)));
     }
 }
 constexpr auto kRoutes =

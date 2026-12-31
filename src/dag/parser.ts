@@ -50,7 +50,45 @@ async function loadLanguage(lang: Lang): Promise<Language> {
 }
 
 /**
- * Parse a source string into a tree-sitter `Tree`.
+ * Deepest syntax tree handed to the analysis. The walkers recurse per level, so
+ * the call stack bounds what they can follow; hand-written code stays below 100.
+ */
+export const MAX_SYNTAX_DEPTH = 500;
+
+/** The source nests deeper than the analysis can follow. */
+export class SyntaxTooDeepError extends Error {
+  constructor() {
+    super(`syntax is nested deeper than ${MAX_SYNTAX_DEPTH} levels`);
+    this.name = "SyntaxTooDeepError";
+  }
+}
+
+/** Without recursion: does any node sit deeper than `limit` below the root? */
+function isDeeperThan(tree: Tree, limit: number): boolean {
+  if (tree.rootNode.descendantCount <= limit) return false;
+  const cursor = tree.walk();
+  try {
+    let depth = 0;
+    for (;;) {
+      if (cursor.gotoFirstChild()) {
+        depth += 1;
+        if (depth > limit) return true;
+        continue;
+      }
+      while (!cursor.gotoNextSibling()) {
+        if (!cursor.gotoParent()) return false;
+        depth -= 1;
+      }
+    }
+  } finally {
+    cursor.delete();
+  }
+}
+
+/**
+ * Parse a source string into a tree-sitter `Tree` that is safe to walk recursively.
+ *
+ * Throws SyntaxTooDeepError for a tree deeper than MAX_SYNTAX_DEPTH.
  *
  * The returned `Tree` owns native memory; callers that parse in tight loops
  * should call `tree.delete()` when done. For one-shot analysis this is left to
@@ -64,6 +102,10 @@ export async function parse(source: string, lang: Lang): Promise<Tree> {
   parser.delete();
   if (!tree) {
     throw new Error(`tree-sitter failed to parse ${lang} source`);
+  }
+  if (isDeeperThan(tree, MAX_SYNTAX_DEPTH)) {
+    tree.delete();
+    throw new SyntaxTooDeepError();
   }
   return tree;
 }

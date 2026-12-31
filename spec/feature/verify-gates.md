@@ -19,7 +19,7 @@ AI が生成した diff を、その codebase の grain（ドメイン・ルー�
 | 2 | `duplication` | **block** | 変更コードが既存ドメインカードに似すぎ（cosine ≥ 既定 0.85）=ドメイン再発明を flag（`gates/duplication.ts`、embedding はここだけ flag として使用） |
 | 3 | `spec_linkage` | warn →（strict 時）block | 変更関数が spec 節にリンクしない孤児を flag（`gates/spec_linkage.ts`） |
 | 4 | `coupling_delta` | warn | 変更関数の結合/共有状態 fan-in がリポ自身の上位パーセンタイルを超え、かつ base 比で増加したら flag（codebase 相対、`gates/coupling_delta.ts`） |
-| 5 | `convention_drift` | warn | 命名 case 様式・共通 affix が兄弟コードから乖離したら flag（LLM 不使用・構造的、`gates/convention_drift.ts`） |
+| 5 | `convention_drift` | warn | 命名 case 様式・共通 affix が兄弟コードから乖離したら flag（LLM 不使用・構造的、`gates/convention_drift.ts`）。1 語の小文字（`size`）は camelCase と snake_case の両方に合うと見なし、コンストラクタは対象にしない |
 
 `convention_drift` の例外: `.tsx` / `.jsx` の PascalCase 関数は **JSX コンポーネント**と
 みなし、慣習の採掘対象からも flag 対象からも外す（小文字タグは DOM 要素になるため
@@ -54,6 +54,15 @@ changedOrphans も同じ `isTestFilePath` を共有し、境界が二重定義�
 「計画外」と言えるため）。advisory なので `verdict.pass` には寄与せず、
 `suggestion` に `[warn plan_conformance]` として出る。詳細は
 [feature/domain-plan.md](./domain-plan.md)。
+
+## 入れ子が深すぎるファイル
+
+構文木の深さには上限がある（`MAX_SYNTAX_DEPTH`、`src/dag/parser.ts`。手書きのコードは 100 に届かない）。
+超えたファイルは関数を読めないので、次のように扱う。ほかのファイルの検査は続ける。
+
+- 解析対象の拡張子のソース: `rule_conformance` を **block で fail** にし、調べていないことを `suggestion` に書く
+- JSON やテキストなどのデータ: 関数を持たないので pass
+- `analyze` は警告を出してそのファイルを飛ばす。`code-check` は「構文を読み切れていない」一覧に入れる
 
 ## 入力経路
 

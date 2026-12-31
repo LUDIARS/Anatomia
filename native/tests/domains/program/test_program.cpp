@@ -21,7 +21,7 @@ LAPILLI_TEST(kModuleGraph) {
     LAPILLI_CHECK(!load_program_domain_config_with_presence(root).value().present);
     lapilli::fs::write_file(file, lapilli::json::stringify(row.at("raw")));
     const auto config = load_program_domain_config(root).value();
-    LAPILLI_CHECK_EQ(config.layers.at(0).glob, "data/*");
+    LAPILLI_CHECK_EQ(config.layers.at(0).glob, "src/**");
     LAPILLI_CHECK(is_dependency_artifact_path("./lib/ui.ts"));
     LAPILLI_CHECK(is_dependency_artifact_path("x\\Package.JSON"));
     LAPILLI_CHECK(!is_dependency_artifact_path("src/lib/ui.ts"));

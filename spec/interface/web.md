@@ -27,6 +27,7 @@ ProjectManager を背後に持つ（multi-project）か bare AnalysisContext（s
 
 | メソッド | パス | 返り |
 |---|---|---|
+| GET | `/api/health` | 死活応答 `{ ok: true, service: "anatomia", version }`（`version` は `EXCUBITOR_SERVICE_VERSION`、空なら `"unknown"`）。認証・利用記録・アイドル計測の対象外（AIFormat RULE_SRE §2） |
 | GET | `/api/graph` | `{ nodes, edges }`。関数グラフの全体（`?project=<id>`） |
 | GET | `/api/metrics` | `NodeMetrics[]`（`?project=<id>`） |
 | GET | `/api/domains` | `{ domains: string[], cards: [] }`（`?project=<id>`） |
@@ -233,7 +234,7 @@ neco 2026-10-13「Web で指定のコードをビジュアライズする実装�
 
 ## ルート台帳
 
-Node 22 のサーバーへ実際に送った要求と応答を [routes.json](../../native/tests/golden/web/routes.json) に実行順で記録する。単独の登録88件とループで登録する静的 JavaScript 5件を区別し、全93件を照合する。状態欄はこの入力で観測した値であり、各ルートが返し得る状態を列挙したものではない。
+Node 22 のサーバーへ実際に送った要求と応答を [routes.json](../../native/tests/golden/web/routes.json) に実行順で記録する。単独の登録89件とループで登録する静的 JavaScript 5件を区別し、全94件を照合する。状態欄はこの入力で観測した値であり、各ルートが返し得る状態を列挙したものではない。
 
 テスト用の登録プロジェクトで解析と画面の準備を完了させ、変更要求にテスト用の Bearer 値を付ける。認証なしの確認、空の索引とデータを持つ索引、承認を伴わない要求、Tela 未設定時の応答も収録する。旧 adjust の直接書き込みは 410。HTML と JavaScript は内容種別、バイト数、SHA-256 を記録する。
 
@@ -254,6 +255,7 @@ Node 22 のサーバーへ実際に送った要求と応答を [routes.json](../
 | GET | `/api/domains` | 200 | `server.ts` |
 | GET | `/api/flow/drafts` | 200 | `routes/flow.ts` |
 | GET | `/api/graph` | 200 | `server.ts` |
+| GET | `/api/health` | 200 | `routes/health.ts` |
 | GET | `/api/metrics` | 200 | `server.ts` |
 | GET | `/api/prepare-jobs` | 200 | `routes/web-cache.ts` |
 | GET | `/api/projects` | 200 | `routes/projects.ts` |
