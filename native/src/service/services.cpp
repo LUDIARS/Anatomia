@@ -8,6 +8,8 @@
 #include "service/entrance.hpp"
 #include "service/jobs.hpp"
 #include "service/link.hpp"
+#include "service/scene_graph.hpp"
+#include "service/scene_source.hpp"
 #include "service/symbol_search.hpp"
 
 #include <celeritas/chain_service.hpp>
@@ -65,6 +67,8 @@ struct Services::Impl {
         out.push_back(make_entrance(offer_domain_map(desk), jobs, exists));
         out.push_back(make_entrance(offer_code_graph(desk), jobs, exists));
         out.push_back(make_entrance(offer_symbol_search(desk), jobs, exists));
+        out.push_back(
+            make_entrance(offer_scene_graph(desk, make_scene_source(desk)), jobs, exists));
         return chains.operations(std::move(out));
     }
 };
