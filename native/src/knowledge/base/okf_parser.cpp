@@ -249,11 +249,13 @@ Label parse_label(std::string_view input) {
         return {js_trim(input.substr(text::to_utf8(prefix->text).size())),
                 js_trim(captured_text(*prefix))};
     std::string body = js_trim(input);
-    const auto suffix = body.ends_with('}') ? body.rfind("{#") : body.npos;
-    if (suffix != body.npos) {
-        auto id = body.substr(suffix + 2, body.size() - suffix - 3);
+    // The last "{#". Unlike rfind, find_end does not count below zero on a miss (UBSan).
+    constexpr std::string_view kOpen = "{#";
+    const auto open = std::ranges::find_end(body, kOpen);
+    if (!open.empty() && body.ends_with('}')) {
+        std::string id{open.end(), body.end() - 1};
         if (test_pattern(id, "^[A-Za-z0-9._~-]+$"))
-            return {js_trim(body.substr(0, suffix)), std::move(id)};
+            return {js_trim(std::string{body.begin(), open.begin()}), std::move(id)};
     }
     return {std::move(body), {}};
 }
@@ -363,7 +365,9 @@ struct Units {
     // The separator consumes the heading row. Later rows borrow column names by position.
     bool parse_table(const std::string& line) {
         if (!is_table_row(line)) return false;
-        auto cells = text::js_split(line.substr(1, line.size() - 2), "|");
+        // A lone bar opens and closes the row at once.
+        const auto inner = line.size() < 2 ? std::string{} : line.substr(1, line.size() - 2);
+        auto cells = text::js_split(inner, "|");
         for (auto& cell : cells) cell = js_trim(cell);
         if (index + 1 < lines.size() &&
             test_pattern(js_trim(lines[index + 1]), R"(^\|?(?:\s*:?-+:?\s*\|)+$)")) {
