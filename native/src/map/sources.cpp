@@ -191,7 +191,8 @@ std::vector<ContentEntry> collect_contents(std::string_view repo_path, Strings& 
 void dedupe_content(std::vector<DomainMapRecord>& records) {
     std::map<TextKey, std::size_t> by_key;
     std::vector<bool> discarded(records.size());
-    for (auto at = records.size(); at-- > 0;) {
+    for (auto left = records.size(); left > 0; --left) {
+        const auto at = left - 1;
         const auto& record = records.at(at);
         if (record.kind != DomainMapKind::Content || !record.core_domain) continue;
         const TextKey key{lapilli::json::stringify(
