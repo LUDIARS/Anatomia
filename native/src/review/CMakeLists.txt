@@ -34,6 +34,6 @@ anatomia_add_library(review
   quality_scores.cpp refactoring_opportunities.cpp refactoring_proposals.cpp)
 target_link_libraries(anatomia_review PUBLIC anatomia_review_headers anatomia_core anatomia_supply
   PRIVATE anatomia_branch anatomia_domains_authoring anatomia_domains_core anatomia_domains_program
-    anatomia_entrypoints anatomia_frameworks anatomia_js anatomia_knowledge
+    anatomia_entrypoints anatomia_frameworks anatomia_harness anatomia_js anatomia_knowledge
     anatomia_knowledge_base anatomia_records Lapilli::crypto)
 ludiars_cxx_enable_strict_warnings(anatomia_review)
