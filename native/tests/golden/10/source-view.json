@@ -1,0 +1,1748 @@
+{
+ "files": {
+  "src/日本語 フォルダ/画面.ts": "export function show() {\n  return helper();\n}\nfunction helper() {\n  return shared();\n}\n",
+  "src/shared.ts": "export function shared() {\n  return 1;\n}\n",
+  "src/callers.ts": "import { shared } from \"./shared\";\nexport function caller0() { return shared(); }\nexport function caller1() { return shared(); }\nexport function caller2() { return shared(); }\nexport function caller3() { return shared(); }\nexport function caller4() { return shared(); }\nexport function caller5() { return shared(); }\nexport function caller6() { return shared(); }\nexport function caller7() { return shared(); }\nexport function caller8() { return shared(); }\nexport function caller9() { return shared(); }\nexport function caller10() { return shared(); }\nexport function caller11() { return shared(); }\nexport function caller12() { return shared(); }\nexport function caller13() { return shared(); }\nexport function caller14() { return shared(); }\nexport function caller15() { return shared(); }\nexport function caller16() { return shared(); }\nexport function caller17() { return shared(); }\nexport function caller18() { return shared(); }\nexport function caller19() { return shared(); }\nexport function caller20() { return shared(); }\nexport function caller21() { return shared(); }\nexport function caller22() { return shared(); }\nexport function caller23() { return shared(); }\nexport function caller24() { return shared(); }\nexport function caller25() { return shared(); }\nexport function caller26() { return shared(); }\nexport function caller27() { return shared(); }\nexport function caller28() { return shared(); }\nexport function caller29() { return shared(); }\nexport function caller30() { return shared(); }\nexport function caller31() { return shared(); }\nexport function caller32() { return shared(); }\n",
+  "src/nested.ts": "export class Panel {\n  open() {\n    function inner() {\n      return 1;\n    }\n    return inner();\n  }\n  again() { return this.again(); }\n}\n",
+  "src/crlf.ts": "export function a() {\r\n  return 1;\r}\r\nexport const z = 0;",
+  "src/marks.ts": "﻿﻿export function marked() { return 1; }\n",
+  "src/long.ts": "export const v0 = 0;\nexport const v1 = 1;\nexport const v2 = 2;\nexport const v3 = 3;\nexport const v4 = 4;\nexport const v5 = 5;\nexport const v6 = 6;\nexport const v7 = 7;\nexport const v8 = 8;\nexport const v9 = 9;\nexport const v10 = 10;\nexport const v11 = 11;\nexport const v12 = 12;\nexport const v13 = 13;\nexport const v14 = 14;\nexport const v15 = 15;\nexport const v16 = 16;\nexport const v17 = 17;\nexport const v18 = 18;\nexport const v19 = 19;\nexport const v20 = 20;\nexport const v21 = 21;\nexport const v22 = 22;\nexport const v23 = 23;\nexport const v24 = 24;\nexport const v25 = 25;\nexport const v26 = 26;\nexport const v27 = 27;\nexport const v28 = 28;\nexport const v29 = 29;\nexport const v30 = 30;\nexport const v31 = 31;\nexport const v32 = 32;\nexport const v33 = 33;\nexport const v34 = 34;\nexport const v35 = 35;\nexport const v36 = 36;\nexport const v37 = 37;\nexport const v38 = 38;\nexport const v39 = 39;\nexport const v40 = 40;\nexport const v41 = 41;\nexport const v42 = 42;\nexport const v43 = 43;\nexport const v44 = 44;\nexport const v45 = 45;\nexport const v46 = 46;\nexport const v47 = 47;\nexport const v48 = 48;\nexport const v49 = 49;\nexport const v50 = 50;\nexport const v51 = 51;\nexport const v52 = 52;\nexport const v53 = 53;\nexport const v54 = 54;\nexport const v55 = 55;\nexport const v56 = 56;\nexport const v57 = 57;\nexport const v58 = 58;\nexport const v59 = 59;\nexport const v60 = 60;\nexport const v61 = 61;\nexport const v62 = 62;\nexport const v63 = 63;\nexport const v64 = 64;\nexport const v65 = 65;\nexport const v66 = 66;\nexport const v67 = 67;\nexport const v68 = 68;\nexport const v69 = 69;\nexport const v70 = 70;\nexport const v71 = 71;\nexport const v72 = 72;\nexport const v73 = 73;\nexport const v74 = 74;\nexport const v75 = 75;\nexport const v76 = 76;\nexport const v77 = 77;\nexport const v78 = 78;\nexport const v79 = 79;\nexport const v80 = 80;\nexport const v81 = 81;\nexport const v82 = 82;\nexport const v83 = 83;\nexport const v84 = 84;\nexport const v85 = 85;\nexport const v86 = 86;\nexport const v87 = 87;\nexport const v88 = 88;\nexport const v89 = 89;\nexport const v90 = 90;\nexport const v91 = 91;\nexport const v92 = 92;\nexport const v93 = 93;\nexport const v94 = 94;\nexport const v95 = 95;\nexport const v96 = 96;\nexport const v97 = 97;\nexport const v98 = 98;\nexport const v99 = 99;\nexport const v100 = 100;\nexport const v101 = 101;\nexport const v102 = 102;\nexport const v103 = 103;\nexport const v104 = 104;\nexport const v105 = 105;\nexport const v106 = 106;\nexport const v107 = 107;\nexport const v108 = 108;\nexport const v109 = 109;\nexport const v110 = 110;\nexport const v111 = 111;\nexport const v112 = 112;\nexport const v113 = 113;\nexport const v114 = 114;\nexport const v115 = 115;\nexport const v116 = 116;\nexport const v117 = 117;\nexport const v118 = 118;\nexport const v119 = 119;\nexport const v120 = 120;\nexport const v121 = 121;\nexport const v122 = 122;\nexport const v123 = 123;\nexport const v124 = 124;\nexport const v125 = 125;\nexport const v126 = 126;\nexport const v127 = 127;\nexport const v128 = 128;\nexport const v129 = 129;\nexport const v130 = 130;\nexport const v131 = 131;\nexport const v132 = 132;\nexport const v133 = 133;\nexport const v134 = 134;\nexport const v135 = 135;\nexport const v136 = 136;\nexport const v137 = 137;\nexport const v138 = 138;\nexport const v139 = 139;\nexport const v140 = 140;\nexport const v141 = 141;\nexport const v142 = 142;\nexport const v143 = 143;\nexport const v144 = 144;\nexport const v145 = 145;\nexport const v146 = 146;\nexport const v147 = 147;\nexport const v148 = 148;\nexport const v149 = 149;\nexport const v150 = 150;\nexport const v151 = 151;\nexport const v152 = 152;\nexport const v153 = 153;\nexport const v154 = 154;\nexport const v155 = 155;\nexport const v156 = 156;\nexport const v157 = 157;\nexport const v158 = 158;\nexport const v159 = 159;\nexport const v160 = 160;\nexport const v161 = 161;\nexport const v162 = 162;\nexport const v163 = 163;\nexport const v164 = 164;\nexport const v165 = 165;\nexport const v166 = 166;\nexport const v167 = 167;\nexport const v168 = 168;\nexport const v169 = 169;\nexport const v170 = 170;\nexport const v171 = 171;\nexport const v172 = 172;\nexport const v173 = 173;\nexport const v174 = 174;\nexport const v175 = 175;\nexport const v176 = 176;\nexport const v177 = 177;\nexport const v178 = 178;\nexport const v179 = 179;\nexport const v180 = 180;\nexport const v181 = 181;\nexport const v182 = 182;\nexport const v183 = 183;\nexport const v184 = 184;\nexport const v185 = 185;\nexport const v186 = 186;\nexport const v187 = 187;\nexport const v188 = 188;\nexport const v189 = 189;\nexport const v190 = 190;\nexport const v191 = 191;\nexport const v192 = 192;\nexport const v193 = 193;\nexport const v194 = 194;\nexport const v195 = 195;\nexport const v196 = 196;\nexport const v197 = 197;\nexport const v198 = 198;\nexport const v199 = 199;\n",
+  "src/empty.ts": "",
+  "src/changed.ts": "export function before() { return 1; }\n",
+  "src/gone.ts": "export const gone = 1;\n",
+  "src/folder.ts": "export const folder = 1;\n",
+  "src/large.ts": "export const large = 1;\n",
+  "src/binary.ts": "export const binary = 1;\n",
+  "src/link.ts": "export const link = 1;\n",
+  "src/away.ts": "export const away = 1;\n",
+  "src/a\\b.ts": "export function slash() { return 1; }\n",
+  ".hidden": "not analyzed\n",
+  "src/same.ts": "export function second() { return 2; } export function first() { return 1; }\n",
+  "spec/domains/view.domain.json": "{\"name\":\"view\",\"description\":\"画面\",\"presetRules\":[],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"(^|/)src/\"}]}",
+  "spec/domains/none.domain.json": "{\"name\":\"none\",\"description\":\"画面\",\"presetRules\":[],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"nowhere\"}]}"
+ },
+ "changes": [
+  [
+   "write",
+   "src/changed.ts",
+   "\nexport function after() { return 2; }\n"
+  ],
+  [
+   "remove",
+   "src/gone.ts"
+  ],
+  [
+   "remove",
+   "src/folder.ts"
+  ],
+  [
+   "directory",
+   "src/folder.ts"
+  ],
+  [
+   "fill",
+   "src/large.ts",
+   8388609
+  ],
+  [
+   "bytes",
+   "src/binary.ts",
+   [
+    255,
+    254,
+    0,
+    65
+   ]
+  ],
+  [
+   "remove",
+   "src/link.ts"
+  ],
+  [
+   "link",
+   "src/link.ts",
+   "shared.ts"
+  ],
+  [
+   "remove",
+   "src/away.ts"
+  ],
+  [
+   "link",
+   "src/away.ts",
+   "../../outside.txt"
+  ]
+ ],
+ "calls": [
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=view",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"domain\":\"view\",\"candidates\":[{\"anchor\":\"5b7f328d17548925\",\"name\":\"slash\",\"enclosingType\":null,\"file\":\"src/a\\\\b.ts\",\"line\":1},{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":31},{\"anchor\":\"86c6f29cf3b309d4\",\"name\":\"caller30\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":32},{\"anchor\":\"7f51bfb606fa1ea7\",\"name\":\"caller31\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":33},{\"anchor\":\"0bac95acc78e9ba1\",\"name\":\"caller32\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":34},{\"anchor\":\"48cce411c2a7ba15\",\"name\":\"before\",\"enclosingType\":null,\"file\":\"src/changed.ts\",\"line\":1},{\"anchor\":\"2a79cb911b1b5d42\",\"name\":\"a\",\"enclosingType\":null,\"file\":\"src/crlf.ts\",\"line\":1},{\"anchor\":\"e024ef839ca479e4\",\"name\":\"marked\",\"enclosingType\":null,\"file\":\"src/marks.ts\",\"line\":1},{\"anchor\":\"d6097606be1659cb\",\"name\":\"open\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":2},{\"anchor\":\"1bd40f432cd91bd8\",\"name\":\"inner\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":3},{\"anchor\":\"76fdceeccdc2e40f\",\"name\":\"again\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":8},{\"anchor\":\"63ce0adc967d4e42\",\"name\":\"first\",\"enclosingType\":null,\"file\":\"src/same.ts\",\"line\":1},{\"anchor\":\"940e06870f3e8bf6\",\"name\":\"second\",\"enclosingType\":null,\"file\":\"src/same.ts\",\"line\":1},{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"file\":\"src/shared.ts\",\"line\":1},{\"anchor\":\"2f9d18716176435a\",\"name\":\"show\",\"enclosingType\":null,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":1},{\"anchor\":\"a2392498e1eecfce\",\"name\":\"helper\",\"enclosingType\":null,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":4}]}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=+view+",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"domain\":\"view\",\"candidates\":[{\"anchor\":\"5b7f328d17548925\",\"name\":\"slash\",\"enclosingType\":null,\"file\":\"src/a\\\\b.ts\",\"line\":1},{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":31},{\"anchor\":\"86c6f29cf3b309d4\",\"name\":\"caller30\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":32},{\"anchor\":\"7f51bfb606fa1ea7\",\"name\":\"caller31\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":33},{\"anchor\":\"0bac95acc78e9ba1\",\"name\":\"caller32\",\"enclosingType\":null,\"file\":\"src/callers.ts\",\"line\":34},{\"anchor\":\"48cce411c2a7ba15\",\"name\":\"before\",\"enclosingType\":null,\"file\":\"src/changed.ts\",\"line\":1},{\"anchor\":\"2a79cb911b1b5d42\",\"name\":\"a\",\"enclosingType\":null,\"file\":\"src/crlf.ts\",\"line\":1},{\"anchor\":\"e024ef839ca479e4\",\"name\":\"marked\",\"enclosingType\":null,\"file\":\"src/marks.ts\",\"line\":1},{\"anchor\":\"d6097606be1659cb\",\"name\":\"open\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":2},{\"anchor\":\"1bd40f432cd91bd8\",\"name\":\"inner\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":3},{\"anchor\":\"76fdceeccdc2e40f\",\"name\":\"again\",\"enclosingType\":\"Panel\",\"file\":\"src/nested.ts\",\"line\":8},{\"anchor\":\"63ce0adc967d4e42\",\"name\":\"first\",\"enclosingType\":null,\"file\":\"src/same.ts\",\"line\":1},{\"anchor\":\"940e06870f3e8bf6\",\"name\":\"second\",\"enclosingType\":null,\"file\":\"src/same.ts\",\"line\":1},{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"file\":\"src/shared.ts\",\"line\":1},{\"anchor\":\"2f9d18716176435a\",\"name\":\"show\",\"enclosingType\":null,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":1},{\"anchor\":\"a2392498e1eecfce\",\"name\":\"helper\",\"enclosingType\":null,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":4}]}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=none",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"domain\":\"none\",\"candidates\":[]}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=missing",
+   "starts": [],
+   "status": 404,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"unknown-domain\",\"message\":\"ドメイン \\\"missing\\\" は解析結果にありません。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=",
+   "starts": [],
+   "status": 400,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"domain を指定してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=++",
+   "starts": [],
+   "status": 400,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"domain を指定してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "",
+   "starts": [],
+   "status": 400,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"domain を指定してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/candidates",
+   "query": "domain=view",
+   "registry": true,
+   "starts": [],
+   "status": 404,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"unknown-project\",\"message\":\"プロジェクト \\\"p\\\" がありません。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F%E6%97%A5%E6%9C%AC%E8%AA%9E+%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%2F%E7%94%BB%E9%9D%A2.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":1,\"lineCount\":6,\"stale\":false,\"start\":1,\"lines\":[\"export function show() {\",\"  return helper();\",\"}\",\"function helper() {\",\"  return shared();\",\"}\"],\"enclosing\":{\"anchor\":\"2f9d18716176435a\",\"name\":\"show\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[],\"callees\":[{\"anchor\":\"a2392498e1eecfce\",\"name\":\"helper\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":4}],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F%E6%97%A5%E6%9C%AC%E8%AA%9E+%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%2F%E7%94%BB%E9%9D%A2.ts&line=5",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":5,\"lineCount\":6,\"stale\":false,\"start\":1,\"lines\":[\"export function show() {\",\"  return helper();\",\"}\",\"function helper() {\",\"  return shared();\",\"}\"],\"enclosing\":{\"anchor\":\"a2392498e1eecfce\",\"name\":\"helper\",\"enclosingType\":null,\"startLine\":4,\"endLine\":6,\"callers\":[{\"anchor\":\"2f9d18716176435a\",\"name\":\"show\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":1}],\"callees\":[{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"file\":\"src/shared.ts\",\"line\":1}],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F%E6%97%A5%E6%9C%AC%E8%AA%9E+%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%2F%E7%94%BB%E9%9D%A2.ts&line=6",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":6,\"lineCount\":6,\"stale\":false,\"start\":1,\"lines\":[\"export function show() {\",\"  return helper();\",\"}\",\"function helper() {\",\"  return shared();\",\"}\"],\"enclosing\":{\"anchor\":\"a2392498e1eecfce\",\"name\":\"helper\",\"enclosingType\":null,\"startLine\":4,\"endLine\":6,\"callers\":[{\"anchor\":\"2f9d18716176435a\",\"name\":\"show\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":1}],\"callees\":[{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"file\":\"src/shared.ts\",\"line\":1}],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=2",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":2,\"lineCount\":3,\"stale\":false,\"start\":1,\"lines\":[\"export function shared() {\",\"  return 1;\",\"}\"],\"enclosing\":{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"file\":\"src/callers.ts\",\"line\":31}],\"callees\":[],\"truncated\":true}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fcallers.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/callers.ts\",\"line\":1,\"lineCount\":34,\"stale\":false,\"start\":1,\"lines\":[\"import { shared } from \\\"./shared\\\";\",\"export function caller0() { return shared(); }\",\"export function caller1() { return shared(); }\",\"export function caller2() { return shared(); }\",\"export function caller3() { return shared(); }\",\"export function caller4() { return shared(); }\",\"export function caller5() { return shared(); }\",\"export function caller6() { return shared(); }\",\"export function caller7() { return shared(); }\",\"export function caller8() { return shared(); }\",\"export function caller9() { return shared(); }\",\"export function caller10() { return shared(); }\",\"export function caller11() { return shared(); }\",\"export function caller12() { return shared(); }\",\"export function caller13() { return shared(); }\",\"export function caller14() { return shared(); }\",\"export function caller15() { return shared(); }\",\"export function caller16() { return shared(); }\",\"export function caller17() { return shared(); }\",\"export function caller18() { return shared(); }\",\"export function caller19() { return shared(); }\",\"export function caller20() { return shared(); }\",\"export function caller21() { return shared(); }\",\"export function caller22() { return shared(); }\",\"export function caller23() { return shared(); }\",\"export function caller24() { return shared(); }\",\"export function caller25() { return shared(); }\",\"export function caller26() { return shared(); }\",\"export function caller27() { return shared(); }\",\"export function caller28() { return shared(); }\",\"export function caller29() { return shared(); }\",\"export function caller30() { return shared(); }\",\"export function caller31() { return shared(); }\",\"export function caller32() { return shared(); }\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fcallers.ts&line=9",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/callers.ts\",\"line\":9,\"lineCount\":34,\"stale\":false,\"start\":1,\"lines\":[\"import { shared } from \\\"./shared\\\";\",\"export function caller0() { return shared(); }\",\"export function caller1() { return shared(); }\",\"export function caller2() { return shared(); }\",\"export function caller3() { return shared(); }\",\"export function caller4() { return shared(); }\",\"export function caller5() { return shared(); }\",\"export function caller6() { return shared(); }\",\"export function caller7() { return shared(); }\",\"export function caller8() { return shared(); }\",\"export function caller9() { return shared(); }\",\"export function caller10() { return shared(); }\",\"export function caller11() { return shared(); }\",\"export function caller12() { return shared(); }\",\"export function caller13() { return shared(); }\",\"export function caller14() { return shared(); }\",\"export function caller15() { return shared(); }\",\"export function caller16() { return shared(); }\",\"export function caller17() { return shared(); }\",\"export function caller18() { return shared(); }\",\"export function caller19() { return shared(); }\",\"export function caller20() { return shared(); }\",\"export function caller21() { return shared(); }\",\"export function caller22() { return shared(); }\",\"export function caller23() { return shared(); }\",\"export function caller24() { return shared(); }\",\"export function caller25() { return shared(); }\",\"export function caller26() { return shared(); }\",\"export function caller27() { return shared(); }\",\"export function caller28() { return shared(); }\",\"export function caller29() { return shared(); }\",\"export function caller30() { return shared(); }\",\"export function caller31() { return shared(); }\",\"export function caller32() { return shared(); }\"],\"enclosing\":{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"enclosingType\":null,\"startLine\":9,\"endLine\":9,\"callers\":[],\"callees\":[{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"file\":\"src/shared.ts\",\"line\":1}],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fnested.ts&line=4",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/nested.ts\",\"line\":4,\"lineCount\":9,\"stale\":false,\"start\":1,\"lines\":[\"export class Panel {\",\"  open() {\",\"    function inner() {\",\"      return 1;\",\"    }\",\"    return inner();\",\"  }\",\"  again() { return this.again(); }\",\"}\"],\"enclosing\":{\"anchor\":\"1bd40f432cd91bd8\",\"name\":\"inner\",\"enclosingType\":\"Panel\",\"startLine\":3,\"endLine\":5,\"callers\":[{\"anchor\":\"d6097606be1659cb\",\"name\":\"open\",\"file\":\"src/nested.ts\",\"line\":2}],\"callees\":[],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fnested.ts&line=6",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/nested.ts\",\"line\":6,\"lineCount\":9,\"stale\":false,\"start\":1,\"lines\":[\"export class Panel {\",\"  open() {\",\"    function inner() {\",\"      return 1;\",\"    }\",\"    return inner();\",\"  }\",\"  again() { return this.again(); }\",\"}\"],\"enclosing\":{\"anchor\":\"d6097606be1659cb\",\"name\":\"open\",\"enclosingType\":\"Panel\",\"startLine\":2,\"endLine\":7,\"callers\":[],\"callees\":[{\"anchor\":\"1bd40f432cd91bd8\",\"name\":\"inner\",\"file\":\"src/nested.ts\",\"line\":3}],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fnested.ts&line=8",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/nested.ts\",\"line\":8,\"lineCount\":9,\"stale\":false,\"start\":1,\"lines\":[\"export class Panel {\",\"  open() {\",\"    function inner() {\",\"      return 1;\",\"    }\",\"    return inner();\",\"  }\",\"  again() { return this.again(); }\",\"}\"],\"enclosing\":{\"anchor\":\"76fdceeccdc2e40f\",\"name\":\"again\",\"enclosingType\":\"Panel\",\"startLine\":8,\"endLine\":8,\"callers\":[],\"callees\":[],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fcrlf.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/crlf.ts\",\"line\":1,\"lineCount\":4,\"stale\":false,\"start\":1,\"lines\":[\"export function a() {\",\"  return 1;\",\"}\",\"export const z = 0;\"],\"enclosing\":{\"anchor\":\"2a79cb911b1b5d42\",\"name\":\"a\",\"enclosingType\":null,\"startLine\":1,\"endLine\":2,\"callers\":[],\"callees\":[],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fcrlf.ts&line=4",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/crlf.ts\",\"line\":4,\"lineCount\":4,\"stale\":false,\"start\":1,\"lines\":[\"export function a() {\",\"  return 1;\",\"}\",\"export const z = 0;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fcrlf.ts&line=5",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"line-out-of-range\",\"message\":\"5 行目はありません (現在 4 行)。ファイルが変更された可能性があります。再解析するか、先頭から開いてください。\",\"file\":\"src/crlf.ts\",\"line\":5}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fmarks.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/marks.ts\",\"line\":1,\"lineCount\":1,\"stale\":false,\"start\":1,\"lines\":[\"export function marked() { return 1; }\"],\"enclosing\":{\"anchor\":\"e024ef839ca479e4\",\"name\":\"marked\",\"enclosingType\":null,\"startLine\":1,\"endLine\":1,\"callers\":[],\"callees\":[],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/long.ts\",\"line\":1,\"lineCount\":200,\"stale\":false,\"start\":1,\"lines\":[\"export const v0 = 0;\",\"export const v1 = 1;\",\"export const v2 = 2;\",\"export const v3 = 3;\",\"export const v4 = 4;\",\"export const v5 = 5;\",\"export const v6 = 6;\",\"export const v7 = 7;\",\"export const v8 = 8;\",\"export const v9 = 9;\",\"export const v10 = 10;\",\"export const v11 = 11;\",\"export const v12 = 12;\",\"export const v13 = 13;\",\"export const v14 = 14;\",\"export const v15 = 15;\",\"export const v16 = 16;\",\"export const v17 = 17;\",\"export const v18 = 18;\",\"export const v19 = 19;\",\"export const v20 = 20;\",\"export const v21 = 21;\",\"export const v22 = 22;\",\"export const v23 = 23;\",\"export const v24 = 24;\",\"export const v25 = 25;\",\"export const v26 = 26;\",\"export const v27 = 27;\",\"export const v28 = 28;\",\"export const v29 = 29;\",\"export const v30 = 30;\",\"export const v31 = 31;\",\"export const v32 = 32;\",\"export const v33 = 33;\",\"export const v34 = 34;\",\"export const v35 = 35;\",\"export const v36 = 36;\",\"export const v37 = 37;\",\"export const v38 = 38;\",\"export const v39 = 39;\",\"export const v40 = 40;\",\"export const v41 = 41;\",\"export const v42 = 42;\",\"export const v43 = 43;\",\"export const v44 = 44;\",\"export const v45 = 45;\",\"export const v46 = 46;\",\"export const v47 = 47;\",\"export const v48 = 48;\",\"export const v49 = 49;\",\"export const v50 = 50;\",\"export const v51 = 51;\",\"export const v52 = 52;\",\"export const v53 = 53;\",\"export const v54 = 54;\",\"export const v55 = 55;\",\"export const v56 = 56;\",\"export const v57 = 57;\",\"export const v58 = 58;\",\"export const v59 = 59;\",\"export const v60 = 60;\",\"export const v61 = 61;\",\"export const v62 = 62;\",\"export const v63 = 63;\",\"export const v64 = 64;\",\"export const v65 = 65;\",\"export const v66 = 66;\",\"export const v67 = 67;\",\"export const v68 = 68;\",\"export const v69 = 69;\",\"export const v70 = 70;\",\"export const v71 = 71;\",\"export const v72 = 72;\",\"export const v73 = 73;\",\"export const v74 = 74;\",\"export const v75 = 75;\",\"export const v76 = 76;\",\"export const v77 = 77;\",\"export const v78 = 78;\",\"export const v79 = 79;\",\"export const v80 = 80;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=40",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/long.ts\",\"line\":40,\"lineCount\":200,\"stale\":false,\"start\":1,\"lines\":[\"export const v0 = 0;\",\"export const v1 = 1;\",\"export const v2 = 2;\",\"export const v3 = 3;\",\"export const v4 = 4;\",\"export const v5 = 5;\",\"export const v6 = 6;\",\"export const v7 = 7;\",\"export const v8 = 8;\",\"export const v9 = 9;\",\"export const v10 = 10;\",\"export const v11 = 11;\",\"export const v12 = 12;\",\"export const v13 = 13;\",\"export const v14 = 14;\",\"export const v15 = 15;\",\"export const v16 = 16;\",\"export const v17 = 17;\",\"export const v18 = 18;\",\"export const v19 = 19;\",\"export const v20 = 20;\",\"export const v21 = 21;\",\"export const v22 = 22;\",\"export const v23 = 23;\",\"export const v24 = 24;\",\"export const v25 = 25;\",\"export const v26 = 26;\",\"export const v27 = 27;\",\"export const v28 = 28;\",\"export const v29 = 29;\",\"export const v30 = 30;\",\"export const v31 = 31;\",\"export const v32 = 32;\",\"export const v33 = 33;\",\"export const v34 = 34;\",\"export const v35 = 35;\",\"export const v36 = 36;\",\"export const v37 = 37;\",\"export const v38 = 38;\",\"export const v39 = 39;\",\"export const v40 = 40;\",\"export const v41 = 41;\",\"export const v42 = 42;\",\"export const v43 = 43;\",\"export const v44 = 44;\",\"export const v45 = 45;\",\"export const v46 = 46;\",\"export const v47 = 47;\",\"export const v48 = 48;\",\"export const v49 = 49;\",\"export const v50 = 50;\",\"export const v51 = 51;\",\"export const v52 = 52;\",\"export const v53 = 53;\",\"export const v54 = 54;\",\"export const v55 = 55;\",\"export const v56 = 56;\",\"export const v57 = 57;\",\"export const v58 = 58;\",\"export const v59 = 59;\",\"export const v60 = 60;\",\"export const v61 = 61;\",\"export const v62 = 62;\",\"export const v63 = 63;\",\"export const v64 = 64;\",\"export const v65 = 65;\",\"export const v66 = 66;\",\"export const v67 = 67;\",\"export const v68 = 68;\",\"export const v69 = 69;\",\"export const v70 = 70;\",\"export const v71 = 71;\",\"export const v72 = 72;\",\"export const v73 = 73;\",\"export const v74 = 74;\",\"export const v75 = 75;\",\"export const v76 = 76;\",\"export const v77 = 77;\",\"export const v78 = 78;\",\"export const v79 = 79;\",\"export const v80 = 80;\",\"export const v81 = 81;\",\"export const v82 = 82;\",\"export const v83 = 83;\",\"export const v84 = 84;\",\"export const v85 = 85;\",\"export const v86 = 86;\",\"export const v87 = 87;\",\"export const v88 = 88;\",\"export const v89 = 89;\",\"export const v90 = 90;\",\"export const v91 = 91;\",\"export const v92 = 92;\",\"export const v93 = 93;\",\"export const v94 = 94;\",\"export const v95 = 95;\",\"export const v96 = 96;\",\"export const v97 = 97;\",\"export const v98 = 98;\",\"export const v99 = 99;\",\"export const v100 = 100;\",\"export const v101 = 101;\",\"export const v102 = 102;\",\"export const v103 = 103;\",\"export const v104 = 104;\",\"export const v105 = 105;\",\"export const v106 = 106;\",\"export const v107 = 107;\",\"export const v108 = 108;\",\"export const v109 = 109;\",\"export const v110 = 110;\",\"export const v111 = 111;\",\"export const v112 = 112;\",\"export const v113 = 113;\",\"export const v114 = 114;\",\"export const v115 = 115;\",\"export const v116 = 116;\",\"export const v117 = 117;\",\"export const v118 = 118;\",\"export const v119 = 119;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=41",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/long.ts\",\"line\":41,\"lineCount\":200,\"stale\":false,\"start\":1,\"lines\":[\"export const v0 = 0;\",\"export const v1 = 1;\",\"export const v2 = 2;\",\"export const v3 = 3;\",\"export const v4 = 4;\",\"export const v5 = 5;\",\"export const v6 = 6;\",\"export const v7 = 7;\",\"export const v8 = 8;\",\"export const v9 = 9;\",\"export const v10 = 10;\",\"export const v11 = 11;\",\"export const v12 = 12;\",\"export const v13 = 13;\",\"export const v14 = 14;\",\"export const v15 = 15;\",\"export const v16 = 16;\",\"export const v17 = 17;\",\"export const v18 = 18;\",\"export const v19 = 19;\",\"export const v20 = 20;\",\"export const v21 = 21;\",\"export const v22 = 22;\",\"export const v23 = 23;\",\"export const v24 = 24;\",\"export const v25 = 25;\",\"export const v26 = 26;\",\"export const v27 = 27;\",\"export const v28 = 28;\",\"export const v29 = 29;\",\"export const v30 = 30;\",\"export const v31 = 31;\",\"export const v32 = 32;\",\"export const v33 = 33;\",\"export const v34 = 34;\",\"export const v35 = 35;\",\"export const v36 = 36;\",\"export const v37 = 37;\",\"export const v38 = 38;\",\"export const v39 = 39;\",\"export const v40 = 40;\",\"export const v41 = 41;\",\"export const v42 = 42;\",\"export const v43 = 43;\",\"export const v44 = 44;\",\"export const v45 = 45;\",\"export const v46 = 46;\",\"export const v47 = 47;\",\"export const v48 = 48;\",\"export const v49 = 49;\",\"export const v50 = 50;\",\"export const v51 = 51;\",\"export const v52 = 52;\",\"export const v53 = 53;\",\"export const v54 = 54;\",\"export const v55 = 55;\",\"export const v56 = 56;\",\"export const v57 = 57;\",\"export const v58 = 58;\",\"export const v59 = 59;\",\"export const v60 = 60;\",\"export const v61 = 61;\",\"export const v62 = 62;\",\"export const v63 = 63;\",\"export const v64 = 64;\",\"export const v65 = 65;\",\"export const v66 = 66;\",\"export const v67 = 67;\",\"export const v68 = 68;\",\"export const v69 = 69;\",\"export const v70 = 70;\",\"export const v71 = 71;\",\"export const v72 = 72;\",\"export const v73 = 73;\",\"export const v74 = 74;\",\"export const v75 = 75;\",\"export const v76 = 76;\",\"export const v77 = 77;\",\"export const v78 = 78;\",\"export const v79 = 79;\",\"export const v80 = 80;\",\"export const v81 = 81;\",\"export const v82 = 82;\",\"export const v83 = 83;\",\"export const v84 = 84;\",\"export const v85 = 85;\",\"export const v86 = 86;\",\"export const v87 = 87;\",\"export const v88 = 88;\",\"export const v89 = 89;\",\"export const v90 = 90;\",\"export const v91 = 91;\",\"export const v92 = 92;\",\"export const v93 = 93;\",\"export const v94 = 94;\",\"export const v95 = 95;\",\"export const v96 = 96;\",\"export const v97 = 97;\",\"export const v98 = 98;\",\"export const v99 = 99;\",\"export const v100 = 100;\",\"export const v101 = 101;\",\"export const v102 = 102;\",\"export const v103 = 103;\",\"export const v104 = 104;\",\"export const v105 = 105;\",\"export const v106 = 106;\",\"export const v107 = 107;\",\"export const v108 = 108;\",\"export const v109 = 109;\",\"export const v110 = 110;\",\"export const v111 = 111;\",\"export const v112 = 112;\",\"export const v113 = 113;\",\"export const v114 = 114;\",\"export const v115 = 115;\",\"export const v116 = 116;\",\"export const v117 = 117;\",\"export const v118 = 118;\",\"export const v119 = 119;\",\"export const v120 = 120;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=42",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/long.ts\",\"line\":42,\"lineCount\":200,\"stale\":false,\"start\":2,\"lines\":[\"export const v1 = 1;\",\"export const v2 = 2;\",\"export const v3 = 3;\",\"export const v4 = 4;\",\"export const v5 = 5;\",\"export const v6 = 6;\",\"export const v7 = 7;\",\"export const v8 = 8;\",\"export const v9 = 9;\",\"export const v10 = 10;\",\"export const v11 = 11;\",\"export const v12 = 12;\",\"export const v13 = 13;\",\"export const v14 = 14;\",\"export const v15 = 15;\",\"export const v16 = 16;\",\"export const v17 = 17;\",\"export const v18 = 18;\",\"export const v19 = 19;\",\"export const v20 = 20;\",\"export const v21 = 21;\",\"export const v22 = 22;\",\"export const v23 = 23;\",\"export const v24 = 24;\",\"export const v25 = 25;\",\"export const v26 = 26;\",\"export const v27 = 27;\",\"export const v28 = 28;\",\"export const v29 = 29;\",\"export const v30 = 30;\",\"export const v31 = 31;\",\"export const v32 = 32;\",\"export const v33 = 33;\",\"export const v34 = 34;\",\"export const v35 = 35;\",\"export const v36 = 36;\",\"export const v37 = 37;\",\"export const v38 = 38;\",\"export const v39 = 39;\",\"export const v40 = 40;\",\"export const v41 = 41;\",\"export const v42 = 42;\",\"export const v43 = 43;\",\"export const v44 = 44;\",\"export const v45 = 45;\",\"export const v46 = 46;\",\"export const v47 = 47;\",\"export const v48 = 48;\",\"export const v49 = 49;\",\"export const v50 = 50;\",\"export const v51 = 51;\",\"export const v52 = 52;\",\"export const v53 = 53;\",\"export const v54 = 54;\",\"export const v55 = 55;\",\"export const v56 = 56;\",\"export const v57 = 57;\",\"export const v58 = 58;\",\"export const v59 = 59;\",\"export const v60 = 60;\",\"export const v61 = 61;\",\"export const v62 = 62;\",\"export const v63 = 63;\",\"export const v64 = 64;\",\"export const v65 = 65;\",\"export const v66 = 66;\",\"export const v67 = 67;\",\"export const v68 = 68;\",\"export const v69 = 69;\",\"export const v70 = 70;\",\"export const v71 = 71;\",\"export const v72 = 72;\",\"export const v73 = 73;\",\"export const v74 = 74;\",\"export const v75 = 75;\",\"export const v76 = 76;\",\"export const v77 = 77;\",\"export const v78 = 78;\",\"export const v79 = 79;\",\"export const v80 = 80;\",\"export const v81 = 81;\",\"export const v82 = 82;\",\"export const v83 = 83;\",\"export const v84 = 84;\",\"export const v85 = 85;\",\"export const v86 = 86;\",\"export const v87 = 87;\",\"export const v88 = 88;\",\"export const v89 = 89;\",\"export const v90 = 90;\",\"export const v91 = 91;\",\"export const v92 = 92;\",\"export const v93 = 93;\",\"export const v94 = 94;\",\"export const v95 = 95;\",\"export const v96 = 96;\",\"export const v97 = 97;\",\"export const v98 = 98;\",\"export const v99 = 99;\",\"export const v100 = 100;\",\"export const v101 = 101;\",\"export const v102 = 102;\",\"export const v103 = 103;\",\"export const v104 = 104;\",\"export const v105 = 105;\",\"export const v106 = 106;\",\"export const v107 = 107;\",\"export const v108 = 108;\",\"export const v109 = 109;\",\"export const v110 = 110;\",\"export const v111 = 111;\",\"export const v112 = 112;\",\"export const v113 = 113;\",\"export const v114 = 114;\",\"export const v115 = 115;\",\"export const v116 = 116;\",\"export const v117 = 117;\",\"export const v118 = 118;\",\"export const v119 = 119;\",\"export const v120 = 120;\",\"export const v121 = 121;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=200",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/long.ts\",\"line\":200,\"lineCount\":200,\"stale\":false,\"start\":160,\"lines\":[\"export const v159 = 159;\",\"export const v160 = 160;\",\"export const v161 = 161;\",\"export const v162 = 162;\",\"export const v163 = 163;\",\"export const v164 = 164;\",\"export const v165 = 165;\",\"export const v166 = 166;\",\"export const v167 = 167;\",\"export const v168 = 168;\",\"export const v169 = 169;\",\"export const v170 = 170;\",\"export const v171 = 171;\",\"export const v172 = 172;\",\"export const v173 = 173;\",\"export const v174 = 174;\",\"export const v175 = 175;\",\"export const v176 = 176;\",\"export const v177 = 177;\",\"export const v178 = 178;\",\"export const v179 = 179;\",\"export const v180 = 180;\",\"export const v181 = 181;\",\"export const v182 = 182;\",\"export const v183 = 183;\",\"export const v184 = 184;\",\"export const v185 = 185;\",\"export const v186 = 186;\",\"export const v187 = 187;\",\"export const v188 = 188;\",\"export const v189 = 189;\",\"export const v190 = 190;\",\"export const v191 = 191;\",\"export const v192 = 192;\",\"export const v193 = 193;\",\"export const v194 = 194;\",\"export const v195 = 195;\",\"export const v196 = 196;\",\"export const v197 = 197;\",\"export const v198 = 198;\",\"export const v199 = 199;\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flong.ts&line=201",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"line-out-of-range\",\"message\":\"201 行目はありません (現在 200 行)。ファイルが変更された可能性があります。再解析するか、先頭から開いてください。\",\"file\":\"src/long.ts\",\"line\":201}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fempty.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/empty.ts\",\"line\":1,\"lineCount\":1,\"stale\":false,\"start\":1,\"lines\":[\"\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fchanged.ts&line=2",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/changed.ts\",\"line\":2,\"lineCount\":2,\"stale\":true,\"start\":1,\"lines\":[\"\",\"export function after() { return 2; }\"],\"enclosing\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fgone.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"missing-file\",\"message\":\"ファイルが見つかりません。解析後に移動・削除された可能性があります。再解析してから選び直してください。\",\"file\":\"src/gone.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Ffolder.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-a-file\",\"message\":\"ファイルではないため開けません。\",\"file\":\"src/folder.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flarge.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"too-large\",\"message\":\"8 MiB を超えるファイルはソースビューアで開けません。\",\"file\":\"src/large.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fbinary.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-utf8\",\"message\":\"UTF-8 として読めないファイルのため表示できません。\",\"file\":\"src/binary.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Flink.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":1,\"lineCount\":3,\"stale\":true,\"start\":1,\"lines\":[\"export function shared() {\",\"  return 1;\",\"}\"],\"enclosing\":{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"file\":\"src/callers.ts\",\"line\":31}],\"callees\":[],\"truncated\":true}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Faway.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"リンク先がプロジェクトの外にあるため開けません。\",\"file\":\"src/away.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fa%5Cb.ts&line=1",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/a\\\\b.ts\",\"line\":1,\"lineCount\":1,\"stale\":false,\"start\":1,\"lines\":[\"export function slash() { return 1; }\"],\"enclosing\":{\"anchor\":\"5b7f328d17548925\",\"name\":\"slash\",\"enclosingType\":null,\"startLine\":1,\"endLine\":1,\"callers\":[],\"callees\":[],\"truncated\":false}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=.hidden&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-analyzed\",\"message\":\"解析結果に含まれないファイルは開けません。再解析してから選び直してください。\",\"file\":\".hidden\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=..%2Foutside.txt&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"登録されたプロジェクトの外のファイルは開けません。\",\"file\":\"../outside.txt\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F..%2F..%2Foutside.txt&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"登録されたプロジェクトの外のファイルは開けません。\",\"file\":\"src/../../outside.txt\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=.&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"登録されたプロジェクトの外のファイルは開けません。\",\"file\":\".\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F..&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"登録されたプロジェクトの外のファイルは開けません。\",\"file\":\"src/..\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=%2Fetc%2Fhostname&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\",\"file\":\"/etc/hostname\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fa%00b.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\",\"file\":\"src/a\\u0000b.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=.%2Fsrc%2Fshared.ts&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-analyzed\",\"message\":\"解析結果に含まれないファイルは開けません。再解析してから選び直してください。\",\"file\":\"./src/shared.ts\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=&line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\",\"file\":\"\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":0}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=+2+",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":2,\"lineCount\":3,\"stale\":false,\"start\":1,\"lines\":[\"export function shared() {\",\"  return 1;\",\"}\"],\"enclosing\":{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"file\":\"src/callers.ts\",\"line\":31}],\"callees\":[],\"truncated\":true}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=0x2",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":2,\"lineCount\":3,\"stale\":false,\"start\":1,\"lines\":[\"export function shared() {\",\"  return 1;\",\"}\"],\"enclosing\":{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"file\":\"src/callers.ts\",\"line\":31}],\"callees\":[],\"truncated\":true}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=two",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=1.5",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":1.5}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=-1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":-1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=1e3",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"line-out-of-range\",\"message\":\"1000 行目はありません (現在 3 行)。ファイルが変更された可能性があります。再解析するか、先頭から開いてください。\",\"file\":\"src/shared.ts\",\"line\":1000}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=9007199254740992",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":9007199254740992}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts&line=Infinity",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/shared.ts\",\"line\":null}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2Fshared.ts",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":1,\"lineCount\":3,\"stale\":false,\"start\":1,\"lines\":[\"export function shared() {\",\"  return 1;\",\"}\"],\"enclosing\":{\"anchor\":\"21ab8852eec916db\",\"name\":\"shared\",\"enclosingType\":null,\"startLine\":1,\"endLine\":3,\"callers\":[{\"anchor\":\"cf2b9722a83b7729\",\"name\":\"caller0\",\"file\":\"src/callers.ts\",\"line\":2},{\"anchor\":\"7d1067854291a393\",\"name\":\"caller1\",\"file\":\"src/callers.ts\",\"line\":3},{\"anchor\":\"416899f425d3e66e\",\"name\":\"caller2\",\"file\":\"src/callers.ts\",\"line\":4},{\"anchor\":\"8f318225fc53ee28\",\"name\":\"caller3\",\"file\":\"src/callers.ts\",\"line\":5},{\"anchor\":\"cad9d34e6aec30d3\",\"name\":\"caller4\",\"file\":\"src/callers.ts\",\"line\":6},{\"anchor\":\"110e50e302e660f9\",\"name\":\"caller5\",\"file\":\"src/callers.ts\",\"line\":7},{\"anchor\":\"90124de2a44c28fd\",\"name\":\"caller6\",\"file\":\"src/callers.ts\",\"line\":8},{\"anchor\":\"f6426daad59a8c1c\",\"name\":\"caller7\",\"file\":\"src/callers.ts\",\"line\":9},{\"anchor\":\"100d872f563a0676\",\"name\":\"caller8\",\"file\":\"src/callers.ts\",\"line\":10},{\"anchor\":\"062840ac9e3fbe81\",\"name\":\"caller9\",\"file\":\"src/callers.ts\",\"line\":11},{\"anchor\":\"7a3cd7cd21f58180\",\"name\":\"caller10\",\"file\":\"src/callers.ts\",\"line\":12},{\"anchor\":\"63f5ec71663d71ad\",\"name\":\"caller11\",\"file\":\"src/callers.ts\",\"line\":13},{\"anchor\":\"686898eb58aaafd2\",\"name\":\"caller12\",\"file\":\"src/callers.ts\",\"line\":14},{\"anchor\":\"a97adad58e550435\",\"name\":\"caller13\",\"file\":\"src/callers.ts\",\"line\":15},{\"anchor\":\"6e492489503bb3cf\",\"name\":\"caller14\",\"file\":\"src/callers.ts\",\"line\":16},{\"anchor\":\"e3ed854075b0759e\",\"name\":\"caller15\",\"file\":\"src/callers.ts\",\"line\":17},{\"anchor\":\"a00004999a986e0b\",\"name\":\"caller16\",\"file\":\"src/callers.ts\",\"line\":18},{\"anchor\":\"98f9714c1ef24266\",\"name\":\"caller17\",\"file\":\"src/callers.ts\",\"line\":19},{\"anchor\":\"99c5ab2bb0e962aa\",\"name\":\"caller18\",\"file\":\"src/callers.ts\",\"line\":20},{\"anchor\":\"132a4b93123e0ad6\",\"name\":\"caller19\",\"file\":\"src/callers.ts\",\"line\":21},{\"anchor\":\"f551ac84a8f909d3\",\"name\":\"caller20\",\"file\":\"src/callers.ts\",\"line\":22},{\"anchor\":\"3a47219def7e6786\",\"name\":\"caller21\",\"file\":\"src/callers.ts\",\"line\":23},{\"anchor\":\"1b8c9e0c00ea951a\",\"name\":\"caller22\",\"file\":\"src/callers.ts\",\"line\":24},{\"anchor\":\"eaa832bd4da683b5\",\"name\":\"caller23\",\"file\":\"src/callers.ts\",\"line\":25},{\"anchor\":\"694054c4e3226e48\",\"name\":\"caller24\",\"file\":\"src/callers.ts\",\"line\":26},{\"anchor\":\"68423f991836d15c\",\"name\":\"caller25\",\"file\":\"src/callers.ts\",\"line\":27},{\"anchor\":\"77ae348b09e049a2\",\"name\":\"caller26\",\"file\":\"src/callers.ts\",\"line\":28},{\"anchor\":\"d07889ae0854cfd1\",\"name\":\"caller27\",\"file\":\"src/callers.ts\",\"line\":29},{\"anchor\":\"ab1486696877d31e\",\"name\":\"caller28\",\"file\":\"src/callers.ts\",\"line\":30},{\"anchor\":\"ef24615cfeb32aaa\",\"name\":\"caller29\",\"file\":\"src/callers.ts\",\"line\":31}],\"callees\":[],\"truncated\":true}}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "line=1",
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\",\"file\":\"\",\"line\":1}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/content",
+   "query": "file=src%2F%E6%97%A5%E6%9C%AC%E8%AA%9E+%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%2F%E7%94%BB%E9%9D%A2.ts&line=1",
+   "registry": true,
+   "starts": [],
+   "status": 404,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"unknown-project\",\"message\":\"プロジェクト \\\"p\\\" がありません。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {},
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":false,\"local\":true,\"message\":\"Tela ソースビューアが未構成です。サーバーに ANATOMIA_TELA_SOURCE_BIN (tela_source の実行ファイル) と ANATOMIA_TELA_FONT (等幅 TrueType フォント) を設定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {},
+   "starts": [],
+   "status": 503,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-configured\",\"message\":\"Tela ソースビューアが未構成です。サーバーに ANATOMIA_TELA_SOURCE_BIN (tela_source の実行ファイル) と ANATOMIA_TELA_FONT (等幅 TrueType フォント) を設定してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":true,\"local\":true}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": " "
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":false,\"local\":true,\"message\":\"Tela ソースビューアが未構成です。サーバーに ANATOMIA_TELA_SOURCE_BIN (tela_source の実行ファイル) と ANATOMIA_TELA_FONT (等幅 TrueType フォント) を設定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": " "
+   },
+   "starts": [],
+   "status": 503,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-configured\",\"message\":\"Tela ソースビューアが未構成です。サーバーに ANATOMIA_TELA_SOURCE_BIN (tela_source の実行ファイル) と ANATOMIA_TELA_FONT (等幅 TrueType フォント) を設定してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": "none.bin",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":false,\"local\":true,\"message\":\"設定された tela_source が見つかりません。Tela をビルドするか、ANATOMIA_TELA_SOURCE_BIN を確認してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": "none.bin",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 503,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"viewer-missing\",\"message\":\"設定された tela_source が見つかりません。Tela をビルドするか、ANATOMIA_TELA_SOURCE_BIN を確認してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": "repo",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":false,\"local\":true,\"message\":\"設定された tela_source が見つかりません。Tela をビルドするか、ANATOMIA_TELA_SOURCE_BIN を確認してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": "repo",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 503,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"viewer-missing\",\"message\":\"設定された tela_source が見つかりません。Tela をビルドするか、ANATOMIA_TELA_SOURCE_BIN を確認してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "none.ttf"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":false,\"local\":true,\"message\":\"設定されたフォントが見つかりません。ANATOMIA_TELA_FONT を確認してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "none.ttf"
+   },
+   "starts": [],
+   "status": 503,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"font-missing\",\"message\":\"設定されたフォントが見つかりません。ANATOMIA_TELA_FONT を確認してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "remote": "203.0.113.20",
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":true,\"local\":false,\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200",
+    "x-forwarded-for": "198.51.100.2"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":true,\"local\":false,\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "https://other.example"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":true,\"local\":false,\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/projects/p/source-view/status",
+   "query": "",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"configured\":true,\"local\":false,\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "18"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--font-size",
+     "18",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": " 8 "
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--font-size",
+     "8",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "48"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--font-size",
+     "48",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "7"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "49"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "12.5"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "0x10"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--font-size",
+     "16",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": "large"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n",
+    "ANATOMIA_TELA_FONT_SIZE": ""
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/日本語 フォルダ/画面.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2,\"stale\":false}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 409,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"stale\",\"message\":\"解析後にファイルが変更されています。現在の内容のまま開くか、再解析してから選び直してください。\",\"file\":\"src/changed.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2,\"acceptStale\":true}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/changed.ts",
+     "--line",
+     "2"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/changed.ts\",\"line\":2,\"stale\":true}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2,\"acceptStale\":\"true\"}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 409,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"stale\",\"message\":\"解析後にファイルが変更されています。現在の内容のまま開くか、再解析してから選び直してください。\",\"file\":\"src/changed.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2,\"acceptStale\":1}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 409,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"stale\",\"message\":\"解析後にファイルが変更されています。現在の内容のまま開くか、再解析してから選び直してください。\",\"file\":\"src/changed.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2,\"acceptStale\":null}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 409,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"stale\",\"message\":\"解析後にファイルが変更されています。現在の内容のまま開くか、再解析してから選び直してください。\",\"file\":\"src/changed.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/changed.ts\",\"line\":2,\"acceptStale\":false}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 409,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"stale\",\"message\":\"解析後にファイルが変更されています。現在の内容のまま開くか、再解析してから選び直してください。\",\"file\":\"src/changed.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/link.ts\",\"line\":1,\"acceptStale\":true}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [
+    [
+     "viewer.bin",
+     "--font",
+     "mono.ttf",
+     "--source",
+     "<CASE>/repo/src/shared.ts",
+     "--line",
+     "1"
+    ]
+   ],
+   "status": 200,
+   "type": "application/json",
+   "text": "{\"ok\":true,\"file\":\"src/shared.ts\",\"line\":1,\"stale\":true}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "real": true,
+   "starts": [],
+   "status": 500,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"launch-failed\",\"message\":\"ビューアを起動できませんでした: spawn viewer.bin ENOENT\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": "./viewer.bin",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "real": true,
+   "starts": [],
+   "status": 500,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"launch-failed\",\"message\":\"ビューアを起動できませんでした: spawn ./viewer.bin EACCES\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "[]",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "7",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "\"text\"",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":1,\"line\":\"2\"}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\"}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"line\":3}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"ファイルはプロジェクト内の相対パスで指定してください。\",\"line\":3}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":\"2\"}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2.5}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"行番号は 1 以上の整数で指定してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2.5}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\".hidden\",\"line\":1,\"acceptStale\":true}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"not-analyzed\",\"message\":\"解析結果に含まれないファイルは開けません。再解析してから選び直してください。\",\"file\":\".hidden\",\"line\":1}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":99}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"line-out-of-range\",\"message\":\"99 行目はありません (現在 6 行)。ファイルが変更された可能性があります。再解析するか、先頭から開いてください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":99}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/away.ts\",\"line\":1}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 422,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"outside-repository\",\"message\":\"リンク先がプロジェクトの外にあるため開けません。\",\"file\":\"src/away.ts\",\"line\":1}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "registry": true,
+   "starts": [],
+   "status": 404,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"unknown-project\",\"message\":\"プロジェクト \\\"p\\\" がありません。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "[1]",
+   "registry": true,
+   "starts": [],
+   "status": 404,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"unknown-project\",\"message\":\"プロジェクト \\\"p\\\" がありません。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 400,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"invalid-request\",\"message\":\"JSON の本文で file と line を指定してください。\"}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "null",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 500,
+   "type": "text/plain; charset=UTF-8",
+   "text": "Internal Server Error"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "remote": "203.0.113.20",
+   "starts": [],
+   "status": 403,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"remote-client\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "localhost:4200",
+    "origin": "http://localhost:4200",
+    "forwarded": "for=x"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 403,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"forwarded\",\"message\":\"Tela はこのサーバーの PC 上に開きます。別の端末や中継経由の画面からは起動できません。サーバーの PC で Anatomia を開いて操作するか、表示されたファイルと行を参照してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/p/source-view/launch",
+   "query": "",
+   "headers": {
+    "host": "other.example",
+    "origin": "http://other.example"
+   },
+   "body": "{\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}",
+   "env": {
+    "ANATOMIA_TELA_SOURCE_BIN": " viewer.bin ",
+    "ANATOMIA_TELA_FONT": "\tmono.ttf\n"
+   },
+   "starts": [],
+   "status": 403,
+   "type": "application/json",
+   "text": "{\"ok\":false,\"reason\":\"cross-origin\",\"message\":\"別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。\",\"file\":\"src/日本語 フォルダ/画面.ts\",\"line\":2}"
+  }
+ ],
+ "text": [
+  {
+   "value": "",
+   "count": 1,
+   "lines": [
+    ""
+   ]
+  },
+  {
+   "value": "\n",
+   "count": 1,
+   "lines": [
+    ""
+   ]
+  },
+  {
+   "value": "\r",
+   "count": 1,
+   "lines": [
+    ""
+   ]
+  },
+  {
+   "value": "\r\n",
+   "count": 1,
+   "lines": [
+    ""
+   ]
+  },
+  {
+   "value": "a",
+   "count": 1,
+   "lines": [
+    "a"
+   ]
+  },
+  {
+   "value": "a\n",
+   "count": 1,
+   "lines": [
+    "a"
+   ]
+  },
+  {
+   "value": "a\r\nb\rc\n",
+   "count": 3,
+   "lines": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "value": "a\n\n",
+   "count": 2,
+   "lines": [
+    "a",
+    ""
+   ]
+  },
+  {
+   "value": "\n\r",
+   "count": 2,
+   "lines": [
+    "",
+    ""
+   ]
+  },
+  {
+   "value": "\r\r\n",
+   "count": 2,
+   "lines": [
+    "",
+    ""
+   ]
+  },
+  {
+   "value": "a\r",
+   "count": 1,
+   "lines": [
+    "a"
+   ]
+  }
+ ]
+}
