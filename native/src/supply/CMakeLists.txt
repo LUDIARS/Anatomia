@@ -35,7 +35,6 @@ target_sources(anatomia_supply_headers INTERFACE
     plan/hints.hpp
     plan/index.hpp
     plan/layer_warnings.hpp
-    plan/plan_cli.hpp
     plan/public_api.hpp
     plan/store.hpp
     plan/types.hpp
@@ -54,3 +53,4 @@ anatomia_add_library(supply
   thresholds.cpp verify.cpp verify_inputs.cpp verify_session.cpp)
 target_link_libraries(anatomia_supply PUBLIC anatomia_supply_headers anatomia_graph
   PRIVATE anatomia_cache anatomia_domains_core anatomia_js anatomia_providers)
+add_subdirectory(plan)

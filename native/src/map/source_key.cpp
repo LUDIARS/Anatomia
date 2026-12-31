@@ -1,7 +1,6 @@
-#include "map/sources.hpp"
-
 #include "map/content_sources.hpp"
 #include "map/detail.hpp"
+#include "map/sources.hpp"
 
 #include <lapilli/crypto.hpp>
 #include <lapilli/fs.hpp>
@@ -54,8 +53,11 @@ MapResult<std::string> compute_map_source_key(
         if (ontology_dir)
             list_dir(fs::absolute(lapilli::fs::from_utf8(*ontology_dir)).lexically_normal(), paths);
         list_dir(root / lapilli::fs::from_utf8(kSpecFeatureRel), paths);
-        for (const auto& file :
-             detail::require(collect_content_source_files(lapilli::fs::to_utf8(root))))
+        const auto declared = detail::require(load_content_sources(lapilli::fs::to_utf8(root)));
+        const auto files = declared.rules ? detail::require(collect_content_source_files(
+                                                lapilli::fs::to_utf8(root), *declared.rules))
+                                          : std::vector<std::string>{};
+        for (const auto& file : files)
             paths.insert(lapilli::fs::to_utf8(root / lapilli::fs::from_utf8(file)));
         std::string input;
         for (const auto& path : paths) hash_input(input, lapilli::fs::from_utf8(path), root);

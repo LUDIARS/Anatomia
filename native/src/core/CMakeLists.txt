@@ -11,4 +11,4 @@ target_sources(anatomia_core PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE
 anatomia_add_library(harness bundle.cpp diff_source.cpp diff_source.hpp verdict.cpp)
 target_link_libraries(anatomia_harness PUBLIC anatomia_supply
   PRIVATE anatomia_cache anatomia_core anatomia_domains_core anatomia_entrypoints anatomia_fs
-    anatomia_records)
+    anatomia_plan anatomia_records)
