@@ -44,3 +44,9 @@ target_sources(anatomia_supply_headers INTERFACE
     verify.hpp
     verify_inputs.hpp
 )
+
+anatomia_add_library(supply
+  cache.cpp detectors.cpp error.cpp hotspots.cpp katakana_latin.cpp landing.cpp metrics.cpp
+  relevance.cpp thresholds.cpp verify_inputs.cpp)
+target_link_libraries(anatomia_supply PUBLIC anatomia_supply_headers anatomia_graph
+  PRIVATE anatomia_cache anatomia_js)

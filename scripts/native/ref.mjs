@@ -19,15 +19,21 @@ async function together(jobs) {
 
 export async function references(root, scratch, env) {
   const tests = join(scratch, "native/tests");
-  for (const name of ["bin", "dist", "node_modules", "spec"]) {
+  for (const name of ["bin", "dist", "node_modules", "spec", "src", "lib"]) {
     symlinkSync(join(root, name), join(scratch, name), "dir");
   }
-  // Dumpers resolve files relative to import.meta.url. The graph and log dumpers read
+  // Dumpers resolve files relative to import.meta.url. The graph, log and metrics dumpers read
   // the fresh market and recovery contexts already produced by analysis().
-  const corpus = "native/fuzz/knowledge/corpus/okf_parser";
-  cpSync(join(root, corpus), join(scratch, corpus), { recursive: true });
+  for (const input of ["native/fuzz", "native/tests/fixtures", "runtime"]) {
+    cpSync(join(root, input), join(scratch, input), { recursive: true });
+  }
   mkdirSync(join(scratch, "scripts/native/dump"), { recursive: true });
-  for (const name of ["03-js.mjs", "05-graph.mjs", "06-core.mjs", "08-log.mjs", "10-server.mjs"]) {
+  copyFileSync(join(root, "scripts/native/analysis.mjs"), join(scratch, "scripts/native/analysis.mjs"));
+  // Every numbered dumper takes part, in name order. Adding one needs no edit here.
+  const dumpers = readdirSync(join(root, "scripts/native/dump")).filter(name => /^\d\d-.*\.mjs$/.test(name)).sort();
+  // 08-derive replays the transactions which 08-log has just written.
+  dumpers.sort((a, b) => Number(b === "08-log.mjs") - Number(a === "08-log.mjs"));
+  for (const name of dumpers) {
     const dump = join("scripts/native/dump", name);
     const staged = join(scratch, dump);
     copyFileSync(join(root, dump), staged);

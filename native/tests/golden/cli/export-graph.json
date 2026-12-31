@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "export-graph",
+      "--output",
+      "../market.html"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "exported graph to ../market.html (18 files, 16 functions, 1 unresolved calls)\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "export-graph",
+      "--output",
+      "../market.html",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "exported graph to ../market.html (18 files, 16 functions, 1 unresolved calls)\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "export-graph",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: graph | entrypoints\n",
+    "exitCode": 1
+  }
+]

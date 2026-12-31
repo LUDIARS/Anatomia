@@ -1,1 +1,4 @@
 anatomia_add_test(headers DOMAIN domains_workflow LINK anatomia_domains_workflow_headers)
+anatomia_add_test(approval DOMAIN domains_workflow LINK anatomia_cache anatomia_domains_authoring)
+anatomia_add_test(mutations DOMAIN domains_workflow)
+set_tests_properties(domains_workflow.approval PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests/golden/08")

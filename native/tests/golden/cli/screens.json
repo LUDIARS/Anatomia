@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "screens"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "画面構成: 0 screens, 0 edges\n  stacks: -\n  kinds:  -\n\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "screens",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"screens\": [],\n  \"summary\": {\n    \"total\": 0,\n    \"byStack\": {},\n    \"byKind\": {},\n    \"edges\": 0\n  }\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "screens",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]
