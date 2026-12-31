@@ -30,7 +30,7 @@ anatomia_add_library(cli
   src/cli/cmd_code_check.cpp
 )
 target_sources(anatomia_cli PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/cli/registry.hpp src/cli/common_args.hpp
-  src/cli/integral_view.hpp src/cli/node_files.hpp)
+  src/cli/integral_view.hpp src/cli/map_scope.hpp src/cli/node_files.hpp)
 ludiars_cxx_enable_strict_warnings(anatomia_cli)
 anatomia_add_library(mcp
   src/mcp/registry.cpp

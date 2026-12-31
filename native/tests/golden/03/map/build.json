@@ -1,0 +1,3069 @@
+{
+ "builds": [
+  {
+   "name": "empty",
+   "files": {
+    "readme.txt": ""
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "d2548c413123cf3624ab019b91ebf4c6",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     "spec/domains が無いためコアドメインを索引していません。",
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "headings",
+   "files": {
+    "spec/domains/kirie.domain.json": "{\"name\":\"kirie\",\"description\":\"切り絵を作る。Interpres の /api/kirie/run, を使う\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise kirie\",\"membership\":[{\"pathPattern\":\"(^|/)src/kirie/(?:.*\\\\/)?[^/]+$\"},{\"pathPattern\":\"^spec/feature/kirie(?:-anim|-transform)?\\\\.md$\"},{\"pathPattern\":\"^src/kirie/deep/\"}]}",
+    "spec/domains/jump.domain.json": "{\"name\":\"jump\",\"description\":\"跳躍\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise jump\",\"membership\":[{\"pathPattern\":\"^src/jump/(a|b)\\\\.ts$\"},{\"pathPattern\":\"^docs/[a-z]+\\\\.md$\"}],\"specRefs\":[\"spec/feature/uni-jump.md\",\"spec/feature/none.md#x\",\"https://example.com/a.md\",\"../out.md\",\"no-ext\"]}",
+    "spec/domains/rules.domain.json": "{\"name\":\"rules\",\"description\":\"規則\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise rules\",\"membership\":[{\"pathPattern\":\"^src/\"}],\"role\":\"policy\"}",
+    "spec/domains/broken.domain.json": "{ not json",
+    "spec/feature/kirie.md": "# 切り絵 `デモ`\n\n最初の段落。Ip と Cc を使う。\nloopback 4310 で待つ。\n\n次の段落",
+    "spec/feature/kirie-anim.md": "intro\n#   *動く* 切り絵  \n\n- 箇条書き\n\n> 引用\n\n本文は /api/anim/{id} と (/api/list) です。\n",
+    "spec/feature/kirie-transform.md": "---\ntitle: \"変形\"\n---\n\n## 小見出しだけ\n",
+    "spec/feature/uni-jump.md": "# uni-jump: トランポリン カウンター\r\n\r\n```js\ncode\n```\r\n\r\n数える。\r\n",
+    "spec/feature/orphan.MD": "# 孤児 #\n\nとても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明\n",
+    "src/kirie/a.ts": "",
+    "src/jump/a.ts": "",
+    ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/kirie/**\",\"layer\":\"domain\"},{\"glob\":\"src/jump/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**/*.ts\",\"layer\":\"application\"},{\"glob\":\"lib\",\"layer\":\"domain\"},{\"glob\":\"*.md\",\"layer\":\"docs\"}],\"mergeCouplingThreshold\":0.5}"
+   },
+   "roster": [
+    {
+     "id": "interpres",
+     "name": "Interpres",
+     "code": "Ip"
+    },
+    {
+     "id": "concordia",
+     "name": "Concordia",
+     "code": "Cc"
+    },
+    {
+     "id": "self",
+     "name": "Selfish",
+     "code": "Sf"
+    },
+    {
+     "id": "short",
+     "name": "Ab",
+     "code": "A"
+    },
+    {
+     "id": "odd",
+     "name": "C++ (x)",
+     "code": "C+"
+    },
+    {
+     "id": "one",
+     "name": "Linked-one",
+     "code": ""
+    },
+    {
+     "id": "two",
+     "name": "Linked-two",
+     "code": ""
+    },
+    {
+     "id": "three",
+     "name": "Linked-three",
+     "code": ""
+    },
+    {
+     "id": "four",
+     "name": "Linked-four",
+     "code": ""
+    },
+    {
+     "id": "five",
+     "name": "Linked-five",
+     "code": ""
+    },
+    {
+     "id": "six",
+     "name": "Linked-six",
+     "code": ""
+    }
+   ],
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "9d95b07a4510ab8856fbf9008d94573d",
+    "rosterKey": "4b56bd0d19ef41de",
+    "records": [
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "uni-jump: トランポリン カウンター",
+      "aliases": [
+       "jump",
+       "unijump",
+       "unijumpとらんぽりん",
+       "unijumpとらんぽりんかうんた",
+       "かうんた",
+       "とらんぽりん",
+       "とらんぽりんかうんた"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "```js"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "切り絵 デモ",
+      "aliases": [
+       "kirie",
+       "でも",
+       "切り絵",
+       "切り絵でも"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "interpres",
+        "kind": "project",
+        "name": "Interpres",
+        "via": "Ip"
+       },
+       {
+        "project": "concordia",
+        "kind": "project",
+        "name": "Concordia",
+        "via": "Cc"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "loopback 4310",
+        "via": "loopback 4310"
+       }
+      ],
+      "description": "最初の段落。Ip と Cc を使う。"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "動く 切り絵",
+      "aliases": [
+       "kirie",
+       "切り絵",
+       "動く",
+       "動く切り絵"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie-anim.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/anim/",
+        "via": "/api/anim/"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/list",
+        "via": "/api/list"
+       }
+      ],
+      "description": "intro"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "孤児",
+      "aliases": [
+       "孤児"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "spec/feature/orphan.MD"
+      ],
+      "spec": "spec/feature/orphan.MD",
+      "links": [],
+      "description": "とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明と"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "jump",
+      "aliases": [
+       "jump"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "跳躍"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "kirie",
+      "aliases": [
+       "kirie"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "interpres",
+        "kind": "project",
+        "name": "Interpres",
+        "via": "Interpres"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/kirie/run",
+        "via": "/api/kirie/run"
+       }
+      ],
+      "description": "切り絵を作る。Interpres の /api/kirie/run, を使う"
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "application",
+      "aliases": [
+       "application"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "application"
+      ],
+      "paths": [
+       "src/**/*.ts"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "docs",
+      "aliases": [
+       "docs"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "docs"
+      ],
+      "paths": [
+       "*.md"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "domain",
+      "aliases": [
+       "domain"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "lib",
+       "src/kirie"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "presentation",
+      "aliases": [
+       "presentation"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     }
+    ],
+    "notes": [
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "headings without roster",
+   "files": {
+    "spec/domains/kirie.domain.json": "{\"name\":\"kirie\",\"description\":\"切り絵を作る。Interpres の /api/kirie/run, を使う\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise kirie\",\"membership\":[{\"pathPattern\":\"(^|/)src/kirie/(?:.*\\\\/)?[^/]+$\"},{\"pathPattern\":\"^spec/feature/kirie(?:-anim|-transform)?\\\\.md$\"},{\"pathPattern\":\"^src/kirie/deep/\"}]}",
+    "spec/domains/jump.domain.json": "{\"name\":\"jump\",\"description\":\"跳躍\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise jump\",\"membership\":[{\"pathPattern\":\"^src/jump/(a|b)\\\\.ts$\"},{\"pathPattern\":\"^docs/[a-z]+\\\\.md$\"}],\"specRefs\":[\"spec/feature/uni-jump.md\",\"spec/feature/none.md#x\",\"https://example.com/a.md\",\"../out.md\",\"no-ext\"]}",
+    "spec/domains/rules.domain.json": "{\"name\":\"rules\",\"description\":\"規則\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise rules\",\"membership\":[{\"pathPattern\":\"^src/\"}],\"role\":\"policy\"}",
+    "spec/domains/broken.domain.json": "{ not json",
+    "spec/feature/kirie.md": "# 切り絵 `デモ`\n\n最初の段落。Ip と Cc を使う。\nloopback 4310 で待つ。\n\n次の段落",
+    "spec/feature/kirie-anim.md": "intro\n#   *動く* 切り絵  \n\n- 箇条書き\n\n> 引用\n\n本文は /api/anim/{id} と (/api/list) です。\n",
+    "spec/feature/kirie-transform.md": "---\ntitle: \"変形\"\n---\n\n## 小見出しだけ\n",
+    "spec/feature/uni-jump.md": "# uni-jump: トランポリン カウンター\r\n\r\n```js\ncode\n```\r\n\r\n数える。\r\n",
+    "spec/feature/orphan.MD": "# 孤児 #\n\nとても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明\n",
+    "src/kirie/a.ts": "",
+    "src/jump/a.ts": "",
+    ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/kirie/**\",\"layer\":\"domain\"},{\"glob\":\"src/jump/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**/*.ts\",\"layer\":\"application\"},{\"glob\":\"lib\",\"layer\":\"domain\"},{\"glob\":\"*.md\",\"layer\":\"docs\"}],\"mergeCouplingThreshold\":0.5}"
+   },
+   "rosterError": "offline",
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "9d95b07a4510ab8856fbf9008d94573d",
+    "rosterKey": "ba691ba042bcedd9",
+    "records": [
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "uni-jump: トランポリン カウンター",
+      "aliases": [
+       "jump",
+       "unijump",
+       "unijumpとらんぽりん",
+       "unijumpとらんぽりんかうんた",
+       "かうんた",
+       "とらんぽりん",
+       "とらんぽりんかうんた"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "```js"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "切り絵 デモ",
+      "aliases": [
+       "kirie",
+       "でも",
+       "切り絵",
+       "切り絵でも"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "loopback 4310",
+        "via": "loopback 4310"
+       }
+      ],
+      "description": "最初の段落。Ip と Cc を使う。"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "動く 切り絵",
+      "aliases": [
+       "kirie",
+       "切り絵",
+       "動く",
+       "動く切り絵"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie-anim.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/anim/",
+        "via": "/api/anim/"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/list",
+        "via": "/api/list"
+       }
+      ],
+      "description": "intro"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "孤児",
+      "aliases": [
+       "孤児"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "spec/feature/orphan.MD"
+      ],
+      "spec": "spec/feature/orphan.MD",
+      "links": [],
+      "description": "とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明と"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "jump",
+      "aliases": [
+       "jump"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "跳躍"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "kirie",
+      "aliases": [
+       "kirie"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/kirie/run",
+        "via": "/api/kirie/run"
+       }
+      ],
+      "description": "切り絵を作る。Interpres の /api/kirie/run, を使う"
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "application",
+      "aliases": [
+       "application"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "application"
+      ],
+      "paths": [
+       "src/**/*.ts"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "docs",
+      "aliases": [
+       "docs"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "docs"
+      ],
+      "paths": [
+       "*.md"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "domain",
+      "aliases": [
+       "domain"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "lib",
+       "src/kirie"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "presentation",
+      "aliases": [
+       "presentation"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     }
+    ],
+    "notes": [
+     "プロジェクト名の索引を取得できないため名前ベースのリンクを省きました (offline)。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "every rule",
+   "roster": [
+    {
+     "id": "interpres",
+     "name": "Interpres",
+     "code": "Ip"
+    },
+    {
+     "id": "concordia",
+     "name": "Concordia",
+     "code": "Cc"
+    },
+    {
+     "id": "self",
+     "name": "Selfish",
+     "code": "Sf"
+    },
+    {
+     "id": "short",
+     "name": "Ab",
+     "code": "A"
+    },
+    {
+     "id": "odd",
+     "name": "C++ (x)",
+     "code": "C+"
+    },
+    {
+     "id": "one",
+     "name": "Linked-one",
+     "code": ""
+    },
+    {
+     "id": "two",
+     "name": "Linked-two",
+     "code": ""
+    },
+    {
+     "id": "three",
+     "name": "Linked-three",
+     "code": ""
+    },
+    {
+     "id": "four",
+     "name": "Linked-four",
+     "code": ""
+    },
+    {
+     "id": "five",
+     "name": "Linked-five",
+     "code": ""
+    },
+    {
+     "id": "six",
+     "name": "Linked-six",
+     "code": ""
+    }
+   ],
+   "files": {
+    "spec/domains/kirie.domain.json": "{\"name\":\"kirie\",\"description\":\"切り絵を作る。Interpres の /api/kirie/run, を使う\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise kirie\",\"membership\":[{\"pathPattern\":\"(^|/)src/kirie/(?:.*\\\\/)?[^/]+$\"},{\"pathPattern\":\"^spec/feature/kirie(?:-anim|-transform)?\\\\.md$\"},{\"pathPattern\":\"^src/kirie/deep/\"}]}",
+    "spec/domains/jump.domain.json": "{\"name\":\"jump\",\"description\":\"跳躍\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise jump\",\"membership\":[{\"pathPattern\":\"^src/jump/(a|b)\\\\.ts$\"},{\"pathPattern\":\"^docs/[a-z]+\\\\.md$\"}],\"specRefs\":[\"spec/feature/uni-jump.md\",\"spec/feature/none.md#x\",\"https://example.com/a.md\",\"../out.md\",\"no-ext\"]}",
+    "spec/domains/rules.domain.json": "{\"name\":\"rules\",\"description\":\"規則\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise rules\",\"membership\":[{\"pathPattern\":\"^src/\"}],\"role\":\"policy\"}",
+    "spec/domains/broken.domain.json": "{ not json",
+    "spec/feature/kirie.md": "# 切り絵 `デモ`\n\n最初の段落。Ip と Cc を使う。\nloopback 4310 で待つ。\n\n次の段落",
+    "spec/feature/kirie-anim.md": "intro\n#   *動く* 切り絵  \n\n- 箇条書き\n\n> 引用\n\n本文は /api/anim/{id} と (/api/list) です。\n",
+    "spec/feature/kirie-transform.md": "---\ntitle: \"変形\"\n---\n\n## 小見出しだけ\n",
+    "spec/feature/uni-jump.md": "# uni-jump: トランポリン カウンター\r\n\r\n```js\ncode\n```\r\n\r\n数える。\r\n",
+    "spec/feature/orphan.MD": "# 孤児 #\n\nとても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明\n",
+    "src/kirie/a.ts": "",
+    "src/jump/a.ts": "",
+    ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/kirie/**\",\"layer\":\"domain\"},{\"glob\":\"src/jump/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**/*.ts\",\"layer\":\"application\"},{\"glob\":\"lib\",\"layer\":\"domain\"},{\"glob\":\"*.md\",\"layer\":\"docs\"}],\"mergeCouplingThreshold\":0.5}",
+    "demos/shadow_play/index.html": "",
+    "demos/uni-jump/index.html": "",
+    "demos/plain.demo_x/index.html": "",
+    "demos/.hidden/a": "",
+    "catalog/one/manifest.json": "{\"title\":\" 一番 \"}",
+    "catalog/two/manifest.json": "{\"name\":\"二番\"}",
+    "catalog/three/manifest.json": "{\"title\":3}",
+    "catalog/four/manifest.json": "[",
+    "catalog/five/readme.md": "",
+    "node_modules/x/manifest.json": "{\"title\":\"見ない\"}",
+    "node_modules/readme.md": "# 見る",
+    "notes/a.md": "---\ntitle: 'メモ'\nkey: 1\n---\n# 見出し",
+    "notes/b.md": "# 題だけ",
+    "notes/c.md": "---\ntitle:\n---\n",
+    "tools/kirie_transform.mjs": "",
+    "tools/shadow-play.test.mjs": "",
+    "spec/domains/content-sources.json": "[{\"glob\":\"demos/*/\",\"nameFrom\":\"dirname\"},{\"glob\":\"catalog/*\",\"nameFrom\":\"manifest.json:title\"},{\"glob\":\"notes/*.md\",\"nameFrom\":\"frontmatter:title\"},{\"glob\":\"notes/*.md\",\"nameFrom\":\"h1\"},{\"glob\":\"spec/feature/*.md\",\"nameFrom\":\"h1\"},{\"glob\":\"tools/*\",\"nameFrom\":\"dirname\"},{\"glob\":\"**/*.md\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "d23c459b84b60e775c6d979414b5e7b6",
+    "rosterKey": "4b56bd0d19ef41de",
+    "records": [
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "kirie transform",
+      "aliases": [
+       "kirie",
+       "kirietransform",
+       "transform"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "tools/kirie_transform.mjs"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "plain demo x",
+      "aliases": [
+       "demo",
+       "plain",
+       "plaindemo",
+       "plaindemox"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "demos/plain.demo_x"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "shadow play",
+      "aliases": [
+       "play",
+       "shadow",
+       "shadowplay"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "demos/shadow_play"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "shadow play test",
+      "aliases": [
+       "play",
+       "playtest",
+       "shadow",
+       "shadowplay",
+       "shadowplaytest",
+       "test"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "tools/shadow-play.test.mjs"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "uni-jump: トランポリン カウンター",
+      "aliases": [
+       "jump",
+       "unijump",
+       "unijumpとらんぽりん",
+       "unijumpとらんぽりんかうんた",
+       "かうんた",
+       "とらんぽりん",
+       "とらんぽりんかうんた"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "demos/uni-jump",
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "```js"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "メモ",
+      "aliases": [
+       "めも"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [],
+      "spec": "notes/a.md",
+      "links": [],
+      "description": "--"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "一番",
+      "aliases": [
+       "一番"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "catalog/one"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "二番",
+      "aliases": [
+       "二番"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "catalog/two"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "切り絵 デモ",
+      "aliases": [
+       "kirie",
+       "でも",
+       "切り絵",
+       "切り絵でも"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "interpres",
+        "kind": "project",
+        "name": "Interpres",
+        "via": "Ip"
+       },
+       {
+        "project": "concordia",
+        "kind": "project",
+        "name": "Concordia",
+        "via": "Cc"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "loopback 4310",
+        "via": "loopback 4310"
+       }
+      ],
+      "description": "最初の段落。Ip と Cc を使う。"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "動く 切り絵",
+      "aliases": [
+       "kirie",
+       "切り絵",
+       "動く",
+       "動く切り絵"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie-anim.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/anim/",
+        "via": "/api/anim/"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/list",
+        "via": "/api/list"
+       }
+      ],
+      "description": "intro"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "題だけ",
+      "aliases": [
+       "題だけ"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [],
+      "spec": "notes/b.md",
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "jump",
+      "aliases": [
+       "jump"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "跳躍"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "kirie",
+      "aliases": [
+       "kirie"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "interpres",
+        "kind": "project",
+        "name": "Interpres",
+        "via": "Interpres"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/kirie/run",
+        "via": "/api/kirie/run"
+       }
+      ],
+      "description": "切り絵を作る。Interpres の /api/kirie/run, を使う"
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "application",
+      "aliases": [
+       "application"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "application"
+      ],
+      "paths": [
+       "src/**/*.ts"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "docs",
+      "aliases": [
+       "docs"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "docs"
+      ],
+      "paths": [
+       "*.md"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "domain",
+      "aliases": [
+       "domain"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "lib",
+       "src/kirie"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "presentation",
+      "aliases": [
+       "presentation"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     }
+    ],
+    "notes": []
+   }
+  },
+  {
+   "name": "headings before folders",
+   "files": {
+    "spec/domains/kirie.domain.json": "{\"name\":\"kirie\",\"description\":\"切り絵を作る。Interpres の /api/kirie/run, を使う\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise kirie\",\"membership\":[{\"pathPattern\":\"(^|/)src/kirie/(?:.*\\\\/)?[^/]+$\"},{\"pathPattern\":\"^spec/feature/kirie(?:-anim|-transform)?\\\\.md$\"},{\"pathPattern\":\"^src/kirie/deep/\"}]}",
+    "spec/domains/jump.domain.json": "{\"name\":\"jump\",\"description\":\"跳躍\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise jump\",\"membership\":[{\"pathPattern\":\"^src/jump/(a|b)\\\\.ts$\"},{\"pathPattern\":\"^docs/[a-z]+\\\\.md$\"}],\"specRefs\":[\"spec/feature/uni-jump.md\",\"spec/feature/none.md#x\",\"https://example.com/a.md\",\"../out.md\",\"no-ext\"]}",
+    "spec/domains/rules.domain.json": "{\"name\":\"rules\",\"description\":\"規則\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise rules\",\"membership\":[{\"pathPattern\":\"^src/\"}],\"role\":\"policy\"}",
+    "spec/domains/broken.domain.json": "{ not json",
+    "spec/feature/kirie.md": "# 切り絵 `デモ`\n\n最初の段落。Ip と Cc を使う。\nloopback 4310 で待つ。\n\n次の段落",
+    "spec/feature/kirie-anim.md": "intro\n#   *動く* 切り絵  \n\n- 箇条書き\n\n> 引用\n\n本文は /api/anim/{id} と (/api/list) です。\n",
+    "spec/feature/kirie-transform.md": "---\ntitle: \"変形\"\n---\n\n## 小見出しだけ\n",
+    "spec/feature/uni-jump.md": "# uni-jump: トランポリン カウンター\r\n\r\n```js\ncode\n```\r\n\r\n数える。\r\n",
+    "spec/feature/orphan.MD": "# 孤児 #\n\nとても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明\n",
+    "src/kirie/a.ts": "",
+    "src/jump/a.ts": "",
+    ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/kirie/**\",\"layer\":\"domain\"},{\"glob\":\"src/jump/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**/*.ts\",\"layer\":\"application\"},{\"glob\":\"lib\",\"layer\":\"domain\"},{\"glob\":\"*.md\",\"layer\":\"docs\"}],\"mergeCouplingThreshold\":0.5}",
+    "demos/shadow_play/index.html": "",
+    "demos/uni-jump/index.html": "",
+    "demos/plain.demo_x/index.html": "",
+    "demos/.hidden/a": "",
+    "catalog/one/manifest.json": "{\"title\":\" 一番 \"}",
+    "catalog/two/manifest.json": "{\"name\":\"二番\"}",
+    "catalog/three/manifest.json": "{\"title\":3}",
+    "catalog/four/manifest.json": "[",
+    "catalog/five/readme.md": "",
+    "node_modules/x/manifest.json": "{\"title\":\"見ない\"}",
+    "node_modules/readme.md": "# 見る",
+    "notes/a.md": "---\ntitle: 'メモ'\nkey: 1\n---\n# 見出し",
+    "notes/b.md": "# 題だけ",
+    "notes/c.md": "---\ntitle:\n---\n",
+    "tools/kirie_transform.mjs": "",
+    "tools/shadow-play.test.mjs": "",
+    "spec/domains/content-sources.json": "{\"sources\":[{\"glob\":\"spec/feature/*.md\",\"nameFrom\":\"h1\"},{\"glob\":\"demos/**/\",\"nameFrom\":\"dirname\"}]}"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "9f5901ed6a0d78de1fd2f760dff60296",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "plain demo x",
+      "aliases": [
+       "demo",
+       "plain",
+       "plaindemo",
+       "plaindemox"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "demos/plain.demo_x"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "shadow play",
+      "aliases": [
+       "play",
+       "shadow",
+       "shadowplay"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "demos/shadow_play"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "uni-jump: トランポリン カウンター",
+      "aliases": [
+       "jump",
+       "unijump",
+       "unijumpとらんぽりん",
+       "unijumpとらんぽりんかうんた",
+       "かうんた",
+       "とらんぽりん",
+       "とらんぽりんかうんた"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "demos/uni-jump",
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "```js"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "切り絵 デモ",
+      "aliases": [
+       "kirie",
+       "でも",
+       "切り絵",
+       "切り絵でも"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "loopback 4310",
+        "via": "loopback 4310"
+       }
+      ],
+      "description": "最初の段落。Ip と Cc を使う。"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "動く 切り絵",
+      "aliases": [
+       "kirie",
+       "切り絵",
+       "動く",
+       "動く切り絵"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie-anim.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/anim/",
+        "via": "/api/anim/"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/list",
+        "via": "/api/list"
+       }
+      ],
+      "description": "intro"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "jump",
+      "aliases": [
+       "jump"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "跳躍"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "kirie",
+      "aliases": [
+       "kirie"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/kirie/run",
+        "via": "/api/kirie/run"
+       }
+      ],
+      "description": "切り絵を作る。Interpres の /api/kirie/run, を使う"
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "application",
+      "aliases": [
+       "application"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "application"
+      ],
+      "paths": [
+       "src/**/*.ts"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "docs",
+      "aliases": [
+       "docs"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "docs"
+      ],
+      "paths": [
+       "*.md"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "domain",
+      "aliases": [
+       "domain"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "lib",
+       "src/kirie"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "presentation",
+      "aliases": [
+       "presentation"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     }
+    ],
+    "notes": []
+   }
+  },
+  {
+   "name": "own ontology",
+   "files": {
+    "onto/a.domain.json": "{\"name\":\"a\",\"description\":\"甲\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise a\",\"membership\":[{\"pathPattern\":\"^x$\"}]}"
+   },
+   "ontology": "onto",
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "ce667ec6962f5493b85c81e130ebc960",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "a",
+      "aliases": [],
+      "coreDomain": "a",
+      "programDomains": [],
+      "paths": [
+       "x"
+      ],
+      "spec": null,
+      "links": [],
+      "description": "甲"
+     }
+    ],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "no declared rules",
+   "files": {
+    "spec/domains/kirie.domain.json": "{\"name\":\"kirie\",\"description\":\"切り絵を作る。Interpres の /api/kirie/run, を使う\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise kirie\",\"membership\":[{\"pathPattern\":\"(^|/)src/kirie/(?:.*\\\\/)?[^/]+$\"},{\"pathPattern\":\"^spec/feature/kirie(?:-anim|-transform)?\\\\.md$\"},{\"pathPattern\":\"^src/kirie/deep/\"}]}",
+    "spec/domains/jump.domain.json": "{\"name\":\"jump\",\"description\":\"跳躍\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise jump\",\"membership\":[{\"pathPattern\":\"^src/jump/(a|b)\\\\.ts$\"},{\"pathPattern\":\"^docs/[a-z]+\\\\.md$\"}],\"specRefs\":[\"spec/feature/uni-jump.md\",\"spec/feature/none.md#x\",\"https://example.com/a.md\",\"../out.md\",\"no-ext\"]}",
+    "spec/domains/rules.domain.json": "{\"name\":\"rules\",\"description\":\"規則\",\"presetRules\":[],\"templateRules\":[],\"cardTemplate\":\"Summarise rules\",\"membership\":[{\"pathPattern\":\"^src/\"}],\"role\":\"policy\"}",
+    "spec/domains/broken.domain.json": "{ not json",
+    "spec/feature/kirie.md": "# 切り絵 `デモ`\n\n最初の段落。Ip と Cc を使う。\nloopback 4310 で待つ。\n\n次の段落",
+    "spec/feature/kirie-anim.md": "intro\n#   *動く* 切り絵  \n\n- 箇条書き\n\n> 引用\n\n本文は /api/anim/{id} と (/api/list) です。\n",
+    "spec/feature/kirie-transform.md": "---\ntitle: \"変形\"\n---\n\n## 小見出しだけ\n",
+    "spec/feature/uni-jump.md": "# uni-jump: トランポリン カウンター\r\n\r\n```js\ncode\n```\r\n\r\n数える。\r\n",
+    "spec/feature/orphan.MD": "# 孤児 #\n\nとても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明\n",
+    "src/kirie/a.ts": "",
+    "src/jump/a.ts": "",
+    ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/kirie/**\",\"layer\":\"domain\"},{\"glob\":\"src/jump/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**/*.ts\",\"layer\":\"application\"},{\"glob\":\"lib\",\"layer\":\"domain\"},{\"glob\":\"*.md\",\"layer\":\"docs\"}],\"mergeCouplingThreshold\":0.5}",
+    "demos/shadow_play/index.html": "",
+    "demos/uni-jump/index.html": "",
+    "demos/plain.demo_x/index.html": "",
+    "demos/.hidden/a": "",
+    "catalog/one/manifest.json": "{\"title\":\" 一番 \"}",
+    "catalog/two/manifest.json": "{\"name\":\"二番\"}",
+    "catalog/three/manifest.json": "{\"title\":3}",
+    "catalog/four/manifest.json": "[",
+    "catalog/five/readme.md": "",
+    "node_modules/x/manifest.json": "{\"title\":\"見ない\"}",
+    "node_modules/readme.md": "# 見る",
+    "notes/a.md": "---\ntitle: 'メモ'\nkey: 1\n---\n# 見出し",
+    "notes/b.md": "# 題だけ",
+    "notes/c.md": "---\ntitle:\n---\n",
+    "tools/kirie_transform.mjs": "",
+    "tools/shadow-play.test.mjs": "",
+    "spec/domains/content-sources.json": "[]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "2d5bfb964251d1218fe5ee39a0159ace",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "uni-jump: トランポリン カウンター",
+      "aliases": [
+       "jump",
+       "unijump",
+       "unijumpとらんぽりん",
+       "unijumpとらんぽりんかうんた",
+       "かうんた",
+       "とらんぽりん",
+       "とらんぽりんかうんた"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "```js"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "切り絵 デモ",
+      "aliases": [
+       "kirie",
+       "でも",
+       "切り絵",
+       "切り絵でも"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "loopback 4310",
+        "via": "loopback 4310"
+       }
+      ],
+      "description": "最初の段落。Ip と Cc を使う。"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "動く 切り絵",
+      "aliases": [
+       "kirie",
+       "切り絵",
+       "動く",
+       "動く切り絵"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie-anim.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/anim/",
+        "via": "/api/anim/"
+       },
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/list",
+        "via": "/api/list"
+       }
+      ],
+      "description": "intro"
+     },
+     {
+      "project": "self",
+      "kind": "content",
+      "name": "孤児",
+      "aliases": [
+       "孤児"
+      ],
+      "coreDomain": null,
+      "programDomains": [],
+      "paths": [
+       "spec/feature/orphan.MD"
+      ],
+      "spec": "spec/feature/orphan.MD",
+      "links": [],
+      "description": "とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明とても長い説明と"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "jump",
+      "aliases": [
+       "jump"
+      ],
+      "coreDomain": "jump",
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump/a.ts",
+       "src/jump/b.ts"
+      ],
+      "spec": "spec/feature/uni-jump.md",
+      "links": [],
+      "description": "跳躍"
+     },
+     {
+      "project": "self",
+      "kind": "core-domain",
+      "name": "kirie",
+      "aliases": [
+       "kirie"
+      ],
+      "coreDomain": "kirie",
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "src/kirie",
+       "src/kirie/deep"
+      ],
+      "spec": "spec/feature/kirie.md",
+      "links": [
+       {
+        "project": "self",
+        "kind": "service",
+        "name": "/api/kirie/run",
+        "via": "/api/kirie/run"
+       }
+      ],
+      "description": "切り絵を作る。Interpres の /api/kirie/run, を使う"
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "application",
+      "aliases": [
+       "application"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "application"
+      ],
+      "paths": [
+       "src/**/*.ts"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "docs",
+      "aliases": [
+       "docs"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "docs"
+      ],
+      "paths": [
+       "*.md"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "domain",
+      "aliases": [
+       "domain"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "domain"
+      ],
+      "paths": [
+       "lib",
+       "src/kirie"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     },
+     {
+      "project": "self",
+      "kind": "program-domain",
+      "name": "presentation",
+      "aliases": [
+       "presentation"
+      ],
+      "coreDomain": null,
+      "programDomains": [
+       "presentation"
+      ],
+      "paths": [
+       "src/jump"
+      ],
+      "spec": null,
+      "links": [],
+      "description": ""
+     }
+    ],
+    "notes": [
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules not json",
+   "files": {
+    "spec/domains/content-sources.json": "{"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "dc7a761bf6f157e4857ddef6d2649515",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: JSON を解析できません",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules object",
+   "files": {
+    "spec/domains/content-sources.json": "{}"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "2b588d14556dd55dcc1ee98a606618ea",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 配列 (または { sources: [...] }) ではありません",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules null",
+   "files": {
+    "spec/domains/content-sources.json": "null"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "cf2681ecb48c06871d8dc50b51d14344",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: Cannot read properties of null (reading 'sources')",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules number",
+   "files": {
+    "spec/domains/content-sources.json": "1"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "b5dba2e4908144f995d1619a0a6fd9eb",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 配列 (または { sources: [...] }) ではありません",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules bad name",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"a\",\"nameFrom\":\"h2\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "1a7c44df14a875d7f2abcbfb9dd8b0b6",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (1 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules absolute",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"/a\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "c8464151dc7ebed7a1ee4dd8054765ff",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (2 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules drive",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"C:\\\\a\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "d931b585706a733b897fb60194a4b93e",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (1 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules parent",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"a/../b\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "38c180ad4664f4b257fb6f553706c850",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (1 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules empty glob",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "b26af15808c5ebbaab668dd57cd4865c",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (1 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules null rule",
+   "files": {
+    "spec/domains/content-sources.json": "[null]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "9d161a4387a1ec98783ddbbd045e0bf6",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: Cannot read properties of null (reading 'glob')",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules long glob",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "b18a9172101edb094c3627df99e56d2a",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 不正な要素 (1 件目)",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules many",
+   "files": {
+    "spec/domains/content-sources.json": "[{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"},{\"glob\":\"a\",\"nameFrom\":\"h1\"}]"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "e8ed93b14ba98e59f652ffce4dc8f55e",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が不正です: 要素数は 64 以下にしてください",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "rules folder",
+   "files": {
+    "spec/domains/content-sources.json/a": ""
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "d2548c413123cf3624ab019b91ebf4c6",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json を読めません: EISDIR: illegal operation on a directory, read",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "layers not json",
+   "files": {
+    ".anatomia/layers.json": "{"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "2113d181d867c847f033e7542a880e9c",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     "spec/domains が無いためコアドメインを索引していません。",
+     ".anatomia/layers.json を読めません: invalid .anatomia/layers.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "layers wrong",
+   "files": {
+    ".anatomia/layers.json": "{\"layers\":1}"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "412f75ce4f0bd507749bd9d9dc5a2d4d",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     "spec/domains が無いためコアドメインを索引していません。",
+     ".anatomia/layers.json を読めません: invalid .anatomia/layers.json: layers must be path-glob/layer declarations",
+     ".anatomia/layers.json が無いためプログラムドメインは空です。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  },
+  {
+   "name": "layers empty",
+   "files": {
+    ".anatomia/layers.json": "{\"layers\":[],\"mergeCouplingThreshold\":0.5}"
+   },
+   "map": {
+    "version": "domain-map-v2",
+    "project": "self",
+    "builtAt": "2026-09-05T00:00:00.000Z",
+    "sourceKey": "bb594cd47e2a3038bb9059847d7b5dde",
+    "rosterKey": "4f53cda18c2baa0c",
+    "records": [],
+    "notes": [
+     "spec/domains が無いためコアドメインを索引していません。",
+     "spec/domains/content-sources.json が無いため spec/feature/*.md の H1 で代替しました。"
+    ]
+   }
+  }
+ ],
+ "patterns": [
+  {
+   "pattern": "^src/a.ts$",
+   "hints": [
+    "src/a.ts"
+   ]
+  },
+  {
+   "pattern": "^src/a\\.ts$",
+   "hints": [
+    "src/a.ts"
+   ]
+  },
+  {
+   "pattern": "(^|/)src/x/[^/]+$",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/x/(?:.*\\/)?[^/]+$",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/x/.*$",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/x/",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/x",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/(a|b|)/c$",
+   "hints": [
+    "src/a/c",
+    "src/b/c"
+   ]
+  },
+  {
+   "pattern": "^src/(?:a|b)?/c$",
+   "hints": [
+    "src/a/c",
+    "src/b/c"
+   ]
+  },
+  {
+   "pattern": "^(a|b)(c|d)(e|f)(g|h)(i|j)$",
+   "hints": [
+    "acegi",
+    "acegj",
+    "acehi",
+    "acehj",
+    "acfgi",
+    "acfgj",
+    "acfhi",
+    "acfhj",
+    "adegi",
+    "adegj",
+    "adehi",
+    "adehj",
+    "adfgi",
+    "adfgj",
+    "adfhi",
+    "adfhj",
+    "bcegi",
+    "bcegj",
+    "bcehi",
+    "bcehj",
+    "bcfgi",
+    "bcfgj",
+    "bcfhi",
+    "bcfhj",
+    "bdegi",
+    "bdegj",
+    "bdehi",
+    "bdehj",
+    "bdfgi",
+    "bdfgj",
+    "bdfhi",
+    "bdfhj"
+   ]
+  },
+  {
+   "pattern": "^(a|b)(c|d)(e|f)(g|h)(i|j)(k|l)$",
+   "hints": []
+  },
+  {
+   "pattern": "^test/uni-[a-z]+\\.mjs$",
+   "hints": []
+  },
+  {
+   "pattern": "^a\\d$",
+   "hints": []
+  },
+  {
+   "pattern": "^a\\-b\\/c$",
+   "hints": [
+    "a-b/c"
+   ]
+  },
+  {
+   "pattern": "^/abs$",
+   "hints": []
+  },
+  {
+   "pattern": "^\\.\\./x$",
+   "hints": []
+  },
+  {
+   "pattern": "^a/\\./b$",
+   "hints": []
+  },
+  {
+   "pattern": "^a//b$",
+   "hints": []
+  },
+  {
+   "pattern": "^C:/x$",
+   "hints": []
+  },
+  {
+   "pattern": "",
+   "hints": []
+  },
+  {
+   "pattern": "^",
+   "hints": []
+  },
+  {
+   "pattern": "$",
+   "hints": []
+  },
+  {
+   "pattern": "^(a",
+   "hints": []
+  },
+  {
+   "pattern": "^(a|(b))$",
+   "hints": []
+  },
+  {
+   "pattern": "^(a\\|b|c)$",
+   "hints": [
+    "a|b",
+    "c"
+   ]
+  },
+  {
+   "pattern": "^(a|b)+$",
+   "hints": []
+  },
+  {
+   "pattern": "^(a|b){2}$",
+   "hints": []
+  },
+  {
+   "pattern": "^src/x/**",
+   "hints": []
+  },
+  {
+   "pattern": "^src/x/.+",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^src/x/.*\\.ts$",
+   "hints": []
+  },
+  {
+   "pattern": "^spec/feature/a\\.md$",
+   "hints": [
+    "spec/feature/a.md"
+   ]
+  },
+  {
+   "pattern": "^a/$",
+   "hints": [
+    "a"
+   ]
+  },
+  {
+   "pattern": "^a///$",
+   "hints": [
+    "a"
+   ]
+  },
+  {
+   "pattern": "^src/x/[^/]*$",
+   "hints": [
+    "src/x"
+   ]
+  },
+  {
+   "pattern": "^(?=a)b$",
+   "hints": []
+  },
+  {
+   "pattern": "^(?:a)$",
+   "hints": [
+    "a"
+   ]
+  },
+  {
+   "pattern": "^a\\\\b$",
+   "hints": []
+  },
+  {
+   "pattern": "^日本/(語|字)\\.md$",
+   "hints": [
+    "日本/語.md",
+    "日本/字.md"
+   ]
+  },
+  {
+   "pattern": "^a b/c$",
+   "hints": [
+    "a b/c"
+   ]
+  },
+  {
+   "pattern": "^src/x\\",
+   "hints": []
+  },
+  {
+   "pattern": "^(a\\d|b)$",
+   "hints": []
+  },
+  {
+   "pattern": "^a|b$",
+   "hints": []
+  }
+ ],
+ "links": [
+  {
+   "text": "",
+   "links": [],
+   "surfaces": []
+  },
+  {
+   "text": "Interpres と interpres",
+   "links": [
+    {
+     "project": "interpres",
+     "kind": "project",
+     "name": "Interpres",
+     "via": "Interpres"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "xIpx Ip",
+   "links": [
+    {
+     "project": "interpres",
+     "kind": "project",
+     "name": "Interpres",
+     "via": "Ip"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "Ip",
+   "links": [
+    {
+     "project": "interpres",
+     "kind": "project",
+     "name": "Interpres",
+     "via": "Ip"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "_Ip Ip_",
+   "links": [],
+   "surfaces": []
+  },
+  {
+   "text": "Cc,Ip",
+   "links": [
+    {
+     "project": "interpres",
+     "kind": "project",
+     "name": "Interpres",
+     "via": "Ip"
+    },
+    {
+     "project": "concordia",
+     "kind": "project",
+     "name": "Concordia",
+     "via": "Cc"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "Linked-one Linked-two Linked-three Linked-four Linked-five Linked-six Linked-seven Ip",
+   "links": [
+    {
+     "project": "interpres",
+     "kind": "project",
+     "name": "Interpres",
+     "via": "Ip"
+    },
+    {
+     "project": "one",
+     "kind": "project",
+     "name": "Linked-one",
+     "via": "Linked-one"
+    },
+    {
+     "project": "two",
+     "kind": "project",
+     "name": "Linked-two",
+     "via": "Linked-two"
+    },
+    {
+     "project": "three",
+     "kind": "project",
+     "name": "Linked-three",
+     "via": "Linked-three"
+    },
+    {
+     "project": "four",
+     "kind": "project",
+     "name": "Linked-four",
+     "via": "Linked-four"
+    },
+    {
+     "project": "five",
+     "kind": "project",
+     "name": "Linked-five",
+     "via": "Linked-five"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "Selfish Sf",
+   "links": [],
+   "surfaces": []
+  },
+  {
+   "text": "C++ (x) と C+",
+   "links": [
+    {
+     "project": "odd",
+     "kind": "project",
+     "name": "C++ (x)",
+     "via": "C++ (x)"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "text": "loopback 80 loopback:4310 LOOPBACK  : 99999 loopback 7 loopback 123456",
+   "links": [
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "loopback 80",
+     "via": "loopback 80"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "loopback 4310",
+     "via": "loopback 4310"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "loopback 99999",
+     "via": "loopback 99999"
+    }
+   ],
+   "surfaces": [
+    "loopback 80",
+    "loopback 4310",
+    "loopback 99999"
+   ]
+  },
+  {
+   "text": "/api/a. `/api/b/:id`, \"/api/c-d_e\" '/api/f/' (/api/g) x/api/h /api/ /api/a 「/api/i」",
+   "links": [
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/a",
+     "via": "/api/a"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/b/:id",
+     "via": "/api/b/:id"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/c-d_e",
+     "via": "/api/c-d_e"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/f/",
+     "via": "/api/f/"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/g",
+     "via": "/api/g"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/",
+     "via": "/api/"
+    }
+   ],
+   "surfaces": [
+    "/api/a",
+    "/api/b/:id",
+    "/api/c-d_e",
+    "/api/f/",
+    "/api/g",
+    "/api/"
+   ]
+  },
+  {
+   "text": "loopback 80\n/api/z",
+   "links": [
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "loopback 80",
+     "via": "loopback 80"
+    },
+    {
+     "project": "self",
+     "kind": "service",
+     "name": "/api/z",
+     "via": "/api/z"
+    }
+   ],
+   "surfaces": [
+    "loopback 80",
+    "/api/z"
+   ]
+  },
+  {
+   "text": "A と Ab",
+   "links": [],
+   "surfaces": []
+  }
+ ],
+ "roster": [
+  {
+   "id": "interpres",
+   "name": "Interpres",
+   "code": "Ip"
+  },
+  {
+   "id": "concordia",
+   "name": "Concordia",
+   "code": "Cc"
+  },
+  {
+   "id": "self",
+   "name": "Selfish",
+   "code": "Sf"
+  },
+  {
+   "id": "short",
+   "name": "Ab",
+   "code": "A"
+  },
+  {
+   "id": "odd",
+   "name": "C++ (x)",
+   "code": "C+"
+  },
+  {
+   "id": "one",
+   "name": "Linked-one",
+   "code": ""
+  },
+  {
+   "id": "two",
+   "name": "Linked-two",
+   "code": ""
+  },
+  {
+   "id": "three",
+   "name": "Linked-three",
+   "code": ""
+  },
+  {
+   "id": "four",
+   "name": "Linked-four",
+   "code": ""
+  },
+  {
+   "id": "five",
+   "name": "Linked-five",
+   "code": ""
+  },
+  {
+   "id": "six",
+   "name": "Linked-six",
+   "code": ""
+  }
+ ],
+ "markdown": [
+  {
+   "text": "# a",
+   "heading": "a",
+   "title": null
+  },
+  {
+   "text": "#a",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": " # a",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "#\ta  ",
+   "heading": "a",
+   "title": null
+  },
+  {
+   "text": "x\n# b\n# c",
+   "heading": "b",
+   "title": null
+  },
+  {
+   "text": "# `*#`\n# d",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "## a",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "# a #",
+   "heading": "a",
+   "title": null
+  },
+  {
+   "text": "\r\n# r\r\n",
+   "heading": "r",
+   "title": null
+  },
+  {
+   "text": "# ",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "#  \n# e",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "---\ntitle: a\n---",
+   "heading": null,
+   "title": "a"
+  },
+  {
+   "text": "---\r\ntitle: \"b\"\r\n---",
+   "heading": null,
+   "title": "b"
+  },
+  {
+   "text": "---\nx: 1\ntitle: 'c\n---",
+   "heading": null,
+   "title": "c"
+  },
+  {
+   "text": "---\ntitle: \"\"\n---",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "---\ntitle:\n---",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "---\ntitle:   d e  \nmore\n---\n",
+   "heading": null,
+   "title": "d e"
+  },
+  {
+   "text": " ---\ntitle: f\n---",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "---\nsubtitle: g\n title: h\n---",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "---\ntitle:i\n---",
+   "heading": null,
+   "title": "i"
+  },
+  {
+   "text": "---\ntitle: j",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "﻿# k",
+   "heading": null,
+   "title": null
+  },
+  {
+   "text": "#　全角",
+   "heading": "全角",
+   "title": null
+  },
+  {
+   "text": "# a b",
+   "heading": "a b",
+   "title": null
+  }
+ ],
+ "layers": {
+  "config": {
+   "layers": [
+    {
+     "glob": "src/kirie/**",
+     "layer": "domain"
+    },
+    {
+     "glob": "src/jump/**",
+     "layer": "presentation"
+    },
+    {
+     "glob": "src/**/*.ts",
+     "layer": "application"
+    },
+    {
+     "glob": "lib",
+     "layer": "domain"
+    },
+    {
+     "glob": "*.md",
+     "layer": "docs"
+    }
+   ],
+   "mergeCouplingThreshold": 0.5
+  },
+  "cases": [
+   {
+    "paths": [],
+    "layers": []
+   },
+   {
+    "paths": [
+     "src/kirie"
+    ],
+    "layers": [
+     "domain"
+    ]
+   },
+   {
+    "paths": [
+     "src/jump/a.ts"
+    ],
+    "layers": [
+     "presentation"
+    ]
+   },
+   {
+    "paths": [
+     "src"
+    ],
+    "layers": [
+     "application",
+     "domain",
+     "presentation"
+    ]
+   },
+   {
+    "paths": [
+     "lib/x"
+    ],
+    "layers": [
+     "domain"
+    ]
+   },
+   {
+    "paths": [
+     "library"
+    ],
+    "layers": []
+   },
+   {
+    "paths": [
+     "src/kirie/deep",
+     "src/jump"
+    ],
+    "layers": [
+     "domain",
+     "presentation"
+    ]
+   },
+   {
+    "paths": [
+     "readme.md"
+    ],
+    "layers": []
+   },
+   {
+    "paths": [
+     "docs/readme.md"
+    ],
+    "layers": []
+   }
+  ]
+ },
+ "roots": {
+  "files": {
+   "gone-cache/.anatomia/a": "",
+   "alive/a": "",
+   "alive/sub/b": "",
+   "bare/.git/HEAD": "ref: refs/heads/main\n",
+   "bare/.git/objects/.keep": "",
+   "bare/.git/refs/.keep": "",
+   "bare/x/y": "",
+   "tree/.git": "gitdir: <root>/bare/.git/worktrees/tree\n",
+   "tree/x/y": "",
+   "bare/.git/worktrees/tree/HEAD": "ref: refs/heads/other\n",
+   "bare/.git/worktrees/tree/commondir": "../..\n",
+   "bare/.git/worktrees/tree/gitdir": "<root>/tree/.git\n",
+   "file": ""
+  },
+  "probes": [
+   {
+    "name": "gone-cache",
+    "dead": "emptied",
+    "key": "<root>/gone-cache",
+    "isMainCheckout": true
+   },
+   {
+    "name": "missing",
+    "dead": "missing",
+    "key": "<root>/missing",
+    "isMainCheckout": true
+   },
+   {
+    "name": "alive",
+    "dead": null,
+    "key": "<root>/alive",
+    "isMainCheckout": true
+   },
+   {
+    "name": "alive/sub",
+    "dead": null,
+    "key": "<root>/alive/sub",
+    "isMainCheckout": true
+   },
+   {
+    "name": "bare",
+    "dead": null,
+    "key": "<root>/bare\u0000",
+    "isMainCheckout": true
+   },
+   {
+    "name": "bare/x",
+    "dead": null,
+    "key": "<root>/bare\u0000x",
+    "isMainCheckout": true
+   },
+   {
+    "name": "tree",
+    "dead": null,
+    "key": "<root>/bare\u0000",
+    "isMainCheckout": false
+   },
+   {
+    "name": "tree/x",
+    "dead": null,
+    "key": "<root>/bare\u0000x",
+    "isMainCheckout": false
+   },
+   {
+    "name": "file",
+    "dead": "missing",
+    "key": "<root>/file",
+    "isMainCheckout": true
+   }
+  ],
+  "ids": [
+   [
+    "longer-name",
+    "bare"
+   ],
+   [
+    "tree",
+    "tree"
+   ],
+   [
+    "name-0123456789ab",
+    "bare"
+   ],
+   [
+    "zed",
+    "bare"
+   ],
+   [
+    "abc",
+    "bare"
+   ],
+   [
+    "gone",
+    "gone-cache"
+   ],
+   [
+    "lost",
+    "missing"
+   ],
+   [
+    "lost-2",
+    "missing"
+   ],
+   [
+    "alive",
+    "alive"
+   ],
+   [
+    "sub",
+    "alive/sub"
+   ],
+   [
+    "treex",
+    "tree/x"
+   ]
+  ],
+  "kept": [
+   "abc",
+   "alive",
+   "sub",
+   "treex"
+  ],
+  "notes": [
+   "索引から除外: root が存在しません (2 件: lost, lost-2)。",
+   "索引から除外: root に .anatomia 以外が残っていません (1 件: gone)。",
+   "同一リポジトリの重複登録を集約 (4 件: zed → abc, longer-name → abc, name-0123456789ab → abc, tree → abc)。"
+  ],
+  "generated": [
+   [
+    "a-0123456789ab",
+    true
+   ],
+   [
+    "a-0123456789abc",
+    false
+   ],
+   [
+    "a-0123456789AB",
+    false
+   ],
+   [
+    "-0123456789ab",
+    true
+   ],
+   [
+    "0123456789ab",
+    false
+   ],
+   [
+    "a",
+    false
+   ]
+  ]
+ },
+ "codes": {
+  "fetched": [
+   {
+    "status": 200,
+    "body": "[]",
+    "roster": {
+     "codes": [],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "[{\"id\":\"A\",\"name\":\" Alpha \",\"code\":\" Al \"},{\"name\":\"B Name\",\"short\":\"Bn\"},{\"id\":\"x\"},{\"name\":\"\"},1,null]",
+    "roster": {
+     "codes": [
+      {
+       "id": "A",
+       "name": "Alpha",
+       "code": "Al"
+      },
+      {
+       "id": "b name",
+       "name": "B Name",
+       "code": "Bn"
+      }
+     ],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "{\"projects\":[{\"name\":\"Gamma\",\"shortCode\":\"Gm\",\"code\":7}]}",
+    "roster": {
+     "codes": [
+      {
+       "id": "gamma",
+       "name": "Gamma",
+       "code": ""
+      }
+     ],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "{\"codes\":[{\"name\":\"Delta\"}]}",
+    "roster": {
+     "codes": [
+      {
+       "id": "delta",
+       "name": "Delta",
+       "code": ""
+      }
+     ],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "{\"items\":[{\"name\":\"Eps\",\"code\":\"E\"}]}",
+    "roster": {
+     "codes": [],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "{}",
+    "roster": {
+     "codes": [],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "null",
+    "roster": {
+     "codes": [],
+     "error": null
+    }
+   },
+   {
+    "status": 200,
+    "body": "{",
+    "roster": {
+     "codes": [],
+     "error": "project-codes request failed (SyntaxError)"
+    }
+   },
+   {
+    "status": 404,
+    "body": "[]",
+    "roster": {
+     "codes": [],
+     "error": "project-codes 404"
+    }
+   },
+   {
+    "status": 500,
+    "body": "",
+    "roster": {
+     "codes": [],
+     "error": "project-codes 500"
+    }
+   },
+   {
+    "failure": "AbortError",
+    "roster": {
+     "codes": [],
+     "error": "project-codes request failed (AbortError)"
+    }
+   },
+   {
+    "failure": "TypeError",
+    "roster": {
+     "codes": [],
+     "error": "project-codes request failed (TypeError)"
+    }
+   },
+   {
+    "missing": true,
+    "roster": {
+     "codes": [],
+     "error": "Concordia endpoint is not configured by Excubitor (CONCORDIA_URL)"
+    }
+   }
+  ],
+  "environments": [
+   {
+    "env": {},
+    "url": null
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": ""
+    },
+    "url": null
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "  http://localhost:4000//  "
+    },
+    "url": "http://localhost:4000/v1/project-codes"
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "http://host/base/"
+    },
+    "url": "http://host/v1/project-codes"
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "ftp://host"
+    },
+    "url": null
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "host:4000"
+    },
+    "url": null
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "://"
+    },
+    "url": null
+   },
+   {
+    "env": {
+     "CONCORDIA_URL": "HTTPS://Example.COM:443/x?y#z"
+    },
+    "url": "https://example.com/v1/project-codes"
+   }
+  ],
+  "urls": [
+   {
+    "given": "",
+    "url": null
+   },
+   {
+    "given": " http://a/b ",
+    "url": "http://a/b"
+   },
+   {
+    "given": "https://a",
+    "url": "https://a/"
+   },
+   {
+    "given": "file:///x",
+    "url": null
+   },
+   {
+    "given": "nope",
+    "url": null
+   },
+   {
+    "given": "http://a b/",
+    "url": null
+   }
+  ]
+ }
+}

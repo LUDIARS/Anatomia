@@ -3,6 +3,7 @@
 #include "map/inverted_index.hpp"
 #include "map/project_codes.hpp"
 #include "map/project_roots.hpp"
+#include "map/sources.hpp"
 
 #include <functional>
 #include <optional>
@@ -12,11 +13,8 @@
 #include <vector>
 
 namespace anatomia::map {
-// A registered project with an optional ontology and prepared cache directory.
-struct MapProjectSource {
-    std::string id;
-    std::string root_path;
-    std::optional<std::string> ontology_dir;
+// A registered project with the cache directory of its prepared artifacts, if any.
+struct MapProjectSource : MapProjectInput {
     std::optional<std::string> cache_dir;
 };
 
@@ -45,10 +43,18 @@ struct LoadBundleOptions {
     const MapProjectSource& source, std::string_view source_key,
     std::string_view roster_key) noexcept;
 
-// The read-only path takes a pre-fetched roster and prepared project caches.
-// CacheMiss distinguishes a required rebuild from a successful zero-hit search.
+// One project's map. While its sources and the roster are unchanged, reuse the process memo or
+// the prepared artifact. Unless refresh is set, a warm map is not rechecked for 30 seconds.
+[[nodiscard]] MapResult<ProjectDomainMap> load_project_domain_map(
+    const MapProjectSource& source,
+    const LoadBundleOptions& options = LoadBundleOptions{}) noexcept;
+
+// Every surviving project in registry order, folded into one index.
 [[nodiscard]] MapResult<DomainMapBundle> load_domain_map_bundle(
     std::span<const MapProjectSource> sources,
     const LoadBundleOptions& options = LoadBundleOptions{},
     const Tokenizer& tokenize = supply::tokenize_relevance_text) noexcept;
+
+// Forget the maps, the roster and the root probes of this process.
+void clear_domain_map_memo() noexcept;
 } // namespace anatomia::map
