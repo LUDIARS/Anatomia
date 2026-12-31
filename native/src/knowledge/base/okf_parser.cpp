@@ -5,6 +5,7 @@
 #include "common/js/regex.hpp"
 #include "common/js/text.hpp"
 #include "knowledge/base/identity.hpp"
+#include "knowledge/base/markdown_line.hpp"
 
 #include <lapilli/budget.hpp>
 #include <lapilli/crypto.hpp>
@@ -90,27 +91,18 @@ Json parse_atom(const std::string& value) {
         result = std::strtod(value.c_str(), nullptr);
     return result;
 }
-Json parse_scalar(std::string value) {
-    value = js_trim(value);
-    bool array = false;
-    // Single-element nested lists stringify their interior at every level. Avoid recursive descent.
-    while (value.starts_with('[') && value.ends_with(']')) {
-        array = true;
-        value = value.substr(1, value.size() - 2);
-        if (value.contains(',')) {
-            auto result = Json::array();
-            for (const auto& part : text::js_split(value, ",")) {
-                const auto item = scalar_string(parse_scalar(part));
-                if (!item.empty()) result.push_back(item);
-            }
-            return result;
-        }
-        value = js_trim(value);
+// Inline lists nested deeper than this are kept as plain text.
+constexpr unsigned kMaxInlineListDepth = 64;
+Json parse_scalar(std::string_view input, unsigned depth = 0) {
+    const std::string value = js_trim(input);
+    if (depth >= kMaxInlineListDepth || !value.starts_with('[') || !value.ends_with(']'))
+        return parse_atom(value);
+    auto result = Json::array();
+    for (const auto& part : text::js_split(value.substr(1, value.size() - 2), ",")) {
+        auto item = scalar_string(parse_scalar(part, depth + 1));
+        if (!item.empty()) result.push_back(std::move(item));
     }
-    const auto result = parse_atom(value);
-    if (!array) return result;
-    const auto item = scalar_string(result);
-    return item.empty() ? Json::array() : Json::array({item});
+    return result;
 }
 struct Frontmatter {
     Json data = Json::object();
@@ -124,10 +116,10 @@ struct Fields {
     std::vector<Level> stack;
     std::optional<Level> pending;
     bool parse_item(const std::string& line, std::size_t indent) {
-        if (!pending || indent <= pending->indent) return false;
-        const auto found = match_pattern(line, R"(^-\s+(.+)$)");
-        if (!found) return false;
-        pending->object->push_back(parse_scalar(captured_text(*found)));
+        if (!pending || indent <= pending->indent || !line.starts_with('-')) return false;
+        const auto item = text_after_space(std::string_view(line).substr(1));
+        if (!item) return false;
+        pending->object->push_back(parse_scalar(*item));
         return true;
     }
     // Use indentation to close objects and associate list items with their pending parent.
@@ -138,20 +130,19 @@ struct Fields {
             if (line.empty() || line.starts_with('#')) continue;
             const auto indent = text::js_length(raw) - text::js_length(text::js_trim_start(raw));
             if (parse_item(line, indent)) continue;
-            const auto field = match_pattern(line, R"(^([^:]+):(?:\s*(.*))?$)");
+            const auto field = key_value_line(line);
             if (!field) continue;
             assign_field(*field, root, indent, lines[index + 1]);
         }
     }
-    void assign_field(const js::RegexMatch& field, Json& root, std::size_t indent,
+    void assign_field(const KeyValueLine& field, Json& root, std::size_t indent,
                       std::string_view next) {
         pending.reset();
         while (!stack.empty() && indent <= stack.back().indent) stack.pop_back();
         auto& owner = stack.empty() ? root : *stack.back().object;
-        auto& slot = owner[js_trim(captured_text(field))];
-        const auto rest = captured_text(field, 1);
-        if (!rest.empty())
-            slot = parse_scalar(rest);
+        auto& slot = owner[field.key];
+        if (!field.value.empty())
+            slot = parse_scalar(field.value);
         else if (js_trim(next).starts_with("- ")) {
             slot = Json::array();
             pending = Level{indent, &slot};
@@ -254,13 +245,17 @@ struct Label {
     std::optional<std::string> id;
 };
 Label parse_label(std::string_view input) {
-    if (const auto prefix = match_pattern(input, R"(^\s*\[id:\s*([^\]]+)\]\s*)", "i"))
+    if (const auto prefix = match_pattern(input, R"(^\s*\[id:([^\]]+)\]\s*)", "i"))
         return {js_trim(input.substr(text::to_utf8(prefix->text).size())),
                 js_trim(captured_text(*prefix))};
-    if (const auto suffix = match_pattern(input, R"(\s*\{#([A-Za-z0-9._~-]+)\}\s*$)"))
-        return {js_trim(input.substr(0, input.size() - text::to_utf8(suffix->text).size())),
-                captured_text(*suffix)};
-    return {js_trim(input), {}};
+    std::string body = js_trim(input);
+    const auto suffix = body.ends_with('}') ? body.rfind("{#") : body.npos;
+    if (suffix != body.npos) {
+        auto id = body.substr(suffix + 2, body.size() - suffix - 3);
+        if (test_pattern(id, "^[A-Za-z0-9._~-]+$"))
+            return {js_trim(body.substr(0, suffix)), std::move(id)};
+    }
+    return {std::move(body), {}};
 }
 SpecClause::Modality detect_modality(std::string_view value) {
     using Mode = SpecClause::Modality;
@@ -371,7 +366,7 @@ struct Units {
         auto cells = text::js_split(line.substr(1, line.size() - 2), "|");
         for (auto& cell : cells) cell = js_trim(cell);
         if (index + 1 < lines.size() &&
-            test_pattern(lines[index + 1], R"(^\s*\|?(?:\s*:?-+:?\s*\|)+\s*$)")) {
+            test_pattern(js_trim(lines[index + 1]), R"(^\|?(?:\s*:?-+:?\s*\|)+$)")) {
             headers = std::move(cells);
             index += 2;
             return true;
@@ -389,11 +384,9 @@ struct Units {
         const auto list = match_pattern(line, R"(^\s*(?:[-*+] |\d+[.)] )(.*)$)");
         if (!list) {
             if (parse_table(js_trim(line))) return;
-            if (const auto definition = match_pattern(line, R"(^\s*([^:]{1,120})\s+::?\s+(.+)$)")) {
+            if (const auto definition = definition_line(line)) {
                 ++index;
-                add_unit(Kind::Definition,
-                         parse_label(js_trim(captured_text(*definition)) + ": " +
-                                     js_trim(captured_text(*definition, 1))),
+                add_unit(Kind::Definition, parse_label(definition->term + ": " + definition->text),
                          index, index);
                 return;
             }
@@ -418,10 +411,9 @@ struct Units {
     void collect_units() {
         while (index < lines.size()) {
             const auto& line = lines[index];
-            if (const auto heading = match_pattern(line, R"(^(#{1,6})\s+(.+?)\s*$)")) {
+            if (const auto heading = heading_line(line, 6)) {
                 finish_heading();
-                section.enter_section(captured_text(*heading).size(),
-                                      parse_label(captured_text(*heading, 1)), index + 1);
+                section.enter_section(heading->level, parse_label(heading->text), index + 1);
                 headers.clear();
                 ++index;
             } else if (text::js_trim_start(line).starts_with("```"))

@@ -12,6 +12,7 @@ namespace anatomia::dag {
 enum class DagError : std::uint8_t {
     InputTooLarge,
     ParserFailure,
+    SyntaxTooDeep,
     MissingBody,
     DigestFailed,
     MissingAnchor,

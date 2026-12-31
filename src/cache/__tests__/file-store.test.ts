@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFileStore } from "../file-store.js";
@@ -37,5 +37,21 @@ describe("createFileStore", () => {
     const s = createFileStore<{ x: number }>(dir);
     await writeFile(join(dir, "corrupt.json"), "{ not valid json", "utf8");
     expect(await s.get("corrupt")).toBeUndefined();
+  });
+
+  it("lets one process write the same key many times at once", async () => {
+    const s = createFileStore<string>(dir);
+    await Promise.all(Array.from({ length: 50 }, () => s.set("same", "value")));
+    expect(await s.get("same")).toBe("value");
+    expect(await readdir(dir)).toEqual(["same.json"]); // no tmp files left behind
+  });
+
+  it("reports a write that leaves no entry, and cleans up its tmp file", async () => {
+    const s = createFileStore<string>(join(dir, "gone"));
+    await s.set("first", "value");
+    await rm(join(dir, "gone"), { recursive: true });
+    await expect(s.set("second", "value")).rejects.toThrow();
+    await mkdir(join(dir, "gone"));
+    expect(await readdir(join(dir, "gone"))).toEqual([]);
   });
 });

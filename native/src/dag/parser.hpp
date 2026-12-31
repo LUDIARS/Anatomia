@@ -37,8 +37,13 @@ private:
     friend Expected<Tree, DagDiagnostic> parse(std::u16string_view source, Lang lang) noexcept;
 };
 
+// Deepest syntax tree handed to the analysis. The walkers recurse per level, so the call stack
+// bounds what they can follow. Hand-written code stays below 100.
+inline constexpr std::size_t kMaxSyntaxDepth = 500;
+
 // UTF-16LE input. Indices and columns count UTF-16 code units. AstNode text is UTF-8.
 // A successful parse owns its data and includes recovery nodes, even for malformed source.
+// A tree deeper than kMaxSyntaxDepth is refused with DagError::SyntaxTooDeep.
 [[nodiscard]] Expected<Tree, DagDiagnostic> parse(std::u16string_view source, Lang lang) noexcept;
 
 } // namespace anatomia::dag

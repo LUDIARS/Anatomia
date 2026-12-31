@@ -1706,7 +1706,7 @@
       "schemaVersion": 1,
       "projectId": "demo",
       "sourceRevision": "rev",
-      "definitionFingerprint": "sha256:fa5c1aa5e0a17922f591f6ac9182c742bbf48c0dadd33a0cb22a13fb81f18471",
+      "definitionFingerprint": "sha256:b2b8731f25a471a80dae44a5346f2763fa32bf40f5ce0f4de4317001e2595b5b",
       "domains": [
         {
           "id": "program-domain:demo/domain-src-a-src-b-3b42306fdbe1",
@@ -1747,12 +1747,12 @@
       "config": {
         "layers": [
           {
-            "glob": "data/*",
-            "layer": "infrastructure"
-          },
-          {
             "glob": "src/**",
             "layer": "domain"
+          },
+          {
+            "glob": "data/*",
+            "layer": "infrastructure"
           }
         ],
         "mergeCouplingThreshold": 0.5,
@@ -1844,7 +1844,7 @@
         "schemaVersion": 1,
         "projectId": "sample",
         "sourceRevision": "diagnose",
-        "definitionFingerprint": "sha256:58bd44fae91b33e5cf8c022c8410675f01f7a390da23222c39fb78f1ff95524a",
+        "definitionFingerprint": "sha256:ffb916456d29fbc643c6c1d8cbe7a0830d3d3f57e1061c7d1544ac794190ea9d",
         "domains": [
           {
             "id": "program-domain:sample/domain-src-a-fdea9503c3f0",

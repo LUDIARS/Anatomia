@@ -28,8 +28,8 @@
     "src/sum.hxx": "33d493af8fae0aa974c8a7d833224d42fedc304a4f20ba5ae0ece53ef672e683"
   },
   "runtime": {
-    "modules": 94,
-    "modulesSha256": "cedd85a0cd03a2427012e0caf2d184c89a06d1e458761dff157f4c1296402d2f",
+    "modules": 95,
+    "modulesSha256": "2184eed1c31161f5ee64e0bec9853306a8a7f322f0c6e68c9ae5c1fa3f8cd180",
     "lockSha256": "e6f2559217d299e44bc8a35f24ade9cddd760f75817ea3ca0209581240926b01"
   },
   "responses": []

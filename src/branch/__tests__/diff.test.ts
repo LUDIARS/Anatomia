@@ -85,6 +85,26 @@ describe("computeBranchDiff", () => {
     expect(diff.anchors.added.length).toBe(1);
     expect(diff.anchors.changed.length).toBe(1);
   }, 180_000);
+
+  it("leaves out a file nested too deeply and still compares the others", async () => {
+    git(dir, ["init"]);
+    git(dir, ["symbolic-ref", "HEAD", "refs/heads/main"]);
+    git(dir, ["config", "user.email", "test@example.com"]);
+    git(dir, ["config", "user.name", "test"]);
+    const deep = `void f() ${"{".repeat(5_000)}${"}".repeat(5_000)}\n`;
+    await writeFile(join(dir, "deep.cpp"), deep, "utf8");
+    await writeFile(join(dir, "a.ts"), BASE, "utf8");
+    git(dir, ["add", "."]);
+    git(dir, ["commit", "-m", "base"]);
+    git(dir, ["checkout", "-b", "feature"]);
+    await writeFile(join(dir, "deep.cpp"), `${deep}// edited\n`, "utf8");
+    await writeFile(join(dir, "a.ts"), AFTER, "utf8");
+
+    const diff = await computeBranchDiff(await analyze(dir, { quiet: true }));
+    expect(diff.available).toBe(true);
+    expect(diff.files.flatMap((f) => [...f.added, ...f.removed, ...f.changed]).map((f) => f.name).sort())
+      .toEqual(["alpha", "gamma"]);
+  }, 180_000);
 });
 
 describe("listBranches", () => {
