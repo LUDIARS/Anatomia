@@ -1,5 +1,7 @@
 #include "integral/query_json.hpp"
 
+#include <lapilli/text.hpp>
+
 namespace anatomia::integral {
 std::string_view to_string(IntegralError error) noexcept {
     switch (error) {
@@ -45,7 +47,18 @@ std::string stop_name(IntegralResult::StopReason reason) {
     }
     return {};
 }
+std::string to_js_string(const Json& value) {
+    if (value.is_string()) return value.get<std::string>();
+    if (value.is_object()) return "[object Object]";
+    if (value.is_array()) {
+        std::vector<std::string> fields;
+        for (const auto& item : value) fields.push_back(item.is_null() ? "" : to_js_string(item));
+        return lapilli::text::js_join(fields, ",");
+    }
+    return lapilli::json::stringify(value);
+}
 Json range_json(const IntegralRange& range) {
+    if (range.source) return *range.source;
     Json out = Json::object();
     if (range.max_hops) out["maxHops"] = *range.max_hops;
     if (range.max_nodes) out["maxNodes"] = *range.max_nodes;
