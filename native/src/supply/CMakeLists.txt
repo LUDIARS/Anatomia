@@ -34,7 +34,6 @@ target_sources(anatomia_supply_headers INTERFACE
     plan/hints.hpp
     plan/index.hpp
     plan/layer_warnings.hpp
-    plan/plan_cli.hpp
     plan/public_api.hpp
     plan/store.hpp
     plan/types.hpp
@@ -47,6 +46,7 @@ target_sources(anatomia_supply_headers INTERFACE
 
 anatomia_add_library(supply
   cache.cpp detectors.cpp error.cpp hotspots.cpp katakana_latin.cpp landing.cpp metrics.cpp
-  relevance.cpp thresholds.cpp verify_inputs.cpp)
+  relevance.cpp thresholds.cpp verify_inputs.cpp gates/types.cpp)
 target_link_libraries(anatomia_supply PUBLIC anatomia_supply_headers anatomia_graph
   PRIVATE anatomia_cache anatomia_js)
+add_subdirectory(plan)

@@ -1,0 +1,1940 @@
+{
+ "files": {
+  "src/pages/CartPage.tsx": "import { total } from \"../cart/total.js\";\nexport default function CartPage() {\n  const navigate = useNavigate();\n  const amount = total([1, 2]);\n  return <button onClick={() => navigate(\"/orders\")}>{amount}</button>;\n}\n",
+  "src/pages/OrdersPage.tsx": "import { load } from \"../orders/store.js\";\nexport default function OrdersPage() {\n  return <ul>{load().length}</ul>;\n}\n",
+  "src/routes.tsx": "export const routes = [\n  { path: \"/cart\", element: <CartPage /> },\n  { path: \"/orders\", element: <OrdersPage /> },\n];\n",
+  "src/cart/total.ts": "export function total(prices: number[]) {\n  return prices.reduce(add, 0);\n}\nfunction add(a: number, b: number) {\n  return a + b;\n}\n",
+  "src/orders/store.ts": "export function load() {\n  return [record(\"é\")];\n}\nexport function record(name: string) {\n  return { name };\n}\n",
+  "tools/report.ts": "export function report() {\n  return 1;\n}\n",
+  "spec/cart.md": "---\ntype: feature\ntitle: Cart / 合計\nservice: shop\nx-anatomia:\n  kind: specification\n  id: spec:shop/cart\n---\n# Cart / 合計\n\nThe cart adds every price.\n\n## Rounding\n\nRound at the end.\n",
+  "spec/orders.md": "---\ntype: feature\ntitle: Orders\nservice: shop\nx-anatomia:\n  kind: specification\n  id: spec:shop/orders\n---\n# Orders\n\nAn order must keep its name.\n"
+ },
+ "cases": [
+  {
+   "name": "gates",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/domain-organization",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"knowledgeHead\":null,\"domains\":[],\"typedEdges\":[],\"unassignedCodeSymbols\":[{\"id\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"anchorId\":\"6c34dddcfc13d442\",\"qualifiedName\":\"CartPage\",\"sourcePath\":\"src/pages/CartPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":5}},{\"id\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"anchorId\":\"e2352ee816451edb\",\"qualifiedName\":\"OrdersPage\",\"sourcePath\":\"src/pages/OrdersPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":3}},{\"id\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"anchorId\":\"1640941e4273b6bd\",\"qualifiedName\":\"add\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"anchorId\":\"50cbbdaa85ed1da7\",\"qualifiedName\":\"load\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"anchorId\":\"e7ee72f94234ba0f\",\"qualifiedName\":\"record\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"anchorId\":\"8778443195bc09f4\",\"qualifiedName\":\"report\",\"sourcePath\":\"tools/report.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"anchorId\":\"09eb9b0d2761fa3b\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}}],\"driftFindings\":[{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"disposition\":\"gate-b\"}]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/domain-organization",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/knowledge/status",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/knowledge/status",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"knowledgeHead\":null,\"sourceRevision\":null,\"rebuildRequired\":true,\"sceneProjection\":\"missing\",\"staleReasons\":[\"manifest-missing\"]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/spec",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/domain-organization/proposals/spec",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "[]",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "\"x\"",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":\"yes\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of undefined (reading 'length')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of undefined (reading 'length')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":3}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"request.proposals is not iterable\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[null]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'uxCritical')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{}]}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal undefined: source revision changed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[],\"hierarchy\":[],\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate A requires at least one proposal\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":\"sha256:other\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal proposal:domain:shop/305955f7b14826cc1b12: expected head changed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of undefined (reading 'find')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[{\"childId\":\"a\",\"parentId\":\"b\"}],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"dangling edge subdomain-of:a->b\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":{\"schemaVersion\":1,\"previousHead\":null,\"transactionId\":\"tx:gate-a/7a7d4d5ad0bef03ffa01eba2\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"sourceRevisions\":{\"spec\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"code\":null,\"trace\":null},\"origin\":\"human-approval\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain:shop/cart-6d2d59aed44f\",\"kind\":\"domain\",\"aliases\":[],\"revision\":{\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"contentFingerprint\":\"sha256:c1d7664f7e7f21077fec2bb0e7a6473a5d456b7b1b38c66a31e77f9248349b3a\"},\"data\":{\"id\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"aliases\":[],\"revision\":{\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"contentFingerprint\":\"sha256:c1d7664f7e7f21077fec2bb0e7a6473a5d456b7b1b38c66a31e77f9248349b3a\"}}}}],\"provenance\":{\"proposalIds\":[\"proposal:domain:shop/305955f7b14826cc1b12\"],\"approval\":{\"kind\":\"human\",\"reviewRef\":\"test:gate\"},\"generatorSchema\":1},\"transactionHash\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"},\"canonicalCommitted\":true,\"projectionsStale\":false,\"writtenDomainFiles\":[\"<tmp>/shop/spec/data/domains/cart-6d2d59aed44f-e8c5d5a6d2.md\"]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"unassigned\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal proposal:domain:shop/305955f7b14826cc1b12: source revision changed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":null,\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal proposal:domain:shop/305955f7b14826cc1b12: source revision changed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal proposal:domain:shop/305955f7b14826cc1b12: source revision changed\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{\"confirmApply\":true,\"proposals\":[{\"proposalId\":\"proposal:domain:shop/305955f7b14826cc1b12\",\"candidateId\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"responsibilities\":[\"The cart adds every price.\",\"Round at the end.\"],\"boundary\":{\"inScope\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]\",\"reason\":\"authored specification group\"},{\"clauseId\":\"spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}},{\"proposalId\":\"proposal:domain:shop/a5073fbfb88a1eb82d7a\",\"candidateId\":\"domain:shop/orders-b7e8acdd522e\",\"name\":\"Orders\",\"purpose\":\"An order must keep its name.\",\"responsibilities\":[\"An order must keep its name.\"],\"boundary\":{\"inScope\":[\"spec:shop/orders#orders/paragraph[0]\"],\"outOfScope\":[]},\"assignable\":true,\"sourceClauseIds\":[\"spec:shop/orders#orders/paragraph[0]\"],\"sourceRevision\":\"sha256:a9d169999a83db61b2cc00f538f1e36a\",\"analysisSnapshotId\":\"analysis:a9d169999a83db61b2cc00f538f1e36a\",\"expectedHead\":null,\"expectedDomainContentHash\":null,\"parentCandidateId\":null,\"assumptions\":[],\"unresolvedQuestions\":[],\"evidence\":{\"deterministic\":[{\"clauseId\":\"spec:shop/orders#orders/paragraph[0]\",\"reason\":\"authored specification group\"}],\"llm\":[],\"human\":[]}}],\"hierarchy\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale proposal proposal:domain:shop/305955f7b14826cc1b12: source revision changed\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/domain-organization",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"knowledgeHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"domains\":[{\"id\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"assignable\":true,\"parentId\":null,\"childIds\":[],\"ownedClauseIds\":[],\"ownedCodeSymbolIds\":[],\"implementationStatus\":\"missing\"}],\"typedEdges\":[],\"unassignedCodeSymbols\":[{\"id\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"anchorId\":\"6c34dddcfc13d442\",\"qualifiedName\":\"CartPage\",\"sourcePath\":\"src/pages/CartPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":5}},{\"id\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"anchorId\":\"e2352ee816451edb\",\"qualifiedName\":\"OrdersPage\",\"sourcePath\":\"src/pages/OrdersPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":3}},{\"id\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"anchorId\":\"1640941e4273b6bd\",\"qualifiedName\":\"add\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"anchorId\":\"50cbbdaa85ed1da7\",\"qualifiedName\":\"load\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"anchorId\":\"e7ee72f94234ba0f\",\"qualifiedName\":\"record\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"anchorId\":\"8778443195bc09f4\",\"qualifiedName\":\"report\",\"sourcePath\":\"tools/report.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"anchorId\":\"09eb9b0d2761fa3b\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}}],\"driftFindings\":[{\"kind\":\"spec-only\",\"entityId\":\"domain:shop/cart-6d2d59aed44f\",\"disposition\":\"none\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"disposition\":\"gate-b\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'anchorId')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"anchorId and domainId are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{\"anchorId\":\"\",\"domainId\":\"x\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"anchorId and domainId are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{\"anchorId\":\"0000000000000000\",\"domainId\":\"domain:shop/cart-6d2d59aed44f\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"unknown code anchor 0000000000000000\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{\"anchorId\":\"09eb9b0d2761fa3b\",\"domainId\":\"domain:shop/missing\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"action\":{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/missing\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"},\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{\"anchorId\":5,\"domainId\":true}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"unknown code anchor 5\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/assignment",
+     "body": "{\"anchorId\":\"09eb9b0d2761fa3b\",\"domainId\":\"domain:shop/cart-6d2d59aed44f\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"action\":{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"},\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate B requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of undefined (reading 'length')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":null,\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate B head conflict: expected null, got sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:old\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale code evidence proposal:assignment/c5c805d39054cc4cae9b\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate B requires at least one assignment action\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[null],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'analysisSnapshotId')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[null],\"expectedHead\":null,\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate B head conflict: expected null, got sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale assignment proposal undefined\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":null,\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'sourceRevision')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/missing\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"assignment target is not an approved domain: domain:shop/missing\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":{\"schemaVersion\":1,\"previousHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"transactionId\":\"tx:gate-b/6bb1e54e27ac519f8be6a4b9\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"sourceRevisions\":{\"spec\":null,\"code\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"trace\":null},\"origin\":\"human-approval\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},\"data\":{\"language\":\"typescript\",\"qualifiedName\":\"total\",\"signature\":\"total\",\"signatureShape\":\"total\"}}},{\"op\":\"upsert-edge\",\"record\":{\"id\":\"domain-owns-code:domain:shop/cart-6d2d59aed44f->code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"domain-owns-code\",\"from\":\"domain:shop/cart-6d2d59aed44f\",\"to\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"evidence\":{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"confidence\":1,\"positive\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negative\":[]}}}],\"provenance\":{\"proposalIds\":[\"proposal:assignment/c5c805d39054cc4cae9b\"],\"approval\":{\"kind\":\"human\",\"reviewRef\":\"test:gate\"},\"generatorSchema\":1},\"transactionHash\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"},\"residual\":{\"clauses\":3,\"codeSymbols\":7},\"canonicalCommitted\":true,\"projectionsStale\":false}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-b",
+     "body": "{\"confirmApply\":true,\"actions\":[{\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"action\":\"assign-existing\",\"symbol\":{\"symbolId\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"language\":\"typescript\",\"qualifiedName\":\"total\",\"sourcePath\":\"src/cart/total.ts\",\"startLine\":0,\"endLine\":2,\"signature\":\"total\",\"signatureShape\":\"total\",\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\"},\"beforeOwner\":null,\"afterOwner\":\"domain:shop/cart-6d2d59aed44f\",\"relatedDomainIds\":[],\"confidence\":1,\"positiveEvidence\":[{\"kind\":\"explicit-annotation\",\"detail\":\"human selection in domain organization review\",\"confidence\":1,\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"negativeEvidence\":[],\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\"}],\"expectedHead\":\"sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e\",\"codeRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate B head conflict: expected sha256:6b459f8bcbdb776ac1209fd22bac82e4c2dc70a6f42fa5e3a6e8f0a03541c02e, got sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/domain-organization",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"knowledgeHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"domains\":[{\"id\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"assignable\":true,\"parentId\":null,\"childIds\":[],\"ownedClauseIds\":[],\"ownedCodeSymbolIds\":[\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"implementationStatus\":\"implemented\"}],\"typedEdges\":[{\"id\":\"domain-owns-code:domain:shop/cart-6d2d59aed44f->code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"domain-owns-code\",\"from\":\"domain:shop/cart-6d2d59aed44f\",\"to\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"evidence\":{\"confidence\":1,\"negative\":[],\"positive\":[{\"confidence\":1,\"detail\":\"human selection in domain organization review\",\"kind\":\"explicit-annotation\",\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\"}}],\"unassignedCodeSymbols\":[{\"id\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"anchorId\":\"6c34dddcfc13d442\",\"qualifiedName\":\"CartPage\",\"sourcePath\":\"src/pages/CartPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":5}},{\"id\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"anchorId\":\"e2352ee816451edb\",\"qualifiedName\":\"OrdersPage\",\"sourcePath\":\"src/pages/OrdersPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":3}},{\"id\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"anchorId\":\"1640941e4273b6bd\",\"qualifiedName\":\"add\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"anchorId\":\"50cbbdaa85ed1da7\",\"qualifiedName\":\"load\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"anchorId\":\"e7ee72f94234ba0f\",\"qualifiedName\":\"record\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"anchorId\":\"8778443195bc09f4\",\"qualifiedName\":\"report\",\"sourcePath\":\"tools/report.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}}],\"driftFindings\":[{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"disposition\":\"gate-b\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'inputs')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"inputs must be an array\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":{}}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"inputs must be an array\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"findings\":[],\"proposals\":[],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[null]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'hierarchyValid')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[{}]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of undefined (reading 'length')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"clauseIds\":[\"c\"],\"symbolIds\":[\"s\"],\"expectedSymbolIds\":[]}]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"findings\":[{\"kind\":\"wrong-membership\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"owner differs from approved assignment evidence\"],\"disposition\":\"gate-b\"}],\"proposals\":[],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"clauseIds\":[\"c\"],\"symbolIds\":[\"s\"],\"expectedSymbolIds\":[],\"staleClauseIds\":[\"c\"],\"hierarchyValid\":false,\"contradictsBoundary\":true,\"overlapDomainIds\":[\"domain:shop/other\"],\"boundaryDriftEvidence\":[\"境界\"]},{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"clauseIds\":[\"c\"],\"symbolIds\":[],\"expectedSymbolIds\":[]}]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"findings\":[{\"kind\":\"hierarchy-invalid\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[],\"clauseIds\":[],\"evidence\":[\"hierarchy validation failed\"],\"disposition\":\"gate-c\"},{\"kind\":\"stale-spec-link\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[],\"clauseIds\":[\"c\"],\"evidence\":[\"linked clause revision is stale\"],\"disposition\":\"gate-b\"},{\"kind\":\"contradiction\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"implementation contradicts approved boundary\"],\"disposition\":\"gate-c\"},{\"kind\":\"overlap\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\",\"domain:shop/other\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"the same responsibility is claimed by multiple semantic domains\"],\"disposition\":\"gate-c\"},{\"kind\":\"boundary-drift\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"disposition\":\"gate-c\"},{\"kind\":\"wrong-membership\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"owner differs from approved assignment evidence\"],\"disposition\":\"gate-b\"},{\"kind\":\"spec-only\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[],\"clauseIds\":[\"c\"],\"evidence\":[\"approved specification has no implementor\"],\"disposition\":\"none\"}],\"proposals\":[{\"proposalId\":\"proposal:domain-merge/73d37acf4920c5cfae99\",\"kind\":\"merge\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\",\"domain:shop/other\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"the same responsibility is claimed by multiple semantic domains\"],\"unresolvedQuestions\":[\"Should these responsibilities share one approved boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"},{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'notes')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "{\"notes\":[]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"notes must be a non-empty array\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "{\"notes\":\"x\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"notes must be a non-empty array\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "{\"notes\":[{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"note\":\" 説明が違う \",\"reviewRef\":\"answer:1\",\"kind\":\"description\"}]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposals\":[{\"proposalId\":\"proposal:domain-review-note/33dad238ede72919f7fa\",\"kind\":\"review-note\",\"noteKind\":\"description\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"note\":\"説明が違う\",\"reviewRef\":\"answer:1\",\"evidence\":{\"human\":[{\"field\":\"note\",\"value\":\"説明が違う\",\"reviewRef\":\"answer:1\"}]},\"unresolvedQuestions\":[\"Should the domain's purpose or responsibilities be rewritten as this note says?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-a\"}],\"rejected\":[],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "{\"notes\":[{\"domainId\":null,\"note\":\" 説明が違う \",\"reviewRef\":\"answer:1\"},{\"domainId\":5,\"note\":\" 説明が違う \",\"reviewRef\":\"answer:1\",\"kind\":\"description\"},{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"note\":\"\",\"reviewRef\":\"answer:1\",\"kind\":\"description\"},{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"note\":\" 説明が違う \",\"reviewRef\":\"answer:1\",\"kind\":\"x\"},{\"domainId\":\"domain:shop/missing\",\"note\":\" 説明が違う \",\"reviewRef\":\"answer:1\",\"kind\":\"description\"},{\"note\":\"a\"}]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"proposals\":[{\"proposalId\":\"proposal:domain-review-note/c96a85a6e59318069764\",\"kind\":\"review-note\",\"noteKind\":\"other\",\"affectedDomainIds\":[],\"note\":\"説明が違う\",\"reviewRef\":\"answer:1\",\"evidence\":{\"human\":[{\"field\":\"note\",\"value\":\"説明が違う\",\"reviewRef\":\"answer:1\"}]},\"unresolvedQuestions\":[\"Which domain, if any, does this note concern? It was sent without naming one.\",\"What change to the domain definition, if any, does this note ask for?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-a\"}],\"rejected\":[{\"index\":1,\"reviewRef\":\"answer:1\",\"reason\":\"domainId must be a string or null\"},{\"index\":2,\"reviewRef\":\"answer:1\",\"reason\":\"note is required\"},{\"index\":3,\"reviewRef\":\"answer:1\",\"reason\":\"kind must be one of description, assignment, other\"},{\"index\":4,\"reviewRef\":\"answer:1\",\"reason\":\"unknown domain domain:shop/missing\"},{\"index\":5,\"reviewRef\":null,\"reason\":\"reviewRef is required\"}],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/review-notes",
+     "body": "{\"notes\":[null]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'domainId')\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/knowledge/status",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"knowledgeHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"sourceRevision\":null,\"rebuildRequired\":true,\"sceneProjection\":\"missing\",\"staleReasons\":[\"manifest-missing\"]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/reconciliation",
+     "body": "{\"inputs\":[{\"domainId\":\"domain:shop/cart-6d2d59aed44f\",\"clauseIds\":[\"c\"],\"symbolIds\":[\"s\"],\"expectedSymbolIds\":[],\"contradictsBoundary\":true,\"boundaryDriftEvidence\":[\"境界\"]}]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"findings\":[{\"kind\":\"contradiction\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"implementation contradicts approved boundary\"],\"disposition\":\"gate-c\"},{\"kind\":\"boundary-drift\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"disposition\":\"gate-c\"},{\"kind\":\"wrong-membership\",\"domainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"symbolIds\":[\"s\"],\"clauseIds\":[\"c\"],\"evidence\":[\"owner differs from approved assignment evidence\"],\"disposition\":\"gate-b\"}],\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"okfWrites must be an array\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot read properties of null (reading 'okfWrites')\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[{}],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"okfWrites entries require a path\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[null],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"okfWrites entries require a path\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[],\"operations\":1,\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C requires proposals\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[{\"path\":\"../../escape.md\",\"content\":\"x\",\"expectedContentHash\":null}],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"semantic OKF path escapes knowledgeWriteRoot: ../../escape.md\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"rename\",\"proposals\":[],\"okfWrites\":[],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C requires proposals\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[],\"operations\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C requires proposals\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":false,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C requires confirmApply=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[],\"okfWrites\":[],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C requires proposals\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"boundary\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Gate C proposal kind does not match the requested operation\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"split\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[],\"operations\":[{\"op\":\"drop\"}],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"unknown knowledge operation drop\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"split\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[],\"operations\":[],\"expectedHead\":null,\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale semantic proposal proposal:domain-split/5b10ef1cee36bc0e2b30\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"split\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[{\"path\":\"data/domains/other.md\",\"content\":\"x\",\"expectedContentHash\":\"sha256:y\"}],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":{\"schemaVersion\":1,\"previousHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"transactionId\":\"tx:gate-c/split/71847a19fb571d3eec4328ba\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"sourceRevisions\":{\"spec\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"code\":null,\"trace\":null},\"origin\":\"human-approval\",\"operations\":[],\"provenance\":{\"proposalIds\":[\"proposal:domain-split/5b10ef1cee36bc0e2b30\"],\"approval\":{\"kind\":\"human\",\"reviewRef\":\"test:gate\"},\"generatorSchema\":1},\"transactionHash\":\"sha256:8e89d23dda4a3aaada45b823bd137e066e2e330dda8e34595bf4eda05fab1e55\"},\"residual\":{\"clauses\":3,\"codeSymbols\":7},\"canonicalCommitted\":true,\"projectionsStale\":false}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"split\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[],\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain:shop/other\",\"kind\":\"domain\",\"revision\":{\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"contentFingerprint\":\"sha256:x\"},\"data\":{\"name\":\"Other\"}}}],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale semantic proposal proposal:domain-split/5b10ef1cee36bc0e2b30\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-c",
+     "body": "{\"confirmApply\":true,\"kind\":\"split\",\"proposals\":[{\"proposalId\":\"proposal:domain-split/5b10ef1cee36bc0e2b30\",\"kind\":\"split\",\"affectedDomainIds\":[\"domain:shop/cart-6d2d59aed44f\"],\"affectedSymbolIds\":[\"s\"],\"affectedClauseIds\":[\"c\"],\"evidence\":[\"境界\"],\"unresolvedQuestions\":[\"Which authored responsibility defines each resulting boundary?\"],\"sourceRevision\":\"sha256:36993461cfa6b97ac452cb1ecd41ef7c\",\"analysisSnapshotId\":\"analysis:36993461cfa6b97ac452cb1ecd41ef7c\",\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"requiresGate\":\"gate-c\"}],\"okfWrites\":[],\"operations\":[],\"expectedHead\":\"sha256:5addb29cbfaef87e8196bc6803db1150697e98ff10e7ceb04313bce33e301e2d\",\"reviewRef\":\"test:gate\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"stale semantic proposal proposal:domain-split/5b10ef1cee36bc0e2b30\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/domain-organization",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"knowledgeHead\":\"sha256:8e89d23dda4a3aaada45b823bd137e066e2e330dda8e34595bf4eda05fab1e55\",\"domains\":[{\"id\":\"domain:shop/cart-6d2d59aed44f\",\"name\":\"Cart\",\"purpose\":\"The cart adds every price.\",\"assignable\":true,\"parentId\":null,\"childIds\":[],\"ownedClauseIds\":[],\"ownedCodeSymbolIds\":[\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"implementationStatus\":\"implemented\"}],\"typedEdges\":[{\"id\":\"domain-owns-code:domain:shop/cart-6d2d59aed44f->code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"domain-owns-code\",\"from\":\"domain:shop/cart-6d2d59aed44f\",\"to\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"evidence\":{\"confidence\":1,\"negative\":[],\"positive\":[{\"confidence\":1,\"detail\":\"human selection in domain organization review\",\"kind\":\"explicit-annotation\",\"sourceAnchor\":\"09eb9b0d2761fa3b\"}],\"proposalId\":\"proposal:assignment/c5c805d39054cc4cae9b\",\"rationale\":\"assign-existing is supported by exact symbol evidence at src/cart/total.ts:0.\"}}],\"unassignedCodeSymbols\":[{\"id\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"anchorId\":\"6c34dddcfc13d442\",\"qualifiedName\":\"CartPage\",\"sourcePath\":\"src/pages/CartPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":5}},{\"id\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"anchorId\":\"e2352ee816451edb\",\"qualifiedName\":\"OrdersPage\",\"sourcePath\":\"src/pages/OrdersPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":3}},{\"id\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"anchorId\":\"1640941e4273b6bd\",\"qualifiedName\":\"add\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"anchorId\":\"50cbbdaa85ed1da7\",\"qualifiedName\":\"load\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},{\"id\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"anchorId\":\"e7ee72f94234ba0f\",\"qualifiedName\":\"record\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},{\"id\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"anchorId\":\"8778443195bc09f4\",\"qualifiedName\":\"report\",\"sourcePath\":\"tools/report.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}}],\"driftFindings\":[{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/add-src-cart-total.ts-2e9b35601422\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"disposition\":\"gate-b\"},{\"kind\":\"code-only\",\"entityId\":\"code:shop/typescript-969545dde158/report-tools-report.ts-02cf8634d415\",\"disposition\":\"gate-b\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "migration",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]",
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"id\":\"scene:web/CartPage\",\"label\":\"買い物\",\"domains\":[\"cart\"]}]}",
+    "spec/data/shop.taxonomy.json": "{\"version\":1,\"note\":\"kept\",\"project\":\"shop\",\"iterations\":2,\"domains\":[{\"name\":\"cart\",\"description\":\"Prices\",\"modules\":[]}]}"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:6a5317e0a6feafa3ee6df01c6190bde8d2b22773eb6b1f05890e38f58cff20a4\"},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2124cc29de28fb6a167ffe9db8065b7dc1c0adf5b6ef11215f5a317283d1689b\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/ce9294f008b97b2658abcfa3\",\"analysisSnapshotId\":\"migration:sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"sourceRevisions\":{\"legacy\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain:shop/cart-1c42ddc0285b\",\"kind\":\"domain\",\"aliases\":[\"cart\"],\"revision\":{\"sourceRevision\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"contentFingerprint\":\"sha256:6c15ce27bb077d059693ce3027e09482bfbef0a4c8624f58ef96ab2c77350a52\"},\"data\":{\"name\":\"cart\",\"purpose\":\"Prices\",\"responsibilities\":[],\"boundary\":{\"inScope\":[],\"outOfScope\":[]},\"assignable\":true,\"migrationSources\":[\"spec/data/shop.taxonomy.json\"]}}}],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[\"manual scene scene:web/CartPage domain override is intentionally not migrated\"],\"canApply\":false,\"originalsRetained\":true}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/plan",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/apply",
+     "body": "{",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in 5\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "[]",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":null,\"plan\":{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:6a5317e0a6feafa3ee6df01c6190bde8d2b22773eb6b1f05890e38f58cff20a4\"},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2124cc29de28fb6a167ffe9db8065b7dc1c0adf5b6ef11215f5a317283d1689b\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/ce9294f008b97b2658abcfa3\",\"analysisSnapshotId\":\"migration:sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"sourceRevisions\":{\"legacy\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain:shop/cart-1c42ddc0285b\",\"kind\":\"domain\",\"aliases\":[\"cart\"],\"revision\":{\"sourceRevision\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"contentFingerprint\":\"sha256:6c15ce27bb077d059693ce3027e09482bfbef0a4c8624f58ef96ab2c77350a52\"},\"data\":{\"name\":\"cart\",\"purpose\":\"Prices\",\"responsibilities\":[],\"boundary\":{\"inScope\":[],\"outOfScope\":[]},\"assignable\":true,\"migrationSources\":[\"spec/data/shop.taxonomy.json\"]}}}],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[\"manual scene scene:web/CartPage domain override is intentionally not migrated\"],\"canApply\":false,\"originalsRetained\":true}}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"migration plan is server-generated; submit only its reviewed fingerprint and head\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":5}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedHead must be a string or null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":1,\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":\"true\",\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration requires confirmApply=true after dry-run review\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":\"sha256:other\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:other\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:6a5317e0a6feafa3ee6df01c6190bde8d2b22773eb6b1f05890e38f58cff20a4\"},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2124cc29de28fb6a167ffe9db8065b7dc1c0adf5b6ef11215f5a317283d1689b\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/ce9294f008b97b2658abcfa3\",\"analysisSnapshotId\":\"migration:sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"sourceRevisions\":{\"legacy\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"domain:shop/cart-1c42ddc0285b\",\"kind\":\"domain\",\"aliases\":[\"cart\"],\"revision\":{\"sourceRevision\":\"sha256:78ca5a899d5ccf69d7e356db14e6abea6d5c7441042eb6981a649e5c3f6877c0\",\"contentFingerprint\":\"sha256:6c15ce27bb077d059693ce3027e09482bfbef0a4c8624f58ef96ab2c77350a52\"},\"data\":{\"name\":\"cart\",\"purpose\":\"Prices\",\"responsibilities\":[],\"boundary\":{\"inScope\":[],\"outOfScope\":[]},\"assignable\":true,\"migrationSources\":[\"spec/data/shop.taxonomy.json\"]}}}],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[\"manual scene scene:web/CartPage domain override is intentionally not migrated\"],\"canApply\":false,\"originalsRetained\":true}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":null,\"knowledgeHead\":null,\"scenes\":[],\"observations\":[],\"stale\":true,\"staleReasons\":[\"manifest-missing\"],\"derived\":null,\"manual\":[],\"merged\":[]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"note\":\"kept\",\"project\":\"shop\",\"iterations\":2,\"domains\":[{\"name\":\"cart\",\"description\":\"Prices\",\"modules\":[]}]},\"scenes\":[],\"sceneStatus\":{\"stale\":true,\"staleReasons\":[\"ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\"]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    }
+   ]
+  },
+  {
+   "name": "migration without conflicts",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null}],\"transactionDraft\":{\"transactionId\":\"tx:migration/7c82ddcaf2a9c2320fb9835c\",\"analysisSnapshotId\":\"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"sourceRevisions\":{\"legacy\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[],\"warnings\":[],\"canApply\":true,\"originalsRetained\":true}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/plan",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/apply",
+     "body": "{",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in 5\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "[]",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":null,\"plan\":{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null}],\"transactionDraft\":{\"transactionId\":\"tx:migration/7c82ddcaf2a9c2320fb9835c\",\"analysisSnapshotId\":\"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"sourceRevisions\":{\"legacy\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[],\"warnings\":[],\"canApply\":true,\"originalsRetained\":true}}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"migration plan is server-generated; submit only its reviewed fingerprint and head\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":5}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedHead must be a string or null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":1,\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":\"true\",\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration requires confirmApply=true after dry-run review\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":\"sha256:other\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration knowledge head conflict\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:other\",\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration source changed after dry-run\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":null}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":{\"schemaVersion\":1,\"previousHead\":null,\"transactionId\":\"tx:migration/7c82ddcaf2a9c2320fb9835c\",\"analysisSnapshotId\":\"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"sourceRevisions\":{\"legacy\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1},\"transactionHash\":\"sha256:46db87c1bd352bc9e0b028869894c98f84312c4e740da71458576e301745242e\"},\"annotationPaths\":[],\"originalsRetained\":true}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration knowledge head conflict\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":\"sha256:46db87c1bd352bc9e0b028869894c98f84312c4e740da71458576e301745242e\",\"sourceFingerprint\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null}],\"transactionDraft\":{\"transactionId\":\"tx:migration/b5fd9a3c8273ecb3dd3e9631\",\"analysisSnapshotId\":\"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"sourceRevisions\":{\"legacy\":\"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[],\"warnings\":[],\"canApply\":true,\"originalsRetained\":true}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":null,\"knowledgeHead\":\"sha256:46db87c1bd352bc9e0b028869894c98f84312c4e740da71458576e301745242e\",\"scenes\":[],\"observations\":[],\"stale\":true,\"staleReasons\":[\"manifest-missing\"],\"derived\":null,\"manual\":[],\"merged\":[]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"project\":\"shop\",\"iterations\":0,\"domains\":[]},\"scenes\":[],\"sceneStatus\":{\"stale\":true,\"staleReasons\":[\"ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\"]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    }
+   ]
+  },
+  {
+   "name": "migration of scenes",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"id\":\"scene:web/CartPage\",\"label\":\"買い物\",\"domains\":[]}]}"
+   },
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2f37dd8758eed550c20815373a02c0027bf7eb2f1b931ceed6a33db3164eb983\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/c8db044b03a2b0f9ffd9dff1\",\"analysisSnapshotId\":\"migration:sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"sourceRevisions\":{\"legacy\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[],\"canApply\":false,\"originalsRetained\":true}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/plan",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/knowledge/migration/apply",
+     "body": "{",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "null",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'plan' in 5\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "[]",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":null,\"plan\":{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2f37dd8758eed550c20815373a02c0027bf7eb2f1b931ceed6a33db3164eb983\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/c8db044b03a2b0f9ffd9dff1\",\"analysisSnapshotId\":\"migration:sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"sourceRevisions\":{\"legacy\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[],\"canApply\":false,\"originalsRetained\":true}}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"migration plan is server-generated; submit only its reviewed fingerprint and head\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":5}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedHead must be a string or null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":1,\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"expectedSourceFingerprint and expectedHead are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":\"true\",\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration requires confirmApply=true after dry-run review\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":\"sha256:other\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:other\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{\"confirmApply\":true,\"expectedSourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy migration has unresolved conflicts\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/plan",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"schemaVersion\":1,\"projectId\":\"shop\",\"expectedHead\":null,\"sourceFingerprint\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"inventory\":[{\"kind\":\"editable-domain\",\"path\":\".anatomia/domains\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"domain-def\",\"path\":\"spec/data/ontology\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"taxonomy\",\"path\":\"spec/data/shop.taxonomy.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"screens\",\"path\":\"spec/data/shop.screens.json\",\"exists\":false,\"recordCount\":0,\"contentHash\":null},{\"kind\":\"manual-scenes\",\"path\":\"spec/data/shop.scenes.json\",\"exists\":true,\"recordCount\":1,\"contentHash\":\"sha256:2f37dd8758eed550c20815373a02c0027bf7eb2f1b931ceed6a33db3164eb983\"}],\"transactionDraft\":{\"transactionId\":\"tx:migration/c8db044b03a2b0f9ffd9dff1\",\"analysisSnapshotId\":\"migration:sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"sourceRevisions\":{\"legacy\":\"sha256:41de1314c36444fa20ec2e69a2441a65a01cce1ad1498e77050c90d203f251fb\",\"spec\":null,\"code\":null,\"trace\":null},\"origin\":\"migration\",\"operations\":[],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"migration\",\"reviewRef\":null},\"generatorSchema\":1}},\"annotationWrites\":[],\"conflicts\":[{\"code\":\"stale-scene-manifest\",\"path\":\"data/generated/anatomia/scene-manifest.json\",\"detail\":\"canonical scene manifest is stale: manifest-missing\"},{\"code\":\"unmatched-manual-scene\",\"path\":\"spec/data/shop.scenes.json\",\"detail\":\"scene:web/CartPage cannot be attached to a canonical scene\"}],\"warnings\":[],\"canApply\":false,\"originalsRetained\":true}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":null,\"knowledgeHead\":null,\"scenes\":[],\"observations\":[],\"stale\":true,\"staleReasons\":[\"manifest-missing\"],\"derived\":null,\"manual\":[],\"merged\":[]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"project\":\"shop\",\"iterations\":0,\"domains\":[]},\"scenes\":[],\"sceneStatus\":{\"stale\":true,\"staleReasons\":[\"ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\"]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    }
+   ]
+  },
+  {
+   "name": "scenes",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/scene-knowledge/shop",
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "text": "<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\n<title>Scene knowledge — shop</title><style>\nbody{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}header{display:flex;gap:12px;align-items:center;padding:16px 22px;border-bottom:1px solid #334155}main{padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.card{background:#1e293b;border:1px solid #475569;border-radius:9px;padding:13px}.muted{color:#94a3b8}.stale{color:#fbbf24}.ok{color:#86efac}button{background:#2563eb;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}code,pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:8px}\n</style></head><body><header><strong>Scene knowledge</strong><span class=\"muted\">shop</span><button id=\"refresh\">再読込</button><button id=\"sync\">明示 sync</button></header><main><div id=\"status\"></div><div id=\"scenes\" class=\"grid\"></div></main>\n<script type=\"module\">\nconst project=\"shop\",endpoint='/api/projects/'+encodeURIComponent(project)+'/scenes';let model=null;\nconst h=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));\nfunction render(){const status=document.querySelector('#status');status.className=model.stale?'stale':'ok';status.textContent=model.manifest?'head '+model.manifest.knowledgeHead+' · source '+model.manifest.sourceRevision+(model.stale?' · STALE '+model.staleReasons.join(', '):' · current'):'manifest missing — explicit sync required';document.querySelector('#scenes').innerHTML=(model.scenes||[]).map(scene=>'<article class=\"card\"><strong>'+h(scene.annotation?.label||scene.label)+'</strong><div class=\"muted\">'+h(scene.id)+'</div><p>'+h(scene.origin)+' / '+h(scene.identityBasis)+(scene.tombstone?' / tombstone':'')+'</p><div>source: '+h(scene.sourceAnchor.path)+':'+h(scene.sourceAnchor.startLine)+'</div><div>reason: '+h(scene.sourceAnchor.reason)+'</div><div>direct '+scene.entryCodeSymbolIds.length+' / reached '+scene.reachedCodeSymbolIds.length+'</div><details><summary>CodeSymbols</summary><pre>'+h(JSON.stringify({direct:scene.entryCodeSymbolIds,reached:scene.reachedCodeSymbolIds},null,2))+'</pre></details><details><summary>Relations</summary><pre>'+h(JSON.stringify({elements:scene.elements,transitions:scene.transitionSceneIds,domains:scene.activeDomainIds,specClauses:scene.relatedSpecClauseIds},null,2))+'</pre></details><details><summary>Observation overlay</summary><pre>'+h(JSON.stringify((model.observations||[]).filter(item=>item.sceneId===scene.id),null,2))+'</pre></details></article>').join('')}\nasync function load(){const response=await fetch(endpoint),body=await response.json();if(!response.ok)throw Error(body.error);model=body;render()}\ndocument.querySelector('#refresh').onclick=()=>load().catch(error=>alert(error.message));document.querySelector('#sync').onclick=async()=>{if(!model||!confirm('code / asset definition から canonical scene を同期しますか？'))return;try{const expectedHead=model.manifest?.knowledgeHead??model.knowledgeHead??null,response=await fetch(endpoint+'/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmSync:true,expectedHead})}),body=await response.json();if(!response.ok)throw Error(body.error);await load()}catch(error){alert(error.message)}};load().catch(error=>{document.querySelector('#status').textContent=error.message});\n</script></body></html>"
+    },
+    {
+     "method": "GET",
+     "path": "/domain-organization/%3Ca%20%26%20%22b'%3E",
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "text": "<!doctype html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\n<title>Domain organization — &lt;a &amp; &quot;b&#39;&gt;</title>\n<style>\nbody{font-family:system-ui;margin:0;background:#111827;color:#e5e7eb}header{padding:16px 24px;border-bottom:1px solid #374151;display:flex;gap:12px;align-items:center}\nbutton,select,input,textarea{font:inherit}button{background:#2563eb;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}button.secondary{background:#374151}\nmain{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px}.panel{background:#1f2937;border:1px solid #374151;border-radius:10px;padding:14px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}\n.card{background:#111827;border:1px solid #4b5563;border-radius:8px;padding:12px}.muted{color:#9ca3af;font-size:12px}.missing{border-color:#d97706}.error{color:#fca5a5;white-space:pre-wrap}.ok{color:#86efac}.proposal{border-color:#2563eb}textarea{width:100%;min-height:70px;background:#0f172a;color:#e5e7eb;border:1px solid #475569;border-radius:5px}select,input{background:#0f172a;color:#e5e7eb;border:1px solid #475569;border-radius:5px;padding:5px}\n@media(max-width:850px){main{grid-template-columns:1fr}}\n</style></head><body><header><strong>Domain organization</strong><span class=\"muted\">&lt;a &amp; &quot;b&#39;&gt;</span><button id=\"refresh\" class=\"secondary\">再読込</button><button id=\"propose\">仕様から提案</button></header>\n<main><section class=\"panel\"><h2>Domain canvas</h2><div id=\"status\" class=\"muted\"></div><label><input id=\"missingOnly\" type=\"checkbox\"> 実装なし domain のみ</label><div id=\"domains\" class=\"cards\"></div><h2>Typed edges</h2><div id=\"edges\"></div><h2>Proposal / before → after</h2><div id=\"proposals\" class=\"cards\"></div></section>\n<aside class=\"panel\"><h2>Drift / unassigned code</h2><label>表示 <select id=\"driftFilter\"><option value=\"code-only\">code-only</option><option value=\"spec-only\">spec-only</option><option value=\"all\">all drift</option></select></label><div id=\"drift\"></div><div id=\"unassigned\"></div><div id=\"message\"></div></aside></main>\n<script type=\"module\">\nconst project=\"\\u003ca & \\\"b'>\", base='/api/projects/'+encodeURIComponent(project)+'/domain-organization';\nlet view=null, proposalBundle=null;\nconst el=id=>document.getElementById(id), message=(text,ok=false)=>{el('message').className=ok?'ok':'error';el('message').textContent=text};\n// A whole-repository view can hold thousands of unassigned symbols; render a\n// bounded slice and say what was withheld rather than build one huge fragment.\nconst LIMIT=200, overflow=items=>items.length>LIMIT?'<div class=\"muted\">'+items.length+' 件中 '+LIMIT+' 件のみ表示（filter で絞り込んでください）</div>':'';\nconst h=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));\nfunction domainOptions(selected=''){return '<option value=\"\">未割当</option>'+view.domains.map(d=>'<option '+(d.id===selected?'selected':'')+' value=\"'+h(d.id)+'\">'+h(d.name)+'</option>').join('')}\nfunction render(){el('status').textContent='knowledge head: '+(view.knowledgeHead??'<empty>');const domains=el('missingOnly').checked?view.domains.filter(d=>d.implementationStatus==='missing'):view.domains;el('domains').innerHTML=domains.map(d=>'<article class=\"card '+(d.implementationStatus==='missing'?'missing':'')+'\"><strong>'+h(d.name)+'</strong><div class=\"muted\">'+h(d.id)+'</div><p>'+h(d.purpose)+'</p><div>parent: '+h(d.parentId??'root')+'</div><div>spec '+d.ownedClauseIds.length+' / code '+d.ownedCodeSymbolIds.length+'</div></article>').join('');\nel('edges').innerHTML=view.typedEdges.map(edge=>'<div class=\"card\"><strong>'+h(edge.kind)+'</strong> '+h(edge.from)+' → '+h(edge.to)+(edge.evidence?'<pre>'+h(JSON.stringify(edge.evidence,null,2))+'</pre>':'')+'</div>').join('')||'<span class=\"muted\">edge なし</span>';\nconst filter=el('driftFilter').value,findings=filter==='all'?view.driftFindings:view.driftFindings.filter(f=>f.kind===filter);el('drift').innerHTML=(findings.slice(0,LIMIT).map(f=>'<div class=\"muted\">'+h(f.kind)+' · '+h(f.entityId)+' · '+h(f.disposition)+'</div>').join('')+overflow(findings))||'<span class=\"muted\">該当なし</span>';\nconst unassigned=filter==='code-only'||filter==='all'?view.unassignedCodeSymbols:[],options=domainOptions();\nel('unassigned').innerHTML=unassigned.slice(0,LIMIT).map(s=>'<article class=\"card\"><strong>'+h(s.qualifiedName)+'</strong><div class=\"muted\">'+h(s.sourcePath)+':'+h(s.sourceRange?.startLine??'?')+'</div><select>'+options+'</select><button '+(s.anchorId?'data-assign=\"'+h(s.anchorId)+'\"':'disabled')+'>割当案</button><div class=\"assignment-review\"></div></article>').join('')+overflow(unassigned);}\nasync function load(){const r=await fetch(base);const b=await r.json();if(!r.ok)throw Error(b.error);view=b;render()}\nel('refresh').onclick=()=>load().catch(e=>message(e.message));\nel('missingOnly').onchange=()=>view&&render();\nel('driftFilter').onchange=()=>view&&render();\nel('propose').onclick=async()=>{try{const r=await fetch(base+'/proposals/spec',{method:'POST'}),b=await r.json();if(!r.ok)throw Error(b.error);proposalBundle=b;el('proposals').innerHTML=b.proposals.map((p,i)=>'<article class=\"card proposal\" data-proposal=\"'+i+'\"><strong>'+h(p.name)+'</strong><div class=\"muted\">'+h(p.candidateId)+'</div><div><b>before:</b> '+(view.domains.some(d=>d.id===p.candidateId)?'existing domain':'absent')+'</div><div><b>after:</b> purpose / boundary / hierarchy proposal</div><label>Purpose<textarea data-field=\"purpose\">'+h(p.purpose)+'</textarea></label><label>Parent (subdomain-of)<select data-field=\"parentCandidateId\">'+domainOptions(p.parentCandidateId??'')+'</select></label><label><input type=\"checkbox\" data-field=\"assignable\" '+(p.assignable?'checked':'')+'> assignable</label><details><summary>evidence</summary><pre>'+h(JSON.stringify(p.evidence,null,2))+'</pre></details></article>').join('')+'<button id=\"gateA\">Gate A 承認</button>';el('gateA').onclick=gateA}catch(e){message(e.message)}};\nasync function gateA(){try{const cards=[...document.querySelectorAll('[data-proposal]')];const proposals=proposalBundle.proposals.map((p,i)=>({...p,purpose:cards[i].querySelector('[data-field=purpose]').value,parentCandidateId:cards[i].querySelector('[data-field=parentCandidateId]').value||null,assignable:cards[i].querySelector('[data-field=assignable]').checked}));const hierarchy=proposals.filter(p=>p.parentCandidateId).map(p=>({childId:p.candidateId,parentId:p.parentCandidateId}));if(!confirm('Domain OKF と knowledge transaction を適用しますか？'))return;const r=await fetch(base+'/gate-a',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmApply:true,proposals,hierarchy,expectedHead:proposalBundle.expectedHead,reviewRef:'web:domain-organization'})}),b=await r.json();if(!r.ok)throw Error(b.error);message('Gate A applied',true);await load()}catch(e){message(e.message)}}\n// Both the assignment proposal and the Gate B approval it renders own a catch:\n// the rejection paths (409 head conflict, stale proposal, non-assignable target)\n// are what a reviewer most needs to see, and an uncaught rejection in the nested\n// onclick would leave the approve button looking like a no-op.\ndocument.addEventListener('click',async e=>{const button=e.target.closest('[data-assign]');if(!button)return;try{const card=button.closest('.card'),anchorId=button.dataset.assign,select=card.querySelector('select');if(!select.value)throw Error('domain を選択してください');const r=await fetch(base+'/proposals/assignment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({anchorId,domainId:select.value})}),b=await r.json();if(!r.ok)throw Error(b.error);const review=card.querySelector('.assignment-review');review.replaceChildren();const detail=document.createElement('pre');detail.textContent=JSON.stringify({action:b.action.action,before:b.action.beforeOwner,after:b.action.afterOwner,positiveEvidence:b.action.positiveEvidence,negativeEvidence:b.action.negativeEvidence,rationale:b.action.rationale},null,2);review.append(detail);const approve=document.createElement('button');approve.textContent='Gate B 承認';approve.onclick=async()=>{try{if(!confirm('この exact symbol assignment を適用しますか？'))return;const rr=await fetch(base+'/gate-b',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmApply:true,actions:[b.action],expectedHead:b.expectedHead,codeRevision:b.codeRevision,reviewRef:'web:domain-organization'})}),bb=await rr.json();if(!rr.ok)throw Error(bb.error);message('Gate B applied',true);await load()}catch(err){message(err.message)}};review.append(approve)}catch(err){message(err.message)}});\nload().catch(e=>message(e.message));\n</script></body></html>"
+    },
+    {
+     "method": "GET",
+     "path": "/scene-knowledge/%3C%2Fscript%3E%E5%9B%B3",
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "text": "<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\n<title>Scene knowledge — &lt;/script&gt;図</title><style>\nbody{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}header{display:flex;gap:12px;align-items:center;padding:16px 22px;border-bottom:1px solid #334155}main{padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.card{background:#1e293b;border:1px solid #475569;border-radius:9px;padding:13px}.muted{color:#94a3b8}.stale{color:#fbbf24}.ok{color:#86efac}button{background:#2563eb;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}code,pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:8px}\n</style></head><body><header><strong>Scene knowledge</strong><span class=\"muted\">&lt;/script&gt;図</span><button id=\"refresh\">再読込</button><button id=\"sync\">明示 sync</button></header><main><div id=\"status\"></div><div id=\"scenes\" class=\"grid\"></div></main>\n<script type=\"module\">\nconst project=\"\\u003c/script>図\",endpoint='/api/projects/'+encodeURIComponent(project)+'/scenes';let model=null;\nconst h=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));\nfunction render(){const status=document.querySelector('#status');status.className=model.stale?'stale':'ok';status.textContent=model.manifest?'head '+model.manifest.knowledgeHead+' · source '+model.manifest.sourceRevision+(model.stale?' · STALE '+model.staleReasons.join(', '):' · current'):'manifest missing — explicit sync required';document.querySelector('#scenes').innerHTML=(model.scenes||[]).map(scene=>'<article class=\"card\"><strong>'+h(scene.annotation?.label||scene.label)+'</strong><div class=\"muted\">'+h(scene.id)+'</div><p>'+h(scene.origin)+' / '+h(scene.identityBasis)+(scene.tombstone?' / tombstone':'')+'</p><div>source: '+h(scene.sourceAnchor.path)+':'+h(scene.sourceAnchor.startLine)+'</div><div>reason: '+h(scene.sourceAnchor.reason)+'</div><div>direct '+scene.entryCodeSymbolIds.length+' / reached '+scene.reachedCodeSymbolIds.length+'</div><details><summary>CodeSymbols</summary><pre>'+h(JSON.stringify({direct:scene.entryCodeSymbolIds,reached:scene.reachedCodeSymbolIds},null,2))+'</pre></details><details><summary>Relations</summary><pre>'+h(JSON.stringify({elements:scene.elements,transitions:scene.transitionSceneIds,domains:scene.activeDomainIds,specClauses:scene.relatedSpecClauseIds},null,2))+'</pre></details><details><summary>Observation overlay</summary><pre>'+h(JSON.stringify((model.observations||[]).filter(item=>item.sceneId===scene.id),null,2))+'</pre></details></article>').join('')}\nasync function load(){const response=await fetch(endpoint),body=await response.json();if(!response.ok)throw Error(body.error);model=body;render()}\ndocument.querySelector('#refresh').onclick=()=>load().catch(error=>alert(error.message));document.querySelector('#sync').onclick=async()=>{if(!model||!confirm('code / asset definition から canonical scene を同期しますか？'))return;try{const expectedHead=model.manifest?.knowledgeHead??model.knowledgeHead??null,response=await fetch(endpoint+'/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmSync:true,expectedHead})}),body=await response.json();if(!response.ok)throw Error(body.error);await load()}catch(error){alert(error.message)}};load().catch(error=>{document.querySelector('#status').textContent=error.message});\n</script></body></html>"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":null,\"knowledgeHead\":null,\"scenes\":[],\"observations\":[],\"stale\":true,\"staleReasons\":[\"manifest-missing\"],\"derived\":null,\"manual\":[],\"merged\":[]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/scenes",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"no such project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"project\":\"shop\",\"iterations\":0,\"domains\":[]},\"scenes\":[],\"sceneStatus\":{\"stale\":true,\"staleReasons\":[\"ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\"]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/adjust/model",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Unexpected end of JSON input\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "null",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'expectedHead' in null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "5",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'expectedHead' in 5\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "\"x\"",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"Cannot use 'in' operator to search for 'expectedHead' in x\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "[]",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync requires expectedHead\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync requires expectedHead\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync requires confirmSync=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":\"true\",\"expectedHead\":null}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync requires confirmSync=true\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":true}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync requires expectedHead\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":true,\"expectedHead\":\"sha256:other\"}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync head conflict: expected sha256:other, got null\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":true,\"expectedHead\":null}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":{\"schemaVersion\":1,\"previousHead\":null,\"transactionId\":\"tx:scene-sync/24eb1915ca1cf497df0be309\",\"analysisSnapshotId\":\"scene:sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"sourceRevisions\":{\"spec\":null,\"code\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"trace\":null},\"origin\":\"code-sync\",\"operations\":[{\"op\":\"replace-derived-set\",\"owner\":\"scene-definition:shop\",\"nodes\":[{\"id\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"anchor:6c34dddcfc13d442\",\"sourcePath\":\"src/pages/CartPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":5}},\"data\":{\"language\":\"tsx\",\"qualifiedName\":\"CartPage\",\"signature\":\"CartPage\",\"signatureShape\":\"CartPage\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"anchor:e2352ee816451edb\",\"sourcePath\":\"src/pages/OrdersPage.tsx\",\"sourceRange\":{\"startLine\":1,\"endLine\":3}},\"data\":{\"language\":\"tsx\",\"qualifiedName\":\"OrdersPage\",\"signature\":\"OrdersPage\",\"signatureShape\":\"OrdersPage\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"anchor:50cbbdaa85ed1da7\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},\"data\":{\"language\":\"typescript\",\"qualifiedName\":\"load\",\"signature\":\"load\",\"signatureShape\":\"load\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"anchor:e7ee72f94234ba0f\",\"sourcePath\":\"src/orders/store.ts\",\"sourceRange\":{\"startLine\":3,\"endLine\":5}},\"data\":{\"language\":\"typescript\",\"qualifiedName\":\"record\",\"signature\":\"record\",\"signatureShape\":\"record\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"code-symbol\",\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"anchor:09eb9b0d2761fa3b\",\"sourcePath\":\"src/cart/total.ts\",\"sourceRange\":{\"startLine\":0,\"endLine\":2}},\"data\":{\"language\":\"typescript\",\"qualifiedName\":\"total\",\"signature\":\"total\",\"signatureShape\":\"total\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"kind\":\"scene\",\"aliases\":[],\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"sha256:c6bed3887ab2da1ecf832f87fc37622969e1324cd1f28bc77d428322bb46aaef\",\"sourcePath\":\"src/pages/CartPage.tsx\"},\"data\":{\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"nativeIdentity\":\"/CartPage\",\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"label\":\"CartPage (/CartPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/CartPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name CartPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"elements\":[],\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"kind\":\"scene\",\"aliases\":[],\"revision\":{\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"contentFingerprint\":\"sha256:2e676a36dc4f3948cdd4425781d38c476ecddd4532edb5c2dd0162feb94bcd08\",\"sourcePath\":\"src/pages/OrdersPage.tsx\"},\"data\":{\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"nativeIdentity\":\"/OrdersPage\",\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"label\":\"OrdersPage (/OrdersPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/OrdersPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name OrdersPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[],\"elements\":[],\"derivedOwner\":\"scene-definition:shop\"}}],\"edges\":[{\"id\":\"scene-activates-code:scene:shop/route-id-cartpage-d7df32532907->code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"kind\":\"scene-activates-code\",\"from\":\"scene:shop/route-id-cartpage-d7df32532907\",\"to\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"evidence\":{\"reachability\":\"direct\",\"sourceAnchor\":\"src/pages/CartPage.tsx:1\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-activates-code:scene:shop/route-id-cartpage-d7df32532907->code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"kind\":\"scene-activates-code\",\"from\":\"scene:shop/route-id-cartpage-d7df32532907\",\"to\":\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\",\"evidence\":{\"reachability\":\"reached\",\"sourceAnchor\":\"src/cart/total.ts:0\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-activates-code:scene:shop/route-id-orderspage-ef6625acb741->code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"kind\":\"scene-activates-code\",\"from\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"to\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"evidence\":{\"reachability\":\"direct\",\"sourceAnchor\":\"src/pages/OrdersPage.tsx:1\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-activates-code:scene:shop/route-id-orderspage-ef6625acb741->code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"kind\":\"scene-activates-code\",\"from\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"to\":\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"evidence\":{\"reachability\":\"reached\",\"sourceAnchor\":\"src/orders/store.ts:0\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-activates-code:scene:shop/route-id-orderspage-ef6625acb741->code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"kind\":\"scene-activates-code\",\"from\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"to\":\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\",\"evidence\":{\"reachability\":\"reached\",\"sourceAnchor\":\"src/orders/store.ts:3\",\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-has-entry:scene:shop/route-id-cartpage-d7df32532907->code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"kind\":\"scene-has-entry\",\"from\":\"scene:shop/route-id-cartpage-d7df32532907\",\"to\":\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"evidence\":{\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-has-entry:scene:shop/route-id-orderspage-ef6625acb741->code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"kind\":\"scene-has-entry\",\"from\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"to\":\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"evidence\":{\"derivedOwner\":\"scene-definition:shop\"}},{\"id\":\"scene-transitions-to:scene:shop/route-id-cartpage-d7df32532907->scene:shop/route-id-orderspage-ef6625acb741\",\"kind\":\"scene-transitions-to\",\"from\":\"scene:shop/route-id-cartpage-d7df32532907\",\"to\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"evidence\":{\"derivedOwner\":\"scene-definition:shop\"}}]}],\"provenance\":{\"proposalIds\":[],\"approval\":{\"kind\":\"automatic\",\"reviewRef\":null},\"generatorSchema\":1},\"transactionHash\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\"},\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"canonicalChanged\":true,\"manifest\":{\"schemaVersion\":1,\"projectionSchema\":1,\"projectId\":\"shop\",\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"definitionFingerprint\":\"sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"scenes\":[{\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"nativeIdentity\":\"/CartPage\",\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"label\":\"CartPage (/CartPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/CartPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name CartPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"elements\":[]},{\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"nativeIdentity\":\"/OrdersPage\",\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"label\":\"OrdersPage (/OrdersPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/OrdersPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name OrdersPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[],\"elements\":[]}]},\"canonicalCommitted\":true,\"projectionsStale\":false,\"projection\":{\"manifest\":{\"schemaVersion\":1,\"generatorSchema\":1,\"projectionSchema\":1,\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"sourceFingerprint\":\"sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"outputFingerprint\":\"sha256:e428190fb1c537b292c4d86194ac9e13f7b09577fcd35dd2ac4d1514b3a7ca14\",\"files\":[{\"path\":\"scene-edges.jsonl\",\"contentHash\":\"sha256:e1e239d302a8d3f5eea5b82cf9c15446b3710dc1cbc5814382721603dba4fa7f\",\"entityId\":\"scene-edges:shop\"},{\"path\":\"scene-manifest.json\",\"contentHash\":\"sha256:ad8e75b71b15055e0dd500da2a8ff2ed3cc92eeb6df33fc07887f7f0450c9ffa\",\"entityId\":\"scene-manifest:shop\"},{\"path\":\"scenes/route-id-cartpage-d7df32532907-3b532b8384.md\",\"contentHash\":\"sha256:ff9c9b66d0b51efc2706d6ffa554b0b5930b0b35e030508f62b932b8c7e23c0f\",\"entityId\":\"scene:shop/route-id-cartpage-d7df32532907\"},{\"path\":\"scenes/route-id-orderspage-ef6625acb741-379ddf917e.md\",\"contentHash\":\"sha256:febcbab47372572c6a44854e08d53ed3a4d43346df53978b010f34b417e7a1c7\",\"entityId\":\"scene:shop/route-id-orderspage-ef6625acb741\"}]},\"written\":[\"scene-edges.jsonl\",\"scene-manifest.json\",\"scenes/route-id-cartpage-d7df32532907-3b532b8384.md\",\"scenes/route-id-orderspage-ef6625acb741-379ddf917e.md\"],\"unchanged\":[],\"removed\":[]},\"projectionError\":null}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/scenes/sync",
+     "body": "{\"confirmSync\":true,\"expectedHead\":null}",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":{\"definitionFingerprint\":\"sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"projectId\":\"shop\",\"projectionSchema\":1,\"scenes\":[{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"CartPage (/CartPage)\",\"nativeIdentity\":\"/CartPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/CartPage.tsx\",\"reason\":\"web component name CartPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"]},{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"OrdersPage (/OrdersPage)\",\"nativeIdentity\":\"/OrdersPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/OrdersPage.tsx\",\"reason\":\"web component name OrdersPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[]}],\"schemaVersion\":1,\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\"},\"scenes\":[{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"CartPage (/CartPage)\",\"nativeIdentity\":\"/CartPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/CartPage.tsx\",\"reason\":\"web component name CartPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"annotation\":null},{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"OrdersPage (/OrdersPage)\",\"nativeIdentity\":\"/OrdersPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/OrdersPage.tsx\",\"reason\":\"web component name OrdersPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[],\"annotation\":null}],\"observations\":[],\"stale\":false,\"staleReasons\":[],\"derived\":{\"version\":1,\"scenes\":[{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"CartPage (/CartPage)\",\"nativeIdentity\":\"/CartPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/CartPage.tsx\",\"reason\":\"web component name CartPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"annotation\":null},{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"OrdersPage (/OrdersPage)\",\"nativeIdentity\":\"/OrdersPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/OrdersPage.tsx\",\"reason\":\"web component name OrdersPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[],\"annotation\":null}],\"summary\":{\"total\":2,\"withEntries\":2,\"transitions\":1,\"domainsCovered\":0}},\"manual\":[],\"merged\":[{\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"label\":\"CartPage (/CartPage)\",\"domains\":[]},{\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"label\":\"OrdersPage (/OrdersPage)\",\"domains\":[]}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":true,\"expectedHead\":null}",
+     "status": 409,
+     "contentType": "application/json",
+     "text": "{\"error\":\"scene sync head conflict: expected null, got sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{\"confirmSync\":true,\"expectedHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"transaction\":null,\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"canonicalChanged\":false,\"manifest\":{\"schemaVersion\":1,\"projectionSchema\":1,\"projectId\":\"shop\",\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"definitionFingerprint\":\"sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"scenes\":[{\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"nativeIdentity\":\"/CartPage\",\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"label\":\"CartPage (/CartPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/CartPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name CartPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"elements\":[]},{\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"nativeIdentity\":\"/OrdersPage\",\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"label\":\"OrdersPage (/OrdersPage)\",\"kind\":\"page\",\"origin\":\"route\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"identityBasis\":\"route-id\",\"sourceAnchor\":{\"path\":\"src/pages/OrdersPage.tsx\",\"startLine\":2,\"endLine\":2,\"detector\":\"screen:web\",\"reason\":\"web component name OrdersPage\"},\"aliases\":[],\"tombstone\":false,\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"activeDomainIds\":[],\"relatedSpecClauseIds\":[],\"containedSceneIds\":[],\"transitionSceneIds\":[],\"elements\":[]}]},\"canonicalCommitted\":true,\"projectionsStale\":false,\"projection\":{\"manifest\":{\"schemaVersion\":1,\"generatorSchema\":1,\"projectionSchema\":1,\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"sourceFingerprint\":\"sha256:3528363f0777b2d8dd2f0e4c60f28fe1dfffc635d5bf7089b28081d268f4c907\",\"outputFingerprint\":\"sha256:e428190fb1c537b292c4d86194ac9e13f7b09577fcd35dd2ac4d1514b3a7ca14\",\"files\":[{\"path\":\"scene-edges.jsonl\",\"contentHash\":\"sha256:e1e239d302a8d3f5eea5b82cf9c15446b3710dc1cbc5814382721603dba4fa7f\",\"entityId\":\"scene-edges:shop\"},{\"path\":\"scene-manifest.json\",\"contentHash\":\"sha256:ad8e75b71b15055e0dd500da2a8ff2ed3cc92eeb6df33fc07887f7f0450c9ffa\",\"entityId\":\"scene-manifest:shop\"},{\"path\":\"scenes/route-id-cartpage-d7df32532907-3b532b8384.md\",\"contentHash\":\"sha256:ff9c9b66d0b51efc2706d6ffa554b0b5930b0b35e030508f62b932b8c7e23c0f\",\"entityId\":\"scene:shop/route-id-cartpage-d7df32532907\"},{\"path\":\"scenes/route-id-orderspage-ef6625acb741-379ddf917e.md\",\"contentHash\":\"sha256:febcbab47372572c6a44854e08d53ed3a4d43346df53978b010f34b417e7a1c7\",\"entityId\":\"scene:shop/route-id-orderspage-ef6625acb741\"}]},\"written\":[],\"unchanged\":[\"scene-edges.jsonl\",\"scene-manifest.json\",\"scenes/route-id-cartpage-d7df32532907-3b532b8384.md\",\"scenes/route-id-orderspage-ef6625acb741-379ddf917e.md\"],\"removed\":[]},\"projectionError\":null}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"project\":\"shop\",\"iterations\":0,\"domains\":[]},\"scenes\":[{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\"],\"id\":\"scene:shop/route-id-cartpage-d7df32532907\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"CartPage (/CartPage)\",\"nativeIdentity\":\"/CartPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/cartpage-src-pages-cartpage.tsx-95542275c0de\",\"code:shop/typescript-969545dde158/total-src-cart-total.ts-a77a8946452e\"],\"referenceKeys\":[\"/CartPage\",\"CartPage\",\"src/pages/CartPage.tsx\",\"src/pages/CartPage.tsx#CartPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/CartPage.tsx\",\"reason\":\"web component name CartPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[\"scene:shop/route-id-orderspage-ef6625acb741\"],\"annotation\":null},{\"activeDomainIds\":[],\"aliases\":[],\"containedSceneIds\":[],\"elements\":[],\"entryCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\"],\"id\":\"scene:shop/route-id-orderspage-ef6625acb741\",\"identityBasis\":\"route-id\",\"kind\":\"page\",\"label\":\"OrdersPage (/OrdersPage)\",\"nativeIdentity\":\"/OrdersPage\",\"origin\":\"route\",\"reachedCodeSymbolIds\":[\"code:shop/tsx-392874163a96/orderspage-src-pages-orderspage.tsx-4c53d52eb14e\",\"code:shop/typescript-969545dde158/load-src-orders-store.ts-aa8bfac84bf3\",\"code:shop/typescript-969545dde158/record-src-orders-store.ts-fa4ef3b1c01b\"],\"referenceKeys\":[\"/OrdersPage\",\"OrdersPage\",\"src/pages/OrdersPage.tsx\",\"src/pages/OrdersPage.tsx#OrdersPage\"],\"relatedSpecClauseIds\":[],\"sourceAnchor\":{\"detector\":\"screen:web\",\"endLine\":2,\"path\":\"src/pages/OrdersPage.tsx\",\"reason\":\"web component name OrdersPage\",\"startLine\":2},\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"tombstone\":false,\"transitionSceneIds\":[],\"annotation\":null}],\"sceneStatus\":{\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"stale\":false,\"staleReasons\":[]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/knowledge/status",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"knowledgeHead\":\"sha256:fffe452125c4a6886451c17d4e427dd2e886c36bc426745dd0b9febc8c3b1bc8\",\"sourceRevision\":\"sha256:d529e3e3ddfe8d0849a3b4650183f65ebf77516c7b9e1b38efdc83c02e17de35\",\"rebuildRequired\":false,\"sceneProjection\":\"current\",\"staleReasons\":[]}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/domain",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/module",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/scene",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/domain-organization",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/retune",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    }
+   ]
+  },
+  {
+   "name": "reserved taxonomy",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/data/shop.taxonomy.json": "{\"version\":1,\"note\":\"kept\",\"project\":\"shop\",\"iterations\":2,\"domains\":[{\"name\":\"unassigned\",\"modules\":[]}]}"
+   },
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    }
+   ]
+  },
+  {
+   "name": "broken scene manifest",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "data/generated/anatomia/scene-manifest.json": "{"
+   },
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"manifest\":null,\"knowledgeHead\":null,\"scenes\":[],\"observations\":[],\"stale\":true,\"staleReasons\":[\"manifest-missing\"],\"derived\":null,\"manual\":[],\"merged\":[]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"taxonomy\":{\"version\":1,\"project\":\"shop\",\"iterations\":0,\"domains\":[]},\"scenes\":[],\"sceneStatus\":{\"stale\":true,\"staleReasons\":[\"ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\"]},\"authoritativeWrites\":\"knowledge-gates\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/knowledge/status",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"knowledgeHead\":null,\"sourceRevision\":null,\"rebuildRequired\":true,\"sceneProjection\":\"missing\",\"staleReasons\":[\"manifest-missing\"]}"
+    }
+   ]
+  },
+  {
+   "name": "projects",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projects\":[{\"id\":\"shop\",\"name\":\"shop\",\"rootPath\":\"shop\",\"addedAt\":\"<time>\"}],\"selected\":\"shop\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/analyze-jobs",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"jobs\":[],\"active\":false}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/missing/analyze",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/analyze",
+     "body": "{",
+     "status": 202,
+     "contentType": "application/json",
+     "text": "{\"jobId\":\"analysis-1-<ms>\",\"projectId\":\"shop\",\"state\":\"queued\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/analyze-jobs",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"jobs\":[{\"id\":\"analysis-1-<ms>\",\"projectId\":\"shop\",\"state\":\"done\",\"phase\":null,\"enqueuedAt\":\"<time>\",\"startedAt\":\"<time>\",\"finishedAt\":\"<time>\",\"error\":null,\"result\":{\"files\":6,\"functions\":7}}],\"active\":false}",
+     "settle": true
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"invalid JSON body\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "null",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"name and rootPath are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"name and rootPath are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":\"Copy\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"name and rootPath are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":\"\",\"rootPath\":\"x\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"name and rootPath are required\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":5,\"rootPath\":\"x\"}",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\",\"knowledgeWriteRoot\":\"<tmp>/lost\"}",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\"}",
+     "status": 201,
+     "contentType": "application/json",
+     "text": "{\"project\":{\"id\":\"copy\",\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\",\"addedAt\":\"<time>\"},\"analyzed\":{\"files\":6,\"functions\":7}}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\",\"knowledgeWriteRoot\":\"\"}",
+     "status": 201,
+     "contentType": "application/json",
+     "text": "{\"project\":{\"id\":\"copy\",\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\",\"knowledgeWriteRoot\":\"\",\"addedAt\":\"<time>\"},\"analyzed\":{\"files\":6,\"functions\":7}}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projects\":[{\"id\":\"shop\",\"name\":\"shop\",\"rootPath\":\"shop\",\"addedAt\":\"<time>\"},{\"id\":\"copy\",\"name\":\"Copy\",\"rootPath\":\"<tmp>/shop\",\"knowledgeWriteRoot\":\"\",\"addedAt\":\"<time>\"}],\"selected\":\"shop\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/spec-config",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"source\":\"root\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/missing/spec-config",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"invalid JSON body\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "5",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"specDirs or knowledgeWriteRoot is required\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"specDirs or knowledgeWriteRoot is required\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":\"x\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"specDirs must be an array of dirs, or null to clear\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":[\"\"]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"specDirs entries must be non-empty strings\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":[5]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"specDirs entries must be non-empty strings\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":[\"lost\"]}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"spec dir does not exist or is not a directory: lost\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"knowledgeWriteRoot\":\" \"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"knowledgeWriteRoot must be a non-empty directory, or null to clear\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"knowledgeWriteRoot\":5}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"knowledgeWriteRoot must be a non-empty directory, or null to clear\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"knowledgeWriteRoot\":\"<tmp>/lost\"}",
+     "status": 400,
+     "contentType": "application/json",
+     "text": "{\"error\":\"knowledge write root does not exist or is not a directory: <tmp>/lost\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":[\"<tmp>/shop/spec\"]}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"source\":\"configured\",\"dirs\":[\"<tmp>/shop/spec\"]}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"knowledgeWriteRoot\":\"<tmp>/shop/spec\"}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"source\":\"configured\",\"dirs\":[\"<tmp>/shop/spec\"]}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{\"specDirs\":null,\"knowledgeWriteRoot\":null}",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projectId\":\"shop\",\"source\":\"root\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "null",
+     "status": 500,
+     "contentType": "text/plain; charset=UTF-8",
+     "text": "Internal Server Error"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/missing/spec-config",
+     "body": "{\"specDirs\":null}",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"ProjectManager: unknown project \\\"missing\\\"\"}"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/projects/copy",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"removed\":true,\"id\":\"copy\"}"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/projects/copy",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"no such project \\\"copy\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projects\":[{\"id\":\"shop\",\"name\":\"shop\",\"rootPath\":\"shop\",\"addedAt\":\"<time>\"}],\"selected\":\"shop\"}"
+    }
+   ]
+  },
+  {
+   "name": "single",
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"id\":\"attract\",\"domains\":[],\"note\":1}]}"
+   },
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/projects",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"projects\":[{\"id\":\"shop\",\"name\":\"shop\",\"rootPath\":\"shop\",\"addedAt\":\"\"}],\"selected\":\"shop\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/analyze-jobs",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/domain-organization",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/knowledge/status",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/adjust/model",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"adjustment requires manager mode\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/scenes",
+     "status": 200,
+     "contentType": "application/json",
+     "text": "{\"derived\":{\"version\":1,\"scenes\":[{\"id\":\"CartPage\",\"label\":\"CartPage (/CartPage)\",\"domains\":[],\"file\":\"src/pages/CartPage.tsx\",\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/CartPage\",\"directDomains\":[],\"entryFunctions\":1,\"reachedFunctions\":2,\"transitions\":[\"OrdersPage\"]},{\"id\":\"OrdersPage\",\"label\":\"OrdersPage (/OrdersPage)\",\"domains\":[],\"file\":\"src/pages/OrdersPage.tsx\",\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/OrdersPage\",\"directDomains\":[],\"entryFunctions\":1,\"reachedFunctions\":3,\"transitions\":[]}],\"summary\":{\"total\":2,\"withEntries\":2,\"transitions\":1,\"domainsCovered\":0}},\"manual\":[{\"id\":\"attract\",\"domains\":[],\"note\":1}],\"merged\":[{\"id\":\"CartPage\",\"label\":\"CartPage (/CartPage)\",\"domains\":[],\"file\":\"src/pages/CartPage.tsx\",\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/CartPage\",\"directDomains\":[],\"entryFunctions\":1,\"reachedFunctions\":2,\"transitions\":[\"OrdersPage\"]},{\"id\":\"OrdersPage\",\"label\":\"OrdersPage (/OrdersPage)\",\"domains\":[],\"file\":\"src/pages/OrdersPage.tsx\",\"kind\":\"page\",\"stack\":\"web\",\"route\":\"/OrdersPage\",\"directDomains\":[],\"entryFunctions\":1,\"reachedFunctions\":3,\"transitions\":[]},{\"id\":\"attract\",\"domains\":[],\"note\":1}]}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/other/scenes",
+     "status": 404,
+     "contentType": "application/json",
+     "text": "{\"error\":\"no such project \\\"other\\\"\"}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/projects/shop/spec-config",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/analyze",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/gate-a",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/domain-organization/proposals/spec",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/knowledge/migration/apply",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/scenes/sync",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "POST",
+     "path": "/api/projects/shop/adjust/scene",
+     "body": "{",
+     "status": 410,
+     "contentType": "application/json",
+     "text": "{\"error\":\"legacy direct write was removed; use /domain-organization Gate A/B/C or /scenes/sync\"}"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/projects/shop/spec-config",
+     "body": "{",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/projects/shop",
+     "status": 501,
+     "contentType": "application/json",
+     "text": "{\"error\":\"project management requires manager mode\"}"
+    }
+   ]
+  }
+ ]
+}

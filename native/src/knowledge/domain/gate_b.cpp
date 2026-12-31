@@ -6,7 +6,6 @@
 #include <lapilli/fs.hpp>
 
 #include <algorithm>
-#include <array>
 
 namespace anatomia::knowledge {
 namespace {
@@ -14,19 +13,13 @@ using Action = DomainAssignmentAction;
 using Operations = std::vector<KnowledgeOperation>;
 using Edge = KnowledgeEdgeKind;
 
-Json signals(const std::vector<DomainAssignmentCandidate::Evidence>& evidence) {
-    constexpr auto kKinds = std::to_array<std::string_view>(
-        {"explicit-annotation", "ratified-spec-link", "signature", "call-neighborhood",
-         "path-pattern", "name-pattern", "negative-boundary"});
-    auto rows = Json::array();
-    for (const auto& item : evidence) {
-        Json row = {{"kind", kKinds.at(static_cast<std::size_t>(item.kind))},
-                    {"detail", item.detail},
-                    {"confidence", item.confidence}};
-        if (item.source_anchor) row["sourceAnchor"] = *item.source_anchor;
-        rows.push_back(std::move(row));
-    }
-    return rows;
+// Keep the evidence of a request verbatim. A missing list is left out, as JSON.stringify does.
+void add_evidence(Json& target, std::string_view key, const Action& action, std::string_view field,
+                  const std::vector<DomainAssignmentCandidate::Evidence>& typed) {
+    if (!action.received)
+        target[key] = detail::evidence_json(typed);
+    else if (action.received->contains(field))
+        target[key] = action.received->at(field);
 }
 KnowledgeNode symbol_record(const CodeSymbolEvidence& symbol) {
     const RevisionEvidence revision{symbol.source_revision, symbol.content_fingerprint,
@@ -71,9 +64,9 @@ KnowledgeStatus append_assignment(const KnowledgeGraph& state, const Action& act
     if (assigning) {
         Json evidence = {{"proposalId", action.proposal_id},
                          {"rationale", action.rationale},
-                         {"confidence", action.confidence},
-                         {"positive", signals(action.positive_evidence)},
-                         {"negative", signals(action.negative_evidence)}};
+                         {"confidence", action.confidence}};
+        add_evidence(evidence, "positive", action, "positiveEvidence", action.positive_evidence);
+        add_evidence(evidence, "negative", action, "negativeEvidence", action.negative_evidence);
         operations.emplace_back(
             UpsertEdge{{"domain-owns-code:" + *target + "->" + symbol, Edge::DomainOwnsCode,
                         *target, symbol, std::move(evidence)}});
@@ -100,10 +93,14 @@ KnowledgeResult<KnowledgeTransaction> commit_assignments(const GateBRequest& req
     std::vector<std::string> ids;
     for (const auto& action : request.actions) {
         const auto& id = action.proposal_id;
+        if (action.malformed && !action.received)
+            return detail::knowledge_failure(KnowledgeError::InvalidInput, *action.malformed);
         if (action.analysis_snapshot_id != request.analysis_snapshot_id ||
             action.expected_head != request.expected_head)
             return detail::knowledge_failure(KnowledgeError::StaleRevision,
                                              "stale assignment proposal " + id);
+        if (action.malformed)
+            return detail::knowledge_failure(KnowledgeError::InvalidInput, *action.malformed);
         if (action.symbol.source_revision != request.code_revision)
             return detail::knowledge_failure(KnowledgeError::StaleRevision,
                                              "stale code evidence " + id);

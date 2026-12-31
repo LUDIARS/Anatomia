@@ -9,9 +9,9 @@ target_sources(anatomia_project_file_cache PUBLIC FILE_SET HEADERS BASE_DIRS "${
   FILES file_cache.hpp)
 
 anatomia_add_library(project registry.cpp store.cpp fingerprint.cpp cache.cpp manager.cpp
-  config_paths.cpp config_paths.hpp query.cpp query.hpp query_adapters.hpp)
-target_link_libraries(anatomia_project PUBLIC anatomia_core anatomia_project_file_cache anatomia_cache
+  config_paths.cpp config_paths.hpp map_sources.cpp query.cpp query.hpp query_adapters.hpp job_queue.cpp)
+target_link_libraries(anatomia_project PUBLIC anatomia_core anatomia_map anatomia_project_file_cache anatomia_cache
   PRIVATE anatomia_fs anatomia_js anatomia_spec anatomia_dag anatomia_obs
     anatomia_knowledge_base anatomia_domains_core)
 target_sources(anatomia_project PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
-  FILES types.hpp manager.hpp registry.hpp store.hpp fingerprint.hpp cache.hpp)
+  FILES job_queue.hpp types.hpp manager.hpp map_sources.hpp registry.hpp store.hpp fingerprint.hpp cache.hpp)

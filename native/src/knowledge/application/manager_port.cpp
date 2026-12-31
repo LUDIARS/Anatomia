@@ -32,4 +32,9 @@ KnowledgeResult<KnowledgeProjectPort> knowledge_port_from_manager(
     };
     return port;
 }
+KnowledgeResult<KnowledgeProjectPort> knowledge_port_from_manager(
+    project::ProjectManager& manager, std::optional<std::string_view> requested) {
+    return knowledge_port_from_manager(
+        std::shared_ptr<project::ProjectManager>(std::shared_ptr<void>{}, &manager), requested);
+}
 } // namespace anatomia::knowledge

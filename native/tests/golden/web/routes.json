@@ -282,6 +282,21 @@
     },
     {
       "method": "GET",
+      "path": "/api/health",
+      "url": "/api/health",
+      "authorized": true,
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "json": {
+          "ok": true,
+          "service": "anatomia",
+          "version": "unknown"
+        }
+      }
+    },
+    {
+      "method": "GET",
       "path": "/api/request-usage",
       "url": "/api/request-usage?from=2026-01-02&to=2026-01-02",
       "authorized": true,

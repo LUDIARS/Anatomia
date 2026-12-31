@@ -110,10 +110,29 @@ function pathCases(api, base) {
   });
 }
 
+// JSON.parse names what it met and where. Texts which it accepts have no message. A message can
+// quote half of an emoji, which turns into U+FFFD wherever Node writes it out.
+function jsonCases() {
+  const cut = "{\"a\":[1,-0.5e+3,true,false,null,\"x\\u0041\\n\"],\"b\":{}}";
+  const texts = [
+    "", " ", "undefined", "NaN", "Infinity", "[object Object]", "{", "[", "[1", "[1,", "[1,]", "[1 2]", "[,1]", "{}}", "[] []", "1 2",
+    "{a:1}", "{'a':1}", "{\"a\"}", "{\"a\" 1}", "{\"a\":}", "{\"a\":1", "{\"a\":1,", "{\"a\":1,}", "{\"a\":1 \"b\":2}", "{,}", "{\"a\":1]",
+    "nul", "nulL", "tru e", "falsy", "-", "-a", "01", "1.", "1.e1", "1e", "1e+", "+1", ".5", "--1", "0x1", "\"", "\"a", "\"\\", "\"\\x\"",
+    "\"\\u12\"", "\"\\u12G4\"", "\"a\tb\"", "\"a\nb\"", "'a'", "\n\n [\r\n  1,\r  x]", "日本語", "{\"日本\": 😀}", "[\"😀\", x]", "\uFEFF{}",
+    "{\"long\": \"0123456789\", oops: 1, \"tail\": \"0123456789\"}", "0123456789", "x".repeat(20), "x".repeat(21), "[1,2,3,4,5,6,7,8,9,10,abc]",
+    "// comment\n{}", "{\"a\":1}/* */", "<html>", ...Array.from({ length: cut.length }, (_, at) => cut.slice(0, at)),
+  ];
+  return texts.flatMap(text => {
+    try { JSON.parse(text); return []; }
+    catch (error) { return [{ text, message: error.message.toWellFormed() }]; }
+  });
+}
+
 export function javascript(dest) {
   mkdirSync(dest, { recursive: true });
   const save = (name, data) => writeFileSync(join(dest, name + ".json"), JSON.stringify(data) + "\n");
   save("text", textCases());
+  save("json", jsonCases());
   save("path", { posix: pathCases(posix, "/repo"), win32: pathCases(win32, "C:\\repo") });
   const { inputs, patterns } = regexCases();
   // Keep each expression on a separate line for reviewing regenerated data.

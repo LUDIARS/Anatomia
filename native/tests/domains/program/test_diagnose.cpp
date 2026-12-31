@@ -19,7 +19,7 @@ LAPILLI_TEST(kDiagnosis) {
         functions.push_back(std::move(fn));
     }
     ProgramDomainConfig config;
-    config.layers = {{"data/*", "infrastructure"}, {"src/**", "domain"}};
+    config.layers = {{"src/**", "domain"}, {"data/*", "infrastructure"}};
     config.merge_coupling_threshold = 0.5;
     config.order = std::vector<std::string>{"infrastructure", "domain"};
     config.allow.emplace().set("domain", {"infrastructure"});

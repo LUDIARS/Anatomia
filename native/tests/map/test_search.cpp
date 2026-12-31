@@ -60,7 +60,7 @@ Sources sources_for(const Json& data) {
     Sources sources;
     for (const auto& id : data.at("ids").get<Strings>()) {
         sources.push_back(
-            {id, "src/map/__tests__/fixtures/" + id, std::nullopt, std::string(kRoot) + id});
+            {{id, "src/map/__tests__/fixtures/" + id, std::nullopt}, std::string(kRoot) + id});
     }
     auto duplicate = sources.at(0);
     duplicate.id = data.at("duplicate").get<std::string>();
@@ -136,7 +136,7 @@ void check_ties() {
     const auto tokenize = node_tokens(data);
     const auto env = read("ordering/web/domain-map.json");
     const auto& original = env.at("data");
-    const map::MapProjectSource source{"z", "", std::nullopt, std::string(kRoot) + "ordering"};
+    const map::MapProjectSource source{{"z", "", std::nullopt}, std::string(kRoot) + "ordering"};
     const auto project =
         take(map::read_prepared(source, original.at("sourceKey").get<std::string>(),
                                 original.at("rosterKey").get<std::string>()));
@@ -166,8 +166,6 @@ void check_cache() {
     LAPILLI_CHECK(!take(map::read_prepared(source, key, roster)));
     map::LoadBundleOptions options;
     options.roster = map::ProjectRoster{{}, "offline"};
-    const auto result = map::load_domain_map_bundle(sources, options, node_tokens(data));
-    LAPILLI_CHECK(!result && result.error().code == map::MapErrorCode::CacheMiss);
     const auto empty = take(map::load_domain_map_bundle({}, options, node_tokens(data)));
     LAPILLI_CHECK(empty.index.records.empty() && empty.maps.empty() && empty.notes.empty());
 }

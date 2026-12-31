@@ -5,6 +5,9 @@
 #include "code_checks/format.hpp"
 #include "code_checks/run.hpp"
 
+#include <lapilli/fs.hpp>
+#include <lapilli/json.hpp>
+
 #include <algorithm>
 #include <array>
 #include <set>
@@ -22,6 +25,23 @@ CodeCheckReport inspect(std::string text, const CodeCheckConfig& config = defaul
 }
 std::size_t hits(const CodeCheckReport& report, const std::string& rule) {
     return static_cast<std::size_t>(std::ranges::count(report.findings, rule, &CodeFinding::rule));
+}
+constexpr auto kDeepSource = "a source nested too deeply is reported while the others are checked";
+LAPILLI_TEST(kDeepSource) {
+    const auto depth =
+        lapilli::json::parse(lapilli::fs::read_file_or_throw("main-sync.json", 1U << 20))
+            .at("depth");
+    const std::array inputs{SourceInput{"deep.cpp", depth.at("deep").get<std::string>()},
+                            SourceInput{"broken.cpp", "int f( {"},
+                            SourceInput{"plain.cpp", "int* p = new int;\n"}};
+    const auto report = run_code_checks(inputs, default_config).value();
+    const auto& expected = depth.at("checks");
+    LAPILLI_CHECK_EQ(report.files, expected.at("files").get<std::size_t>());
+    LAPILLI_CHECK_EQ(lapilli::Json(report.parse_errors), expected.at("parseErrors"));
+    auto rules = lapilli::Json::array();
+    for (const auto& finding : report.findings)
+        rules.push_back(lapilli::Json::array({finding.file, finding.rule}));
+    LAPILLI_CHECK_EQ(rules, expected.at("rules"));
 }
 constexpr auto kRules =
     "exercise all 25 registered rules including measured and file-level findings";
