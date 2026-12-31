@@ -2,7 +2,7 @@
 // The starting files go into the golden data too, so the native test needs no Node.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { capture, isolated, mask } from "../entry-fixture.mjs";
 
@@ -59,6 +59,20 @@ const frames = [
 ].map(event => JSON.stringify(event)).join("\n") + "\nnot json\n";
 const trace = { "run.jsonl": frames, "empty.jsonl": "" };
 
+// A stand-in for the claude CLI. It reads the prompt and prints a recorded reply.
+const claude = (reply, exit = 0) => ({
+  "claude.sh": `#!/bin/sh\ncat > /dev/null\ncat <<'REPLY'\n${reply}\nREPLY\nexit ${exit}\n`,
+});
+const answer = text => JSON.stringify([{ type: "system" }, {
+  type: "result", subtype: "success", result: text, usage: { input_tokens: 12, output_tokens: 3 },
+}]);
+const decision = { sufficientScope: "domain", keepAnchors: ["f700f5d85a3c74a0", "other"], keepDomains: ["market", "none"],
+  confidence: 0.75, reason: "割引は会計の中で完結する" };
+const judge = {
+  ANATOMIA_LLM_BACKEND: "claude-cli", ANATOMIA_CLAUDE_BIN: "<CASE>/market/claude.sh",
+  ANATOMIA_INTEGRAL_JUDGE_MODEL: "", ANATOMIA_CACHE_DIR: "<CASE>/llm-cache",
+};
+
 const one = lines => lines.map(line => [line]);
 const cases = [
   ...one([
@@ -88,6 +102,15 @@ const cases = [
     "integral --entry checkout --project other", "integral --entry checkout --project market",
   ]).map(run => ({ run })),
   { files: app, run: ["integral --entry main", "integral --entry main --json", "integral --entry HomePage"] },
+  { files: claude(answer("判断: " + JSON.stringify({ ...decision, answer: "checkout" }))), env: judge,
+    run: ["integral --entry checkout --judge", "integral --entry checkout --judge", "integral --entry checkout --judge --json",
+      "integral --entry checkout --judge --max-hops 0", "integral --judge"] },
+  { files: claude(answer(JSON.stringify(decision))), env: { ...judge, ANATOMIA_INTEGRAL_JUDGE_MODEL: "claude-haiku-4-5" },
+    run: ["integral --entry market --scope domain --judge"] },
+  { files: claude(answer("わからない")), env: judge, run: ["integral --entry checkout --judge --json"] },
+  { files: claude("not json"), env: judge, run: ["integral --entry checkout --judge"] },
+  { files: claude("limit reached", 3), env: judge, run: ["integral --entry checkout --judge", "integral --entry checkout"] },
+  { env: { ...judge, ANATOMIA_CLAUDE_BIN: "<CASE>/market/none" }, run: ["integral --entry checkout --judge"] },
   ...one([
     "trace", "trace replay", "trace plan --lang rust", "trace plan --lang", "trace plan", "trace plan --json",
     "trace plan --lang csharp", "trace plan --lang csharp --json", "trace plan --out new/dir",
@@ -113,6 +136,7 @@ function put(repo, files) {
   for (const [name, text] of Object.entries(files ?? {})) {
     mkdirSync(dirname(join(repo, name)), { recursive: true });
     writeFileSync(join(repo, name), text);
+    if (name.endsWith(".sh")) chmodSync(join(repo, name), 0o755);
   }
 }
 
@@ -131,9 +155,10 @@ function snapshot(dir, box = dir) {
   return Object.fromEntries(Object.entries(files).sort(([a], [b]) => a < b ? -1 : 1));
 }
 
-async function record({ files, run }) {
+async function record({ files, env, run }) {
   return isolated(async box => {
     put(box.repo, files);
+    for (const [name, value] of Object.entries(env ?? {})) box.env[name] = value.replaceAll("<CASE>", box.dir);
     const steps = [];
     for (const line of run) {
       const before = snapshot(box.repo, box.dir);
@@ -147,7 +172,7 @@ async function record({ files, run }) {
       for (const [name, text] of Object.entries(after)) if (before[name] !== text) wrote[name] = hash(mask(text, box.dir));
       steps.push({ argv: line.split(" "), stdout, stderr, exitCode, wrote });
     }
-    return { files: files ?? {}, steps };
+    return { files: files ?? {}, env: env ?? {}, steps };
   });
 }
 

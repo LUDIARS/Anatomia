@@ -21,3 +21,4 @@ set_tests_properties(web.server PROPERTIES WORKING_DIRECTORY "$<TARGET_FILE_DIR:
 add_dependencies(anatomia_test_web_server anatomia)
 anatomia_add_test(waiting DOMAIN web LINK anatomia_routes anatomia_project anatomia_core anatomia_augur)
 set_tests_properties(web.waiting PROPERTIES TIMEOUT 45 LABELS "web;concurrency")
+anatomia_add_test(data_routes DOMAIN web LINK anatomia_routes anatomia_cost anatomia_dynamic)

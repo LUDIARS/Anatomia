@@ -133,7 +133,9 @@ SummaryCounts summarize(const core::AnalysisContext& context) {
 AnalysisCache::AnalysisCache(std::optional<std::string> home, cache::ResolvedTranscript observer)
     : home_(std::move(home)),
       observer_(std::move(observer)),
-      redis_(cache::resolve_result_redis()) {}
+      redis_(cache::resolve_result_redis()) {
+    status_.redis = redis_ && *redis_;
+}
 
 ProjectResult<std::string> AnalysisCache::dir_for(std::string_view id) const {
     auto root = cache_root(home_);
@@ -238,10 +240,19 @@ std::optional<CachedSummary> AnalysisCache::read_snapshot(const std::string& id)
     }
 }
 
-void AnalysisCache::redis_warning() {
+void AnalysisCache::redis_failure() {
+    ++status_.redis_errors;
     if (warned_.insert("redis").second)
         std::cerr << "[anatomia/cache] Redis result cache unavailable; using disk fallback (see "
                      "/api/analysis-cache)\n";
+}
+
+void AnalysisCache::write_redis(const std::string& key, const std::string& bytes) {
+    if (!*redis_) return;
+    if ((*redis_)->set(key, bytes))
+        ++status_.redis_writes;
+    else
+        redis_failure();
 }
 
 ProjectResult<Json> AnalysisCache::artifact(const std::string& id, std::string_view name,
@@ -263,18 +274,26 @@ ProjectResult<Json> AnalysisCache::artifact(const std::string& id, std::string_v
         if (!digest) return Unexpected{ProjectError{"artifact key digest failed"}};
         key = "anatomia:result:v1:" + *digest;
         const auto raw = (*redis_)->get(key);
-        if (!raw)
-            redis_warning();
-        else if (*raw) {
-            if (auto hit = artifact_data(**raw, fingerprint)) return std::move(*hit);
+        auto hit = raw && *raw ? artifact_data(**raw, fingerprint) : std::nullopt;
+        if (hit) {
+            ++status_.redis_hits;
+            ++status_.artifact_hits;
+            return std::move(*hit);
         }
+        // A reply which is not JSON counts as a failure of the store.
+        if (!raw || (*raw && !lapilli::json::try_parse(**raw)))
+            redis_failure();
+        else
+            ++status_.redis_misses;
     }
     if (const auto raw = read_cache(file)) {
         if (auto hit = artifact_data(*raw, fingerprint)) {
-            if (*redis_ && !(*redis_)->set(key, *raw)) redis_warning();
+            ++status_.artifact_hits;
+            write_redis(key, *raw);
             return std::move(*hit);
         }
     }
+    ++status_.artifact_misses;
     auto data = build();
     if (!data) return Unexpected{data.error()};
     try {
@@ -283,7 +302,7 @@ ProjectResult<Json> AnalysisCache::artifact(const std::string& id, std::string_v
                                                      {"builtAt", timestamp()},
                                                      {"data", *data}});
         persist(file, bytes);
-        if (*redis_ && !(*redis_)->set(key, bytes)) redis_warning();
+        write_redis(key, bytes);
     } catch (const lapilli::json::JsonError& error) {
         return Unexpected{ProjectError{error.what()}};
     }
