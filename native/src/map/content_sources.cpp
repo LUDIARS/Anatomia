@@ -305,10 +305,10 @@ std::optional<ContentEntry> manifest_entry(const fs::path& root, const Match& ma
 std::optional<ContentEntry> dirname_entry(const fs::path& root, const Match& match,
                                           const std::vector<SpecDoc>& docs) {
     auto stem = detail::last_segment(match.path);
-    const auto dot = stem.rfind('.');
-    if (!match.directory && dot != stem.npos && dot + 1 < stem.size() &&
-        stem.find_first_not_of(kAlnum, dot + 1) == stem.npos)
-        stem = stem.substr(0, dot);
+    const auto extension = detail::end_of_last(stem, '.');
+    if (!match.directory && extension > 0 && extension < stem.size() &&
+        stem.find_first_not_of(kAlnum, extension) == stem.npos)
+        stem = stem.substr(0, extension - 1);
     if (const auto spec = spec_doc_for(docs, slug_of(stem))) {
         const auto text = detail::read_text(root / lapilli::fs::from_utf8(*spec));
         if (auto name = heading(text.value_or("")))
