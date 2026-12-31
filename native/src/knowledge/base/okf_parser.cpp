@@ -249,8 +249,11 @@ Label parse_label(std::string_view input) {
         return {js_trim(input.substr(text::to_utf8(prefix->text).size())),
                 js_trim(captured_text(*prefix))};
     std::string body = js_trim(input);
-    const auto suffix = body.ends_with('}') ? body.rfind("{#") : body.npos;
-    if (suffix != body.npos) {
+    // Not rfind: its loop counter wraps, and the unsigned check of this library would reach every
+    // binary that links the shared instantiation.
+    const auto mark = std::ranges::find_end(body, std::string_view{"{#"});
+    if (body.ends_with('}') && !mark.empty()) {
+        const auto suffix = static_cast<std::size_t>(mark.begin() - body.begin());
         auto id = body.substr(suffix + 2, body.size() - suffix - 3);
         if (test_pattern(id, "^[A-Za-z0-9._~-]+$"))
             return {js_trim(body.substr(0, suffix)), std::move(id)};
