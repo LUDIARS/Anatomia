@@ -11,9 +11,6 @@
       "pathPattern": "(^|/)src/dag/[^/]+$"
     },
     {
-      "pathPattern": "^native/tests/dag/test_(hash|merkle)\\.cpp$"
-    },
-    {
       "pathPattern": "(^|/)src/dag/__tests__/[^/]+$"
     },
     {
@@ -35,34 +32,16 @@
       "pathPattern": "(^|/)src/entrypoints/__tests__/[^/]+$"
     },
     {
-      "pathPattern": "^native/tests/dag/(CMakeLists\\.txt|test_parser(_corpus)?\\.cpp|test_public_contract\\.cpp)$"
+      "pathPattern": "^native/src/core/(?!(bundle|verdict)\\.)"
     },
     {
-      "pathPattern": "^native/fuzz/dag/(fuzz_parser\\.cpp|corpus/parser/[^/]+\\.seed)$"
+      "pathPattern": "^native/src/(dag|entrypoints|frameworks|graph|patterns)/"
     },
     {
-      "pathPattern": "^native/tests/dag/(check_self\\.mjs|dag_cases\\.hpp|test_(analysis|context|projection|reference)\\.cpp)$"
+      "pathPattern": "^native/tests/(context|core|dag|entrypoints|frameworks|graph|patterns)/"
     },
     {
-      "pathPattern": "^native/src/core/analyze\\.hpp$"
-    },
-    {
-      "pathPattern": "^native/tests/context/(CMakeLists\\.txt|(decode|fields|load_context)\\.hpp|(domains|files|graph|load_context|spec|test_load_context)\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/src/frameworks/CMakeLists\\.txt$"
-    },
-    {
-      "pathPattern": "^native/tests/(entrypoints|frameworks|patterns)/(CMakeLists\\.txt|test_headers\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/graph/(CMakeLists\\.txt|support\\.hpp|test_(build|query|cache)\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/src/core/(CMakeLists\\.txt|(analysis_phases|records)\\.hpp|(analyze|detection|linking|records|sources)\\.cpp)$"
-    },
-    {
-      "pathPattern": "^native/tests/core/(CMakeLists\\.txt|check_self\\.mjs|serialize\\.(cpp|hpp)|test_analyze\\.cpp)$"
+      "pathPattern": "^native/fuzz/dag/"
     }
   ],
   "cardTemplate": "Summarise the \"static-anatomy\" domain: コードを関数粒度の正規化 Merkle-AST（DAG）へ解剖し、コードグラフ（呼び出し辺）を構築する解析の核。意味同値で同一 Anchor ID を割り当てキャッシュ土台にする。",

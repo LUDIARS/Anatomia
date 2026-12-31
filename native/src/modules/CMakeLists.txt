@@ -1,6 +1,6 @@
-add_library(anatomia_modules INTERFACE)
-target_link_libraries(anatomia_modules INTERFACE ludiars_cxx_usage anatomia_types)
-target_sources(anatomia_modules INTERFACE FILE_SET HEADERS
+anatomia_add_library(modules build.cpp cohesion.cpp evaluate.cpp)
+
+target_sources(anatomia_modules PUBLIC FILE_SET HEADERS
   BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES
     build.hpp

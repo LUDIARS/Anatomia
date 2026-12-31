@@ -1,0 +1,488 @@
+{
+  "docs": {
+    "README.md": "目的\r\n",
+    "DESIGN.md": "Design 🌠\n",
+    "spec/feature/z.md": "#\tTitle\r\n## One\n###　Two \n#### Ignore\n# Three\n# Four",
+    "spec/feature/a.md": " # ignore\n#No\n##   \n# Next\n",
+    "spec/feature/other.MD": "# wrong case",
+    "spec/feature/empty.md": ""
+  },
+  "purpose": "# README.md\n目的\r\n\n\n# DESIGN.md\nDesign 🌠\n",
+  "headings": [
+    "a.md: ",
+    "  · Next",
+    "z.md: Title",
+    "  · One",
+    "  · Two",
+    "  · Three"
+  ],
+  "graph": {
+    "screens": [
+      {
+        "name": "View0",
+        "file": "ui/[a].tsx",
+        "line": 1,
+        "kind": "page",
+        "stack": "web",
+        "route": "/home",
+        "contains": [
+          "Menu",
+          "Exit"
+        ],
+        "containsQualified": [
+          "ui/Menu.tsx#Menu"
+        ],
+        "navigatesTo": [
+          "Login"
+        ],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View1",
+        "file": "ui/😀.tsx",
+        "line": 2,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View2",
+        "file": "ui/.tsx",
+        "line": 3,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View3",
+        "file": "ui/[a].tsx",
+        "line": 4,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View4",
+        "file": "ui/😀.tsx",
+        "line": 5,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View5",
+        "file": "ui/.tsx",
+        "line": 6,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "View6",
+        "file": "ui/[a].tsx",
+        "line": 7,
+        "kind": "page",
+        "stack": "web",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "route",
+        "domains": [
+          "view"
+        ]
+      },
+      {
+        "name": "Login",
+        "file": "",
+        "line": 0,
+        "kind": "scene",
+        "stack": "unity",
+        "route": "Login",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "scene",
+        "domains": []
+      },
+      {
+        "name": "Menu",
+        "file": "ui/menu+.cpp",
+        "line": 1,
+        "kind": "menu",
+        "stack": "native",
+        "contains": [],
+        "navigatesTo": [],
+        "reason": "class",
+        "domains": []
+      }
+    ],
+    "summary": {
+      "total": 9,
+      "byStack": {
+        "web": 7,
+        "unity": 1,
+        "native": 1
+      },
+      "byKind": {
+        "page": 7,
+        "scene": 1,
+        "menu": 1
+      },
+      "edges": 3
+    }
+  },
+  "summary": [
+    "- View0 [web/page] /home contains:[Menu, Exit] →[Login]",
+    "- View1 [web/page]",
+    "- View2 [web/page]",
+    "- View3 [web/page]",
+    "- View4 [web/page]",
+    "- View5 [web/page]",
+    "- View6 [web/page]",
+    "- Login [unity/scene] Login",
+    "- Menu [native/menu]"
+  ],
+  "limited": [
+    "- View0 [web/page] /home contains:[Menu, Exit] →[Login]",
+    "- View1 [web/page]"
+  ],
+  "loaded": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 1,
+    "domains": [
+      {
+        "name": "view",
+        "description": "",
+        "modules": [
+          {
+            "name": "symbol",
+            "description": "",
+            "paths": [
+              ""
+            ],
+            "names": [
+              "^read$",
+              "",
+              "(",
+              "draw"
+            ]
+          },
+          {
+            "name": "bucket",
+            "description": "Wide",
+            "paths": [
+              "src",
+              "x["
+            ]
+          },
+          {
+            "name": "specific",
+            "description": "Narrow",
+            "paths": [
+              "src/a",
+              "src/c",
+              "δδ"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "events",
+        "description": "Record",
+        "modules": [
+          {
+            "name": "tie",
+            "description": "Same score",
+            "paths": [
+              "src/a",
+              "abc",
+              "😀"
+            ]
+          },
+          {
+            "name": "alias",
+            "description": "",
+            "paths": [
+              "src/a",
+              "src/b"
+            ],
+            "names": [
+              "draw",
+              "rise"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "screen-composition",
+        "description": "自動学習した画面構成（UI screens）: 9 画面 / 3 構成・遷移エッジ。",
+        "modules": [
+          {
+            "name": "screens-native-menu",
+            "description": "1 native-menu 画面: Menu",
+            "paths": [
+              "ui/menu\\+\\.cpp$"
+            ]
+          },
+          {
+            "name": "screens-web-page",
+            "description": "7 web-page 画面: View0, View1, View2, View3, View4, View5 …",
+            "paths": [
+              "ui/\\[a\\]\\.tsx$",
+              "ui/😀\\.tsx$",
+              "ui/\\.tsx$"
+            ]
+          }
+        ]
+      }
+    ],
+    "unassigned": {
+      "count": 2,
+      "sample": [
+        "note",
+        "text"
+      ]
+    }
+  },
+  "written": [
+    "spec/domains/view.domain.json",
+    "spec/domains/events.domain.json",
+    "spec/domains/screen-composition.domain.json",
+    "spec/data/Observatory.taxonomy.json",
+    "spec/feature/domain-taxonomy.Observatory.md"
+  ],
+  "lookups": [
+    [
+      "src/a/read.ts",
+      "read",
+      "specific"
+    ],
+    [
+      "src/a/rise.ts",
+      "rise",
+      "specific"
+    ],
+    [
+      "src/a/draw.ts",
+      "draw",
+      "specific"
+    ],
+    [
+      "src/a/pan.ts",
+      "pan",
+      "specific"
+    ],
+    [
+      "src/a/zoom.ts",
+      "zoom",
+      "specific"
+    ],
+    [
+      "src/a/tilt.ts",
+      "tilt",
+      "specific"
+    ],
+    [
+      "src/b/write.ts",
+      "write",
+      "alias"
+    ],
+    [
+      "src/c/store.ts",
+      "store",
+      "specific"
+    ],
+    [
+      "src/other/listen.ts",
+      "listen",
+      "bucket"
+    ],
+    [
+      "src/extra/update.ts",
+      "update",
+      "bucket"
+    ],
+    [
+      "src/δ/tick.ts",
+      "tick",
+      "bucket"
+    ],
+    [
+      "x[/f",
+      "",
+      "bucket"
+    ],
+    [
+      "file",
+      "(",
+      "symbol"
+    ],
+    [
+      "file",
+      "a(",
+      null
+    ],
+    [
+      "file",
+      "read",
+      "symbol"
+    ],
+    [
+      "δδabc",
+      "",
+      "tie"
+    ],
+    [
+      "standalone",
+      "other",
+      null
+    ],
+    [
+      "ui/[a].tsx",
+      "View0",
+      "screens-web-page"
+    ]
+  ],
+  "screenPath": "spec/data/Observatory.screens.json",
+  "at": "2026-06-22T00:00:00Z",
+  "files": {
+    "spec/domains/view.domain.json": "{\n  \"name\": \"view\",\n  \"description\": \"\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"namePattern\": \"^read$\"\n    },\n    {\n      \"namePattern\": \"(\"\n    },\n    {\n      \"namePattern\": \"draw\"\n    },\n    {\n      \"pathPattern\": \"src\"\n    },\n    {\n      \"pathPattern\": \"x[\"\n    },\n    {\n      \"pathPattern\": \"src/a\"\n    },\n    {\n      \"pathPattern\": \"src/c\"\n    },\n    {\n      \"pathPattern\": \"δδ\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"view\\\" domain: \"\n}\n",
+    "spec/domains/events.domain.json": "{\n  \"name\": \"events\",\n  \"description\": \"Record\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"src/a\"\n    },\n    {\n      \"pathPattern\": \"abc\"\n    },\n    {\n      \"pathPattern\": \"😀\"\n    },\n    {\n      \"pathPattern\": \"src/a\"\n    },\n    {\n      \"pathPattern\": \"src/b\"\n    },\n    {\n      \"namePattern\": \"draw\"\n    },\n    {\n      \"namePattern\": \"rise\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"events\\\" domain: Record\"\n}\n",
+    "spec/domains/screen-composition.domain.json": "{\n  \"name\": \"screen-composition\",\n  \"description\": \"自動学習した画面構成（UI screens）: 9 画面 / 3 構成・遷移エッジ。\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"ui/menu\\\\+\\\\.cpp$\"\n    },\n    {\n      \"pathPattern\": \"ui/\\\\[a\\\\]\\\\.tsx$\"\n    },\n    {\n      \"pathPattern\": \"ui/😀\\\\.tsx$\"\n    },\n    {\n      \"pathPattern\": \"ui/\\\\.tsx$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise the \\\"screen-composition\\\" domain: 自動学習した画面構成（UI screens）: 9 画面 / 3 構成・遷移エッジ。\"\n}\n",
+    "spec/data/Observatory.taxonomy.json": "{\n  \"version\": 1,\n  \"project\": \"Observatory\",\n  \"iterations\": 1,\n  \"domains\": [\n    {\n      \"name\": \"view\",\n      \"description\": \"\",\n      \"modules\": [\n        {\n          \"name\": \"symbol\",\n          \"description\": \"\",\n          \"paths\": [\n            \"\"\n          ],\n          \"names\": [\n            \"^read$\",\n            \"\",\n            \"(\",\n            \"draw\"\n          ]\n        },\n        {\n          \"name\": \"bucket\",\n          \"description\": \"Wide\",\n          \"paths\": [\n            \"src\",\n            \"x[\"\n          ]\n        },\n        {\n          \"name\": \"specific\",\n          \"description\": \"Narrow\",\n          \"paths\": [\n            \"src/a\",\n            \"src/c\",\n            \"δδ\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"events\",\n      \"description\": \"Record\",\n      \"modules\": [\n        {\n          \"name\": \"tie\",\n          \"description\": \"Same score\",\n          \"paths\": [\n            \"src/a\",\n            \"abc\",\n            \"😀\"\n          ]\n        },\n        {\n          \"name\": \"alias\",\n          \"description\": \"\",\n          \"paths\": [\n            \"src/a\",\n            \"src/b\"\n          ],\n          \"names\": [\n            \"draw\",\n            \"rise\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"screen-composition\",\n      \"description\": \"自動学習した画面構成（UI screens）: 9 画面 / 3 構成・遷移エッジ。\",\n      \"modules\": [\n        {\n          \"name\": \"screens-native-menu\",\n          \"description\": \"1 native-menu 画面: Menu\",\n          \"paths\": [\n            \"ui/menu\\\\+\\\\.cpp$\"\n          ]\n        },\n        {\n          \"name\": \"screens-web-page\",\n          \"description\": \"7 web-page 画面: View0, View1, View2, View3, View4, View5 …\",\n          \"paths\": [\n            \"ui/\\\\[a\\\\]\\\\.tsx$\",\n            \"ui/😀\\\\.tsx$\",\n            \"ui/\\\\.tsx$\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"unassigned\": {\n    \"count\": 2,\n    \"sample\": [\n      \"note\",\n      \"text\"\n    ]\n  }\n}\n",
+    "spec/feature/domain-taxonomy.Observatory.md": "# ドメイン taxonomy: Observatory\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 1 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## view\n\n(説明なし)\n\n- **symbol** —   `paths: ; names: ^read$, , (, draw`\n- **bucket** — Wide  `paths: src, x[`\n- **specific** — Narrow  `paths: src/a, src/c, δδ`\n\n## events\n\nRecord\n\n- **tie** — Same score  `paths: src/a, abc, 😀`\n- **alias** —   `paths: src/a, src/b; names: draw, rise`\n\n## screen-composition\n\n自動学習した画面構成（UI screens）: 9 画面 / 3 構成・遷移エッジ。\n\n- **screens-native-menu** — 1 native-menu 画面: Menu  `paths: ui/menu\\+\\.cpp$`\n- **screens-web-page** — 7 web-page 画面: View0, View1, View2, View3, View4, View5 …  `paths: ui/\\[a\\]\\.tsx$, ui/😀\\.tsx$, ui/\\.tsx$`\n\n## 未割当 (2)\n\nどのモジュールにも属さないノード（次回反復/人間判断の対象）:\n\n- note\n- text\n\n",
+    "spec/data/Observatory.screens.json": "{\n  \"screens\": [\n    {\n      \"name\": \"View0\",\n      \"file\": \"ui/[a].tsx\",\n      \"line\": 1,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/home\",\n      \"contains\": [\n        \"Menu\",\n        \"Exit\"\n      ],\n      \"containsQualified\": [\n        \"ui/Menu.tsx#Menu\"\n      ],\n      \"navigatesTo\": [\n        \"Login\"\n      ],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View1\",\n      \"file\": \"ui/😀.tsx\",\n      \"line\": 2,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View2\",\n      \"file\": \"ui/.tsx\",\n      \"line\": 3,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View3\",\n      \"file\": \"ui/[a].tsx\",\n      \"line\": 4,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View4\",\n      \"file\": \"ui/😀.tsx\",\n      \"line\": 5,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View5\",\n      \"file\": \"ui/.tsx\",\n      \"line\": 6,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"View6\",\n      \"file\": \"ui/[a].tsx\",\n      \"line\": 7,\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"route\",\n      \"domains\": [\n        \"view\"\n      ]\n    },\n    {\n      \"name\": \"Login\",\n      \"file\": \"\",\n      \"line\": 0,\n      \"kind\": \"scene\",\n      \"stack\": \"unity\",\n      \"route\": \"Login\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"scene\",\n      \"domains\": []\n    },\n    {\n      \"name\": \"Menu\",\n      \"file\": \"ui/menu+.cpp\",\n      \"line\": 1,\n      \"kind\": \"menu\",\n      \"stack\": \"native\",\n      \"contains\": [],\n      \"navigatesTo\": [],\n      \"reason\": \"class\",\n      \"domains\": []\n    }\n  ],\n  \"summary\": {\n    \"total\": 9,\n    \"byStack\": {\n      \"web\": 7,\n      \"unity\": 1,\n      \"native\": 1\n    },\n    \"byKind\": {\n      \"page\": 7,\n      \"scene\": 1,\n      \"menu\": 1\n    },\n    \"edges\": 3\n  }\n}\n",
+    ".anatomia/retune-state.json": "{\n  \"version\": 1,\n  \"project\": \"Observatory\",\n  \"iterations\": 1,\n  \"history\": [\n    {\n      \"iteration\": 1,\n      \"domains\": 3,\n      \"modules\": 7,\n      \"unassigned\": 2\n    }\n  ],\n  \"lastRunAt\": \"2026-06-22T00:00:00Z\"\n}\n"
+  },
+  "failures": [
+    [
+      {
+        "version": 1,
+        "project": "Observatory",
+        "iterations": 1,
+        "domains": [
+          {
+            "name": "view",
+            "description": "",
+            "modules": [
+              {
+                "name": "symbol",
+                "description": "",
+                "paths": [
+                  ""
+                ],
+                "names": [
+                  "^read$",
+                  "",
+                  "(",
+                  "draw"
+                ]
+              },
+              {
+                "name": "bucket",
+                "description": "Wide",
+                "paths": [
+                  "src",
+                  "x["
+                ]
+              },
+              {
+                "name": "specific",
+                "description": "Narrow",
+                "paths": [
+                  "src/a",
+                  "src/c",
+                  "δδ"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "events",
+            "description": "Record",
+            "modules": [
+              {
+                "name": "tie",
+                "description": "Same score",
+                "paths": [
+                  "src/a",
+                  "abc",
+                  "😀"
+                ]
+              },
+              {
+                "name": "alias",
+                "description": "",
+                "paths": [
+                  "src/a",
+                  "src/b"
+                ],
+                "names": [
+                  "draw",
+                  "rise"
+                ]
+              }
+            ]
+          },
+          {
+            "name": " UNASSIGNED ",
+            "modules": []
+          }
+        ],
+        "unassigned": {
+          "count": 2,
+          "sample": [
+            "note",
+            "text"
+          ]
+        }
+      },
+      "domain name \" UNASSIGNED \" is reserved for the unassigned relation state and cannot be a DomainDef"
+    ],
+    [
+      {
+        "domains": [
+          null
+        ]
+      },
+      "invalid taxonomy domain: expected a string name"
+    ],
+    [
+      {
+        "domains": [
+          {
+            "name": 2
+          }
+        ]
+      },
+      "invalid taxonomy domain: expected a string name"
+    ]
+  ]
+}

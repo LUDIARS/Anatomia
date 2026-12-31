@@ -13,6 +13,8 @@
 
 namespace anatomia::web {
 
+class App;
+
 // Configuration and synchronous callbacks for a single HTTP listener.
 struct WebServerOptions {
     std::string hostname = "127.0.0.1";
@@ -26,6 +28,8 @@ struct WebServerOptions {
     std::function<std::optional<std::string>()> before_run;
     // Whether anything but this listener was in use since the last call. Delays the idle stop.
     std::function<bool()> used_elsewhere;
+    // Borrowed until start_server returns.
+    App* app = nullptr;
 };
 
 enum class WebServerStartStatus : std::uint8_t { Stopped, Idle, AddressInUse };
@@ -33,7 +37,8 @@ enum class WebServerStartStatus : std::uint8_t { Stopped, Idle, AddressInUse };
 // Thread-safety: one I/O thread per app. Callbacks are synchronous and non-reentrant.
 [[nodiscard]] lapilli::http::SyncHandler create_app(std::string token,
                                                     RequestRecorder record = nullptr,
-                                                    std::function<void()> on_access = nullptr);
+                                                    std::function<void()> on_access = nullptr,
+                                                    App* app = nullptr);
 // Blocks until the server stops. on_listening receives the actual port, including ephemeral binds.
 [[nodiscard]] Expected<WebServerStartStatus, std::string> start_server(
     const WebServerOptions& options);
