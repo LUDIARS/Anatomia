@@ -1,5 +1,5 @@
 anatomia_add_test(headers DOMAIN branch LINK anatomia_branch_headers)
-anatomia_add_test(diff DOMAIN branch LINK anatomia_fs)
+anatomia_add_test(diff DOMAIN branch LINK anatomia_fs anatomia_js)
 target_include_directories(anatomia_test_branch_diff PRIVATE "${PROJECT_SOURCE_DIR}/tests")
 set_tests_properties(branch.diff PROPERTIES
   WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests/golden"

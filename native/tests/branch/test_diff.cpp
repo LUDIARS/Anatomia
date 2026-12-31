@@ -2,11 +2,10 @@
 #include "branch/diff.hpp"
 #include "branch/git.hpp"
 #include "branch/json.hpp"
+#include "branch/replay.hpp"
 #include "core/analyze.hpp"
-#include "fs/test_tree.hpp"
 
 #include <lapilli/json.hpp>
-#include <lapilli/process.hpp>
 
 #include <string>
 #include <vector>
@@ -15,31 +14,6 @@ namespace anatomia::branch {
 namespace {
 using fs::test::TestTree;
 constexpr std::size_t kIsoLength = 24;
-
-void replace(std::string& text, std::string_view from, std::string_view to) {
-    for (auto at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size()))
-        text.replace(at, from.size(), to);
-}
-
-void replay(const TestTree& tree, const Json& steps, const Json& env) {
-    for (const auto& step : steps) {
-        if (step.contains("write"))
-            for (const auto& [name, bytes] : step.at("write").items())
-                tree.write(name, bytes.get<std::string>());
-        if (step.contains("remove"))
-            LAPILLI_CHECK(std::filesystem::remove(tree.file(step.at("remove").get<std::string>())));
-        if (!step.contains("git")) continue;
-        lapilli::process::Spec spec;
-        spec.argv = {"git"};
-        for (const auto& word : step.at("git")) spec.argv.push_back(word.get<std::string>());
-        spec.cwd = tree.file(".");
-        for (const auto& [key, value] : env.items())
-            spec.env.emplace_back(key, value.get<std::string>());
-        const auto result = lapilli::process::run(spec);
-        LAPILLI_CHECK_EQ(result.err, std::string{});
-        LAPILLI_CHECK(result.ok());
-    }
-}
 
 template <class T>
 T value_of(const BranchResult<T>& result) {
@@ -57,8 +31,7 @@ Json roots_json(const std::string& path) {
     return {{"worktree", roots->worktree}, {"main", roots->main}};
 }
 
-Json observed(const TestTree& tree, const Json& sample) {
-    const auto root = tree.root();
+Json observed(const std::string& root, const Json& sample) {
     core::AnalyzeOptions options;
     options.quiet = true;
     const auto ctx = core::analyze(root, options);
@@ -81,8 +54,8 @@ Json observed(const TestTree& tree, const Json& sample) {
         {"candidates", value_of(list_branches(root))},
         {"base", base ? Json{{"ref", base->ref}, {"mergeBase", base->merge_base}} : Json()},
         {"roots", roots_json(root)},
-        {"nested", roots_json(lapilli::fs::to_utf8(tree.file("src")))},
-        {"absent", roots_json(lapilli::fs::to_utf8(tree.file("absent")))},
+        {"nested", roots_json(root + "/src")},
+        {"absent", roots_json(root + "/absent")},
         {"paths", value_of(changed_files(root, from))},
         {"all", nullable(value_of(branch_diff_text(root, from)))},
         {"some",
@@ -96,12 +69,13 @@ constexpr auto kRepositories =
 LAPILLI_TEST(kRepositories) {
     const auto golden = lapilli::json::parse(
         lapilli::fs::read_file_or_throw("09/review-branch.json", lapilli::unlimited));
-    LAPILLI_CHECK_EQ(golden.at("cases").size(), 7U);
-    for (const auto& sample : golden.at("cases")) {
+    LAPILLI_CHECK_EQ(golden.at("cases").size(), 8U);
+    for (std::size_t i = 0; i < golden.at("cases").size(); ++i) {
+        const auto& sample = golden.at("cases").at(i);
         const TestTree tree;
-        replay(tree, sample.at("steps"), golden.at("env"));
-        auto text = lapilli::json::stringify(observed(tree, sample), 1);
-        replace(text, tree.root(), "<ROOT>");
+        const auto root = test::replay(tree, golden, i);
+        auto text = lapilli::json::stringify(observed(root, sample), 1);
+        test::replace(text, root, "<ROOT>");
         LAPILLI_CHECK_EQ(text, lapilli::json::stringify(sample.at("expected"), 1));
     }
 }

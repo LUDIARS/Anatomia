@@ -9,7 +9,7 @@
 #include "fs/test_tree.hpp"
 #include "review/index.hpp"
 #include "review/json.hpp"
-#include "review/pr_diff.hpp"
+#include "review/pr_diff_json.hpp"
 #include "supply/metrics.hpp"
 
 #include <lapilli/json.hpp>
@@ -88,30 +88,8 @@ std::vector<supply::NodeMetrics> metrics_of(const core::AnalysisContext& ctx) {
     return std::move(metrics).value();
 }
 
-Json clauses_json(const std::vector<BusinessDomainGate::Clause>& clauses) {
-    auto rows = Json::array();
-    for (const auto& clause : clauses)
-        rows.push_back(
-            {{"id", clause.id}, {"sourceFile", clause.source_file}, {"heading", clause.heading}});
-    return rows;
-}
-
-Json gate_json(const DualLayerGateResult& gate) {
-    return {{"mode", gate.mode == DualLayerGateMode::Enforced ? "enforced" : "advisory"},
-            {"pass", gate.pass},
-            {"wouldBlock", gate.would_block},
-            {"blocking", gate.blocking}};
-}
-
 Json dual_layer_json(const DualLayerReview& review) {
-    auto program = gate_json(review.program);
-    program["unclassifiedAnchors"] = review.program.unclassified_anchors;
-    program["businessUnownedAnchors"] = review.program.business_unowned_anchors;
-    auto business = gate_json(review.business);
-    business["skippedForDependencyOnlyChange"] = review.business.skipped_for_dependency_only_change;
-    business["unownedClauses"] = clauses_json(review.business.unowned_clauses);
-    business["programUnrefinedClauses"] = clauses_json(review.business.program_unrefined_clauses);
-    return {{"program", std::move(program)}, {"business", std::move(business)}};
+    return {{"program", to_json(review.program)}, {"business", to_json(review.business)}};
 }
 
 void check_gates(const core::AnalysisContext& ctx, const Json& gates) {
@@ -151,18 +129,6 @@ Json layers_json(const core::AnalysisContext& ctx, const DomainReviewReport& rev
     return {{"report", to_json(*report)}, {"text", format_domain_review_by_layer(*report)}};
 }
 
-Json complexity_json(const FunctionComplexitySnapshot& snapshot) {
-    auto rows = Json::array();
-    for (const auto& row : snapshot.functions)
-        rows.push_back(
-            {{"key", row.key},
-             {"structuralHash", row.structural_hash ? Json(*row.structural_hash) : Json(nullptr)},
-             {"value", row.value}});
-    return {{"version", FunctionComplexitySnapshot::kVersion},
-            {"metric", FunctionComplexitySnapshot::kMetric},
-            {"functions", std::move(rows)}};
-}
-
 constexpr auto kReports =
     "Every report, its text, both gates and the snapshot match Node on whole repositories";
 LAPILLI_TEST(kReports) {
@@ -197,7 +163,7 @@ LAPILLI_TEST(kReports) {
         const auto snapshot =
             build_complexity_snapshot(ctx.repo_path, ctx.functions, metrics_of(ctx));
         LAPILLI_CHECK(snapshot.has_value());
-        same(complexity_json(*snapshot), expected.at("complexity"), ctx.repo_path);
+        same(to_json(*snapshot), expected.at("complexity"), ctx.repo_path);
         const auto links = domains::build_spec_links(ctx);
         LAPILLI_CHECK(links.has_value());
         auto rows = Json::array();
@@ -337,12 +303,7 @@ LAPILLI_TEST(kSummaries) {
     LAPILLI_CHECK_EQ(rows.size(), 7U);
     for (const auto& row : rows) {
         const auto values = row.at("values").get<std::vector<double>>();
-        const auto actual = summarize_complexity(values);
-        same({{"functions", actual.functions},
-              {"averageCyclomatic", actual.average_cyclomatic},
-              {"maximumCyclomatic", actual.maximum_cyclomatic},
-              {"score", actual.score}},
-             row.at("expected"), "complexity");
+        same(to_json(summarize_complexity(values)), row.at("expected"), "complexity");
     }
 }
 } // namespace
