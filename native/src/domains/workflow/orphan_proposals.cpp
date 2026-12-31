@@ -1,7 +1,7 @@
 #include "domains/workflow/orphan_proposals.hpp"
 
 #include "cache/store.hpp"
-#include "common/js/json_diagnostic.hpp"
+#include "common/js/json_error.hpp"
 #include "common/js/node_path.hpp"
 #include "domains/authoring/json.hpp"
 #include "domains/discovery/investigate_orphans.hpp"
@@ -104,7 +104,7 @@ WorkflowResult<Json> parse_response(const std::string& raw) {
         return lapilli::json::parse(text);
     } catch (const std::exception& error) {
         return workflow::failure("orphan-domain LLM returned malformed JSON: SyntaxError: " +
-                                     js::json_syntax_error(text, error.what()),
+                                     js::syntax_error(text, error.what()),
                                  WorkflowError::Model);
     }
 }

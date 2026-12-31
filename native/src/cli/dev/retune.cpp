@@ -1,9 +1,9 @@
 #include "cli/dev/dev.hpp"
 #include "cli/dev/sample.hpp"
+#include "common/js/json_error.hpp"
 #include "common/js/object.hpp"
 #include "core/analyze.hpp"
 #include "domains/core/error.hpp"
-#include "common/js/json_diagnostic.hpp"
 #include "domains/retune/pipeline.hpp"
 #include "providers/index.hpp"
 #include "review/domain_review.hpp"
@@ -107,7 +107,7 @@ void point_registry(const std::string& repo, const std::string& ontology_dir) {
     try {
         snapshot = lapilli::json::parse(*text);
     } catch (const lapilli::json::JsonError& error) {
-        reject("SyntaxError: " + js::json_syntax_error(*text, error.what()));
+        reject("SyntaxError: " + js::syntax_error(*text, error.what()));
     }
     js::order_keys(snapshot);
     auto* project = selected_project(snapshot);

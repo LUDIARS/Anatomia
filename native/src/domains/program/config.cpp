@@ -1,6 +1,6 @@
 #include "domains/program/config.hpp"
 
-#include "common/js/json_diagnostic.hpp"
+#include "common/js/json_error.hpp"
 #include "common/types.hpp"
 #include "domains/program/layer_policy.hpp"
 #include "domains/program/support.hpp"
@@ -36,12 +36,12 @@ void require_not_null(const Json& value, const std::string& key) {
 Json parse_declaration(const std::string& text) {
     // JSON.parse refuses a byte order mark, and the parser below skips it.
     if (text.starts_with("\xEF\xBB\xBF"))
-        throw std::invalid_argument(js::json_syntax_error(text, "invalid JSON"));
+        throw std::invalid_argument(js::syntax_error(text, "invalid JSON"));
     try {
         return lapilli::json::parse(text);
     } catch (const lapilli::json::JsonError& error) {
         if (error.kind() != lapilli::json::JsonErrorKind::invalid) throw;
-        throw std::invalid_argument(js::json_syntax_error(text, error.what()));
+        throw std::invalid_argument(js::syntax_error(text, error.what()));
     }
 }
 ProgramDomainConfig read_config(const Json& value) {

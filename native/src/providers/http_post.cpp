@@ -1,7 +1,7 @@
 // @spec 実 LLM / embedder（任意）
 #include "providers/http_post.hpp"
 
-#include "common/js/json_diagnostic.hpp"
+#include "common/js/json_error.hpp"
 
 #include <lapilli/text.hpp>
 
@@ -29,7 +29,7 @@ Expected<lapilli::Json, std::string> parse_json(std::string_view text) {
         return lapilli::json::parse(text,
                                     {.max_bytes = kMaxText, .max_elements = lapilli::unlimited});
     } catch (const lapilli::json::JsonError& error) {
-        return Unexpected{js::json_syntax_error(text, error.what())};
+        return Unexpected{js::syntax_error(text, error.what())};
     }
 }
 
