@@ -11,8 +11,10 @@
 #include "dag/parser.hpp"
 #include "domains/core/card.hpp"
 #include "domains/core/provider.hpp"
+#include "fs/source_extensions.hpp"
 #include "graph/build.hpp"
 #include "graph/in_memory.hpp"
+#include "project/paths.hpp"
 #include "supply/gates/findings.hpp"
 #include "supply/verify.hpp"
 #include "supply/verify_inputs.hpp"
@@ -30,6 +32,9 @@ namespace {
 using supply::SupplyError;
 using supply::SupplyFailure;
 using supply::SupplyResult;
+constexpr std::array kGates{GateResult::Gate::RuleConformance, GateResult::Gate::Duplication,
+                            GateResult::Gate::SpecLinkage, GateResult::Gate::CouplingDelta,
+                            GateResult::Gate::ConventionDrift};
 using CardTexts = std::vector<supply::DiffInput::DomainCardText>;
 
 Unexpected<SupplyFailure> failure(SupplyError code, std::string_view message) {
@@ -89,21 +94,41 @@ struct DiffGraph {
     graph::InMemoryCodeGraph graph;
 };
 
-SupplyResult<DiffGraph> overlay(const AnalysisContext& ctx, std::string_view diff,
-                                const std::optional<std::string>& path) {
+Expected<dag::Tree, dag::DagDiagnostic> parse_diff(std::string_view diff,
+                                                   const std::optional<std::string>& path) {
     const auto named = path && !path->empty() ? path : detail::diff_target_path(diff);
     const auto lang = named && !named->empty() ? lang_for(*named) : Lang::Cpp;
-    const auto file_path = path.value_or("<diff>");
-    const auto tree = dag::parse(lapilli::text::to_utf16(detail::source_from_diff(diff)), lang);
-    if (!tree) return failure(SupplyError::Input, tree.error().message);
-    auto functions = dag::extract_functions(*tree, file_path);
+    return dag::parse(lapilli::text::to_utf16(detail::source_from_diff(diff)), lang);
+}
+
+// The verdict of a file whose functions could not be read. Source code fails, because no gate
+// looked at it. A data file holds no functions to look at.
+Verdict too_deep_verdict(std::string_view reason, const std::optional<std::string>& path) {
+    const auto data = path && !fs::analyzed_source_exts().has(project::extension(*path));
+    Verdict verdict{.pass = data, .gates = {}, .anchors = {}, .suggestion = std::nullopt};
+    for (const auto gate : kGates)
+        verdict.gates.push_back(
+            {.gate = gate, .pass = true, .anchors = {}, .suggestion = std::nullopt});
+    if (data) return verdict;
+    const auto text =
+        path.value_or("<diff>") + ": not checked, " + std::string{reason} + ". Reduce the nesting.";
+    auto& conformance = verdict.gates.front();
+    conformance.pass = false;
+    conformance.suggestion = text;
+    verdict.suggestion = "[BLOCK rule_conformance] " + text;
+    return verdict;
+}
+
+SupplyResult<DiffGraph> overlay(const AnalysisContext& ctx, const dag::Tree& tree,
+                                const std::string& file_path) {
+    auto functions = dag::extract_functions(tree, file_path);
     for (auto& function : functions) {
         if (!function.body_ast) return failure(SupplyError::Input, function.name);
         const auto id = dag::assign_anchor_id(function, dag::normalize(*function.body_ast));
         if (!id) return failure(SupplyError::Input, id.error().message);
     }
     const auto file =
-        dag::build_file_node(file_path, functions, dag::extract_type_decls(*tree, file_path));
+        dag::build_file_node(file_path, functions, dag::extract_type_decls(tree, file_path));
     if (!file) return failure(SupplyError::Input, file.error().message);
     const std::span files{&*file, 1};
     auto graph = graph::augment_graph(ctx.graph.raw(), files, graph::extract_edge_info(files));
@@ -135,7 +160,11 @@ SupplyResult<Verdict> section_verdict(const AnalysisContext& ctx, std::string_vi
                                       std::optional<std::string> path, const Resources& shared) {
     // Without the diff's own header, no link, rule or sibling would ever match the functions.
     if (!path) path = detail::diff_target_path(diff);
-    auto overlaid = overlay(ctx, diff, path);
+    const auto tree = parse_diff(diff, path);
+    if (!tree && tree.error().code == dag::DagError::SyntaxTooDeep)
+        return too_deep_verdict(tree.error().message, path);
+    if (!tree) return failure(SupplyError::Input, tree.error().message);
+    auto overlaid = overlay(ctx, *tree, path.value_or("<diff>"));
     if (!overlaid) return Unexpected{overlaid.error()};
     auto siblings = supply::select_siblings(ctx, path, overlaid->functions);
     const supply::DiffInput input{.changed = std::move(overlaid->functions),
@@ -159,9 +188,6 @@ std::optional<std::string> merged_text(std::vector<std::string> suggestions) {
 }
 
 Verdict merge_verdicts(const std::vector<Verdict>& verdicts) {
-    using Gate = GateResult::Gate;
-    constexpr std::array kGates{Gate::RuleConformance, Gate::Duplication, Gate::SpecLinkage,
-                                Gate::CouplingDelta, Gate::ConventionDrift};
     Verdict merged{.pass = true, .gates = {}, .anchors = {}, .suggestion = std::nullopt};
     for (const auto name : kGates) {
         GateResult result{.gate = name, .pass = true, .anchors = {}, .suggestion = std::nullopt};

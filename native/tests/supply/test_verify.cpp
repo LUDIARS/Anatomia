@@ -244,7 +244,7 @@ LAPILLI_TEST("The duplication gate accepts whatever vectors the embedder returns
 }
 
 LAPILLI_TEST("Names and test paths are classified like Node") {
-    constexpr std::array<std::string_view, 4> kStyles{"camel", "pascal", "snake", "other"};
+    constexpr std::array<std::string_view, 5> kStyles{"camel", "pascal", "snake", "word", "other"};
     const auto& texts = oracle().at("texts");
     const auto expected = [](const std::optional<std::string>& value) {
         return value ? Json(*value) : Json(nullptr);

@@ -37,6 +37,7 @@ std::string_view style_name(detail::CaseStyle style) {
         case detail::CaseStyle::Camel: return "camel";
         case detail::CaseStyle::Pascal: return "pascal";
         case detail::CaseStyle::Snake: return "snake";
+        case detail::CaseStyle::Word: return "word";
         case detail::CaseStyle::Other: return "other";
     }
     return {};
@@ -49,30 +50,53 @@ std::string_view trailing_word(std::string_view name) {
     return name[last] == '_' ? name.substr(last + 1) : std::string_view{};
 }
 
+// The language names a constructor after its type, so the name says nothing about the local style.
+bool constructor(const FunctionNode& function) {
+    if (!function.enclosing_type) return false;
+    const std::string_view type = *function.enclosing_type;
+    const auto scope = type.rfind("::");
+    return type.substr(scope == std::string_view::npos ? 0 : scope + 2) == function.name;
+}
+
+// JSX mandates the casing of components in the same way.
+bool mandated(const FunctionNode& function) {
+    return detail::is_jsx_component(function.name, function.source_range.file_path) ||
+           constructor(function);
+}
+
+bool fits(std::string_view style, std::string_view dominant) {
+    if (style == dominant || style == "other") return true;
+    if (style == "word") return dominant != "pascal";
+    // Siblings which are all single words only rule PascalCase out.
+    return dominant == "word" && style != "pascal";
+}
+
 struct Convention {
     std::optional<std::string> style;
     std::optional<std::string> suffix;
 };
 
-// JSX mandates the casing of components, so they say nothing about the local style unless the
-// file holds nothing else.
+// Mandated names are left out unless nothing else is there.
 Convention convention_of(const std::vector<const FunctionNode*>& siblings) {
     std::vector<std::string> names;
     for (const auto* sibling : siblings)
-        if (!detail::is_jsx_component(sibling->name, sibling->source_range.file_path))
-            names.push_back(sibling->name);
+        if (!mandated(*sibling)) names.push_back(sibling->name);
     if (names.empty())
         for (const auto* sibling : siblings) names.push_back(sibling->name);
     std::vector<std::string> styles;
     for (const auto& name : names) styles.emplace_back(style_name(detail::case_style(name)));
-    return {.style = detail::dominant(styles), .suffix = detail::common_suffix(names)};
+    // A single word fits both camelCase and snake_case, so it does not vote between them.
+    auto telling = styles;
+    std::erase(telling, "word");
+    return {.style = detail::dominant(telling.empty() ? styles : telling),
+            .suffix = detail::common_suffix(names)};
 }
 
 std::vector<std::string> drift(const Convention& convention, std::string_view name) {
     std::vector<std::string> reasons;
     if (convention.style && *convention.style != "other") {
         const auto style = style_name(detail::case_style(name));
-        if (style != *convention.style && style != "other")
+        if (!fits(style, *convention.style))
             reasons.push_back("naming style " + std::string{style} + " ≠ sibling " +
                               *convention.style);
     }
@@ -96,9 +120,7 @@ SupplyResult<GateResult> run(const DiffInput& input) {
     std::vector<AnchorId> anchors;
     std::vector<std::string> lines;
     for (const auto& function : input.changed) {
-        if (!function.id ||
-            detail::is_jsx_component(function.name, function.source_range.file_path))
-            continue;
+        if (!function.id || mandated(function)) continue;
         const auto reasons = drift(convention, function.name);
         if (reasons.empty()) continue;
         anchors.push_back(*function.id);
@@ -115,7 +137,8 @@ SupplyResult<GateResult> run(const DiffInput& input) {
 
 detail::CaseStyle detail::case_style(std::string_view name) {
     if (!name.empty() && name.find_first_not_of(kAlnum) == std::string_view::npos) {
-        if (lower(name.front())) return CaseStyle::Camel;
+        if (lower(name.front()))
+            return std::ranges::any_of(name, upper) ? CaseStyle::Camel : CaseStyle::Word;
         if (upper(name.front())) return CaseStyle::Pascal;
     }
     return snake_case(name) ? CaseStyle::Snake : CaseStyle::Other;

@@ -121,6 +121,7 @@ const work = [
   node("c5", "checksOrder", "src/order/__tests__/order.ts"), node("c6", "lone", "./src/order/lone.ts"),
   node(null, "nameless", "src/order/load.ts"), node("c7", "loadOrder", "src/order/again.spec.ts"),
 ];
+const typed = (id, name, enclosingType) => ({ ...node(id, name, "src/shop.cpp"), enclosingType });
 const siblings = (...names) => names.map((name, i) => node("s" + i, name, name.endsWith("View") ? "src/a.jsx" : "src/a.ts"));
 const base = [edge("c1", "c2"), edge("c2", "c3", "writes")];
 const dense = [...base, edge("c1", "c3"), edge("c3", "c1"), edge("c6", "c3", "reads"), edge("c1", "c3", "writes"), edge("c5", "c1"), edge("c4", "c1")];
@@ -141,6 +142,11 @@ const gateCases = [
   { name: "cutoff", changed: work, edges: dense, links: linked, siblings: siblings("ItemView", "OtherView"), strict: true, minConfidence: 0 },
   { name: "high", changed: work.slice(0, 3), edges: dense, baseEdges: dense, links: linked, thresholds: cutoffs(0, 0), siblings: siblings("a-b", "c-d"), minConfidence: 0.9, similarity: 0.01, domainCards: cards },
   { name: "worse", changed: work.slice(0, 3), edges: dense, baseEdges: [], thresholds: cutoffs(1 / 3, 1e21), siblings: [node(null, "x", "a.ts")], similarity: 1.5, domainCards: cards },
+  { name: "words", changed: work, edges: base, siblings: siblings("size", "clear", "loadItem") },
+  { name: "only words", changed: work, edges: base, siblings: siblings("size", "clear") },
+  { name: "constructors", changed: [...work, typed("c8", "Order", "shop::Order"), typed("c9", "Order", "Cart"), typed("c10", "size", "shop::Order")], edges: base,
+    siblings: [typed("s8", "Cart", "Cart"), typed("s9", "Till", "shop::Till"), ...siblings("read_item")] },
+  { name: "only constructors", changed: work, edges: base, siblings: [typed("s8", "Cart", "Cart"), typed("s9", "Till", "shop::Till")] },
   { name: "ties", changed: work, edges: base, siblings: siblings("loadItem", "SaveItem") },
 ];
 const gates = [];
@@ -177,6 +183,7 @@ const tsFile = (path, body) => `diff --git a/${path} b/${path}\nindex 1..2 10064
 const added = lines => lines.split("\n").map(line => "+" + line).join("\n") + "\n";
 const newTotal = added("export function newTotal(price: number): number {\n  return discount(round(price));\n}\nexport function Checkout_all(): void { newTotal(1); }");
 const cpp = "int order_total(int value) { return fee(value); }\nstruct Till { void Open() { order_total(1); } };";
+const deep = "(".repeat(520) + "1" + ")".repeat(520) + ";";
 const diffs = {
   empty: "",
   words: "ただの文章です",
@@ -194,6 +201,10 @@ const diffs = {
   hunkLater: "int before();\r@@ -1 +1 @@\n+int order_total(int value) { return 1; }\n",
   oddHeader: "--- \n+++ b/\n@@ -1 +1 @@\n+int zero() { return 0; }\n",
   timestamps: "--- a/x.ts\tone\rtwo\n+++ b/src/x.ts\tone\rtwo\tthree\n@@ -1 +1 @@\n+function x() { return 1; }\n",
+  deep: tsFile("src/checkout.ts", added(deep)),
+  deepRaw: "int x = " + deep,
+  deepData: tsFile("config/table.json", added(deep)) + tsFile("src/order.cpp", added(cpp)),
+  deepMany: tsFile("src/checkout.ts", newTotal) + tsFile("src/deep.cpp", added("int x = " + deep)),
   broken: tsFile("src/checkout.ts", added("export function half(price: number {\n  return discount(price;\n}\nfunction whole() { return checkout(2); }")),
 };
 const reply = { summary: "newTotal newTotal(price: number): number", rules: ["Checkout_all Checkout_all(): void"], specRefs: ["会計"], complexity: "low" };
@@ -215,6 +226,7 @@ for (const patch of Object.keys(patches)) for (const diff of Object.keys(diffs))
 for (const target of ["", "src/checkout.ts", "src/order.cpp", "src/new.test.ts"]) {
   for (const diff of ["tsChange", "many", "rawCpp", "hunkOnly"]) await verdictCase("busy", diff, target);
 }
+for (const target of ["", "notes.TXT", "src/checkout.TS"]) await verdictCase("plain", "deepRaw", target);
 for (const provided of ["hash", "llm-error", "embed-error"]) for (const diff of ["tsChange", "many", "words"]) await verdictCase("busy", diff, undefined, provided);
 
 const bytes = JSON.stringify({ patches, bundles, pieces, gates, vectors, cards, changed: work.slice(0, 2), texts, diffs, reply, verdicts }) + "\n";
