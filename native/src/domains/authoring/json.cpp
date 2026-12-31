@@ -20,6 +20,5 @@ Json encode(std::span<const DomainDraft> drafts) {
     return rows;
 }
 
-
 Json encode(const EditableDomainDef& definition) { return authoring::editable_json(definition); }
 } // namespace anatomia::domains
