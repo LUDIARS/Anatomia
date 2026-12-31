@@ -9,6 +9,9 @@
 #include <string>
 #include <vector>
 
+namespace anatomia::core {
+struct AnalysisContext;
+} // namespace anatomia::core
 namespace anatomia::graph {
 struct CodeGraphQuery;
 } // namespace anatomia::graph
@@ -31,6 +34,9 @@ struct IntegralContext {
     const std::vector<Rule>* rules = nullptr;
 };
 
+// Borrow the phases that the search reads. The analysis has to outlive the view.
+[[nodiscard]] IntegralContext context_of(const core::AnalysisContext& analysis
+                                         [[clang::lifetimebound]]);
 // Range is the ordered JS value that is hashed together with sorted seeds.
 [[nodiscard]] Expected<std::string, IntegralError> integral_content_key(
     std::span<const AnchorId> seeds, const Json& range);
