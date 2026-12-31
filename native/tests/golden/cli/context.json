@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "context",
+      "--task",
+      "会計 checkout"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"landingAnchor\": \"037f2a7b6b900e2c\",\n  \"applicableRules\": [\n    {\n      \"id\": \"market/preset#0\",\n      \"scope\": \"domain\",\n      \"description\": \"商品の代金を計算する\",\n      \"predicate\": {\n        \"type\": \"EdgeForbidden\",\n        \"from\": {\n          \"namePattern\": \"^checkout$\"\n        },\n        \"to\": {\n          \"namePattern\": \"^discount$\"\n        },\n        \"kind\": \"calls\"\n      },\n      \"severity\": \"warn\"\n    }\n  ],\n  \"specClauses\": [\n    {\n      \"id\": \"spec:market/checkout#%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\n      \"documentId\": \"spec:market/checkout\",\n      \"explicitId\": false,\n      \"sourceFile\": \"<CASE>/market/spec/feature/market.md\",\n      \"heading\": \"会計 / 領収書\",\n      \"text\": \"表示は円単位とする。\",\n      \"unitKind\": \"paragraph\",\n      \"structuralAddress\": \"%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\n      \"sourceLines\": {\n        \"start\": 15,\n        \"end\": 15\n      },\n      \"revisionHash\": \"sha256:7e7717dd871991ba753c6c5cb43ff98e30f4fde90df1e73df8d2f5054db16522\",\n      \"modality\": \"descriptive\",\n      \"domainRefs\": [],\n      \"symbolRefs\": [],\n      \"codeReferences\": [],\n      \"provenance\": {\n        \"method\": \"markdown-ast\",\n        \"sourceRevision\": \"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"\n      },\n      \"embedding\": null\n    },\n    {\n      \"id\": \"spec:market/checkout#%E4%BC%9A%E8%A8%88/paragraph[0]\",\n      \"documentId\": \"spec:market/checkout\",\n      \"explicitId\": false,\n      \"sourceFile\": \"<CASE>/market/spec/feature/market.md\",\n      \"heading\": \"会計\",\n      \"text\": \"checkout.ts で値引きを適用する。\",\n      \"unitKind\": \"paragraph\",\n      \"structuralAddress\": \"%E4%BC%9A%E8%A8%88/paragraph[0]\",\n      \"sourceLines\": {\n        \"start\": 11,\n        \"end\": 11\n      },\n      \"revisionHash\": \"sha256:876144c2a45db4e9d9927568c89ff77ba581d835e1301676462a0c63014caa8f\",\n      \"modality\": \"descriptive\",\n      \"domainRefs\": [],\n      \"symbolRefs\": [],\n      \"codeReferences\": [],\n      \"provenance\": {\n        \"method\": \"markdown-ast\",\n        \"sourceRevision\": \"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"\n      },\n      \"embedding\": null\n    }\n  ],\n  \"exemplars\": [\n    {\n      \"id\": \"f700f5d85a3c74a0\",\n      \"name\": \"checkout\",\n      \"signature\": \"function checkout(price: number)\",\n      \"lexicalContext\": [\n        \"function:checkout\"\n      ],\n      \"params\": [\n        {\n          \"name\": \"price\",\n          \"type\": null\n        }\n      ],\n      \"returnType\": \"checkout()\",\n      \"sourceRange\": {\n        \"start\": {\n          \"line\": 2,\n          \"column\": 7\n        },\n        \"end\": {\n          \"line\": 5,\n          \"column\": 1\n        },\n        \"filePath\": \"<CASE>/market/src/checkout.ts\"\n      },\n      \"signatureShape\": \"(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))\",\n      \"structuralHash\": \"f686e3406577a730\",\n      \"edgeInfo\": {\n        \"anchorId\": \"f700f5d85a3c74a0\",\n        \"calls\": [\n          {\n            \"name\": \"discount\",\n            \"receiver\": null\n          }\n        ],\n        \"readFieldNames\": [],\n        \"writeFieldNames\": [],\n        \"symbolTypes\": {},\n        \"containerElem\": {},\n        \"callLocals\": [],\n        \"rangeFors\": []\n      },\n      \"templateMatches\": {\n        \"cpp\\u0000fee($PRICE)\": null\n      }\n    }\n  ],\n  \"impactRadius\": [\n    \"1b726c2af82c1abd\"\n  ],\n  \"existingDomains\": [\n    \"market\"\n  ],\n  \"nearestEntries\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "context",
+      "--task",
+      "会計 checkout",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"landingAnchor\": \"037f2a7b6b900e2c\",\n  \"applicableRules\": [\n    {\n      \"id\": \"market/preset#0\",\n      \"scope\": \"domain\",\n      \"description\": \"商品の代金を計算する\",\n      \"predicate\": {\n        \"type\": \"EdgeForbidden\",\n        \"from\": {\n          \"namePattern\": \"^checkout$\"\n        },\n        \"to\": {\n          \"namePattern\": \"^discount$\"\n        },\n        \"kind\": \"calls\"\n      },\n      \"severity\": \"warn\"\n    }\n  ],\n  \"specClauses\": [\n    {\n      \"id\": \"spec:market/checkout#%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\n      \"documentId\": \"spec:market/checkout\",\n      \"explicitId\": false,\n      \"sourceFile\": \"<CASE>/market/spec/feature/market.md\",\n      \"heading\": \"会計 / 領収書\",\n      \"text\": \"表示は円単位とする。\",\n      \"unitKind\": \"paragraph\",\n      \"structuralAddress\": \"%E4%BC%9A%E8%A8%88/%E9%A0%98%E5%8F%8E%E6%9B%B8/paragraph[0]\",\n      \"sourceLines\": {\n        \"start\": 15,\n        \"end\": 15\n      },\n      \"revisionHash\": \"sha256:7e7717dd871991ba753c6c5cb43ff98e30f4fde90df1e73df8d2f5054db16522\",\n      \"modality\": \"descriptive\",\n      \"domainRefs\": [],\n      \"symbolRefs\": [],\n      \"codeReferences\": [],\n      \"provenance\": {\n        \"method\": \"markdown-ast\",\n        \"sourceRevision\": \"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"\n      },\n      \"embedding\": null\n    },\n    {\n      \"id\": \"spec:market/checkout#%E4%BC%9A%E8%A8%88/paragraph[0]\",\n      \"documentId\": \"spec:market/checkout\",\n      \"explicitId\": false,\n      \"sourceFile\": \"<CASE>/market/spec/feature/market.md\",\n      \"heading\": \"会計\",\n      \"text\": \"checkout.ts で値引きを適用する。\",\n      \"unitKind\": \"paragraph\",\n      \"structuralAddress\": \"%E4%BC%9A%E8%A8%88/paragraph[0]\",\n      \"sourceLines\": {\n        \"start\": 11,\n        \"end\": 11\n      },\n      \"revisionHash\": \"sha256:876144c2a45db4e9d9927568c89ff77ba581d835e1301676462a0c63014caa8f\",\n      \"modality\": \"descriptive\",\n      \"domainRefs\": [],\n      \"symbolRefs\": [],\n      \"codeReferences\": [],\n      \"provenance\": {\n        \"method\": \"markdown-ast\",\n        \"sourceRevision\": \"sha256:5a0ef37ae24f18a77d22b4bfaa03b965a9614efe6f3bdb3eafee181c42c21c7c\"\n      },\n      \"embedding\": null\n    }\n  ],\n  \"exemplars\": [\n    {\n      \"id\": \"f700f5d85a3c74a0\",\n      \"name\": \"checkout\",\n      \"signature\": \"function checkout(price: number)\",\n      \"lexicalContext\": [\n        \"function:checkout\"\n      ],\n      \"params\": [\n        {\n          \"name\": \"price\",\n          \"type\": null\n        }\n      ],\n      \"returnType\": \"checkout()\",\n      \"sourceRange\": {\n        \"start\": {\n          \"line\": 2,\n          \"column\": 7\n        },\n        \"end\": {\n          \"line\": 5,\n          \"column\": 1\n        },\n        \"filePath\": \"<CASE>/market/src/checkout.ts\"\n      },\n      \"signatureShape\": \"(sig (scope ) (function_declaration (t function) (identifier checkout) (formal_parameters (t () (required_parameter (param-name $p0) (type_annotation (t :) (predefined_type (t number)))) (t )))))\",\n      \"structuralHash\": \"f686e3406577a730\",\n      \"edgeInfo\": {\n        \"anchorId\": \"f700f5d85a3c74a0\",\n        \"calls\": [\n          {\n            \"name\": \"discount\",\n            \"receiver\": null\n          }\n        ],\n        \"readFieldNames\": [],\n        \"writeFieldNames\": [],\n        \"symbolTypes\": {},\n        \"containerElem\": {},\n        \"callLocals\": [],\n        \"rangeFors\": []\n      },\n      \"templateMatches\": {\n        \"cpp\\u0000fee($PRICE)\": null\n      }\n    }\n  ],\n  \"impactRadius\": [\n    \"1b726c2af82c1abd\"\n  ],\n  \"existingDomains\": [\n    \"market\"\n  ],\n  \"nearestEntries\": []\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "context",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

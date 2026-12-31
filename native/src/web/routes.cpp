@@ -1,6 +1,7 @@
 #include "routes.hpp"
 
 #include "source_view_request.hpp"
+#include "web/routes/app.hpp"
 
 #include <lapilli/url.hpp>
 
@@ -65,8 +66,7 @@ RouteView match_route(std::string_view method, std::string_view path) noexcept {
 }
 
 lapilli::http::ServerResponse dispatch(RouteView route,
-                                       const lapilli::http::ServerRequest& request) {
-    using Response = lapilli::http::ServerResponse;
+                                       const lapilli::http::ServerRequest& request, App* app) {
     if (route.path.empty())
         return Response::text(404, "404 Not Found", "text/plain; charset=UTF-8");
     if (auto asset = panel_asset(route.path)) {
@@ -77,7 +77,10 @@ lapilli::http::ServerResponse dispatch(RouteView route,
     if (route.path == "/api/projects/:id/source-view/launch") {
         if (auto refusal = launch_refusal(request)) return std::move(*refusal);
     }
-    // 10-server, shipment 1 only: known routes await their owning layers at G2/G3.
+    if (app)
+        if (auto response = invoke_route(request.method, route.path, request, *app))
+            return std::move(*response);
+    // A route outside its table, or a server without a project source.
     return Response::text(501, R"({"error":"Not Implemented"})", "application/json");
 }
 

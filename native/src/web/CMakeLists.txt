@@ -1,5 +1,5 @@
 anatomia_add_library(web auth.cpp idle.cpp request_usage.cpp routes.cpp server.cpp source_view_request.cpp)
-target_link_libraries(anatomia_web PUBLIC Lapilli::net PRIVATE Lapilli::crypto)
+target_link_libraries(anatomia_web PUBLIC Lapilli::net PRIVATE Lapilli::crypto anatomia_routes)
 ludiars_cxx_enable_strict_warnings(anatomia_web)
 target_sources(anatomia_web PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
   FILES auth.hpp idle.hpp request_usage.hpp routes.hpp server.hpp source_view_request.hpp)

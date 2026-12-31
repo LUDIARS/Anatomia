@@ -22,7 +22,9 @@ const paths=['src/cache/work.cpp','src/providers/work.cpp','engine/work.cpp','en
 const sources=[...paths,'src/cache/ignored.cpp'];
 const locations=['plugins','spec/domains','spec/data/ontology','.anatomia/domains'];
 const names=['custom','current','derived','legacy'];
-const reference=readFileSync(new URL('../../../spec/domains/deterministic-cache.domain.json',import.meta.url),'utf8');
+// The frozen definition, so that a file joining the live domain leaves this golden alone.
+const reference=JSON.stringify(JSON.parse(readFileSync(new URL('domains.data',import.meta.url),'utf8')).defs
+  .find(d=>d.name==='deterministic-cache'));
 const inputs=[...sources.map(p=>patch(p)),patch('engine/absent.cpp'),after];
 const configs=names.map(name=>JSON.stringify({name,description:name,presetRules:[],templateRules:[],
   membership:[{pathPattern:'^engine/work[.]cpp$',namePattern:'^echo$'},
