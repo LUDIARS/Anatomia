@@ -53,10 +53,16 @@ template <class Operation, class... Inputs>
         u"\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff";
     return kSpaces.find(unit) != kSpaces.npos;
 }
+// The length of the text up to and including the last occurrence, or 0 without one. rfind() of
+// the standard library wraps below zero, which the sanitizer build of this layer refuses.
+[[nodiscard]] inline std::size_t end_of_last(std::string_view text, char wanted) noexcept {
+    auto end = text.size();
+    while (end > 0 && text[end - 1] != wanted) --end;
+    return end;
+}
 // The part after the last slash, like split("/").pop().
 [[nodiscard]] inline std::string_view last_segment(std::string_view path) noexcept {
-    const auto slash = path.rfind('/');
-    return slash == path.npos ? path : path.substr(slash + 1);
+    return path.substr(end_of_last(path, '/'));
 }
 // Visit lines like split(/\r?\n/) until the callback returns true.
 template <class Visit>
