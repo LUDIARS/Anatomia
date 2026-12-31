@@ -177,12 +177,22 @@ DomainAssignmentAction decode_action(const Json& row) {
         std::to_array<std::string_view>({"assign-existing", "move", "unassign", "abstain"});
     const auto at = [&row](std::string_view key) { return property(&row, key); };
     DomainAssignmentAction action;
+    if (row.is_null()) {
+        action.malformed = "Cannot read properties of null (reading 'analysisSnapshotId')";
+        return action;
+    }
+    action.received = std::make_shared<const Json>(row);
     action.analysis_snapshot_id = text(at("analysisSnapshotId"));
     action.expected_head = nullable_text(at("expectedHead"));
     action.proposal_id = text(at("proposalId"));
     // Any other word assigns, because the gate only compares with "abstain".
     action.action = named(at("action"), kActions, AssignmentActionKind::AssignExisting);
-    action.symbol = decode_symbol(at("symbol"));
+    if (const auto* symbol = at("symbol"); symbol && !symbol->is_null())
+        action.symbol = decode_symbol(symbol);
+    else
+        action.malformed = "Cannot read properties of " +
+                           std::string{symbol ? "null" : "undefined"} +
+                           " (reading 'sourceRevision')";
     action.before_owner = nullable_text(at("beforeOwner"));
     if (const auto* owner = at("afterOwner"); truthy(owner)) action.after_owner = text(owner);
     action.related_domain_ids = strings(at("relatedDomainIds"));
@@ -190,7 +200,6 @@ DomainAssignmentAction decode_action(const Json& row) {
     action.positive_evidence = decode_signals(at("positiveEvidence"));
     action.negative_evidence = decode_signals(at("negativeEvidence"));
     action.rationale = text(at("rationale"));
-    action.received = std::make_shared<const Json>(row);
     return action;
 }
 

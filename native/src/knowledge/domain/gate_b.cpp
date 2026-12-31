@@ -93,10 +93,14 @@ KnowledgeResult<KnowledgeTransaction> commit_assignments(const GateBRequest& req
     std::vector<std::string> ids;
     for (const auto& action : request.actions) {
         const auto& id = action.proposal_id;
+        if (action.malformed && !action.received)
+            return detail::knowledge_failure(KnowledgeError::InvalidInput, *action.malformed);
         if (action.analysis_snapshot_id != request.analysis_snapshot_id ||
             action.expected_head != request.expected_head)
             return detail::knowledge_failure(KnowledgeError::StaleRevision,
                                              "stale assignment proposal " + id);
+        if (action.malformed)
+            return detail::knowledge_failure(KnowledgeError::InvalidInput, *action.malformed);
         if (action.symbol.source_revision != request.code_revision)
             return detail::knowledge_failure(KnowledgeError::StaleRevision,
                                              "stale code evidence " + id);
