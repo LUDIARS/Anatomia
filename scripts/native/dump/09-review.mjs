@@ -281,6 +281,10 @@ const branches = [
     addAll, commit("later"), { git: ["checkout", "-q", "feature"] }] },
   { name: "detached, no known base", steps: [init("topic"), { write: before }, addAll, commit("base"), { git: ["checkout", "-q", "--detach"] }] },
   { name: "missing base", base: "no-such-ref", steps: [init("main"), { write: before }, addAll, commit("base")] },
+  // Domains, layers, a policy and documents change together.
+  { name: "governed", base: "main", steps: [init("main"), { write: { ...shop, "src/ui/panel.ts": "export function draw(n: number): number { return n; }\n" } },
+    { remove: "spec/feature/model.md" }, addAll, commit("base"), { git: ["checkout", "-qb", "feature"] },
+    { write: { ...shop, "src/ui/__tests__/panel.test.ts": "export function checksPanel(): number { return 1; }\n" } }, addAll, commit("change")] },
   { name: "nothing changed", steps: [init("master"), { write: before }, addAll, commit("base")] },
 ];
 
@@ -305,7 +309,11 @@ async function branchCase({ name, base, steps }, index) {
     paths, all: await git.branchDiffText(root, from), some: await git.branchDiffText(root, from, ["src/a.ts"]),
     many: await git.branchDiffText(root, from, many), file: await git.fileAtRef(root, from, "src/m.hpp"),
   }, root);
-  return { name, base, steps, expected };
+  const pr = masked(await Promise.all(["advisory", "enforced"].map(async dualLayerMode => {
+    const report = await review.buildPrDiffReview(ctx, { base, dualLayerMode });
+    return { ...report, generatedAt: "<TIME>", diff: { ...report.diff, generatedAt: "<TIME>" } };
+  })), root);
+  return { name, base, steps, expected, pr };
 }
 
 try {
