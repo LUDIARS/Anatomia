@@ -198,4 +198,10 @@ LandingInjections landing_injections(const core::AnalysisContext& ctx) {
             .layer_rules = context_layer_rules(ctx),
             .siblings = context_sibling_lookup(ctx)};
 }
+
+SupplyResult<std::vector<Landing>> landings_for_task(const core::AnalysisContext& ctx,
+                                                     const LandingTask& task) {
+    const auto injections = landing_injections(ctx);
+    return resolve_landing(task, injections.detector, injections.layer_rules, injections.siblings);
+}
 } // namespace anatomia::supply
