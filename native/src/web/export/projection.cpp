@@ -1,5 +1,6 @@
 #include "web/export/projection.hpp"
 
+#include "common/json_records.hpp"
 #include "core/analyze.hpp"
 #include "domains/core/assignment.hpp"
 #include "frameworks/scan_text.hpp"
@@ -11,7 +12,6 @@
 #include <lapilli/text.hpp>
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <map>
 #include <set>
@@ -48,12 +48,6 @@ struct NodeText {
     std::string group;
     bool lifecycle = false;
 };
-
-std::string kind_name(NodeKind kind) {
-    constexpr std::array<std::string_view, 5> kNames{"function", "method", "class", "module",
-                                                     "file"};
-    return std::string{kNames.at(static_cast<std::size_t>(kind))};
-}
 
 std::string count(std::string_view label, std::size_t value) {
     return std::string{label} + ": " + std::to_string(value);
@@ -149,7 +143,7 @@ VisNode function_node(const Facts& facts, const CodeNode& node, const std::strin
     const auto domain = facts.domains.find(node.id);
     VisNodeMeta meta;
     meta.name = node.name;
-    meta.kind = facts.methods.contains(node.id) ? "method" : kind_name(node.kind);
+    meta.kind = facts.methods.contains(node.id) ? "method" : std::string{records::name(node.kind)};
     meta.file = frameworks::scan::relative(facts.ctx.repo_path, node.source_range.file_path);
     meta.line = node.source_range.start.line;
     meta.domain =
@@ -203,7 +197,7 @@ VisNode class_node(const Facts& facts, const graph::ClassViewNode& node, const s
     std::ranges::sort(meta.lifecycle_events, lapilli::text::JsLess{});
     const auto domains = owners.values();
     meta.name = node.name;
-    meta.kind = kind_name(node.kind);
+    meta.kind = std::string{records::name(node.kind)};
     meta.file = frameworks::scan::relative(facts.ctx.repo_path, node.source_range.file_path);
     meta.line = node.source_range.start.line;
     meta.domain = domains.empty() ? std::string{domains::kUnassignedDomain} : domains.front();
