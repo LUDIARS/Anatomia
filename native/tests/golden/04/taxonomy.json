@@ -1,0 +1,1402 @@
+{
+  "nodes": [
+    {
+      "id": "0",
+      "name": "read",
+      "relPath": "src/a/read.ts",
+      "dir": "src/a",
+      "cyclomatic": 4,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 4
+    },
+    {
+      "id": "1",
+      "name": "rise",
+      "relPath": "src/a/rise.ts",
+      "dir": "src/a",
+      "cyclomatic": 6,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 6
+    },
+    {
+      "id": "2",
+      "name": "draw",
+      "relPath": "src/a/draw.ts",
+      "dir": "src/a",
+      "cyclomatic": 4,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 4
+    },
+    {
+      "id": "3",
+      "name": "pan",
+      "relPath": "src/a/pan.ts",
+      "dir": "src/a",
+      "cyclomatic": 2,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 2
+    },
+    {
+      "id": "4",
+      "name": "zoom",
+      "relPath": "src/a/zoom.ts",
+      "dir": "src/a",
+      "cyclomatic": 1,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 1
+    },
+    {
+      "id": "5",
+      "name": "tilt",
+      "relPath": "src/a/tilt.ts",
+      "dir": "src/a",
+      "cyclomatic": 0,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 0
+    },
+    {
+      "id": "6",
+      "name": "write",
+      "relPath": "src/b/write.ts",
+      "dir": "src/b",
+      "cyclomatic": 17,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 17
+    },
+    {
+      "id": "7",
+      "name": "store",
+      "relPath": "src/c/store.ts",
+      "dir": "src/c",
+      "cyclomatic": 1.5,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 1.5
+    },
+    {
+      "id": "8",
+      "name": "listen",
+      "relPath": "src/other/listen.ts",
+      "dir": "src/other",
+      "cyclomatic": 1,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 1
+    },
+    {
+      "id": "9",
+      "name": "update",
+      "relPath": "src/extra/update.ts",
+      "dir": "src/extra",
+      "cyclomatic": 1,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 1
+    },
+    {
+      "id": "10",
+      "name": "tick",
+      "relPath": "src/δ/tick.ts",
+      "dir": "src/δ",
+      "cyclomatic": 0,
+      "fanIn": 0,
+      "fanOut": 0,
+      "coupling": 0,
+      "size": 0
+    }
+  ],
+  "dirs": [
+    {
+      "dir": "src/a",
+      "nodeCount": 6,
+      "totalSize": 17,
+      "representatives": [
+        "rise",
+        "read",
+        "draw",
+        "pan",
+        "zoom"
+      ]
+    },
+    {
+      "dir": "src/b",
+      "nodeCount": 1,
+      "totalSize": 17,
+      "representatives": [
+        "write"
+      ]
+    },
+    {
+      "dir": "src/c",
+      "nodeCount": 1,
+      "totalSize": 1.5,
+      "representatives": [
+        "store"
+      ]
+    },
+    {
+      "dir": "src/other",
+      "nodeCount": 1,
+      "totalSize": 1,
+      "representatives": [
+        "listen"
+      ]
+    },
+    {
+      "dir": "src/extra",
+      "nodeCount": 1,
+      "totalSize": 1,
+      "representatives": [
+        "update"
+      ]
+    },
+    {
+      "dir": "src/δ",
+      "nodeCount": 1,
+      "totalSize": 0,
+      "representatives": [
+        "tick"
+      ]
+    }
+  ],
+  "size": 9.5,
+  "split": [
+    [
+      -1,
+      {
+        "threshold": 0,
+        "large": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          }
+        ],
+        "small": [
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ],
+    [
+      0,
+      {
+        "threshold": 0,
+        "large": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          }
+        ],
+        "small": [
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ],
+    [
+      0.5,
+      {
+        "threshold": 1.5,
+        "large": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          }
+        ],
+        "small": [
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ],
+    [
+      0.7,
+      {
+        "threshold": 4,
+        "large": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          }
+        ],
+        "small": [
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ],
+    [
+      1,
+      {
+        "threshold": 17,
+        "large": [
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          }
+        ],
+        "small": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ],
+    [
+      2,
+      {
+        "threshold": 17,
+        "large": [
+          {
+            "id": "6",
+            "name": "write",
+            "relPath": "src/b/write.ts",
+            "dir": "src/b",
+            "cyclomatic": 17,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 17
+          }
+        ],
+        "small": [
+          {
+            "id": "0",
+            "name": "read",
+            "relPath": "src/a/read.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "1",
+            "name": "rise",
+            "relPath": "src/a/rise.ts",
+            "dir": "src/a",
+            "cyclomatic": 6,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 6
+          },
+          {
+            "id": "2",
+            "name": "draw",
+            "relPath": "src/a/draw.ts",
+            "dir": "src/a",
+            "cyclomatic": 4,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 4
+          },
+          {
+            "id": "3",
+            "name": "pan",
+            "relPath": "src/a/pan.ts",
+            "dir": "src/a",
+            "cyclomatic": 2,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 2
+          },
+          {
+            "id": "4",
+            "name": "zoom",
+            "relPath": "src/a/zoom.ts",
+            "dir": "src/a",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "5",
+            "name": "tilt",
+            "relPath": "src/a/tilt.ts",
+            "dir": "src/a",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          },
+          {
+            "id": "7",
+            "name": "store",
+            "relPath": "src/c/store.ts",
+            "dir": "src/c",
+            "cyclomatic": 1.5,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1.5
+          },
+          {
+            "id": "8",
+            "name": "listen",
+            "relPath": "src/other/listen.ts",
+            "dir": "src/other",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "9",
+            "name": "update",
+            "relPath": "src/extra/update.ts",
+            "dir": "src/extra",
+            "cyclomatic": 1,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 1
+          },
+          {
+            "id": "10",
+            "name": "tick",
+            "relPath": "src/δ/tick.ts",
+            "dir": "src/δ",
+            "cyclomatic": 0,
+            "fanIn": 0,
+            "fanOut": 0,
+            "coupling": 0,
+            "size": 0
+          }
+        ]
+      }
+    ]
+  ],
+  "names": [
+    [
+      "École Ａbc １２",
+      "e-cole-abc-12"
+    ],
+    [
+      "Ångström",
+      "a-ngstro-m"
+    ],
+    [
+      "　日本語 ",
+      "unnamed"
+    ],
+    [
+      " 𝕋est - ☄ x ",
+      "test-x"
+    ],
+    [
+      "",
+      "unnamed"
+    ],
+    [
+      "Ω",
+      "unnamed"
+    ],
+    [
+      "a...b",
+      "a-b"
+    ],
+    [
+      "ﬃ",
+      "ffi"
+    ]
+  ],
+  "paths": [
+    [
+      "src/a.b[0]///",
+      "src/a\\.b\\[0\\]///",
+      "(^|/)src/a\\.b\\[0\\]/[^/]+$"
+    ],
+    [
+      "lib\\foo+bar\\",
+      "lib\\\\foo\\+bar\\\\",
+      "(^|/)lib/foo\\+bar/[^/]+$"
+    ],
+    [
+      "$^{}.|()?*[]\\",
+      "\\$\\^\\{\\}\\.\\|\\(\\)\\?\\*\\[\\]\\\\",
+      "(^|/)\\$\\^\\{\\}\\.\\|\\(\\)\\?\\*\\[\\]/[^/]+$"
+    ],
+    [
+      "",
+      "",
+      "(^|/)/[^/]+$"
+    ],
+    [
+      "/",
+      "/",
+      "(^|/)/[^/]+$"
+    ]
+  ],
+  "membership": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 1,
+    "domains": [
+      {
+        "name": "view",
+        "description": "",
+        "modules": [
+          {
+            "name": "symbol",
+            "description": "",
+            "paths": [
+              ""
+            ],
+            "names": [
+              "^read$",
+              "",
+              "(",
+              "draw"
+            ]
+          },
+          {
+            "name": "bucket",
+            "description": "Wide",
+            "paths": [
+              "src",
+              "x["
+            ]
+          },
+          {
+            "name": "specific",
+            "description": "Narrow",
+            "paths": [
+              "src/a",
+              "src/c",
+              "δδ"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "events",
+        "description": "Record",
+        "modules": [
+          {
+            "name": "tie",
+            "description": "Same score",
+            "paths": [
+              "src/a",
+              "abc",
+              "😀"
+            ]
+          },
+          {
+            "name": "alias",
+            "description": "",
+            "paths": [
+              "src/a",
+              "src/b"
+            ],
+            "names": [
+              "draw",
+              "rise"
+            ]
+          }
+        ]
+      }
+    ],
+    "unassigned": {
+      "count": 2,
+      "sample": [
+        "note",
+        "text"
+      ]
+    }
+  },
+  "defs": [
+    {
+      "name": "view",
+      "description": "",
+      "presetRules": [],
+      "templateRules": [],
+      "membership": [
+        {
+          "namePattern": "^read$"
+        },
+        {
+          "namePattern": "("
+        },
+        {
+          "namePattern": "draw"
+        },
+        {
+          "pathPattern": "src"
+        },
+        {
+          "pathPattern": "x["
+        },
+        {
+          "pathPattern": "src/a"
+        },
+        {
+          "pathPattern": "src/c"
+        },
+        {
+          "pathPattern": "δδ"
+        }
+      ],
+      "cardTemplate": "Summarise the \"view\" domain: "
+    },
+    {
+      "name": "events",
+      "description": "Record",
+      "presetRules": [],
+      "templateRules": [],
+      "membership": [
+        {
+          "pathPattern": "src/a"
+        },
+        {
+          "pathPattern": "abc"
+        },
+        {
+          "pathPattern": "😀"
+        },
+        {
+          "pathPattern": "src/a"
+        },
+        {
+          "pathPattern": "src/b"
+        },
+        {
+          "namePattern": "draw"
+        },
+        {
+          "namePattern": "rise"
+        }
+      ],
+      "cardTemplate": "Summarise the \"events\" domain: Record"
+    }
+  ],
+  "matches": [
+    [
+      "src/a/read.ts",
+      "read",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/a/rise.ts",
+      "rise",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/a/draw.ts",
+      "draw",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/a/pan.ts",
+      "pan",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/a/zoom.ts",
+      "zoom",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/a/tilt.ts",
+      "tilt",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/b/write.ts",
+      "write",
+      {
+        "domain": "events",
+        "module": "alias"
+      },
+      "alias"
+    ],
+    [
+      "src/c/store.ts",
+      "store",
+      {
+        "domain": "view",
+        "module": "specific"
+      },
+      "specific"
+    ],
+    [
+      "src/other/listen.ts",
+      "listen",
+      {
+        "domain": "view",
+        "module": "bucket"
+      },
+      "bucket"
+    ],
+    [
+      "src/extra/update.ts",
+      "update",
+      {
+        "domain": "view",
+        "module": "bucket"
+      },
+      "bucket"
+    ],
+    [
+      "src/δ/tick.ts",
+      "tick",
+      {
+        "domain": "view",
+        "module": "bucket"
+      },
+      "bucket"
+    ],
+    [
+      "x[/f",
+      "",
+      {
+        "domain": "view",
+        "module": "bucket"
+      },
+      "bucket"
+    ],
+    [
+      "file",
+      "(",
+      {
+        "domain": "view",
+        "module": "symbol"
+      },
+      "symbol"
+    ],
+    [
+      "file",
+      "a(",
+      null,
+      null
+    ],
+    [
+      "file",
+      "read",
+      {
+        "domain": "view",
+        "module": "symbol"
+      },
+      "symbol"
+    ],
+    [
+      "δδabc",
+      "",
+      {
+        "domain": "events",
+        "module": "tie"
+      },
+      "tie"
+    ],
+    [
+      "standalone",
+      "other",
+      null,
+      null
+    ]
+  ],
+  "counts": [
+    [
+      "view/specific",
+      7
+    ],
+    [
+      "events/alias",
+      1
+    ],
+    [
+      "view/bucket",
+      3
+    ]
+  ],
+  "merged": {
+    "version": 1,
+    "project": "Observatory",
+    "iterations": 1,
+    "domains": [
+      {
+        "name": "view",
+        "description": "",
+        "modules": [
+          {
+            "name": "joined",
+            "description": "joined",
+            "paths": [
+              "",
+              "src",
+              "x[",
+              "src/a",
+              "src/c",
+              "δδ"
+            ],
+            "names": [
+              "^read$",
+              "",
+              "(",
+              "draw"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "events",
+        "description": "Record",
+        "modules": [
+          {
+            "name": "tie",
+            "description": "Same score",
+            "paths": [
+              "src/a",
+              "abc",
+              "😀"
+            ]
+          },
+          {
+            "name": "alias",
+            "description": "",
+            "paths": [
+              "src/a",
+              "src/b"
+            ],
+            "names": [
+              "draw",
+              "rise"
+            ]
+          }
+        ]
+      }
+    ],
+    "unassigned": {
+      "count": 2,
+      "sample": [
+        "note",
+        "text"
+      ]
+    }
+  },
+  "invalid": "domain name \" UNASSIGNED \" is reserved for the unassigned relation state and cannot be a DomainDef",
+  "markdown": "# ドメイン taxonomy: Observatory\n\n自己調整パイプライン（[domain-retune](./domain-retune.md)）が生成。反復 1 回。\nこのファイルは生成物。手で編集せず `npm run retune` で再生成する。\n\n## view\n\n(説明なし)\n\n- **symbol** —   `paths: ; names: ^read$, , (, draw`\n- **bucket** — Wide  `paths: src, x[`\n- **specific** — Narrow  `paths: src/a, src/c, δδ`\n\n## events\n\nRecord\n\n- **tie** — Same score  `paths: src/a, abc, 😀`\n- **alias** —   `paths: src/a, src/b; names: draw, rise`\n\n## 未割当 (2)\n\nどのモジュールにも属さないノード（次回反復/人間判断の対象）:\n\n- note\n- text\n",
+  "ontologyDir": "spec/domains"
+}

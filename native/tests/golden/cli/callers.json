@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "callers",
+      "checkout"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "start  <CASE>/market/src/entry.js:0  fanIn=0 fanOut=1  2534a82ef08cead1\nReceipt  <CASE>/market/src/Receipt.tsx:1  fanIn=0 fanOut=1  d0d3c0211ed2260a\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "callers",
+      "checkout",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"start\",\n      \"signature\": \"function start()\",\n      \"filePath\": \"<CASE>/market/src/entry.js\",\n      \"startLine\": 0,\n      \"endLine\": 0,\n      \"anchor\": \"2534a82ef08cead1\",\n      \"fanIn\": 0,\n      \"fanOut\": 1\n    },\n    {\n      \"name\": \"Receipt\",\n      \"signature\": \"function Receipt({ price }: { price: number })\",\n      \"filePath\": \"<CASE>/market/src/Receipt.tsx\",\n      \"startLine\": 1,\n      \"endLine\": 3,\n      \"anchor\": \"d0d3c0211ed2260a\",\n      \"fanIn\": 0,\n      \"fanOut\": 1\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "callers",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

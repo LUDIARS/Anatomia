@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "find",
+      "checkout"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "checkout  <CASE>/market/src/checkout.ts:2  fanIn=2 fanOut=1  f700f5d85a3c74a0\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "find",
+      "checkout",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"hits\": [\n    {\n      \"name\": \"checkout\",\n      \"signature\": \"function checkout(price: number)\",\n      \"filePath\": \"<CASE>/market/src/checkout.ts\",\n      \"startLine\": 2,\n      \"endLine\": 5,\n      \"anchor\": \"f700f5d85a3c74a0\",\n      \"fanIn\": 2,\n      \"fanOut\": 1\n    }\n  ]\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "find",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "verify",
+      "--diff",
+      "-"
+    ],
+    "stdin": "--- a/src/checkout.ts\n+++ b/src/checkout.ts\n@@ -5 +5 @@\n-  return { label, total: discount(price) };\n+  return { label, total: discount(price + 1) };\n",
+    "responses": [],
+    "stdout": "PASS\n  [PASS] rule_conformance\n  [PASS] duplication\n  [PASS] spec_linkage\n  [PASS] coupling_delta\n  [PASS] convention_drift\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "verify",
+      "--diff",
+      "-",
+      "--json"
+    ],
+    "stdin": "--- a/src/checkout.ts\n+++ b/src/checkout.ts\n@@ -5 +5 @@\n-  return { label, total: discount(price) };\n+  return { label, total: discount(price + 1) };\n",
+    "responses": [],
+    "stdout": "{\n  \"pass\": true,\n  \"gates\": [\n    {\n      \"gate\": \"rule_conformance\",\n      \"pass\": true,\n      \"anchors\": [],\n      \"suggestion\": null\n    },\n    {\n      \"gate\": \"duplication\",\n      \"pass\": true,\n      \"anchors\": [],\n      \"suggestion\": null\n    },\n    {\n      \"gate\": \"spec_linkage\",\n      \"pass\": true,\n      \"anchors\": [],\n      \"suggestion\": null\n    },\n    {\n      \"gate\": \"coupling_delta\",\n      \"pass\": true,\n      \"anchors\": [],\n      \"suggestion\": null\n    },\n    {\n      \"gate\": \"convention_drift\",\n      \"pass\": true,\n      \"anchors\": [],\n      \"suggestion\": null\n    }\n  ],\n  \"anchors\": [],\n  \"suggestion\": null\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "verify",
+      "--mode",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
+    "exitCode": 1
+  }
+]

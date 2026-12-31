@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "cache-stats",
+      "--log",
+      "../events.jsonl"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "Anatomia cache — hit rate (structural + LLM)\n\n  GLOBAL                        1/2      hit  (50.0%)\n\nby namespace:\n  card                          1/2      hit  (50.0%)\n\nby session:\n  market                        1/2      hit  (50.0%)\n\nLLM calls made:        0\n  calls saved (hits):  1\n  tokens in/out:       0 / 0 (prompt-cache read 0, create 0)\n  est. tokens saved:   ~0 (hits × mean call size)\n\nestimated cost (claude-opus-4-8, assumed):\n  saved by cache:     ~$0.0175  (hits avoided)\n  spent (misses):     ~$0.0175\n  without cache:      ~$0.0350\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "cache-stats",
+      "--log",
+      "../events.jsonl",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"global\": {\n    \"gets\": 2,\n    \"hits\": 1,\n    \"misses\": 1,\n    \"hitRate\": 0.5\n  },\n  \"byNamespace\": {\n    \"card\": {\n      \"gets\": 2,\n      \"hits\": 1,\n      \"misses\": 1,\n      \"hitRate\": 0.5\n    }\n  },\n  \"bySession\": {\n    \"market\": {\n      \"gets\": 2,\n      \"hits\": 1,\n      \"misses\": 1,\n      \"hitRate\": 0.5\n    }\n  },\n  \"llmCalls\": 0,\n  \"tokens\": {\n    \"inputTokens\": 0,\n    \"outputTokens\": 0,\n    \"cacheReadTokens\": 0,\n    \"cacheCreationTokens\": 0\n  },\n  \"estimatedCallsSaved\": 1,\n  \"estimatedTokensSaved\": 0,\n  \"cost\": {\n    \"perCallUsd\": 0.0175,\n    \"basis\": \"assumed\",\n    \"savedUsd\": 0.0175,\n    \"spentUsd\": 0.0175,\n    \"projectedUsd\": 0.035\n  }\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "cache-stats"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "no transcript: set ANATOMIA_CACHE_LOG (and run verify/analyze via MCP) or pass --log <path.jsonl>\n",
+    "stderr": "",
+    "exitCode": 1
+  }
+]

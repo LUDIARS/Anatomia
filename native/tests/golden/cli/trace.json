@@ -1,0 +1,41 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "trace",
+      "plan"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "trace plan (cpp) — 1 domains, 16 zone markers\n  (pass --out <dir> to write the runtime + patch list)\n  build the game with -DANATOMIA_MEASUREMENT_BUILD and set ANATOMIA_TRACE_FILE to record\n  (add ANATOMIA_FRAME_BEGIN/END around the main-loop frame).\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "trace",
+      "plan",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"lang\": \"cpp\",\n  \"entryPoints\": 16,\n  \"patches\": [\n    {\n      \"filePath\": \"<CASE>/market/src/Cashier.cs\",\n      \"line\": 2,\n      \"code\": \"ANATOMIA_ZONE(\\\"Total\\\", \\\"504748d2d4a8c5f9\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/Cashier.cs\",\n      \"line\": 3,\n      \"code\": \"ANATOMIA_ZONE(\\\"Round\\\", \\\"9aef28103e412f00\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/Receipt.tsx\",\n      \"line\": 1,\n      \"code\": \"ANATOMIA_ZONE(\\\"Receipt\\\", \\\"d0d3c0211ed2260a\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/adjust.cxx\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"adjust\\\", \\\"c0617f29b6917fd1\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/checkout.ts\",\n      \"line\": 2,\n      \"code\": \"ANATOMIA_ZONE(\\\"checkout\\\", \\\"f700f5d85a3c74a0\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/count.cjs\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"count\\\", \\\"6f35e5b5a3692fa6\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/discount.ts\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"discount\\\", \\\"c0d0afc635095f19\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/entry.js\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"start\\\", \\\"2534a82ef08cead1\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/fee.c\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"fee\\\", \\\"214d227759a8fecb\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/format.cts\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"format\\\", \\\"b585ef0bbc94ea3d\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/limit.hh\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"limit\\\", \\\"7b623bc9dd1e8920\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/order.cpp\",\n      \"line\": 1,\n      \"code\": \"ANATOMIA_ZONE(\\\"order\\\", \\\"cfa3ee8fbd7e3e88\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/price.cc\",\n      \"line\": 2,\n      \"code\": \"ANATOMIA_ZONE(\\\"quote\\\", \\\"3879c2ad1c120d8a\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/price.cc\",\n      \"line\": 3,\n      \"code\": \"ANATOMIA_ZONE(\\\"sale\\\", \\\"1b726c2af82c1abd\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/price.hpp\",\n      \"line\": 3,\n      \"code\": \"ANATOMIA_ZONE(\\\"apply\\\", \\\"037f2a7b6b900e2c\\\");\"\n    },\n    {\n      \"filePath\": \"<CASE>/market/src/sum.hxx\",\n      \"line\": 0,\n      \"code\": \"ANATOMIA_ZONE(\\\"sum\\\", \\\"24435c622119680f\\\");\"\n    }\n  ],\n  \"out\": null\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "trace",
+      "plan",
+      "--lang",
+      "invalid"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "anatomia: Invalid --lang \"invalid\". Expected: cpp | csharp\n",
+    "exitCode": 1
+  }
+]

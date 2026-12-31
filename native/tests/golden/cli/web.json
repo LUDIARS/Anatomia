@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "plain",
+    "argv": [
+      "web",
+      "--port",
+      "0"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "[anatomia/web] listening on http://127.0.0.1:0\n[anatomia/web] idle shutdown after 0min of no access\n[anatomia/web] idle for 0min — shutting down\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "web",
+      "--port",
+      "0",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "[anatomia/web] listening on http://127.0.0.1:0\n[anatomia/web] idle shutdown after 0min of no access\n[anatomia/web] idle for 0min — shutting down\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "invalid",
+    "argv": [
+      "web",
+      "--port",
+      "-1"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia-crash] uncaughtException RangeError [ERR_SOCKET_BAD_PORT]: options.port should be >= 0 and < 65536. Received type number (-1).\n  code: 'ERR_SOCKET_BAD_PORT'\n}\n",
+    "exitCode": 1
+  }
+]
