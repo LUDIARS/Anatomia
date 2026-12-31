@@ -53,13 +53,13 @@
       "pathPattern": "(^|/)bin/[^/]+.mjs$"
     },
     {
-      "pathPattern": "^native/src/(branch|cli|mcp|project|web|web_cache)/"
+      "pathPattern": "^native/src/(augur|branch|cli|mcp|project|web|web_cache)/"
     },
     {
       "pathPattern": "^native/src/code_checks/code_check_cli\\."
     },
     {
-      "pathPattern": "^native/tests/(branch|cli|mcp|project|web|web_cache)/"
+      "pathPattern": "^native/tests/(augur|branch|cli|mcp|project|web|web_cache)/"
     }
   ],
   "cardTemplate": "Summarise the \"delivery-surface\" domain: 解析機能を外部に届ける入口。CLI/MCP ハンドラ・web 管理パネル・グラフ HTML エクスポート・ブランチ差分・複数プロジェクト管理。",
