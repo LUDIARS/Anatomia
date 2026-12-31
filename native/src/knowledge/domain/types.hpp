@@ -131,6 +131,9 @@ struct DomainAssignmentAction {
     std::optional<std::string> expected_head;
     // The document an approval sent back. Its evidence is stored as received.
     std::shared_ptr<const Json> received = nullptr;
+    // Why the sent symbol cannot be read. It counts only after the staleness checks, except when
+    // there is no document at all.
+    std::optional<std::string> malformed = std::nullopt;
 };
 
 enum class DomainDriftKind {
