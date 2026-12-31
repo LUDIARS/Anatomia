@@ -6,11 +6,12 @@ target_sources(anatomia_domains_authoring_headers INTERFACE FILE_SET HEADERS
   FILES
     draft.hpp
     error.hpp
+    json.hpp
     reconcile.hpp
     store.hpp
     types.hpp
 )
 
-anatomia_add_library(domains_authoring document.cpp document.hpp reconcile.cpp store.cpp draft.cpp)
+anatomia_add_library(domains_authoring document.cpp document.hpp json.cpp reconcile.cpp store.cpp draft.cpp)
 target_link_libraries(anatomia_domains_authoring PUBLIC anatomia_domains_authoring_headers
   PRIVATE anatomia_cache anatomia_js anatomia_domains_core Lapilli::crypto)

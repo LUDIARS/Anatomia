@@ -115,8 +115,11 @@ AuthoringResult<EditableDomainDef> draft_to_editable_def(const DomainDraft& draf
     add(draft.path_patterns, "path");
     add(draft.name_patterns, "name");
     def->card_template = "Summarise the \"" + draft.name + "\" domain: " + draft.description;
-    return EditableDomainDef{std::move(def),  DomainSource::SpecDraft, {}, draft.mechanics,
-                             draft.spec_refs, draft.rationale,         {}};
+    EditableDomainDef result{
+        def, DomainSource::SpecDraft, {}, draft.mechanics, draft.spec_refs, draft.rationale, {}};
+    // Fields added by a later approval follow the ones the draft already had.
+    def->source_definition = authoring::editable_json(result);
+    return result;
 }
 
 AuthoringResult<Names> editable_domain_document_paths(std::string_view dir) noexcept {

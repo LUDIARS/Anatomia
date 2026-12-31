@@ -63,7 +63,6 @@ target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
     src/domains/core/predicate.hpp
     src/domains/core/presets.hpp
     src/domains/core/template.hpp
-    src/domains/discovery/investigate_orphans.hpp
     src/domains/focused_testing/focused_testing.hpp
     src/domains/retune/error.hpp
     src/domains/retune/gather.hpp

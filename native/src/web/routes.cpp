@@ -65,8 +65,8 @@ RouteView match_route(std::string_view method, std::string_view path) noexcept {
     return {};
 }
 
-lapilli::http::ServerResponse dispatch(RouteView route,
-                                       const lapilli::http::ServerRequest& request, App* app) {
+lapilli::http::ServerResponse dispatch(RouteView route, const lapilli::http::ServerRequest& request,
+                                       App* app) {
     if (route.path.empty())
         return Response::text(404, "404 Not Found", "text/plain; charset=UTF-8");
     if (auto asset = panel_asset(route.path)) {
@@ -74,12 +74,13 @@ lapilli::http::ServerResponse dispatch(RouteView route,
             route.path == "/" ? "text/html; charset=UTF-8" : "text/javascript; charset=utf-8";
         return Response::text(200, std::string(*asset), type);
     }
-    if (route.path == "/api/projects/:id/source-view/launch") {
-        if (auto refusal = launch_refusal(request)) return std::move(*refusal);
-    }
-    if (app)
+    if (app) {
         if (auto response = invoke_route(request.method, route.path, request, *app))
             return std::move(*response);
+    } else if (route.path == "/api/projects/:id/source-view/launch") {
+        // The route itself refuses first. Without a project source the refusal still applies.
+        if (auto refusal = launch_refusal(request)) return std::move(*refusal);
+    }
     // A route outside its table, or a server without a project source.
     return Response::text(501, R"({"error":"Not Implemented"})", "application/json");
 }

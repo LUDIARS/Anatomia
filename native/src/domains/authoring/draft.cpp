@@ -3,6 +3,7 @@
 #include "cache/store.hpp"
 #include "common/js/regex.hpp"
 #include "domains/authoring/document.hpp"
+#include "domains/authoring/json.hpp"
 #include "domains/core/assignment.hpp"
 
 #include <lapilli/crypto.hpp>
@@ -73,14 +74,7 @@ AuthoringResult<Drafts> decoded_drafts(const Json& rows, bool cached) {
 }
 Json encoded_drafts(const Drafts& drafts) {
     auto rows = Json::array();
-    for (const auto& d : drafts)
-        rows.push_back({{"name", d.name},
-                        {"description", d.description},
-                        {"pathPatterns", d.path_patterns},
-                        {"namePatterns", d.name_patterns},
-                        {"specRefs", d.spec_refs},
-                        {"mechanics", d.mechanics},
-                        {"rationale", d.rationale}});
+    for (const auto& draft : drafts) rows.push_back(to_json(draft));
     return rows;
 }
 std::string content_key(const DraftInputs& inputs) {
