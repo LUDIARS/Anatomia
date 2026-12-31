@@ -1,22 +1,24 @@
 #include "map/bundle.hpp"
 
-#include "domains/core/ontology.hpp"
 #include "map/detail.hpp"
-#include "map/sources.hpp"
+#include "obs/mutex.hpp"
 
 #include <lapilli/fs.hpp>
 #include <lapilli/json.hpp>
 
-#include <filesystem>
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <map>
 #include <stdexcept>
-#include <system_error>
 #include <utility>
 
 namespace anatomia::map {
 namespace {
-namespace fs = std::filesystem;
 using lapilli::Json;
 constexpr int kWebCacheSchemaVersion = 6;
+constexpr double kRosterCacheMs = 5 * 60 * 1000;
+constexpr double kSourceCheckIntervalMs = 30'000;
 
 std::optional<std::string> nullable(const Json& value) {
     if (value.is_null()) return std::nullopt;
@@ -77,41 +79,92 @@ std::optional<ProjectDomainMap> decode(const Json& env, const MapProjectSource& 
     return project;
 }
 
-std::optional<std::string> ontology_for(const MapProjectSource& source) {
-    if (source.ontology_dir) return source.ontology_dir;
-    const auto root = lapilli::fs::from_utf8(source.root_path);
-    std::error_code error;
-    const auto resolved = fs::canonical(root, error);
-    if (error) return std::nullopt;
-    const auto try_dir = [&](std::string_view name) -> std::optional<std::string> {
-        const auto dir = root / lapilli::fs::from_utf8(name);
-        if (!fs::is_directory(fs::symlink_status(dir, error))) return std::nullopt;
-        const auto real = fs::canonical(dir, error);
-        if (error) return std::nullopt;
-        const auto rel = real.lexically_relative(resolved);
-        if (rel.empty() || rel == "." || *rel.begin() == "..") return std::nullopt;
-        return lapilli::fs::to_utf8(dir);
-    };
-    auto selected = try_dir(domains::kCommittedOntologyDirRel);
-    if (selected) return selected;
-    for (const auto name : domains::kLegacyOntologyDirRels) {
-        selected = try_dir(name);
-        if (selected) return selected;
-    }
-    return std::nullopt;
+struct CheckedMap {
+    ProjectDomainMap map;
+    double checked_at;
+};
+struct Memo {
+    obs::Mutex mutex;
+    std::map<TextKey, CheckedMap> maps __attribute__((guarded_by(mutex)));
+    std::optional<std::pair<double, ProjectRoster>> roster __attribute__((guarded_by(mutex)));
+    // Incremented by a clear, so that a load in progress does not restore what was forgotten.
+    std::uint64_t epoch __attribute__((guarded_by(mutex))) = 0;
+};
+Memo& memo() {
+    static Memo value;
+    return value;
 }
-void append_prepared(DomainMapBundle& bundle, std::span<const MapProjectSource> sources,
-                     std::span<const std::size_t> positions, std::string_view roster_key) {
-    for (const auto at : positions) {
-        const auto& source = sources[at];
-        const auto key =
-            detail::require(compute_map_source_key(source.root_path, ontology_for(source)));
-        auto project = detail::require(read_prepared(source, key, roster_key));
-        if (!project) break;
-        for (const auto& note : project->notes)
-            bundle.notes.push_back("[" + project->project + "] " + note);
-        bundle.maps.push_back(std::move(*project));
+
+double wall_clock_ms() {
+    return std::chrono::duration<double, std::milli>(
+               std::chrono::system_clock::now().time_since_epoch())
+        .count();
+}
+
+// Only the default lookup is shared. A caller with its own endpoint always asks it.
+ProjectRoster resolve_roster(const LoadBundleOptions& options) {
+    if (options.roster) return *options.roster;
+    if (options.project_codes) return detail::require(fetch_project_codes(*options.project_codes));
+    const auto now = wall_clock_ms();
+    auto& state = memo();
+    if (!options.refresh.value_or(false)) {
+        const obs::LockGuard lock(state.mutex);
+        if (state.roster && state.roster->first > now) return state.roster->second;
     }
+    auto value = detail::require(fetch_project_codes());
+    const auto lifetime = std::max(0.0, options.roster_cache_ms.value_or(kRosterCacheMs));
+    const obs::LockGuard lock(state.mutex);
+    state.roster = {now + lifetime, value};
+    return value;
+}
+
+// The remembered map if it is recent, or if source_key proves that it is still current.
+std::optional<ProjectDomainMap> remembered(const TextKey& key, std::string_view roster_key,
+                                           const LoadBundleOptions& options, double now,
+                                           const std::optional<std::string>& source_key) {
+    auto& state = memo();
+    const obs::LockGuard lock(state.mutex);
+    const auto found = state.maps.find(key);
+    if (found == state.maps.end() || found->second.map.roster_key != roster_key)
+        return std::nullopt;
+    if (source_key) {
+        if (found->second.map.source_key != *source_key) return std::nullopt;
+        found->second.checked_at = now;
+        return found->second.map;
+    }
+    const auto interval =
+        std::max(0.0, options.source_check_interval_ms.value_or(kSourceCheckIntervalMs));
+    if (now - found->second.checked_at >= interval) return std::nullopt;
+    return found->second.map;
+}
+
+ProjectDomainMap load_project(const MapProjectSource& source, const ProjectRoster& roster,
+                              const LoadBundleOptions& options) {
+    const auto roster_key = detail::require(project_codes_key(roster));
+    const auto now = options.now_ms ? options.now_ms() : wall_clock_ms();
+    const TextKey key{source.id + '\0' + source.root_path};
+    const bool refresh = options.refresh.value_or(false);
+    auto& state = memo();
+    const auto epoch = [&] {
+        const obs::LockGuard lock(state.mutex);
+        return state.epoch;
+    }();
+    if (!refresh)
+        if (auto warm = remembered(key, roster_key, options, now, std::nullopt)) return *warm;
+    const auto ontology =
+        source.ontology_dir ? source.ontology_dir : committed_ontology_dir(source.root_path);
+    const auto source_key = detail::require(compute_map_source_key(source.root_path, ontology));
+    std::optional<ProjectDomainMap> map;
+    if (!refresh) {
+        if (auto current = remembered(key, roster_key, options, now, source_key)) return *current;
+        map = detail::require(read_prepared(source, source_key, roster_key));
+    }
+    if (!map)
+        map = detail::require(build_project_domain_map({source.id, source.root_path, ontology},
+                                                       {roster, options.now, source_key}));
+    const obs::LockGuard lock(state.mutex);
+    if (state.epoch == epoch) state.maps.insert_or_assign(key, CheckedMap{*map, now});
+    return *map;
 }
 } // namespace
 
@@ -121,42 +174,48 @@ MapResult<std::optional<ProjectDomainMap>> read_prepared(const MapProjectSource&
     return detail::checked([&]() -> std::optional<ProjectDomainMap> {
         if (!source.cache_dir || source.cache_dir->empty()) return std::nullopt;
         try {
-            const auto path = lapilli::fs::from_utf8(*source.cache_dir) / "web" / "domain-map.json";
-            const auto input = lapilli::fs::read_file(path, lapilli::json::JsonLimits{}.max_bytes);
-            if (input.status != lapilli::fs::ReadStatus::ok) return std::nullopt;
-            const auto env = lapilli::json::try_parse(input.bytes);
+            const auto text = detail::read_text(lapilli::fs::from_utf8(*source.cache_dir) / "web" /
+                                                "domain-map.json");
+            const auto env = text ? detail::parse_json(*text) : std::nullopt;
             if (!env) return std::nullopt;
             return decode(*env, source, source_key, roster_key);
         } catch (const Json::exception&) {
             return std::nullopt;
         } catch (const std::invalid_argument&) {
             return std::nullopt;
-        } catch (const fs::filesystem_error&) {
-            return std::nullopt;
         }
     });
+}
+MapResult<ProjectDomainMap> load_project_domain_map(const MapProjectSource& source,
+                                                    const LoadBundleOptions& options) noexcept {
+    return detail::checked([&] { return load_project(source, resolve_roster(options), options); });
 }
 MapResult<DomainMapBundle> load_domain_map_bundle(std::span<const MapProjectSource> sources,
                                                   const LoadBundleOptions& options,
                                                   const Tokenizer& tokenize) noexcept {
-    if (sources.empty()) return DomainMapBundle{};
-    auto registry = normalize_map_sources(sources, options);
-    if (!registry) return Unexpected{registry.error()};
-    if (registry->positions.empty()) return DomainMapBundle{{}, {}, std::move(registry->notes)};
-    if (!options.roster || options.refresh.value_or(false))
-        return Unexpected{MapError{MapErrorCode::CacheMiss, "domain-map"}};
-    const auto roster_key = project_codes_key(*options.roster);
-    if (!roster_key) return Unexpected{roster_key.error()};
-    auto result = detail::checked([&] {
+    return detail::checked([&] {
         DomainMapBundle bundle;
-        bundle.notes = std::move(registry->notes);
-        append_prepared(bundle, sources, registry->positions, *roster_key);
-        if (bundle.maps.size() == registry->positions.size())
-            bundle.index = detail::require(build_domain_map_index(bundle.maps, tokenize));
+        if (sources.empty()) return bundle;
+        auto registry = detail::require(normalize_map_sources(sources, options));
+        bundle.notes = std::move(registry.notes);
+        const auto roster = resolve_roster(options);
+        for (const auto at : registry.positions) {
+            bundle.maps.push_back(load_project(sources[at], roster, options));
+            for (const auto& note : bundle.maps.back().notes)
+                bundle.notes.push_back("[" + bundle.maps.back().project + "] " + note);
+        }
+        bundle.index = detail::require(build_domain_map_index(bundle.maps, tokenize));
         return bundle;
     });
-    if (result && result->maps.size() != registry->positions.size())
-        return Unexpected{MapError{MapErrorCode::CacheMiss, "domain-map"}};
-    return result;
+}
+void clear_domain_map_memo() noexcept {
+    auto& state = memo();
+    {
+        const obs::LockGuard lock(state.mutex);
+        ++state.epoch;
+        state.maps.clear();
+        state.roster.reset();
+    }
+    clear_project_root_memo();
 }
 } // namespace anatomia::map

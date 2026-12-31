@@ -1,0 +1,5873 @@
+{
+ "repos": {
+  "shop": {
+   ".anatomia/layers.json": "{\"layers\":[{\"glob\":\"src/ui/**\",\"layer\":\"presentation\"},{\"glob\":\"src/order/**\",\"layer\":\"domain\"},{\"glob\":\"src/store/**\",\"layer\":\"infrastructure\"}],\"mergeCouplingThreshold\":0.7}",
+   "spec/domains/order.domain.json": "{\n  \"name\": \"order\",\n  \"description\": \"注文を受け付けて合計金額を計算する\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/order/[^/]+$\"\n    },\n    {\n      \"namePattern\": \"^total\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise order\"\n}\n",
+   "spec/domains/screen.domain.json": "{\n  \"name\": \"screen\",\n  \"description\": \"注文の画面を表示する\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/ui/[^/]+$\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise screen\"\n}\n",
+   "spec/domains/storage.domain.json": "{\n  \"name\": \"storage\",\n  \"description\": \"Save the order table to disk\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(^|/)src/store/\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise storage\"\n}\n",
+   "spec/domains/empty.domain.json": "{\n  \"name\": \"empty\",\n  \"description\": \"まだ誰も実装していない配送\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"^src/delivery/\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise empty\"\n}\n",
+   "spec/domains/policy.domain.json": "{\n  \"name\": \"policy\",\n  \"description\": \"注文の規則\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"^src/\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise policy\",\n  \"role\": \"policy\"\n}\n",
+   "src/order/total.ts": "import { loadOrder } from \"../store/table.js\";\nexport interface OrderLine { price: number; count: number }\nexport interface OrderTotal { sum: number }\nexport class OrderBook { get(): number { return 1; } addLine(line: OrderLine): number { return totalOf([line]); } }\nexport function totalOf(lines: OrderLine[]): number { return lines.reduce((sum, line) => sum + lineTotal(line), 0); }\nexport function lineTotal(line: OrderLine): number { return line.price * line.count; }\nexport function size(): number { return 0; }\nexport function _hidden(): number { return size(); }\nexport function acceptOrder(id: string): number { return totalOf(loadOrder(id)); }\n",
+   "src/order/__tests__/total.test.ts": "import { totalOf } from \"../total.js\";\nexport function checkOrderTotal(): boolean { return totalOf([]) === 0; }\n",
+   "src/ui/screen.tsx": "import { acceptOrder } from \"../order/total.js\";\nexport function OrderScreen() { return <button onClick={() => acceptOrder(\"1\")}>注文</button>; }\nexport function renderTotal(value: number): string { return \"合計 \" + value; }\n",
+   "src/store/table.ts": "import type { OrderLine } from \"../order/total.js\";\nexport type TableName = \"orders\";\nexport interface OrderTable { rows: OrderLine[] }\nexport function loadOrder(id: string): OrderLine[] { return readTable(\"orders\", id).rows; }\nexport function saveOrder(id: string, lines: OrderLine[]): void { readTable(\"orders\", id).rows = lines; }\nfunction readTable(name: TableName, id: string): OrderTable { return { rows: [] }; }\n",
+   "src/util/order_total_cache.ts": "export function orderTotalCache(): number { return 0; }\n"
+  },
+  "kitchen": {
+   "src/recipe.cpp": "struct Recipe { int steps; };\nstruct Order { int table; };\nint cook(const Recipe& recipe) { return recipe.steps; }\nint serve_order(const Order& order) { return cook(Recipe{order.table}); }\n"
+  },
+  "damaged": {
+   "spec/domains/bread.domain.json": "{\n  \"name\": \"bread\",\n  \"description\": \"パンを焼く\",\n  \"presetRules\": [],\n  \"templateRules\": [],\n  \"membership\": [\n    {\n      \"pathPattern\": \"(broken\"\n    },\n    {\n      \"pathPattern\": \"^src/\"\n    }\n  ],\n  \"cardTemplate\": \"Summarise bread\"\n}\n",
+   "src/bread.ts": "export interface Loaf { grams: number }\nexport function bakeBread(): Loaf { return { grams: 400 }; }\n"
+  }
+ },
+ "answers": {
+  "layered": "はい、分けました。\n```json\n{\"items\":[{\"id\":\"1\",\"dependsOn\":[\"2\",\"9\"],\"repo\":\"shop\",\"domain\":\"storage\",\"status\":\"existing\",\"responsibility\":\"注文の合計を保存する order total cache\",\"plannedPaths\":[\"src/store/table.ts\"],\"neededTypes\":[\"OrderTotal\",\" \"]},{\"id\":\"2\",\"dependsOn\":[\"3\"],\"repo\":\"shop\",\"domain\":\"screen\",\"status\":\"existing\",\"responsibility\":\"screen の仕事\",\"plannedPaths\":[\"src/ui/total.tsx\",\"src/ui/screen.tsx\"],\"neededTypes\":[]},{\"id\":\"3\",\"dependsOn\":[\"1\",\"4\",\"3\"],\"repo\":\"shop\",\"domain\":\"order\",\"status\":\"existing\",\"responsibility\":\"order の仕事\",\"plannedPaths\":[\"src/order/total.ts\"],\"neededTypes\":[]},{\"id\":\"4\",\"dependsOn\":[],\"repo\":\"shop\",\"domain\":\"shipping\",\"status\":\"new\",\"responsibility\":\"shipping の仕事\",\"plannedPaths\":[\"src/order/a.ts\",\"src/ui/b.ts\"],\"neededTypes\":[],\"newDomain\":{\"name\":\"shipping\",\"description\":\"配送の手配\",\"membership\":[{\"pathPattern\":\"^src/shipping/\"},{},{\"pathPattern\":\"\"}]}},{\"id\":\"1\",\"dependsOn\":[],\"repo\":\"shop\",\"domain\":\"order\",\"status\":\"existing\",\"responsibility\":\"\",\"plannedPaths\":[],\"neededTypes\":[]}],\"unresolved\":[{\"repo\":\"shop\",\"subject\":\"請求\",\"reason\":\"該当なし\"},{\"subject\":\"返品\"},{},1],\"questions\":[\"税率は？\",\"\",3]}\n```",
+  "unknown": "{\"items\":[{\"id\":\"a\",\"dependsOn\":[],\"repo\":\"bakery\",\"domain\":\"bread\",\"status\":\"existing\",\"responsibility\":\"bread の仕事\",\"plannedPaths\":[],\"neededTypes\":[]},{\"id\":\"b\",\"dependsOn\":[],\"repo\":\"shop\",\"domain\":\"ghost\",\"status\":\"existing\",\"responsibility\":\"ghost の仕事\",\"plannedPaths\":[],\"neededTypes\":[]},{\"id\":\"c\",\"dependsOn\":[],\"repo\":\"kitchen\",\"domain\":\"stove\",\"status\":\"new\",\"responsibility\":\"stove の仕事\",\"plannedPaths\":[],\"neededTypes\":[]},{\"repo\":\"shop\"},null,{\"id\":5,\"dependsOn\":[],\"repo\":\"shop\",\"domain\":\"order\",\"status\":\"existing\",\"responsibility\":\"order の仕事\",\"plannedPaths\":[],\"neededTypes\":[]}],\"unresolved\":[],\"questions\":[]}",
+  "bread": "{\"items\":[{\"id\":\"1\",\"dependsOn\":[],\"repo\":\"damaged\",\"domain\":\"bread\",\"status\":\"existing\",\"responsibility\":\"パンを焼く bake bread\",\"plannedPaths\":[],\"neededTypes\":[]}],\"unresolved\":[],\"questions\":[]}",
+  "repeated": "{\"items\":[{\"id\":\"1\",\"dependsOn\":[],\"repo\":\"shop\",\"domain\":\"storage\",\"status\":\"existing\",\"responsibility\":\"order total cache\",\"plannedPaths\":[],\"neededTypes\":[\"OrderTotal\"]}],\"unresolved\":[],\"questions\":[]}",
+  "none": "{\"items\":[],\"unresolved\":[],\"questions\":[]}",
+  "prose": "分けられませんでした。ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+  "broken": "{ items: [ }xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "array": "[{\"items\": []}, {}]",
+  "emptyItems": "{\"items\":{},\"unresolved\":[{\"repo\":1,\"subject\":\"何か\",\"reason\":2}],\"questions\":\"x\"}"
+ },
+ "candidates": [
+  {
+   "repo": "shop",
+   "name": "empty",
+   "description": "まだ誰も実装していない配送",
+   "pathPatterns": [
+    "^src/delivery/"
+   ],
+   "implementors": 0
+  },
+  {
+   "repo": "shop",
+   "name": "order",
+   "description": "注文を受け付けて合計金額を計算する",
+   "pathPatterns": [
+    "(^|/)src/order/[^/]+$"
+   ],
+   "implementors": 7
+  },
+  {
+   "repo": "shop",
+   "name": "screen",
+   "description": "注文の画面を表示する",
+   "pathPatterns": [
+    "(^|/)src/ui/[^/]+$"
+   ],
+   "implementors": 2
+  },
+  {
+   "repo": "shop",
+   "name": "storage",
+   "description": "Save the order table to disk",
+   "pathPatterns": [
+    "(^|/)src/store/"
+   ],
+   "implementors": 3
+  },
+  {
+   "repo": "damaged",
+   "name": "bread",
+   "description": "パンを焼く",
+   "pathPatterns": [
+    "(broken",
+    "^src/"
+   ],
+   "implementors": 0
+  }
+ ],
+ "prompt": "TASK: 注文 \"表\"\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n- damaged / bread / 0 impl\n    description: パンを焼く\n    paths: (broken, ^src/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers.",
+ "hits": {
+  "landing": [
+   {
+    "project": "shop",
+    "kind": "core-domain",
+    "name": "empty",
+    "aliases": [],
+    "coreDomain": "empty",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 9,
+    "matched": []
+   },
+   {
+    "project": "shop",
+    "kind": "core-domain",
+    "name": "order",
+    "aliases": [],
+    "coreDomain": "order",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 8,
+    "matched": []
+   },
+   {
+    "project": "gone",
+    "kind": "core-domain",
+    "name": "lost",
+    "aliases": [],
+    "coreDomain": "lost",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 7,
+    "matched": []
+   },
+   {
+    "project": "shop",
+    "kind": "core-domain",
+    "name": "screen",
+    "aliases": [],
+    "coreDomain": "screen",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 0.1,
+    "matched": []
+   }
+  ],
+  "many": [
+   {
+    "project": "a",
+    "kind": "core-domain",
+    "name": "one",
+    "aliases": [],
+    "coreDomain": "one",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 5,
+    "matched": []
+   },
+   {
+    "project": "a",
+    "kind": "core-domain",
+    "name": "two",
+    "aliases": [],
+    "coreDomain": "two",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 5,
+    "matched": []
+   },
+   {
+    "project": "a",
+    "kind": "core-domain",
+    "name": "file",
+    "aliases": [],
+    "coreDomain": null,
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 5,
+    "matched": []
+   },
+   {
+    "project": "b",
+    "kind": "core-domain",
+    "name": "one",
+    "aliases": [],
+    "coreDomain": "one",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 4,
+    "matched": []
+   },
+   {
+    "project": "b",
+    "kind": "core-domain",
+    "name": "two",
+    "aliases": [],
+    "coreDomain": "two",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 4,
+    "matched": []
+   },
+   {
+    "project": "b",
+    "kind": "core-domain",
+    "name": "file",
+    "aliases": [],
+    "coreDomain": null,
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 4,
+    "matched": []
+   },
+   {
+    "project": "c",
+    "kind": "core-domain",
+    "name": "one",
+    "aliases": [],
+    "coreDomain": "one",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 3,
+    "matched": []
+   },
+   {
+    "project": "c",
+    "kind": "core-domain",
+    "name": "two",
+    "aliases": [],
+    "coreDomain": "two",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 3,
+    "matched": []
+   },
+   {
+    "project": "c",
+    "kind": "core-domain",
+    "name": "file",
+    "aliases": [],
+    "coreDomain": null,
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 3,
+    "matched": []
+   },
+   {
+    "project": "d",
+    "kind": "core-domain",
+    "name": "one",
+    "aliases": [],
+    "coreDomain": "one",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 2,
+    "matched": []
+   },
+   {
+    "project": "d",
+    "kind": "core-domain",
+    "name": "two",
+    "aliases": [],
+    "coreDomain": "two",
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 2,
+    "matched": []
+   },
+   {
+    "project": "d",
+    "kind": "core-domain",
+    "name": "file",
+    "aliases": [],
+    "coreDomain": null,
+    "programDomains": [],
+    "paths": [],
+    "spec": null,
+    "links": [],
+    "description": "",
+    "score": 2,
+    "matched": []
+   }
+  ],
+  "zero": []
+ },
+ "hints": [
+  {
+   "name": "landing",
+   "projects": [
+    "shop",
+    "gone"
+   ],
+   "domainHints": [
+    "empty",
+    "order",
+    "lost"
+   ],
+   "targets": [
+    {
+     "project": "shop",
+     "domain": "empty"
+    },
+    {
+     "project": "shop",
+     "domain": "order"
+    },
+    {
+     "project": "gone",
+     "domain": "lost"
+    }
+   ],
+   "questions": [],
+   "notes": [
+    "n"
+   ]
+  },
+  {
+   "name": "many",
+   "projects": [
+    "a",
+    "b",
+    "c"
+   ],
+   "domainHints": [
+    "one",
+    "two"
+   ],
+   "targets": [
+    {
+     "project": "a",
+     "domain": "one"
+    },
+    {
+     "project": "a",
+     "domain": "two"
+    },
+    {
+     "project": "b",
+     "domain": "one"
+    },
+    {
+     "project": "b",
+     "domain": "two"
+    },
+    {
+     "project": "c",
+     "domain": "one"
+    }
+   ],
+   "questions": [],
+   "notes": [
+    "n"
+   ]
+  },
+  {
+   "name": "zero",
+   "projects": [],
+   "domainHints": [],
+   "targets": [],
+   "questions": [
+    "[domain-map] 「注文」 は索引に無い。新規コンテンツか表記ゆれの可能性があります。 対象プロダクトを指定してください。"
+   ],
+   "notes": [
+    "n"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "deterministic",
+   "task": "注文の合計金額を画面に表示する",
+   "repos": [
+    "shop"
+   ],
+   "noLlm": true,
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計金額を画面に表示する",
+    "taskHash": "594b0471b8e3c39a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計金額を画面に表示する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 594b0471b8e3c39a)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計金額を画面に表示する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 594b0471b8e3c39a\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計金額を画面に表示する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- --no-llm 指定のため決定的検出のみで分解しました。\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "two repositories",
+   "task": "save the order total",
+   "repos": [
+    "shop",
+    "kitchen"
+   ],
+   "noLlm": true,
+   "ux": {
+    "shop": [
+     "storage"
+    ]
+   },
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "save the order total",
+    "taskHash": "55a693b9232f292f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "Save the order table to disk",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "0ce01acb5ece61a5",
+       "name": "saveOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "save the order total",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: save the order total\n  1. shop/storage\t[既存] layer=src  [UX 直結]  Save the order table to disk\n       id: shop/storage\n       レビュー観点: 画面遷移・入力・エラー表示 (テスト候補は必須)\n       データ定義: OrderTable (type, src/store/table.ts), readTable (function, src/store/table.ts), loadOrder (function, src/store/table.ts), saveOrder (function, src/store/table.ts)\n       手本: src/store/table.ts:saveOrder (被参照 0)\n       重複候補: なし\n  2. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  3. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  紐付け不能:\n    - [kitchen] save the order total — このリポジトリにドメイン定義 (spec/domains) がありません\n  人間への質問:\n    - [kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 55a693b9232f292f)",
+   "okf": "---\ntitle: \"ドメイン計画: save the order total\"\ntype: plan\nservice: shop\ndomain: storage\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\n  - storage\nx-anatomia:\n  kind: domain-plan\n  taskHash: 55a693b9232f292f\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n    - kitchen\n---\n\n# ドメイン計画: save the order total\n\n## shop / storage (既存)\n\n- id: shop/storage\n- 責務: Save the order table to disk\n- UX 直結ドメイン: レビュー観点は画面遷移・入力・エラー表示。テスト候補の提示を必須とする\n- layer: src\n- データ定義:\n  - OrderTable (type) — src/store/table.ts\n  - readTable (function) — src/store/table.ts\n  - loadOrder (function) — src/store/table.ts\n  - saveOrder (function) — src/store/table.ts\n- 手本: src/store/table.ts:saveOrder (被参照 0)\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 紐付け不能\n\n- [kitchen] save the order total — このリポジトリにドメイン定義 (spec/domains) がありません\n\n## 人間への質問 (回答を待たずに実装してよい)\n\n- [kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n\n## 備考\n\n- --no-llm 指定のため決定的検出のみで分解しました。\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "nothing matches",
+   "task": "zzz qqq",
+   "repos": [
+    "shop",
+    "kitchen"
+   ],
+   "noLlm": true,
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "zzz qqq",
+    "taskHash": "5856be63b982aaca",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "zzz qqq",
+      "reason": "task に対応するドメインを決定的検出で特定できませんでした"
+     },
+     {
+      "repo": "kitchen",
+      "subject": "zzz qqq",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[shop] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。",
+     "[kitchen] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: zzz qqq\n  (着地ドメインを特定できませんでした)\n  新規ドメイン: なし\n  紐付け不能:\n    - [shop] zzz qqq — task に対応するドメインを決定的検出で特定できませんでした\n    - [kitchen] zzz qqq — このリポジトリにドメイン定義 (spec/domains) がありません\n  人間への質問:\n    - [shop] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n    - [kitchen] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n  (source: deterministic / hash: 5856be63b982aaca)",
+   "okf": "---\ntitle: \"ドメイン計画: zzz qqq\"\ntype: plan\nservice: shop\ndomain: unassigned\nstatus: draft\ntags:\n  - domain-plan\nx-anatomia:\n  kind: domain-plan\n  taskHash: 5856be63b982aaca\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n    - kitchen\n---\n\n# ドメイン計画: zzz qqq\n\n着地ドメインを特定できませんでした。\n## 紐付け不能\n\n- [shop] zzz qqq — task に対応するドメインを決定的検出で特定できませんでした\n- [kitchen] zzz qqq — このリポジトリにドメイン定義 (spec/domains) がありません\n\n## 人間への質問 (回答を待たずに実装してよい)\n\n- [shop] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n- [kitchen] 「zzz qqq」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n\n## 備考\n\n- --no-llm 指定のため決定的検出のみで分解しました。\n"
+  },
+  {
+   "name": "no candidates",
+   "task": "料理を出す",
+   "repos": [
+    "kitchen"
+   ],
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "料理を出す",
+    "taskHash": "44d64bfa41cde161",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "料理を出す",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「料理を出す」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "ドメイン定義が 1 件も無いため LLM 分解を行いませんでした。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 料理を出す\n  (着地ドメインを特定できませんでした)\n  新規ドメイン: なし\n  紐付け不能:\n    - [kitchen] 料理を出す — このリポジトリにドメイン定義 (spec/domains) がありません\n  人間への質問:\n    - [kitchen] 「料理を出す」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n  備考:\n    - ドメイン定義が 1 件も無いため LLM 分解を行いませんでした。\n  (source: deterministic / hash: 44d64bfa41cde161)",
+   "okf": "---\ntitle: \"ドメイン計画: 料理を出す\"\ntype: plan\nservice: kitchen\ndomain: unassigned\nstatus: draft\ntags:\n  - domain-plan\nx-anatomia:\n  kind: domain-plan\n  taskHash: 44d64bfa41cde161\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - kitchen\n---\n\n# ドメイン計画: 料理を出す\n\n着地ドメインを特定できませんでした。\n## 紐付け不能\n\n- [kitchen] 料理を出す — このリポジトリにドメイン定義 (spec/domains) がありません\n\n## 人間への質問 (回答を待たずに実装してよい)\n\n- [kitchen] 「料理を出す」はどのドメインに着地しますか (決定的検出では特定できませんでした)。\n\n## 備考\n\n- ドメイン定義が 1 件も無いため LLM 分解を行いませんでした。\n"
+  },
+  {
+   "name": "no repositories",
+   "task": "注文",
+   "repos": [],
+   "noLlm": true,
+   "hints": "zero",
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文",
+    "taskHash": "266125ddb97f1877",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [],
+    "source": "deterministic",
+    "items": [],
+    "unresolved": [],
+    "questions": [
+     "[domain-map] 「注文」 は索引に無い。新規コンテンツか表記ゆれの可能性があります。 対象プロダクトを指定してください。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "索引の注記"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文\n  (着地ドメインを特定できませんでした)\n  新規ドメイン: なし\n  人間への質問:\n    - [domain-map] 「注文」 は索引に無い。新規コンテンツか表記ゆれの可能性があります。 対象プロダクトを指定してください。\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n    - 索引の注記\n  (source: deterministic / hash: 266125ddb97f1877)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文\"\ntype: plan\nservice: unknown\ndomain: unassigned\nstatus: draft\ntags:\n  - domain-plan\nx-anatomia:\n  kind: domain-plan\n  taskHash: 266125ddb97f1877\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n---\n\n# ドメイン計画: 注文\n\n着地ドメインを特定できませんでした。\n## 人間への質問 (回答を待たずに実装してよい)\n\n- [domain-map] 「注文」 は索引に無い。新規コンテンツか表記ゆれの可能性があります。 対象プロダクトを指定してください。\n\n## 備考\n\n- --no-llm 指定のため決定的検出のみで分解しました。\n- 索引の注記\n"
+  },
+  {
+   "name": "layered answer",
+   "task": "注文の合計を保存して画面に出す",
+   "repos": [
+    "shop"
+   ],
+   "answer": "layered",
+   "ux": {
+    "shop": [
+     "screen",
+     "order"
+    ]
+   },
+   "prompts": [
+    "TASK: 注文の合計を保存して画面に出す\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を保存して画面に出す",
+    "taskHash": "e70674b2e320109a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "markdown": "ドメイン計画: 注文の合計を保存して画面に出す\n  1. shop/storage\t[既存] layer=src  注文の合計を保存する order total cache\n       id: shop/storage / 依存: shop/screen\n       予定パス: src/store/table.ts\n       必要な型: OrderTotal\n       データ定義: OrderTable (type, src/store/table.ts), readTable (function, src/store/table.ts), loadOrder (function, src/store/table.ts), saveOrder (function, src/store/table.ts)\n       手本: src/store/table.ts:readTable (被参照 2)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  [UX 直結]  screen の仕事\n       id: shop/screen / 依存: shop/order\n       レビュー観点: 画面遷移・入力・エラー表示 (テスト候補は必須)\n       予定パス: src/ui/total.tsx, src/ui/screen.tsx\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  3. shop/order\t[既存] layer=src  [UX 直結]  order の仕事\n       id: shop/order / 依存: shop/shipping, shop/storage\n       レビュー観点: 画面遷移・入力・エラー表示 (テスト候補は必須)\n       予定パス: src/order/total.ts\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  4. shop/shipping\t[新規]  shipping の仕事\n       id: shop/shipping\n       予定パス: src/order/a.ts, src/ui/b.ts\n       重複候補: なし\n       新規ドメイン定義案 (LLM 下書き — 要人間レビュー): 配送の手配\n       membership: ^src/shipping/\n  5. shop/order\t[既存] layer=src  [UX 直結]  \n       id: shop/order#2\n       レビュー観点: 画面遷移・入力・エラー表示 (テスト候補は必須)\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  新規ドメイン: shop/shipping\n  層間依存の警告 (書く前の注意 — plan は gate ではありません):\n    - shop/storage -> shop/screen: 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\n  紐付け不能:\n    - [shop] 請求 — 該当なし\n    - [?] 返品 — 理由の記載なし\n    - [shop] shop/order -> shop/shipping — shop/shipping の層が決まらないため層間依存を判定できません\n  人間への質問:\n    - 税率は？\n    - [shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。\n  (source: llm / hash: e70674b2e320109a)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を保存して画面に出す\"\ntype: plan\nservice: shop\ndomain: storage\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\n  - shipping\n  - storage\nx-anatomia:\n  kind: domain-plan\n  taskHash: e70674b2e320109a\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を保存して画面に出す\n\n## shop / storage (既存)\n\n- id: shop/storage\n- 依存: shop/screen\n- 責務: 注文の合計を保存する order total cache\n- layer: src\n- 予定パス: src/store/table.ts\n- 必要な型: OrderTotal\n- データ定義:\n  - OrderTable (type) — src/store/table.ts\n  - readTable (function) — src/store/table.ts\n  - loadOrder (function) — src/store/table.ts\n  - saveOrder (function) — src/store/table.ts\n- 手本: src/store/table.ts:readTable (被参照 2)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 依存: shop/order\n- 責務: screen の仕事\n- UX 直結ドメイン: レビュー観点は画面遷移・入力・エラー表示。テスト候補の提示を必須とする\n- layer: src\n- 予定パス: src/ui/total.tsx, src/ui/screen.tsx\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## shop / order (既存)\n\n- id: shop/order\n- 依存: shop/shipping, shop/storage\n- 責務: order の仕事\n- UX 直結ドメイン: レビュー観点は画面遷移・入力・エラー表示。テスト候補の提示を必須とする\n- layer: src\n- 予定パス: src/order/total.ts\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / shipping (新規)\n\n- id: shop/shipping\n- 責務: shipping の仕事\n- 予定パス: src/order/a.ts, src/ui/b.ts\n- 新規ドメイン説明 (LLM 下書き — 要人間レビュー): 配送の手配\n- membership: ^src/shipping/\n\n## shop / order (既存)\n\n- id: shop/order#2\n- 責務: \n- UX 直結ドメイン: レビュー観点は画面遷移・入力・エラー表示。テスト候補の提示を必須とする\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## 層間依存の警告\n\n- shop/storage -> shop/screen: 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\n\n## 紐付け不能\n\n- [shop] 請求 — 該当なし\n- [?] 返品 — 理由の記載なし\n- [shop] shop/order -> shop/shipping — shop/shipping の層が決まらないため層間依存を判定できません\n\n## 人間への質問 (回答を待たずに実装してよい)\n\n- 税率は？\n- [shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。\n"
+  },
+  {
+   "name": "unknown names",
+   "task": "注文を料理へ渡す",
+   "repos": [
+    "shop",
+    "kitchen"
+   ],
+   "answer": "unknown",
+   "prompts": [
+    "TASK: 注文を料理へ渡す\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文を料理へ渡す",
+    "taskHash": "cc9f4a81b4211ac0",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "bakery",
+      "subject": "bread の仕事",
+      "reason": "未知のリポジトリ \"bakery\" を指しています"
+     },
+     {
+      "repo": "shop",
+      "subject": "ghost の仕事",
+      "reason": "宣言されていないドメイン \"ghost\" を既存として指しています"
+     },
+     {
+      "repo": "kitchen",
+      "subject": "stove の仕事",
+      "reason": "未知のリポジトリ \"kitchen\" を指しています"
+     }
+    ],
+    "questions": [],
+    "notes": [],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文を料理へ渡す\n  1. shop/order\t[既存] layer=src  order の仕事\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  新規ドメイン: なし\n  紐付け不能:\n    - [bakery] bread の仕事 — 未知のリポジトリ \"bakery\" を指しています\n    - [shop] ghost の仕事 — 宣言されていないドメイン \"ghost\" を既存として指しています\n    - [kitchen] stove の仕事 — 未知のリポジトリ \"kitchen\" を指しています\n  (source: llm / hash: cc9f4a81b4211ac0)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文を料理へ渡す\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\nx-anatomia:\n  kind: domain-plan\n  taskHash: cc9f4a81b4211ac0\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n    - kitchen\n---\n\n# ドメイン計画: 注文を料理へ渡す\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: order の仕事\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## 紐付け不能\n\n- [bakery] bread の仕事 — 未知のリポジトリ \"bakery\" を指しています\n- [shop] ghost の仕事 — 宣言されていないドメイン \"ghost\" を既存として指しています\n- [kitchen] stove の仕事 — 未知のリポジトリ \"kitchen\" を指しています\n"
+  },
+  {
+   "name": "answer none",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "answer": "none",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition returned no usable items",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition returned no usable items\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition returned no usable items\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "answer prose",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "answer": "prose",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer has no JSON object: 分けられませんでした。あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer has no JSON object: 分けられませんでした。あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer has no JSON object: 分けられませんでした。あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "answer broken",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "answer": "broken",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: { items: [ }xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: { items: [ }xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: { items: [ }xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "answer array",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "answer": "array",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: [{\"items\": []}, {}]",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: [{\"items\": []}, {}]\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- LLM 分解に失敗したため決定的検出にフォールバックしました: LLM decomposition answer is not valid JSON: [{\"items\": []}, {}]\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "answer emptyItems",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "answer": "emptyItems",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [],
+    "unresolved": [
+     {
+      "repo": "",
+      "subject": "何か",
+      "reason": "理由の記載なし"
+     }
+    ],
+    "questions": [],
+    "notes": [],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  (着地ドメインを特定できませんでした)\n  新規ドメイン: なし\n  紐付け不能:\n    - [?] 何か — 理由の記載なし\n  (source: llm / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: unassigned\nstatus: draft\ntags:\n  - domain-plan\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n着地ドメインを特定できませんでした。\n## 紐付け不能\n\n- [?] 何か — 理由の記載なし\n"
+  },
+  {
+   "name": "existing work",
+   "task": "evict the order total cache, checkOrderTotal",
+   "repos": [
+    "shop"
+   ],
+   "answer": "repeated",
+   "prompts": [
+    "TASK: evict the order total cache, checkOrderTotal\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "evict the order total cache, checkOrderTotal",
+    "taskHash": "ae4cad9ee3b0c76f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "order total cache",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [
+       {
+        "name": "orderTotalCache",
+        "path": "src/util/order_total_cache.ts",
+        "score": 1
+       },
+       {
+        "name": "checkOrderTotal",
+        "path": "src/order/__tests__/total.test.ts",
+        "score": 0.67
+       },
+       {
+        "name": "OrderTotal",
+        "path": "src/order/total.ts",
+        "score": 0.67
+       }
+      ],
+      "exemplar": {
+       "anchor": "702f418321b2051a",
+       "name": "loadOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 1
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: evict the order total cache, checkOrderTotal\n  1. shop/storage\t[既存] layer=src  order total cache\n       id: shop/storage\n       必要な型: OrderTotal\n       データ定義: OrderTable (type, src/store/table.ts), readTable (function, src/store/table.ts), loadOrder (function, src/store/table.ts), saveOrder (function, src/store/table.ts)\n       手本: src/store/table.ts:loadOrder (被参照 1)\n       重複候補: src/util/order_total_cache.ts:orderTotalCache (1), src/order/__tests__/total.test.ts:checkOrderTotal (0.67), src/order/total.ts:OrderTotal (0.67)\n  新規ドメイン: なし\n  (source: llm / hash: ae4cad9ee3b0c76f)",
+   "okf": "---\ntitle: \"ドメイン計画: evict the order total cache, checkOrderTotal\"\ntype: plan\nservice: shop\ndomain: storage\nstatus: draft\ntags:\n  - domain-plan\n  - storage\nx-anatomia:\n  kind: domain-plan\n  taskHash: ae4cad9ee3b0c76f\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: evict the order total cache, checkOrderTotal\n\n## shop / storage (既存)\n\n- id: shop/storage\n- 責務: order total cache\n- layer: src\n- 必要な型: OrderTotal\n- データ定義:\n  - OrderTable (type) — src/store/table.ts\n  - readTable (function) — src/store/table.ts\n  - loadOrder (function) — src/store/table.ts\n  - saveOrder (function) — src/store/table.ts\n- 手本: src/store/table.ts:loadOrder (被参照 1)\n- 重複候補:\n  - src/util/order_total_cache.ts:orderTotalCache (1)\n  - src/order/__tests__/total.test.ts:checkOrderTotal (0.67)\n  - src/order/total.ts:OrderTotal (0.67)\n"
+  },
+  {
+   "name": "damaged pattern",
+   "task": "パンを焼く",
+   "repos": [
+    "damaged"
+   ],
+   "answer": "bread",
+   "prompts": [
+    "TASK: パンを焼く\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- damaged / bread / 0 impl\n    description: パンを焼く\n    paths: (broken, ^src/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "パンを焼く",
+    "taskHash": "b120ee80be6511e4",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "damaged"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "damaged/bread",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "damaged",
+      "domain": "bread",
+      "status": "existing",
+      "responsibility": "パンを焼く bake bread",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(broken",
+       "^src/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "Loaf",
+        "path": "src/bread.ts"
+       },
+       {
+        "kind": "function",
+        "name": "bakeBread",
+        "path": "src/bread.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": null
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: パンを焼く\n  1. damaged/bread\t[既存]  パンを焼く bake bread\n       id: damaged/bread\n       データ定義: Loaf (type, src/bread.ts), bakeBread (function, src/bread.ts)\n       重複候補: なし\n  新規ドメイン: なし\n  (source: llm / hash: b120ee80be6511e4)",
+   "okf": "---\ntitle: \"ドメイン計画: パンを焼く\"\ntype: plan\nservice: damaged\ndomain: bread\nstatus: draft\ntags:\n  - domain-plan\n  - bread\nx-anatomia:\n  kind: domain-plan\n  taskHash: b120ee80be6511e4\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - damaged\n---\n\n# ドメイン計画: パンを焼く\n\n## damaged / bread (既存)\n\n- id: damaged/bread\n- 責務: パンを焼く bake bread\n- データ定義:\n  - Loaf (type) — src/bread.ts\n  - bakeBread (function) — src/bread.ts\n"
+  },
+  {
+   "name": "client fails",
+   "task": "注文の合計を計算する",
+   "repos": [
+    "shop"
+   ],
+   "failure": "claude timed out after 60000ms",
+   "prompts": [
+    "TASK: 注文の合計を計算する\n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を計算する",
+    "taskHash": "7416f70ebdaa62c7",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "LLM 分解に失敗したため決定的検出にフォールバックしました: claude timed out after 60000ms",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 注文の合計を計算する\n  1. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  注文の画面を表示する\n       id: shop/screen\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - LLM 分解に失敗したため決定的検出にフォールバックしました: claude timed out after 60000ms\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 7416f70ebdaa62c7)",
+   "okf": "---\ntitle: \"ドメイン計画: 注文の合計を計算する\"\ntype: plan\nservice: shop\ndomain: order\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\nx-anatomia:\n  kind: domain-plan\n  taskHash: 7416f70ebdaa62c7\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 注文の合計を計算する\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 責務: 注文の画面を表示する\n- layer: src\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## 備考\n\n- LLM 分解に失敗したため決定的検出にフォールバックしました: claude timed out after 60000ms\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "hinted landing",
+   "task": "配送の注文を受け付ける",
+   "repos": [
+    "shop"
+   ],
+   "noLlm": true,
+   "hints": "landing",
+   "prompts": [],
+   "plan": {
+    "version": "plan-v2",
+    "task": "配送の注文を受け付ける",
+    "taskHash": "1cc7080518bc4dc3",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/empty",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "empty",
+      "status": "existing",
+      "responsibility": "まだ誰も実装していない配送",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "^src/delivery/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [],
+    "questions": [],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "索引の注記",
+     "ドメインマップ検索の上位: shop/empty, shop/order, gone/lost",
+     "ドメインマップの命中から追加した着地候補: shop/empty",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "markdown": "ドメイン計画: 配送の注文を受け付ける\n  1. shop/empty\t[既存]  まだ誰も実装していない配送\n       id: shop/empty\n       重複候補: なし\n  2. shop/order\t[既存] layer=src  注文を受け付けて合計金額を計算する\n       id: shop/order\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  新規ドメイン: なし\n  備考:\n    - --no-llm 指定のため決定的検出のみで分解しました。\n    - 索引の注記\n    - ドメインマップ検索の上位: shop/empty, shop/order, gone/lost\n    - ドメインマップの命中から追加した着地候補: shop/empty\n    - 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n  (source: deterministic / hash: 1cc7080518bc4dc3)",
+   "okf": "---\ntitle: \"ドメイン計画: 配送の注文を受け付ける\"\ntype: plan\nservice: shop\ndomain: empty\nstatus: draft\ntags:\n  - domain-plan\n  - empty\n  - order\nx-anatomia:\n  kind: domain-plan\n  taskHash: 1cc7080518bc4dc3\n  source: deterministic\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画: 配送の注文を受け付ける\n\n## shop / empty (既存)\n\n- id: shop/empty\n- 責務: まだ誰も実装していない配送\n\n## shop / order (既存)\n\n- id: shop/order\n- 責務: 注文を受け付けて合計金額を計算する\n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## 備考\n\n- --no-llm 指定のため決定的検出のみで分解しました。\n- 索引の注記\n- ドメインマップ検索の上位: shop/empty, shop/order, gone/lost\n- ドメインマップの命中から追加した着地候補: shop/empty\n- 決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。\n"
+  },
+  {
+   "name": "unmatched hints",
+   "task": "  注文\n| 表 |  ",
+   "repos": [
+    "shop"
+   ],
+   "answer": "layered",
+   "hints": "many",
+   "prompts": [
+    "TASK:   注文\n| 表 |  \n\nCANDIDATE DOMAINS (repo / domain / implementors / description / owned paths):\n- shop / empty / 0 impl\n    description: まだ誰も実装していない配送\n    paths: ^src/delivery/\n- shop / order / 7 impl\n    description: 注文を受け付けて合計金額を計算する\n    paths: (^|/)src/order/[^/]+$\n- shop / screen / 2 impl\n    description: 注文の画面を表示する\n    paths: (^|/)src/ui/[^/]+$\n- shop / storage / 3 impl\n    description: Save the order table to disk\n    paths: (^|/)src/store/\n\nAnswer with this JSON shape:\n{\"items\":[{\"id\":\"<short stable id for this piece, e.g. 1>\",\"dependsOn\":[\"<id of another item this piece calls into>\"],\"repo\":\"<repo id from the list>\",\"domain\":\"<domain name>\",\"status\":\"existing | new\",\"responsibility\":\"<what this piece is responsible for>\",\"plannedPaths\":[\"<repo-relative path this piece will touch>\"],\"neededTypes\":[\"<type or data definition this piece needs>\"],\"newDomain\":{\"name\":\"<only when status is new>\",\"description\":\"<one line, reviewed by a human later>\",\"membership\":[{\"pathPattern\":\"(^|/)src/<dir>/[^/]+$\"}]}}],\"unresolved\":[{\"repo\":\"<repo id>\",\"subject\":\"<responsibility>\",\"reason\":\"<why no domain fits>\"}],\"questions\":[\"<question for the human>\"]}\nOmit newDomain for existing domains. Use empty arrays when there is nothing to report.\ndependsOn states the direction of the work: list the ids this piece calls INTO, never the callers."
+   ],
+   "plan": {
+    "version": "plan-v2",
+    "task": "  注文\n| 表 |  ",
+    "taskHash": "db92b2d3a13c3c21",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [
+     "索引の注記",
+     "ドメインマップ検索の上位: a/one, a/two, a/file"
+    ],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "markdown": "ドメイン計画:   注文\n| 表 |  \n  1. shop/storage\t[既存] layer=src  注文の合計を保存する order total cache\n       id: shop/storage / 依存: shop/screen\n       予定パス: src/store/table.ts\n       必要な型: OrderTotal\n       データ定義: OrderTable (type, src/store/table.ts), readTable (function, src/store/table.ts), loadOrder (function, src/store/table.ts), saveOrder (function, src/store/table.ts)\n       手本: src/store/table.ts:readTable (被参照 2)\n       重複候補: なし\n  2. shop/screen\t[既存] layer=src  screen の仕事\n       id: shop/screen / 依存: shop/order\n       予定パス: src/ui/total.tsx, src/ui/screen.tsx\n       データ定義: OrderScreen (function, src/ui/screen.tsx), renderTotal (function, src/ui/screen.tsx)\n       手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n       重複候補: なし\n  3. shop/order\t[既存] layer=src  order の仕事\n       id: shop/order / 依存: shop/shipping, shop/storage\n       予定パス: src/order/total.ts\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  4. shop/shipping\t[新規]  shipping の仕事\n       id: shop/shipping\n       予定パス: src/order/a.ts, src/ui/b.ts\n       重複候補: なし\n       新規ドメイン定義案 (LLM 下書き — 要人間レビュー): 配送の手配\n       membership: ^src/shipping/\n  5. shop/order\t[既存] layer=src  \n       id: shop/order#2\n       データ定義: OrderBook (type, src/order/total.ts), OrderLine (type, src/order/total.ts), OrderTotal (type, src/order/total.ts), totalOf (function, src/order/total.ts), acceptOrder (function, src/order/total.ts), lineTotal (function, src/order/total.ts), addLine (function, src/order/total.ts)\n       手本: src/order/total.ts:totalOf (被参照 3)\n       重複候補: なし\n  新規ドメイン: shop/shipping\n  層間依存の警告 (書く前の注意 — plan は gate ではありません):\n    - shop/storage -> shop/screen: 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\n  紐付け不能:\n    - [shop] 請求 — 該当なし\n    - [?] 返品 — 理由の記載なし\n    - [shop] shop/order -> shop/shipping — shop/shipping の層が決まらないため層間依存を判定できません\n  人間への質問:\n    - 税率は？\n    - [shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。\n  備考:\n    - 索引の注記\n    - ドメインマップ検索の上位: a/one, a/two, a/file\n  (source: llm / hash: db92b2d3a13c3c21)",
+   "okf": "---\ntitle: \"ドメイン計画:   注文 | 表 |\"\ntype: plan\nservice: shop\ndomain: storage\nstatus: draft\ntags:\n  - domain-plan\n  - order\n  - screen\n  - shipping\n  - storage\nx-anatomia:\n  kind: domain-plan\n  taskHash: db92b2d3a13c3c21\n  source: llm\n  generatedAt: \"2026-09-05T01:02:03.004Z\"\n  repos:\n    - shop\n---\n\n# ドメイン計画:   注文\n| 表 |  \n\n## shop / storage (既存)\n\n- id: shop/storage\n- 依存: shop/screen\n- 責務: 注文の合計を保存する order total cache\n- layer: src\n- 予定パス: src/store/table.ts\n- 必要な型: OrderTotal\n- データ定義:\n  - OrderTable (type) — src/store/table.ts\n  - readTable (function) — src/store/table.ts\n  - loadOrder (function) — src/store/table.ts\n  - saveOrder (function) — src/store/table.ts\n- 手本: src/store/table.ts:readTable (被参照 2)\n\n## shop / screen (既存)\n\n- id: shop/screen\n- 依存: shop/order\n- 責務: screen の仕事\n- layer: src\n- 予定パス: src/ui/total.tsx, src/ui/screen.tsx\n- データ定義:\n  - OrderScreen (function) — src/ui/screen.tsx\n  - renderTotal (function) — src/ui/screen.tsx\n- 手本: src/ui/screen.tsx:OrderScreen (被参照 0)\n\n## shop / order (既存)\n\n- id: shop/order\n- 依存: shop/shipping, shop/storage\n- 責務: order の仕事\n- layer: src\n- 予定パス: src/order/total.ts\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## shop / shipping (新規)\n\n- id: shop/shipping\n- 責務: shipping の仕事\n- 予定パス: src/order/a.ts, src/ui/b.ts\n- 新規ドメイン説明 (LLM 下書き — 要人間レビュー): 配送の手配\n- membership: ^src/shipping/\n\n## shop / order (既存)\n\n- id: shop/order#2\n- 責務: \n- layer: src\n- データ定義:\n  - OrderBook (type) — src/order/total.ts\n  - OrderLine (type) — src/order/total.ts\n  - OrderTotal (type) — src/order/total.ts\n  - totalOf (function) — src/order/total.ts\n  - acceptOrder (function) — src/order/total.ts\n  - lineTotal (function) — src/order/total.ts\n  - addLine (function) — src/order/total.ts\n- 手本: src/order/total.ts:totalOf (被参照 3)\n\n## 層間依存の警告\n\n- shop/storage -> shop/screen: 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\n\n## 紐付け不能\n\n- [shop] 請求 — 該当なし\n- [?] 返品 — 理由の記載なし\n- [shop] shop/order -> shop/shipping — shop/shipping の層が決まらないため層間依存を判定できません\n\n## 人間への質問 (回答を待たずに実装してよい)\n\n- 税率は？\n- [shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。\n\n## 備考\n\n- 索引の注記\n- ドメインマップ検索の上位: a/one, a/two, a/file\n"
+  }
+ ],
+ "parses": [
+  {
+   "name": "layered",
+   "result": {
+    "items": [
+     {
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "dependsOn": [
+       "2",
+       "9"
+      ],
+      "sourceId": "1"
+     },
+     {
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "neededTypes": [],
+      "dependsOn": [
+       "3"
+      ],
+      "sourceId": "2"
+     },
+     {
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "neededTypes": [],
+      "dependsOn": [
+       "1",
+       "4",
+       "3"
+      ],
+      "sourceId": "3"
+     },
+     {
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "neededTypes": [],
+      "dependsOn": [],
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "sourceId": "4"
+     },
+     {
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "neededTypes": [],
+      "dependsOn": [],
+      "sourceId": "1"
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ]
+   }
+  },
+  {
+   "name": "unknown",
+   "result": {
+    "items": [
+     {
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [],
+      "neededTypes": [],
+      "dependsOn": []
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "bakery",
+      "subject": "bread の仕事",
+      "reason": "未知のリポジトリ \"bakery\" を指しています"
+     },
+     {
+      "repo": "shop",
+      "subject": "ghost の仕事",
+      "reason": "宣言されていないドメイン \"ghost\" を既存として指しています"
+     },
+     {
+      "repo": "kitchen",
+      "subject": "stove の仕事",
+      "reason": "未知のリポジトリ \"kitchen\" を指しています"
+     }
+    ],
+    "questions": []
+   }
+  },
+  {
+   "name": "bread",
+   "result": {
+    "items": [
+     {
+      "repo": "damaged",
+      "domain": "bread",
+      "status": "existing",
+      "responsibility": "パンを焼く bake bread",
+      "plannedPaths": [],
+      "neededTypes": [],
+      "dependsOn": [],
+      "sourceId": "1"
+     }
+    ],
+    "unresolved": [],
+    "questions": []
+   }
+  },
+  {
+   "name": "repeated",
+   "result": {
+    "items": [
+     {
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "order total cache",
+      "plannedPaths": [],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "dependsOn": [],
+      "sourceId": "1"
+     }
+    ],
+    "unresolved": [],
+    "questions": []
+   }
+  },
+  {
+   "name": "none",
+   "error": "LLM decomposition returned no usable items"
+  },
+  {
+   "name": "prose",
+   "error": "LLM decomposition answer has no JSON object: 分けられませんでした。あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ"
+  },
+  {
+   "name": "broken",
+   "error": "LLM decomposition answer is not valid JSON: { items: [ }xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "name": "array",
+   "error": "LLM decomposition answer is not valid JSON: [{\"items\": []}, {}]"
+  },
+  {
+   "name": "emptyItems",
+   "result": {
+    "items": [],
+    "unresolved": [
+     {
+      "repo": "",
+      "subject": "何か",
+      "reason": "理由の記載なし"
+     }
+    ],
+    "questions": []
+   }
+  }
+ ],
+ "conformance": [
+  {
+   "name": "all",
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を保存して画面に出す",
+    "taskHash": "e70674b2e320109a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": null,
+   "result": {
+    "pass": false,
+    "offPlan": [
+     "README.md",
+     "a+b/c",
+     "docs/a.md",
+     "docs/a/b.md",
+     "spec/domains/other.domain.json",
+     "😀.ts",
+     "Ｚ.ts"
+    ],
+    "undeclaredNewDomains": [],
+    "onPlan": [
+     "spec/domains/order.domain.json",
+     "spec/domains/shipping.domain.json",
+     "src/order/total.ts",
+     "src/store/table.ts",
+     "src/store/x.ts",
+     "src/ui/screen.tsx"
+    ]
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": false,
+    "anchors": [],
+    "suggestion": "UX 直結ドメイン (order, order, screen) に着地しています。画面遷移・入力・エラー表示のレビューと、テスト候補の提示を必須にしてください\n計画外: README.md → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: a+b/c → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: docs/a.md → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: docs/a/b.md → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: spec/domains/other.domain.json → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: 😀.ts → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: Ｚ.ts → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n層間依存の事前警告: shop/storage -> shop/screen — 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+   }
+  },
+  {
+   "name": "glob",
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を保存して画面に出す",
+    "taskHash": "e70674b2e320109a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "./src/store/**",
+       "/docs/*.md",
+       "",
+       "a+b/"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": null,
+   "result": {
+    "pass": false,
+    "offPlan": [
+     "README.md",
+     "docs/a/b.md",
+     "spec/domains/other.domain.json",
+     "😀.ts",
+     "Ｚ.ts"
+    ],
+    "undeclaredNewDomains": [],
+    "onPlan": [
+     "a+b/c",
+     "docs/a.md",
+     "spec/domains/order.domain.json",
+     "spec/domains/shipping.domain.json",
+     "src/order/total.ts",
+     "src/store/table.ts",
+     "src/store/x.ts",
+     "src/ui/screen.tsx"
+    ]
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": false,
+    "anchors": [],
+    "suggestion": "UX 直結ドメイン (order, order, screen) に着地しています。画面遷移・入力・エラー表示のレビューと、テスト候補の提示を必須にしてください\n計画外: README.md → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: docs/a/b.md → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: spec/domains/other.domain.json → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: 😀.ts → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n計画外: Ｚ.ts → どのドメインに入れるか決めて membership を足してください (計画: 注文の合計を保存して画面に出す)\n層間依存の事前警告: shop/storage -> shop/screen — 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+   }
+  },
+  {
+   "name": "clean",
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を保存して画面に出す",
+    "taskHash": "e70674b2e320109a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "changed": [
+    "src/order/total.ts",
+    "spec/domains/shipping.domain.json"
+   ],
+   "repo": null,
+   "result": {
+    "pass": true,
+    "offPlan": [],
+    "undeclaredNewDomains": [],
+    "onPlan": [
+     "spec/domains/shipping.domain.json",
+     "src/order/total.ts"
+    ]
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": true,
+    "anchors": [],
+    "suggestion": "UX 直結ドメイン (order, order, screen) に着地しています。画面遷移・入力・エラー表示のレビューと、テスト候補の提示を必須にしてください\n層間依存の事前警告: shop/storage -> shop/screen — 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+   }
+  },
+  {
+   "name": "empty",
+   "plan": {
+    "version": "plan-v2",
+    "task": "注文の合計を保存して画面に出す",
+    "taskHash": "e70674b2e320109a",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop"
+    ],
+    "source": "llm",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [
+       "shop/screen"
+      ],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "注文の合計を保存する order total cache",
+      "plannedPaths": [
+       "src/store/table.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [
+       "OrderTotal"
+      ],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "fae17387b5807997",
+       "name": "readTable",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 2
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [
+       "shop/order"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "screen の仕事",
+      "plannedPaths": [
+       "src/ui/total.tsx",
+       "src/ui/screen.tsx"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [
+       "shop/shipping",
+       "shop/storage"
+      ],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "order の仕事",
+      "plannedPaths": [
+       "src/order/total.ts"
+      ],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/shipping",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "shipping",
+      "status": "new",
+      "responsibility": "shipping の仕事",
+      "plannedPaths": [
+       "src/order/a.ts",
+       "src/ui/b.ts"
+      ],
+      "ownedPathPatterns": [
+       "^src/shipping/"
+      ],
+      "neededTypes": [],
+      "layer": null,
+      "newDomain": {
+       "name": "shipping",
+       "description": "配送の手配",
+       "membership": [
+        {
+         "pathPattern": "^src/shipping/"
+        }
+       ]
+      },
+      "dataDefs": [],
+      "duplicates": [],
+      "exemplar": null
+     },
+     {
+      "id": "shop/order#2",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "請求",
+      "reason": "該当なし"
+     },
+     {
+      "repo": "",
+      "subject": "返品",
+      "reason": "理由の記載なし"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     }
+    ],
+    "questions": [
+     "税率は？",
+     "[shop] 新規ドメイン \"shipping\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。"
+    ],
+    "notes": [],
+    "layerWarnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ]
+   },
+   "changed": [],
+   "repo": null,
+   "result": {
+    "pass": false,
+    "offPlan": [],
+    "undeclaredNewDomains": [
+     "shipping"
+    ],
+    "onPlan": []
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": false,
+    "anchors": [],
+    "suggestion": "UX 直結ドメイン (order, order, screen) に着地しています。画面遷移・入力・エラー表示のレビューと、テスト候補の提示を必須にしてください\n層間依存の事前警告: shop/storage -> shop/screen — 層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\n新規ドメイン \"shipping\" の spec/domains/*.domain.json が diff にありません。同じ PR で宣言してください"
+   }
+  },
+  {
+   "name": "one of two",
+   "plan": {
+    "version": "plan-v2",
+    "task": "save the order total",
+    "taskHash": "55a693b9232f292f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "Save the order table to disk",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "0ce01acb5ece61a5",
+       "name": "saveOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "save the order total",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": "shop",
+   "result": {
+    "pass": false,
+    "offPlan": [
+     "README.md",
+     "a+b/c",
+     "docs/a.md",
+     "docs/a/b.md",
+     "spec/domains/other.domain.json",
+     "spec/domains/shipping.domain.json",
+     "😀.ts",
+     "Ｚ.ts"
+    ],
+    "undeclaredNewDomains": [],
+    "onPlan": [
+     "spec/domains/order.domain.json",
+     "src/order/total.ts",
+     "src/store/table.ts",
+     "src/store/x.ts",
+     "src/ui/screen.tsx"
+    ]
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": false,
+    "anchors": [],
+    "suggestion": "UX 直結ドメイン (storage) に着地しています。画面遷移・入力・エラー表示のレビューと、テスト候補の提示を必須にしてください\n計画外: README.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: a+b/c → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: docs/a.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: docs/a/b.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: spec/domains/other.domain.json → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: spec/domains/shipping.domain.json → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: 😀.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: Ｚ.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)"
+   }
+  },
+  {
+   "name": "other of two",
+   "plan": {
+    "version": "plan-v2",
+    "task": "save the order total",
+    "taskHash": "55a693b9232f292f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "Save the order table to disk",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "0ce01acb5ece61a5",
+       "name": "saveOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "save the order total",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": "kitchen",
+   "result": {
+    "pass": false,
+    "offPlan": [
+     "README.md",
+     "a+b/c",
+     "docs/a.md",
+     "docs/a/b.md",
+     "spec/domains/order.domain.json",
+     "spec/domains/other.domain.json",
+     "spec/domains/shipping.domain.json",
+     "src/order/total.ts",
+     "src/store/table.ts",
+     "src/store/x.ts",
+     "src/ui/screen.tsx",
+     "😀.ts",
+     "Ｚ.ts"
+    ],
+    "undeclaredNewDomains": [],
+    "onPlan": []
+   },
+   "gate": {
+    "gate": "plan_conformance",
+    "pass": false,
+    "anchors": [],
+    "suggestion": "計画外: README.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: a+b/c → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: docs/a.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: docs/a/b.md → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: spec/domains/order.domain.json → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: spec/domains/other.domain.json → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: spec/domains/shipping.domain.json → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: src/order/total.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: src/store/table.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: src/store/x.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: src/ui/screen.tsx → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: 😀.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)\n計画外: Ｚ.ts → どのドメインに入れるか決めて membership を足してください (計画: save the order total)"
+   }
+  },
+  {
+   "name": "repository missing",
+   "plan": {
+    "version": "plan-v2",
+    "task": "save the order total",
+    "taskHash": "55a693b9232f292f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "Save the order table to disk",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "0ce01acb5ece61a5",
+       "name": "saveOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "save the order total",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": null,
+   "error": "repo is required when checking a cross-repo plan"
+  },
+  {
+   "name": "repository unknown",
+   "plan": {
+    "version": "plan-v2",
+    "task": "save the order total",
+    "taskHash": "55a693b9232f292f",
+    "generatedAt": "2026-09-05T01:02:03.004Z",
+    "repos": [
+     "shop",
+     "kitchen"
+    ],
+    "source": "deterministic",
+    "items": [
+     {
+      "id": "shop/storage",
+      "dependsOn": [],
+      "uxCritical": true,
+      "repo": "shop",
+      "domain": "storage",
+      "status": "existing",
+      "responsibility": "Save the order table to disk",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/store/"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "readTable",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "loadOrder",
+        "path": "src/store/table.ts"
+       },
+       {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/store/table.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "0ce01acb5ece61a5",
+       "name": "saveOrder",
+       "path": "src/store/table.ts",
+       "layer": "src",
+       "references": 0
+      }
+     },
+     {
+      "id": "shop/order",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "order",
+      "status": "existing",
+      "responsibility": "注文を受け付けて合計金額を計算する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/order/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "type",
+        "name": "OrderBook",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderLine",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "type",
+        "name": "OrderTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "totalOf",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "acceptOrder",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "lineTotal",
+        "path": "src/order/total.ts"
+       },
+       {
+        "kind": "function",
+        "name": "addLine",
+        "path": "src/order/total.ts"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "759ba7e350d24bb3",
+       "name": "totalOf",
+       "path": "src/order/total.ts",
+       "layer": "src",
+       "references": 3
+      }
+     },
+     {
+      "id": "shop/screen",
+      "dependsOn": [],
+      "uxCritical": false,
+      "repo": "shop",
+      "domain": "screen",
+      "status": "existing",
+      "responsibility": "注文の画面を表示する",
+      "plannedPaths": [],
+      "ownedPathPatterns": [
+       "(^|/)src/ui/[^/]+$"
+      ],
+      "neededTypes": [],
+      "layer": "src",
+      "dataDefs": [
+       {
+        "kind": "function",
+        "name": "OrderScreen",
+        "path": "src/ui/screen.tsx"
+       },
+       {
+        "kind": "function",
+        "name": "renderTotal",
+        "path": "src/ui/screen.tsx"
+       }
+      ],
+      "duplicates": [],
+      "exemplar": {
+       "anchor": "78e459b20b47ef52",
+       "name": "OrderScreen",
+       "path": "src/ui/screen.tsx",
+       "layer": "src",
+       "references": 0
+      }
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "kitchen",
+      "subject": "save the order total",
+      "reason": "このリポジトリにドメイン定義 (spec/domains) がありません"
+     }
+    ],
+    "questions": [
+     "[kitchen] 「save the order total」はどのドメインに着地しますか (決定的検出では特定できませんでした)。"
+    ],
+    "notes": [
+     "--no-llm 指定のため決定的検出のみで分解しました。",
+     "決定的検出は item 間の依存方向を確定できないため dependsOn は空です (層間依存の事前警告は出ません)。"
+    ],
+    "layerWarnings": []
+   },
+   "changed": [
+    "src/store/table.ts",
+    "./src/ui/screen.tsx",
+    "/src/order/total.ts",
+    "src\\store\\x.ts",
+    "README.md",
+    "README.md",
+    "docs/a.md",
+    "docs/a/b.md",
+    "a+b/c",
+    "spec/domains/shipping.domain.json",
+    "spec/domains/order.domain.json",
+    "spec/domains/other.domain.json",
+    "Ｚ.ts",
+    "😀.ts"
+   ],
+   "repo": "bakery",
+   "error": "repo \"bakery\" is not present in the plan"
+  }
+ ],
+ "store": {
+  "saved": {
+   "written": [
+    "<root>/stored/.anatomia/plan/e70674b2e320109a.json"
+   ],
+   "failed": [
+    {
+     "path": "<root>/stored/.anatomia/plan/e70674b2e320109a.json",
+     "reason": "repository id \"bakery\" is not present in the plan"
+    }
+   ]
+  },
+  "text": "{\n  \"version\": \"plan-v2\",\n  \"task\": \"注文の合計を保存して画面に出す\",\n  \"taskHash\": \"e70674b2e320109a\",\n  \"generatedAt\": \"2026-09-05T01:02:03.004Z\",\n  \"repos\": [\n    \"shop\"\n  ],\n  \"source\": \"llm\",\n  \"items\": [\n    {\n      \"id\": \"shop/storage\",\n      \"dependsOn\": [\n        \"shop/screen\"\n      ],\n      \"uxCritical\": false,\n      \"repo\": \"shop\",\n      \"domain\": \"storage\",\n      \"status\": \"existing\",\n      \"responsibility\": \"注文の合計を保存する order total cache\",\n      \"plannedPaths\": [\n        \"src/store/table.ts\"\n      ],\n      \"ownedPathPatterns\": [\n        \"(^|/)src/store/\"\n      ],\n      \"neededTypes\": [\n        \"OrderTotal\"\n      ],\n      \"layer\": \"src\",\n      \"dataDefs\": [\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderTable\",\n          \"path\": \"src/store/table.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"readTable\",\n          \"path\": \"src/store/table.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"loadOrder\",\n          \"path\": \"src/store/table.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"saveOrder\",\n          \"path\": \"src/store/table.ts\"\n        }\n      ],\n      \"duplicates\": [],\n      \"exemplar\": {\n        \"anchor\": \"fae17387b5807997\",\n        \"name\": \"readTable\",\n        \"path\": \"src/store/table.ts\",\n        \"layer\": \"src\",\n        \"references\": 2\n      }\n    },\n    {\n      \"id\": \"shop/screen\",\n      \"dependsOn\": [\n        \"shop/order\"\n      ],\n      \"uxCritical\": true,\n      \"repo\": \"shop\",\n      \"domain\": \"screen\",\n      \"status\": \"existing\",\n      \"responsibility\": \"screen の仕事\",\n      \"plannedPaths\": [\n        \"src/ui/total.tsx\",\n        \"src/ui/screen.tsx\"\n      ],\n      \"ownedPathPatterns\": [\n        \"(^|/)src/ui/[^/]+$\"\n      ],\n      \"neededTypes\": [],\n      \"layer\": \"src\",\n      \"dataDefs\": [\n        {\n          \"kind\": \"function\",\n          \"name\": \"OrderScreen\",\n          \"path\": \"src/ui/screen.tsx\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"renderTotal\",\n          \"path\": \"src/ui/screen.tsx\"\n        }\n      ],\n      \"duplicates\": [],\n      \"exemplar\": {\n        \"anchor\": \"78e459b20b47ef52\",\n        \"name\": \"OrderScreen\",\n        \"path\": \"src/ui/screen.tsx\",\n        \"layer\": \"src\",\n        \"references\": 0\n      }\n    },\n    {\n      \"id\": \"shop/order\",\n      \"dependsOn\": [\n        \"shop/shipping\",\n        \"shop/storage\"\n      ],\n      \"uxCritical\": true,\n      \"repo\": \"shop\",\n      \"domain\": \"order\",\n      \"status\": \"existing\",\n      \"responsibility\": \"order の仕事\",\n      \"plannedPaths\": [\n        \"src/order/total.ts\"\n      ],\n      \"ownedPathPatterns\": [\n        \"(^|/)src/order/[^/]+$\"\n      ],\n      \"neededTypes\": [],\n      \"layer\": \"src\",\n      \"dataDefs\": [\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderBook\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderLine\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderTotal\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"totalOf\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"acceptOrder\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"lineTotal\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"addLine\",\n          \"path\": \"src/order/total.ts\"\n        }\n      ],\n      \"duplicates\": [],\n      \"exemplar\": {\n        \"anchor\": \"759ba7e350d24bb3\",\n        \"name\": \"totalOf\",\n        \"path\": \"src/order/total.ts\",\n        \"layer\": \"src\",\n        \"references\": 3\n      }\n    },\n    {\n      \"id\": \"shop/shipping\",\n      \"dependsOn\": [],\n      \"uxCritical\": false,\n      \"repo\": \"shop\",\n      \"domain\": \"shipping\",\n      \"status\": \"new\",\n      \"responsibility\": \"shipping の仕事\",\n      \"plannedPaths\": [\n        \"src/order/a.ts\",\n        \"src/ui/b.ts\"\n      ],\n      \"ownedPathPatterns\": [\n        \"^src/shipping/\"\n      ],\n      \"neededTypes\": [],\n      \"layer\": null,\n      \"newDomain\": {\n        \"name\": \"shipping\",\n        \"description\": \"配送の手配\",\n        \"membership\": [\n          {\n            \"pathPattern\": \"^src/shipping/\"\n          }\n        ]\n      },\n      \"dataDefs\": [],\n      \"duplicates\": [],\n      \"exemplar\": null\n    },\n    {\n      \"id\": \"shop/order#2\",\n      \"dependsOn\": [],\n      \"uxCritical\": true,\n      \"repo\": \"shop\",\n      \"domain\": \"order\",\n      \"status\": \"existing\",\n      \"responsibility\": \"\",\n      \"plannedPaths\": [],\n      \"ownedPathPatterns\": [\n        \"(^|/)src/order/[^/]+$\"\n      ],\n      \"neededTypes\": [],\n      \"layer\": \"src\",\n      \"dataDefs\": [\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderBook\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderLine\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"type\",\n          \"name\": \"OrderTotal\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"totalOf\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"acceptOrder\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"lineTotal\",\n          \"path\": \"src/order/total.ts\"\n        },\n        {\n          \"kind\": \"function\",\n          \"name\": \"addLine\",\n          \"path\": \"src/order/total.ts\"\n        }\n      ],\n      \"duplicates\": [],\n      \"exemplar\": {\n        \"anchor\": \"759ba7e350d24bb3\",\n        \"name\": \"totalOf\",\n        \"path\": \"src/order/total.ts\",\n        \"layer\": \"src\",\n        \"references\": 3\n      }\n    }\n  ],\n  \"unresolved\": [\n    {\n      \"repo\": \"shop\",\n      \"subject\": \"請求\",\n      \"reason\": \"該当なし\"\n    },\n    {\n      \"repo\": \"\",\n      \"subject\": \"返品\",\n      \"reason\": \"理由の記載なし\"\n    },\n    {\n      \"repo\": \"shop\",\n      \"subject\": \"shop/order -> shop/shipping\",\n      \"reason\": \"shop/shipping の層が決まらないため層間依存を判定できません\"\n    }\n  ],\n  \"questions\": [\n    \"税率は？\",\n    \"[shop] 新規ドメイン \\\"shipping\\\" の定義は LLM の下書きです。説明・membership を人間がレビューしてください (説明案: 配送の手配)。\"\n  ],\n  \"notes\": [],\n  \"layerWarnings\": [\n    {\n      \"fromItemId\": \"shop/storage\",\n      \"toItemId\": \"shop/screen\",\n      \"fromLayer\": \"infrastructure\",\n      \"toLayer\": \"presentation\",\n      \"reason\": \"層 infrastructure から presentation への依存は層宣言 (builtin) が許していません\"\n    }\n  ],\n  \"storedForRepo\": \"shop\"\n}",
+  "edits": [
+   {
+    "at": [
+     "version"
+    ],
+    "value": "domain-plan/0",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "task"
+    ],
+    "value": 1,
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "taskHash"
+    ],
+    "value": "ABC",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "generatedAt"
+    ],
+    "value": null,
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "repos"
+    ],
+    "value": [
+     "shop",
+     1
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "questions"
+    ],
+    "value": {},
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "notes"
+    ],
+    "value": null,
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "storedForRepo"
+    ],
+    "value": "bakery",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "storedForRepo"
+    ],
+    "value": "shop",
+    "error": null
+   },
+   {
+    "at": [
+     "source"
+    ],
+    "value": "guess",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items"
+    ],
+    "value": {},
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "id"
+    ],
+    "value": "",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "id"
+    ],
+    "value": "shop/screen",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "dependsOn"
+    ],
+    "value": [
+     "ghost"
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "uxCritical"
+    ],
+    "value": "yes",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "repo"
+    ],
+    "value": "bakery",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "status"
+    ],
+    "value": "old",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "layer"
+    ],
+    "value": 1,
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "layer"
+    ],
+    "value": null,
+    "error": null
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "dataDefs"
+    ],
+    "value": [
+     {
+      "kind": "class",
+      "name": "a",
+      "path": "b"
+     }
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "duplicates"
+    ],
+    "value": [
+     {
+      "name": "a",
+      "path": "b",
+      "score": "1"
+     }
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "exemplar"
+    ],
+    "value": {},
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "exemplar"
+    ],
+    "value": null,
+    "error": null
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "newDomain"
+    ],
+    "value": {
+     "name": "a",
+     "description": "b",
+     "membership": [
+      {}
+     ]
+    },
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "newDomain"
+    ],
+    "value": {
+     "name": "a",
+     "description": "b",
+     "membership": [
+      {
+       "pathPattern": "^x"
+      }
+     ]
+    },
+    "error": null
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "ownedPathPatterns"
+    ],
+    "value": "x",
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "items",
+     0,
+     "neededTypes"
+    ],
+    "value": [
+     1
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "unresolved"
+    ],
+    "value": [
+     {}
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "layerWarnings"
+    ],
+    "value": [
+     {}
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "layerWarnings"
+    ],
+    "value": [
+     {
+      "fromItemId": "x",
+      "toItemId": "y",
+      "fromLayer": "a",
+      "toLayer": "b",
+      "reason": "c"
+     }
+    ],
+    "error": "plan file does not match plan-v2: <root>/stored/edited.json"
+   },
+   {
+    "at": [
+     "extra"
+    ],
+    "value": 1,
+    "error": null
+   }
+  ],
+  "invalid": "plan file is not valid JSON: <root>/stored/edited.json",
+  "latest": [
+   null,
+   "<root>/stored/.anatomia/plan/a.json"
+  ],
+  "hashes": [
+   {
+    "task": "注文",
+    "ids": [
+     "b",
+     "a"
+    ],
+    "hash": "424384b397ee2d16"
+   },
+   {
+    "task": " 注文\n",
+    "ids": [
+     "a",
+     "b"
+    ],
+    "hash": "424384b397ee2d16"
+   },
+   {
+    "task": "",
+    "ids": [],
+    "hash": "e3b0c44298fc1c14"
+   }
+  ],
+  "badHash": "invalid plan task hash: ../x"
+ },
+ "warnings": {
+  "items": [
+   {
+    "id": "shop/storage",
+    "dependsOn": [
+     "shop/screen",
+     "shop/ghost"
+    ],
+    "uxCritical": false,
+    "repo": "shop",
+    "domain": "storage",
+    "status": "existing",
+    "responsibility": "注文の合計を保存する order total cache",
+    "plannedPaths": [
+     "src/store/table.ts"
+    ],
+    "ownedPathPatterns": [
+     "(^|/)src/store/"
+    ],
+    "neededTypes": [
+     "OrderTotal"
+    ],
+    "layer": "src",
+    "dataDefs": [
+     {
+      "kind": "type",
+      "name": "OrderTable",
+      "path": "src/store/table.ts"
+     },
+     {
+      "kind": "function",
+      "name": "readTable",
+      "path": "src/store/table.ts"
+     },
+     {
+      "kind": "function",
+      "name": "loadOrder",
+      "path": "src/store/table.ts"
+     },
+     {
+      "kind": "function",
+      "name": "saveOrder",
+      "path": "src/store/table.ts"
+     }
+    ],
+    "duplicates": [],
+    "exemplar": {
+     "anchor": "fae17387b5807997",
+     "name": "readTable",
+     "path": "src/store/table.ts",
+     "layer": "src",
+     "references": 2
+    }
+   },
+   {
+    "id": "shop/screen",
+    "dependsOn": [
+     "shop/order"
+    ],
+    "uxCritical": true,
+    "repo": "shop",
+    "domain": "screen",
+    "status": "existing",
+    "responsibility": "screen の仕事",
+    "plannedPaths": [
+     "src/ui/total.tsx",
+     "src/ui/screen.tsx"
+    ],
+    "ownedPathPatterns": [
+     "(^|/)src/ui/[^/]+$"
+    ],
+    "neededTypes": [],
+    "layer": "src",
+    "dataDefs": [
+     {
+      "kind": "function",
+      "name": "OrderScreen",
+      "path": "src/ui/screen.tsx"
+     },
+     {
+      "kind": "function",
+      "name": "renderTotal",
+      "path": "src/ui/screen.tsx"
+     }
+    ],
+    "duplicates": [],
+    "exemplar": {
+     "anchor": "78e459b20b47ef52",
+     "name": "OrderScreen",
+     "path": "src/ui/screen.tsx",
+     "layer": "src",
+     "references": 0
+    }
+   },
+   {
+    "id": "shop/order",
+    "dependsOn": [
+     "shop/shipping",
+     "shop/storage"
+    ],
+    "uxCritical": true,
+    "repo": "shop",
+    "domain": "order",
+    "status": "existing",
+    "responsibility": "order の仕事",
+    "plannedPaths": [
+     "src/order/total.ts"
+    ],
+    "ownedPathPatterns": [
+     "(^|/)src/order/[^/]+$"
+    ],
+    "neededTypes": [],
+    "layer": "src",
+    "dataDefs": [
+     {
+      "kind": "type",
+      "name": "OrderBook",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "type",
+      "name": "OrderLine",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "type",
+      "name": "OrderTotal",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "totalOf",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "acceptOrder",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "lineTotal",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "addLine",
+      "path": "src/order/total.ts"
+     }
+    ],
+    "duplicates": [],
+    "exemplar": {
+     "anchor": "759ba7e350d24bb3",
+     "name": "totalOf",
+     "path": "src/order/total.ts",
+     "layer": "src",
+     "references": 3
+    }
+   },
+   {
+    "id": "shop/shipping",
+    "dependsOn": [],
+    "uxCritical": false,
+    "repo": "shop",
+    "domain": "shipping",
+    "status": "new",
+    "responsibility": "shipping の仕事",
+    "plannedPaths": [
+     "src/order/a.ts",
+     "src/ui/b.ts"
+    ],
+    "ownedPathPatterns": [
+     "^src/shipping/"
+    ],
+    "neededTypes": [],
+    "layer": null,
+    "newDomain": {
+     "name": "shipping",
+     "description": "配送の手配",
+     "membership": [
+      {
+       "pathPattern": "^src/shipping/"
+      }
+     ]
+    },
+    "dataDefs": [],
+    "duplicates": [],
+    "exemplar": null
+   },
+   {
+    "id": "shop/order#2",
+    "dependsOn": [],
+    "uxCritical": true,
+    "repo": "shop",
+    "domain": "order",
+    "status": "existing",
+    "responsibility": "",
+    "plannedPaths": [],
+    "ownedPathPatterns": [
+     "(^|/)src/order/[^/]+$"
+    ],
+    "neededTypes": [],
+    "layer": "src",
+    "dataDefs": [
+     {
+      "kind": "type",
+      "name": "OrderBook",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "type",
+      "name": "OrderLine",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "type",
+      "name": "OrderTotal",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "totalOf",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "acceptOrder",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "lineTotal",
+      "path": "src/order/total.ts"
+     },
+     {
+      "kind": "function",
+      "name": "addLine",
+      "path": "src/order/total.ts"
+     }
+    ],
+    "duplicates": [],
+    "exemplar": {
+     "anchor": "759ba7e350d24bb3",
+     "name": "totalOf",
+     "path": "src/order/total.ts",
+     "layer": "src",
+     "references": 3
+    }
+   }
+  ],
+  "cases": [
+   {
+    "name": "builtin",
+    "config": {
+     "layers": [
+      {
+       "glob": "src/ui/**",
+       "layer": "presentation"
+      },
+      {
+       "glob": "src/order/**",
+       "layer": "domain"
+      },
+      {
+       "glob": "src/store/**",
+       "layer": "infrastructure"
+      }
+     ],
+     "mergeCouplingThreshold": 0.7
+    },
+    "layers": [
+     "infrastructure",
+     "presentation",
+     "domain",
+     null,
+     null
+    ],
+    "warnings": [
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "infrastructure",
+      "toLayer": "presentation",
+      "reason": "層 infrastructure から presentation への依存は層宣言 (builtin) が許していません"
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/storage -> shop/ghost",
+      "reason": "依存先の plan item が存在しません"
+     }
+    ]
+   },
+   {
+    "name": "ordered",
+    "config": {
+     "layers": [
+      {
+       "glob": "src/store/**",
+       "layer": "store"
+      },
+      {
+       "glob": "src/ui/**",
+       "layer": "ui"
+      },
+      {
+       "glob": "src/order/**",
+       "layer": "order"
+      }
+     ],
+     "mergeCouplingThreshold": 0.5,
+     "order": [
+      "order",
+      "store",
+      "ui"
+     ]
+    },
+    "layers": [
+     "store",
+     "ui",
+     "order",
+     null,
+     null
+    ],
+    "warnings": [
+     {
+      "fromItemId": "shop/order",
+      "toItemId": "shop/storage",
+      "fromLayer": "order",
+      "toLayer": "store",
+      "reason": "層 order から store への依存は層宣言 (declared-order) が許していません"
+     },
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "store",
+      "toLayer": "ui",
+      "reason": "層 store から ui への依存は層宣言 (declared-order) が許していません"
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/storage -> shop/ghost",
+      "reason": "依存先の plan item が存在しません"
+     }
+    ]
+   },
+   {
+    "name": "allowed",
+    "config": {
+     "layers": [
+      {
+       "glob": "src/store/**",
+       "layer": "store"
+      },
+      {
+       "glob": "src/ui/**",
+       "layer": "ui"
+      },
+      {
+       "glob": "src/order/**",
+       "layer": "order"
+      }
+     ],
+     "mergeCouplingThreshold": 0.5,
+     "allow": {
+      "store": [
+       "order"
+      ],
+      "ui": [
+       "store"
+      ],
+      "order": []
+     }
+    },
+    "layers": [
+     "store",
+     "ui",
+     "order",
+     null,
+     null
+    ],
+    "warnings": [
+     {
+      "fromItemId": "shop/order",
+      "toItemId": "shop/storage",
+      "fromLayer": "order",
+      "toLayer": "store",
+      "reason": "層 order から store への依存は層宣言 (declared-allow) が許していません"
+     },
+     {
+      "fromItemId": "shop/screen",
+      "toItemId": "shop/order",
+      "fromLayer": "ui",
+      "toLayer": "order",
+      "reason": "層 ui から order への依存は層宣言 (declared-allow) が許していません"
+     },
+     {
+      "fromItemId": "shop/storage",
+      "toItemId": "shop/screen",
+      "fromLayer": "store",
+      "toLayer": "ui",
+      "reason": "層 store から ui への依存は層宣言 (declared-allow) が許していません"
+     }
+    ],
+    "unresolved": [
+     {
+      "repo": "shop",
+      "subject": "shop/order -> shop/shipping",
+      "reason": "shop/shipping の層が決まらないため層間依存を判定できません"
+     },
+     {
+      "repo": "shop",
+      "subject": "shop/storage -> shop/ghost",
+      "reason": "依存先の plan item が存在しません"
+     }
+    ]
+   }
+  ]
+ },
+ "critical": {
+  "log": "{\"analysisSnapshotId\":\"s1\",\"operations\":[{\"op\":\"upsert-node\",\"record\":{\"id\":\"shop:order\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"f\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"shop:screen\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"f\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-node\",\"record\":{\"data\":{\"uxCritical\":true},\"id\":\"shop:storage\",\"kind\":\"domain\",\"revision\":{\"contentFingerprint\":\"f\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code:total\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:759ba7e350d24bb3\",\"sourcePath\":\"src/order/total.ts\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code:screen\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:78e459b20b47ef52\",\"sourcePath\":\"src/ui/screen.tsx\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-node\",\"record\":{\"id\":\"code:save\",\"kind\":\"code-symbol\",\"revision\":{\"contentFingerprint\":\"anchor:0ce01acb5ece61a5\",\"sourceRevision\":\"r\"}}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"shop:order\",\"id\":\"domain-owns-code:shop:order->code:total\",\"kind\":\"domain-owns-code\",\"to\":\"code:total\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"shop:screen\",\"id\":\"domain-owns-code:shop:screen->code:screen\",\"kind\":\"domain-owns-code\",\"to\":\"code:screen\"}},{\"op\":\"upsert-edge\",\"record\":{\"from\":\"shop:storage\",\"id\":\"domain-owns-code:shop:storage->code:save\",\"kind\":\"domain-owns-code\",\"to\":\"code:save\"}}],\"origin\":\"human-approval\",\"previousHead\":null,\"provenance\":{\"approval\":{\"kind\":\"human\",\"reviewRef\":null},\"generatorSchema\":1,\"proposalIds\":[]},\"schemaVersion\":1,\"sourceRevisions\":{},\"transactionHash\":\"sha256:b9ee4b92e1a28930f027df9232f976223e6ca4fcd8e301cc8a81e2bb6321d308\",\"transactionId\":\"t1\"}\n",
+  "before": [
+   false,
+   []
+  ],
+  "after": true,
+  "surfaces": [
+   null,
+   {
+    "entryCodeSymbolIds": [
+     "759ba7e350d24bb3"
+    ],
+    "screenFiles": []
+   },
+   {
+    "entryCodeSymbolIds": [
+     "code:screen"
+    ],
+    "screenFiles": [
+     "src\\order\\total.ts"
+    ]
+   }
+  ],
+  "names": [
+   [
+    "storage"
+   ],
+   [
+    "order",
+    "storage"
+   ],
+   [
+    "order",
+    "screen",
+    "storage"
+   ]
+  ],
+  "paths": [
+   "<root>/shop/spec/data/domain-map/shop.knowledge.jsonl",
+   "/repo/knowledge/data/domain-map/shop.knowledge.jsonl"
+  ],
+  "error": "knowledge line 1 has unknown schema"
+ },
+ "names": {
+  "api": [
+   [
+    "",
+    true,
+    false
+   ],
+   [
+    " size ",
+    true,
+    false
+   ],
+   [
+    "~Widget",
+    false,
+    true
+   ],
+   [
+    "operator==",
+    true,
+    false
+   ],
+   [
+    "operator new",
+    true,
+    false
+   ],
+   [
+    "Operator",
+    true,
+    false
+   ],
+   [
+    "operators",
+    false,
+    true
+   ],
+   [
+    "get_size",
+    true,
+    false
+   ],
+   [
+    "set_Value",
+    true,
+    false
+   ],
+   [
+    "getSize",
+    false,
+    true
+   ],
+   [
+    "GET_COUNT",
+    true,
+    false
+   ],
+   [
+    "_x",
+    false,
+    false
+   ],
+   [
+    "isEmpty",
+    true,
+    false
+   ],
+   [
+    "begin",
+    true,
+    false
+   ],
+   [
+    "beginFrame",
+    false,
+    true
+   ],
+   [
+    "get_",
+    false,
+    true
+   ],
+   [
+    "get_get_size",
+    false,
+    true
+   ],
+   [
+    "operator",
+    true,
+    false
+   ],
+   [
+    "OPERATOR+",
+    true,
+    false
+   ],
+   [
+    "operator_x",
+    false,
+    true
+   ],
+   [
+    "日本",
+    false,
+    true
+   ]
+  ],
+  "tests": [
+   [
+    "a/__tests__/b.ts",
+    true
+   ],
+   [
+    "__tests__",
+    true
+   ],
+   [
+    "x__tests__/a",
+    false
+   ],
+   [
+    "a\\__TESTS__\\b",
+    true
+   ],
+   [
+    "a.test.ts",
+    true
+   ],
+   [
+    "a.spec.",
+    false
+   ],
+   [
+    "a.test.b/c",
+    false
+   ],
+   [
+    "a.Spec.tsx",
+    true
+   ],
+   [
+    "test.ts",
+    false
+   ],
+   [
+    "a/.test.x",
+    true
+   ],
+   [
+    "a__tests__",
+    false
+   ],
+   [
+    "__tests__x/__tests__/",
+    true
+   ],
+   [
+    "",
+    false
+   ]
+  ],
+  "relative": [
+   [
+    "/repo",
+    "/repo/a/b.ts",
+    "a/b.ts"
+   ],
+   [
+    "/repo",
+    "/repo",
+    "/repo"
+   ],
+   [
+    "/repo",
+    "/other/a.ts",
+    "/other/a.ts"
+   ],
+   [
+    "/repo",
+    "/repo/..a/b",
+    "/repo/..a/b"
+   ],
+   [
+    "/repo/a",
+    "/repo/a\\b",
+    "/repo/a/b"
+   ]
+  ],
+  "planned": [
+   [
+    "src/a",
+    "src/a/b",
+    true
+   ],
+   [
+    "src/a/",
+    "src/ab",
+    false
+   ],
+   [
+    "src/*.ts",
+    "src/a.ts",
+    true
+   ],
+   [
+    "src/*.ts",
+    "src/a/b.ts",
+    false
+   ],
+   [
+    "**/x",
+    "a/b/x",
+    true
+   ],
+   [
+    "**/x",
+    "x",
+    true
+   ],
+   [
+    "./a",
+    "a",
+    true
+   ],
+   [
+    "",
+    "a",
+    false
+   ],
+   [
+    "/",
+    "a",
+    false
+   ],
+   [
+    "a.b*",
+    "aXbc",
+    false
+   ]
+  ]
+ },
+ "changed": {
+  "anchors": [
+   "1e5765da209ef7e4",
+   "78e459b20b47ef52",
+   "db2bb58f31855ce3",
+   "702f418321b2051a",
+   "0ce01acb5ece61a5",
+   "fae17387b5807997",
+   "7bd451cf68f33e6e",
+   "c70f43222ba5f8b8",
+   "759ba7e350d24bb3",
+   "679ff0ed052821a3",
+   "6c9b42c1b4959f17",
+   "f84f2960c9395608",
+   "591ca28999b69aac",
+   "6bad62e7896eb773"
+  ],
+  "production": [
+   "orderTotalCache",
+   "OrderScreen",
+   "renderTotal",
+   "loadOrder",
+   "saveOrder",
+   "readTable",
+   "get",
+   "addLine",
+   "totalOf",
+   "lineTotal",
+   "size",
+   "_hidden",
+   "acceptOrder",
+   "orderTotalCache"
+  ]
+ }
+}

@@ -11,7 +11,8 @@
 
 namespace anatomia::supply {
 
-extern const std::string plan_model;
+// The pinned model role, resolved once for this process.
+[[nodiscard]] const std::string& plan_model();
 inline constexpr int kPlanLlmTimeoutMs = 60000;
 
 // Model and CLI overrides or an injected client for task decomposition.
