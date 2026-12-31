@@ -13,7 +13,6 @@
 #include "supply/hotspots.hpp"
 #include "supply/katakana_latin.hpp"
 #include "supply/plan/index.hpp"
-#include "supply/plan/plan_cli.hpp"
 #include "supply/relevance.hpp"
 #include "supply/verify.hpp"
 #include "supply/verify_inputs.hpp"
@@ -96,14 +95,11 @@ static_assert(requires(const core::AnalysisContext& ctx, const ContextBundle& bu
     } -> std::same_as<std::vector<FunctionNode>>;
 });
 
-static_assert(requires(const cli::CliArgs& args, const Plan& plan, const PlanRepo& repo,
+static_assert(requires(const Plan& plan, const PlanRepo& repo,
                        const std::vector<PlanRepo>& repos,
                        const std::vector<PlanDomainCandidate>& candidates,
                        const domains::ProgramDomainConfig& layers, const UxCriticalBridgeInput& ux,
                        const DuplicateQuery& query) {
-    { cli::run_plan(args) } -> std::same_as<cli::Result>;
-    { cli::resolve_map_hints(args) } -> std::same_as<cli::ResolvedMapHints>;
-    { cli::resolve_plan_repos(args) } -> std::same_as<Expected<std::vector<PlanRepo>, cli::Error>>;
     {
         collect_all_candidates(repos)
     } -> std::same_as<SupplyResult<std::vector<PlanDomainCandidate>>>;

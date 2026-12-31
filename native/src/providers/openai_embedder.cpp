@@ -108,11 +108,9 @@ ProviderResult<Vectors> request_embeddings(const OpenAiEmbedderConfig& config,
                            std::string{reason(response->status)} + " " +
                            lapilli::text::js_slice(text, 0, 200));
     }
-    try {
-        return collect(parse_response(response->body), texts.size());
-    } catch (const lapilli::json::JsonError& error) {
-        return failure(ProviderError::Response, error.what());
-    }
+    const auto answer = parse_response(response->body);
+    if (!answer) return failure(ProviderError::Response, answer.error());
+    return collect(*answer, texts.size());
 }
 } // namespace
 

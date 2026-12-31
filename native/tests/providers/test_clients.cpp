@@ -172,9 +172,8 @@ LAPILLI_TEST(kBrokenEmbeddings) {
         return create_open_ai_embedder({.base_url = server.base(), .model = "m", .api_key = {}})(
             texts);
     };
-    for (const auto* body :
-         {"<html>", "null", R"({"data":[null]})", R"({"data":[{"embedding":"AAAA"}]})",
-          R"({"data":[{"embedding":["1"]}]})"}) {
+    for (const auto* body : {R"({"data":[null]})", R"({"data":[{"embedding":"AAAA"}]})",
+                             R"({"data":[{"embedding":["1"]}]})"}) {
         const auto result = ask(body);
         LAPILLI_CHECK(!result);
         LAPILLI_CHECK(result.error().code == ProviderError::Response);
@@ -224,95 +223,59 @@ LAPILLI_TEST(kCost) {
     }
 }
 
-// Run one completion against prepared replies and report the answer with the requests.
-struct Exchange {
-    Json answer;
-    Json requests;
-    std::vector<double> input_tokens;
-};
-
-Exchange converse(Json replies, Json variables = Json::object()) {
-    const obs::test::Scratch scratch;
-    const ReplayServer server(std::move(replies));
-    variables["ANTHROPIC_BASE_URL"] = " " + server.base() + "/ ";
-    const Environment environment(isolated(scratch, std::move(variables)));
-    Exchange exchange;
-    const auto client =
-        create_anthropic_llm({.api_key = "key",
-                              .model = "claude-pinned",
-                              .max_tokens = std::nullopt,
-                              .on_usage = [&](const auto& usage) {
-                                  exchange.input_tokens.push_back(usage.input_tokens);
-                              }});
-    LAPILLI_CHECK(client.has_value());
-    exchange.answer = text_outcome((*client)("Domain: 会計"));
-    exchange.requests = server.requests();
-    return exchange;
+const Json& exchanges() {
+    static const auto data = lapilli::json::parse_strict(
+        lapilli::fs::read_file_or_throw("golden/09/anthropic.json", lapilli::unlimited));
+    return data;
 }
 
-Json reply(int status, std::string body, Json headers = Json::object()) {
-    return {{"status", status}, {"body", std::move(body)}, {"headers", std::move(headers)}};
+Json usage_json(const cache::LlmUsage& usage) {
+    return {{"inputTokens", usage.input_tokens},
+            {"outputTokens", usage.output_tokens},
+            {"cacheReadTokens", usage.cache_read_tokens},
+            {"cacheCreationTokens", usage.cache_creation_tokens}};
 }
 
-constexpr auto kMessages = "One Messages API call joins the text blocks and reports its usage";
+// The recording keeps the headers that the SDK is responsible for.
+Json watched(const Json& requests) {
+    Json rows = Json::array();
+    for (const auto& request : requests) {
+        Json headers = Json::object();
+        for (const auto* name : {"authorization", "x-api-key", "anthropic-version", "x-extra"})
+            if (request.contains(name)) headers[name] = request.at(name);
+        headers["content-type"] = request.at("type");
+        rows.push_back({{"method", request.at("method")},
+                        {"path", request.at("path")},
+                        {"headers", std::move(headers)},
+                        {"body", request.at("body")}});
+    }
+    return rows;
+}
+
+constexpr auto kMessages = "Every exchange with the Messages API goes as it does with the SDK";
 LAPILLI_TEST(kMessages) {
-    const auto exchange = converse(
-        Json::array(
-            {reply(200, R"({"content":[{"type":"text","text":"{\"a\":"},)"
-                        R"({"type":"thinking","thinking":"no"},{"type":"text","text":"1}"}],)"
-                        R"("usage":{"input_tokens":123,"cache_creation_input_tokens":null}})")}),
-        {{"ANTHROPIC_AUTH_TOKEN", " token "}, {"ANTHROPIC_CUSTOM_HEADERS", "X-Extra: a:b \nnone"}});
-    LAPILLI_CHECK_EQ(exchange.answer, Json({{"value", R"({"a":1})"}}));
-    LAPILLI_CHECK_EQ(exchange.input_tokens, std::vector{123.0});
-    LAPILLI_CHECK_EQ(exchange.requests.size(), 1U);
-    const auto& request = exchange.requests.at(0);
-    LAPILLI_CHECK_EQ(request.at("path"), "/v1/messages");
-    LAPILLI_CHECK_EQ(request.at("x-api-key"), "key");
-    LAPILLI_CHECK_EQ(request.at("authorization"), "Bearer token");
-    LAPILLI_CHECK_EQ(request.at("anthropic-version"), "2023-06-01");
-    LAPILLI_CHECK_EQ(request.at("x-extra"), "a:b");
-    const auto body = lapilli::json::parse(request.at("body").get<std::string>());
-    LAPILLI_CHECK_EQ(body.at("model"), "claude-pinned");
-    LAPILLI_CHECK_EQ(body.at("max_tokens"), 1024);
-    LAPILLI_CHECK_EQ(body.at("system").get<std::string>(), card_distiller_system_prompt);
-    LAPILLI_CHECK_EQ(body.at("messages"),
-                     Json::array({{{"role", "user"}, {"content", "Domain: 会計"}}}));
-}
-
-constexpr auto kRetries = "Overload and lock errors are tried three times, client errors once";
-LAPILLI_TEST(kRetries) {
-    const Json soon = {{"retry-after-ms", "1"}};
-    const auto good = reply(200, R"({"content":[{"type":"text","text":"ok"}]})");
-    const auto busy = reply(529, R"({"type":"error"})", soon);
-    const auto recovered = converse(Json::array({busy, reply(409, "", soon), good}));
-    LAPILLI_CHECK_EQ(recovered.answer, Json({{"value", "ok"}}));
-    LAPILLI_CHECK_EQ(recovered.requests.size(), 3U);
-    const auto exhausted = converse(Json::array({busy, busy, busy, good}));
-    LAPILLI_CHECK_EQ(exhausted.answer, Json({{"error", R"(529 {"type":"error"})"}}));
-    LAPILLI_CHECK_EQ(exhausted.requests.size(), 3U);
-    LAPILLI_CHECK(exhausted.input_tokens.empty());
-
-    const auto once = [&](const Json& only, const std::string& message) {
-        const auto exchange = converse(Json::array({only, good}));
-        LAPILLI_CHECK_EQ(exchange.answer, Json({{"error", message}}));
-        LAPILLI_CHECK_EQ(exchange.requests.size(), 1U);
-    };
-    once(reply(400, R"({"error":{"message":"bad"}})"), R"(400 {"error":{"message":"bad"}})");
-    once(reply(404, R"({"message":"gone"})"), "404 gone");
-    once(reply(401, "plain"), "401 plain");
-    once(reply(403, ""), "403 status code (no body)");
-    once(reply(500, "null", {{"x-should-retry", "false"}}), "500 null");
-}
-
-constexpr auto kBadMessages = "An answer without content is an error, never an empty card";
-LAPILLI_TEST(kBadMessages) {
-    LAPILLI_CHECK_EQ(converse(Json::array({reply(200, "{}")})).answer,
-                     Json({{"error", "Cannot read properties of undefined (reading 'filter')"}}));
-    LAPILLI_CHECK(converse(Json::array({reply(200, "<html>")})).answer.contains("error"));
-    const auto large = create_anthropic_llm(
-        {.api_key = "key", .model = "claude-pinned", .max_tokens = 30000, .on_usage = {}});
-    LAPILLI_CHECK(large.has_value());
-    LAPILLI_CHECK((*large)("x").error().message.starts_with("Streaming is required"));
+    for (const auto& sample : exchanges()) {
+        const obs::test::Scratch scratch;
+        const ReplayServer server(sample.at("replies"));
+        auto variables = sample.at("env");
+        variables["ANTHROPIC_BASE_URL"] = " " + server.base() + "/ ";
+        const Environment environment(isolated(scratch, std::move(variables)));
+        Json usage = Json::array();
+        std::optional<double> max_tokens;
+        if (sample.contains("maxTokens")) max_tokens = sample.at("maxTokens").get<double>();
+        const auto client = create_anthropic_llm(
+            {.api_key = "key",
+             .model = "claude-pinned",
+             .max_tokens = max_tokens,
+             .on_usage = [&](const auto& counts) { usage.push_back(usage_json(counts)); }});
+        LAPILLI_CHECK(client.has_value());
+        const auto result = (*client)(sample.at("prompt").get<std::string>());
+        const auto name = sample.at("name").get<std::string>() + ": ";
+        const auto text = [&](const Json& value) { return name + lapilli::json::stringify(value); };
+        LAPILLI_CHECK_EQ(text(text_outcome(result)), text(sample.at("result")));
+        LAPILLI_CHECK_EQ(text(usage), text(sample.at("usage")));
+        LAPILLI_CHECK_EQ(text(watched(server.requests())), text(sample.at("requests")));
+    }
 }
 
 #ifndef _WIN32

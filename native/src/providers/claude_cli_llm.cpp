@@ -86,14 +86,11 @@ cache::LlmUsage usage_of(const Json& event) {
 }
 
 ProviderResult<Envelope> parse_envelope(const std::string& stdout_text) {
-    Json parsed;
-    try {
-        parsed = parse_response(stdout_text);
-    } catch (const lapilli::json::JsonError&) {
+    const auto parsed = parse_json(stdout_text);
+    if (!parsed)
         return failure(ProviderError::Response,
                        excerpt("claude CLI returned non-JSON output", stdout_text));
-    }
-    const auto* const event = result_event(parsed);
+    const auto* const event = result_event(*parsed);
     if (!event)
         return failure(ProviderError::Response,
                        excerpt("claude CLI output has no {type:\"result\"} event", stdout_text));

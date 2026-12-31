@@ -37,5 +37,8 @@ struct LandingInjections {
 [[nodiscard]] LayerRules context_layer_rules(const core::AnalysisContext& ctx);
 // Bind all three lookups for as long as the caller retains the analysis.
 [[nodiscard]] LandingInjections landing_injections(const core::AnalysisContext& ctx);
+// Resolve a task with those lookups.
+[[nodiscard]] SupplyResult<std::vector<Landing>> landings_for_task(const core::AnalysisContext& ctx,
+                                                                   const LandingTask& task);
 
 } // namespace anatomia::supply
