@@ -1,6 +1,6 @@
 // @spec プロジェクト管理 API
-#include "project/analysis_queue.hpp"
 #include "project/cache.hpp"
+#include "project/job_queue.hpp"
 #include "project/query.hpp"
 #include "web/routes/card_model.hpp"
 #include "web/routes/knowledge.hpp"
@@ -15,23 +15,24 @@
 namespace anatomia::web {
 namespace {
 using lapilli::Json;
-using project::AnalysisQueue;
+using project::JobQueue;
 using project::ProjectManager;
 
 // One queue per server. Its thread is joined before the app gives up the manager and the gate.
 struct AnalysisJobs {
     // The queue's thread hands contexts over, so the queue is destroyed first.
     detail::CardWarmer warmer;
-    std::unique_ptr<AnalysisQueue> queue;
+    std::unique_ptr<JobQueue> queue;
 };
 
-AnalysisQueue& analysis_queue(App& app) {
+JobQueue& analysis_queue(App& app) {
     auto& jobs = app.state<AnalysisJobs>();
     if (!jobs.queue)
-        jobs.queue = std::make_unique<AnalysisQueue>(
-            [&app, &warmer = jobs.warmer](const std::string& id,
-                                          const AnalysisQueue::SetPhase& set_phase)
-                -> Expected<project::AnalysisJobResult, std::string> {
+        jobs.queue = std::make_unique<JobQueue>(
+            "analysis",
+            [&app, &warmer = jobs.warmer](
+                const std::string& id,
+                const JobQueue::SetPhase& set_phase) -> Expected<Json, std::string> {
                 const ServingLock serving(app.gate());
                 auto& manager = *app.manager();
                 set_phase("invalidating cache");
@@ -41,8 +42,8 @@ AnalysisQueue& analysis_queue(App& app) {
                 if (!context) return Unexpected{context.error().message};
                 set_phase("prewarming");
                 warmer.enqueue(*context);
-                return project::AnalysisJobResult{(*context)->files.size(),
-                                                  (*context)->functions.size()};
+                return Json{{"files", (*context)->files.size()},
+                            {"functions", (*context)->functions.size()}};
             });
     return *jobs.queue;
 }

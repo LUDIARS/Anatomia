@@ -1,0 +1,665 @@
+{
+ "now": 1767323045006,
+ "phases": [
+  {
+   "id": "job-1-1767323045006",
+   "projectId": "p1",
+   "state": "running",
+   "phase": "starting",
+   "enqueuedAt": "2026-01-02T03:04:05.006Z",
+   "startedAt": "2026-01-02T03:04:05.006Z",
+   "finishedAt": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "job-1-1767323045006",
+   "projectId": "p1",
+   "state": "running",
+   "phase": "building views",
+   "enqueuedAt": "2026-01-02T03:04:05.006Z",
+   "startedAt": "2026-01-02T03:04:05.006Z",
+   "finishedAt": null,
+   "error": null,
+   "result": null
+  }
+ ],
+ "rounds": [
+  {
+   "first": 1,
+   "last": 8,
+   "ids": [
+    "job-1-1767323045006",
+    "job-2-1767323045006",
+    "job-3-1767323045006",
+    "job-4-1767323045006",
+    "job-5-1767323045006",
+    "job-6-1767323045006",
+    "job-7-1767323045006",
+    "job-8-1767323045006"
+   ],
+   "again": "job-8-1767323045006",
+   "jobs": [
+    {
+     "id": "job-1-1767323045006",
+     "projectId": "p1",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 1,
+      "counts": {
+       "graph": 1,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-2-1767323045006",
+     "projectId": "p2",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 2,
+      "counts": {
+       "graph": 2,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-3-1767323045006",
+     "projectId": "p3",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p3\"",
+     "result": null
+    },
+    {
+     "id": "job-4-1767323045006",
+     "projectId": "p4",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 4,
+      "counts": {
+       "graph": 4,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-5-1767323045006",
+     "projectId": "p5",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 5,
+      "counts": {
+       "graph": 5,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-6-1767323045006",
+     "projectId": "p6",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p6\"",
+     "result": null
+    },
+    {
+     "id": "job-7-1767323045006",
+     "projectId": "p7",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 7,
+      "counts": {
+       "graph": 7,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-8-1767323045006",
+     "projectId": "p8",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 8,
+      "counts": {
+       "graph": 8,
+       "日本": 1
+      }
+     }
+    }
+   ],
+   "active": false
+  },
+  {
+   "first": 7,
+   "last": 40,
+   "ids": [
+    "job-9-1767323045006",
+    "job-10-1767323045006",
+    "job-11-1767323045006",
+    "job-12-1767323045006",
+    "job-13-1767323045006",
+    "job-14-1767323045006",
+    "job-15-1767323045006",
+    "job-16-1767323045006",
+    "job-17-1767323045006",
+    "job-18-1767323045006",
+    "job-19-1767323045006",
+    "job-20-1767323045006",
+    "job-21-1767323045006",
+    "job-22-1767323045006",
+    "job-23-1767323045006",
+    "job-24-1767323045006",
+    "job-25-1767323045006",
+    "job-26-1767323045006",
+    "job-27-1767323045006",
+    "job-28-1767323045006",
+    "job-29-1767323045006",
+    "job-30-1767323045006",
+    "job-31-1767323045006",
+    "job-32-1767323045006",
+    "job-33-1767323045006",
+    "job-34-1767323045006",
+    "job-35-1767323045006",
+    "job-36-1767323045006",
+    "job-37-1767323045006",
+    "job-38-1767323045006",
+    "job-39-1767323045006",
+    "job-40-1767323045006",
+    "job-41-1767323045006",
+    "job-42-1767323045006"
+   ],
+   "again": "job-42-1767323045006",
+   "jobs": [
+    {
+     "id": "job-13-1767323045006",
+     "projectId": "p11",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 11,
+      "counts": {
+       "graph": 11,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-14-1767323045006",
+     "projectId": "p12",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p12\"",
+     "result": null
+    },
+    {
+     "id": "job-15-1767323045006",
+     "projectId": "p13",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 13,
+      "counts": {
+       "graph": 13,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-16-1767323045006",
+     "projectId": "p14",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 14,
+      "counts": {
+       "graph": 14,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-17-1767323045006",
+     "projectId": "p15",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p15\"",
+     "result": null
+    },
+    {
+     "id": "job-18-1767323045006",
+     "projectId": "p16",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 16,
+      "counts": {
+       "graph": 16,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-19-1767323045006",
+     "projectId": "p17",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 17,
+      "counts": {
+       "graph": 17,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-20-1767323045006",
+     "projectId": "p18",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p18\"",
+     "result": null
+    },
+    {
+     "id": "job-21-1767323045006",
+     "projectId": "p19",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 19,
+      "counts": {
+       "graph": 19,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-22-1767323045006",
+     "projectId": "p20",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 20,
+      "counts": {
+       "graph": 20,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-23-1767323045006",
+     "projectId": "p21",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p21\"",
+     "result": null
+    },
+    {
+     "id": "job-24-1767323045006",
+     "projectId": "p22",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 22,
+      "counts": {
+       "graph": 22,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-25-1767323045006",
+     "projectId": "p23",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 23,
+      "counts": {
+       "graph": 23,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-26-1767323045006",
+     "projectId": "p24",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p24\"",
+     "result": null
+    },
+    {
+     "id": "job-27-1767323045006",
+     "projectId": "p25",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 25,
+      "counts": {
+       "graph": 25,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-28-1767323045006",
+     "projectId": "p26",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 26,
+      "counts": {
+       "graph": 26,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-29-1767323045006",
+     "projectId": "p27",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p27\"",
+     "result": null
+    },
+    {
+     "id": "job-30-1767323045006",
+     "projectId": "p28",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 28,
+      "counts": {
+       "graph": 28,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-31-1767323045006",
+     "projectId": "p29",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 29,
+      "counts": {
+       "graph": 29,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-32-1767323045006",
+     "projectId": "p30",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p30\"",
+     "result": null
+    },
+    {
+     "id": "job-33-1767323045006",
+     "projectId": "p31",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 31,
+      "counts": {
+       "graph": 31,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-34-1767323045006",
+     "projectId": "p32",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 32,
+      "counts": {
+       "graph": 32,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-35-1767323045006",
+     "projectId": "p33",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p33\"",
+     "result": null
+    },
+    {
+     "id": "job-36-1767323045006",
+     "projectId": "p34",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 34,
+      "counts": {
+       "graph": 34,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-37-1767323045006",
+     "projectId": "p35",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 35,
+      "counts": {
+       "graph": 35,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-38-1767323045006",
+     "projectId": "p36",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p36\"",
+     "result": null
+    },
+    {
+     "id": "job-39-1767323045006",
+     "projectId": "p37",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 37,
+      "counts": {
+       "graph": 37,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-40-1767323045006",
+     "projectId": "p38",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 38,
+      "counts": {
+       "graph": 38,
+       "日本": 1
+      }
+     }
+    },
+    {
+     "id": "job-41-1767323045006",
+     "projectId": "p39",
+     "state": "failed",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": "no such project \"p39\"",
+     "result": null
+    },
+    {
+     "id": "job-42-1767323045006",
+     "projectId": "p40",
+     "state": "done",
+     "phase": null,
+     "enqueuedAt": "2026-01-02T03:04:05.006Z",
+     "startedAt": "2026-01-02T03:04:05.006Z",
+     "finishedAt": "2026-01-02T03:04:05.006Z",
+     "error": null,
+     "result": {
+      "views": 40,
+      "counts": {
+       "graph": 40,
+       "日本": 1
+      }
+     }
+    }
+   ],
+   "active": false
+  }
+ ]
+}

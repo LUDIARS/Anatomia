@@ -1,0 +1,434 @@
+{
+ "files": {
+  "access-patterns.json": "{\"version\":6,\"view\":\"access-patterns\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":[]}",
+  "business-domain-view.json": "{\"version\":6,\"view\":\"business-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"domains\":[{\"id\":\"会計\"}]}}",
+  "domain-map.json": "{\"version\":6,\"view\":\"domain-map\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"records\":[]}}",
+  "domain-view.json": "{\"version\":6,\"view\":\"domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"views\":[],\"graphByDomain\":{\"10\":2,\"b\":1}}}",
+  "domains.json": "{\"version\":6,\"view\":\"domains\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":null}",
+  "entrypoint-view.json": "{\"version\":6,\"view\":\"entrypoint-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"entries\":[{\"id\":\"e 1\",\"n\":1},{\"id\":\"e2\"}],\"nodes\":[{\"anchor\":\"a\",\"reachedFrom\":[\"e 1\",\"e2\"]},{\"anchor\":\"b\",\"reachedFrom\":[\"e2\"]}],\"edges\":[{\"from\":\"a\",\"to\":\"b\",\"onTreeOf\":[\"e 1\"]},{\"from\":\"b\",\"to\":\"a\",\"onTreeOf\":[]}],\"unrooted\":[],\"diagnostics\":[{\"entryId\":\"e 1\",\"kind\":\"max-depth\"},{\"kind\":\"no-entry-detected\"}]}}",
+  "graph-slices/function/0123456789abcdef.json": "{\"version\":6,\"view\":\"graph\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"key\":\"0123456789abcdef\",\"nodes\":[]}}",
+  "graph.json": "{\"version\":6,\"view\":\"graph\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"nodes\":[1],\"overview\":{}}}",
+  "hotspots.json": "{\"version\":6,\"view\":\"hotspots\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":[]}",
+  "manifest.json": "{\n  \"version\": 6,\n  \"projectId\": \"demo\",\n  \"preparedAt\": \"2026-01-02T03:04:05.000Z\",\n  \"fingerprint\": \"old\",\n  \"views\": [\n    \"graph\",\n    \"domain-view\",\n    \"business-domain-view\",\n    \"program-domain-view\",\n    \"scene-view\",\n    \"entrypoint-view\",\n    \"access-patterns\",\n    \"hotspots\",\n    \"spec-links\",\n    \"domains\",\n    \"scene-modules\",\n    \"search-corpus\",\n    \"domain-map\"\n  ],\n  \"counts\": {\n    \"graph\": 1,\n    \"domain-view\": 0,\n    \"business-domain-view\": 1,\n    \"program-domain-view\": 0,\n    \"scene-view\": 1,\n    \"entrypoint-view\": 2,\n    \"access-patterns\": 0,\n    \"hotspots\": 0,\n    \"spec-links\": 0,\n    \"domains\": 0,\n    \"scene-modules\": 0,\n    \"search-corpus\": 0,\n    \"domain-map\": 0\n  }\n}\n",
+  "program-domain-view.json": "{\"version\":6,\"view\":\"program-domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"layers\":[]}}",
+  "scene-modules.json": "{\"version\":6,\"view\":\"scene-modules\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"scenes\":[],\"hasScenes\":false}}",
+  "scene-view.json": "{\"version\":6,\"view\":\"scene-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"scenes\":[{\"id\":\"s\"}]}}",
+  "search-corpus.json": "{\"version\":6,\"view\":\"search-corpus\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"entries\":[]}}",
+  "spec-links.json": "{\"version\":6,\"view\":\"spec-links\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":[]}"
+ },
+ "requests": [
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/scene-view",
+   "status": 200,
+   "answer": "{\"scenes\":[{\"id\":\"s\"}]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph",
+   "status": 200,
+   "answer": "{\"entries\":[{\"id\":\"e 1\",\"n\":1},{\"id\":\"e2\"}],\"nodes\":[{\"anchor\":\"a\",\"reachedFrom\":[\"e 1\",\"e2\"]},{\"anchor\":\"b\",\"reachedFrom\":[\"e2\"]}],\"edges\":[{\"from\":\"a\",\"to\":\"b\",\"onTreeOf\":[\"e 1\"]},{\"from\":\"b\",\"to\":\"a\",\"onTreeOf\":[]}],\"unrooted\":[],\"diagnostics\":[{\"entryId\":\"e 1\",\"kind\":\"max-depth\"},{\"kind\":\"no-entry-detected\"}]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph/e%201",
+   "status": 200,
+   "answer": "{\"entry\":{\"id\":\"e 1\",\"n\":1},\"nodes\":[{\"anchor\":\"a\",\"reachedFrom\":[\"e 1\",\"e2\"]}],\"edges\":[{\"from\":\"a\",\"to\":\"b\",\"onTreeOf\":[\"e 1\"]}],\"diagnostics\":[{\"entryId\":\"e 1\",\"kind\":\"max-depth\"}]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/business-domain-view",
+   "status": 200,
+   "answer": "{\"domains\":[{\"id\":\"会計\"}]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/program-domain-view",
+   "status": 200,
+   "answer": "{\"layers\":[]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/manifest",
+   "status": 200,
+   "answer": "{\"prepared\":true,\"version\":6,\"projectId\":\"demo\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"views\":[\"graph\",\"domain-view\",\"business-domain-view\",\"program-domain-view\",\"scene-view\",\"entrypoint-view\",\"access-patterns\",\"hotspots\",\"spec-links\",\"domains\",\"scene-modules\",\"search-corpus\",\"domain-map\"],\"counts\":{\"graph\":1,\"domain-view\":0,\"business-domain-view\":1,\"program-domain-view\":0,\"scene-view\":1,\"entrypoint-view\":2,\"access-patterns\":0,\"hotspots\":0,\"spec-links\":0,\"domains\":0,\"scene-modules\":0,\"search-corpus\":0,\"domain-map\":0},\"stale\":true}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/domains",
+   "status": 200,
+   "answer": "{\"view\":\"domains\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":null}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/domain-view",
+   "status": 200,
+   "answer": "{\"view\":\"domain-view\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"views\":[],\"graphByDomain\":{\"10\":2,\"b\":1}}}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/nothing",
+   "status": 404,
+   "answer": "{\"error\":\"unknown view \\\"nothing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/graph-slice/function/0123456789abcdef",
+   "status": 200,
+   "answer": "{\"view\":\"graph-slice\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"fingerprint\":\"old\",\"data\":{\"key\":\"0123456789abcdef\",\"nodes\":[]}}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/graph-slice/class/0123456789abcdef",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"graph-slice\",\"mode\":\"class\",\"key\":\"0123456789abcdef\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/graph-slice/other/0123456789abcdef",
+   "status": 404,
+   "answer": "{\"error\":\"unknown graph mode \\\"other\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/graph-slice/function/index",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"graph-slice\",\"mode\":\"function\",\"key\":\"index\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/scene-view",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"scene-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/entrypoint-graph",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"entrypoint-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/entrypoint-graph/e%201",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"entrypoint-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/business-domain-view",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"business-domain-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/program-domain-view",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"program-domain-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/manifest",
+   "status": 200,
+   "answer": "{\"prepared\":false}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/domains",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"domains\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/domain-view",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"domain-view\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/nothing",
+   "status": 404,
+   "answer": "{\"error\":\"unknown view \\\"nothing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/graph-slice/function/0123456789abcdef",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"graph-slice\",\"mode\":\"function\",\"key\":\"0123456789abcdef\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/graph-slice/class/0123456789abcdef",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"graph-slice\",\"mode\":\"class\",\"key\":\"0123456789abcdef\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/graph-slice/other/0123456789abcdef",
+   "status": 404,
+   "answer": "{\"error\":\"unknown graph mode \\\"other\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/empty/web/graph-slice/function/index",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"graph-slice\",\"mode\":\"function\",\"key\":\"index\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/scene-view",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/entrypoint-graph",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/entrypoint-graph/e%201",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/business-domain-view",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/program-domain-view",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/manifest",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/domains",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/domain-view",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/nothing",
+   "status": 404,
+   "answer": "{\"error\":\"unknown view \\\"nothing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/graph-slice/function/0123456789abcdef",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/graph-slice/class/0123456789abcdef",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/graph-slice/other/0123456789abcdef",
+   "status": 404,
+   "answer": "{\"error\":\"unknown graph mode \\\"other\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/missing/web/graph-slice/function/index",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph/e2",
+   "status": 200,
+   "answer": "{\"entry\":{\"id\":\"e2\"},\"nodes\":[{\"anchor\":\"a\",\"reachedFrom\":[\"e 1\",\"e2\"]},{\"anchor\":\"b\",\"reachedFrom\":[\"e2\"]}],\"edges\":[],\"diagnostics\":[]}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph/none",
+   "status": 404,
+   "answer": "{\"error\":\"no such entry \\\"none\\\"\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/prepare-jobs",
+   "status": 200,
+   "answer": "{\"jobs\":[],\"active\":false}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/missing/prepare-web-cache",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/missing/web/search",
+   "body": "{}",
+   "status": 404,
+   "answer": "{\"error\":\"no such project \\\"missing\\\"\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{",
+   "status": 400,
+   "answer": "{\"error\":\"body must be JSON { query }\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "null",
+   "status": 500,
+   "answer": "Internal Server Error"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "[]",
+   "status": 400,
+   "answer": "{\"error\":\"missing query (non-empty string)\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{\"query\":\" \\u3000\"}",
+   "status": 400,
+   "answer": "{\"error\":\"missing query (non-empty string)\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{\"query\":1}",
+   "status": 400,
+   "answer": "{\"error\":\"missing query (non-empty string)\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/empty/web/search",
+   "body": "{\"query\":\"pay\"}",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"search-corpus\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{\"query\":\"  pay \"}",
+   "status": 200,
+   "answer": "{\"query\":\"  pay \",\"intent\":\"\",\"results\":[]}"
+  }
+ ],
+ "outdated": [
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/manifest",
+   "status": 200,
+   "answer": "{\"prepared\":false}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/scene-view",
+   "status": 409,
+   "answer": "{\"error\":\"not-prepared\",\"view\":\"scene-view\"}"
+  }
+ ],
+ "stub": [
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{",
+   "status": 501,
+   "answer": "{\"error\":\"search requires a real LLM. LUDIARS runs the claude CLI (claude -p, no API key) — ensure `claude` is on PATH, or set ANATOMIA_LLM_BACKEND to a non-stub backend. The offline stub does not support search (no substring fallback).\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/missing/web/search",
+   "body": "{}",
+   "status": 501,
+   "answer": "{\"error\":\"search requires a real LLM. LUDIARS runs the claude CLI (claude -p, no API key) — ensure `claude` is on PATH, or set ANATOMIA_LLM_BACKEND to a non-stub backend. The offline stub does not support search (no substring fallback).\"}"
+  }
+ ],
+ "single": [
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/scene-view",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/entrypoint-graph/e%201",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/business-domain-view",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/program-domain-view",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/manifest",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/domains",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/projects/demo/web/graph-slice/other/x",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "GET",
+   "target": "/api/prepare-jobs",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/prepare-web-cache",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  },
+  {
+   "method": "POST",
+   "target": "/api/projects/demo/web/search",
+   "body": "{",
+   "status": 501,
+   "answer": "{\"error\":\"web cache requires manager mode\"}"
+  }
+ ]
+}
