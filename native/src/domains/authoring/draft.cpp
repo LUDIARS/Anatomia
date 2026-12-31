@@ -3,6 +3,7 @@
 #include "cache/store.hpp"
 #include "common/js/regex.hpp"
 #include "domains/authoring/document.hpp"
+#include "domains/authoring/json.hpp"
 #include "domains/core/assignment.hpp"
 
 #include <lapilli/crypto.hpp>
@@ -70,18 +71,6 @@ AuthoringResult<Drafts> decoded_drafts(const Json& rows, bool cached) {
     }
     if (!cached) std::ranges::sort(drafts, JsLess{}, &DomainDraft::name);
     return drafts;
-}
-Json encoded_drafts(const Drafts& drafts) {
-    auto rows = Json::array();
-    for (const auto& d : drafts)
-        rows.push_back({{"name", d.name},
-                        {"description", d.description},
-                        {"pathPatterns", d.path_patterns},
-                        {"namePatterns", d.name_patterns},
-                        {"specRefs", d.spec_refs},
-                        {"mechanics", d.mechanics},
-                        {"rationale", d.rationale}});
-    return rows;
 }
 std::string content_key(const DraftInputs& inputs) {
     std::vector<std::pair<std::string, Json>> ordered;
@@ -175,7 +164,7 @@ AuthoringResult<Drafts> synthesize_domain_drafts(const DraftInputs& inputs,
         auto drafts = parse_drafts(*text);
         if (!drafts) return Unexpected{drafts.error()};
         if (store) {
-            const auto saved = store->set(key, encoded_drafts(*drafts));
+            const auto saved = store->set(key, encode(std::span<const DomainDraft>(*drafts)));
             if (!saved) return authoring::failure(AuthoringError::Cache, saved.error());
         }
         return drafts;
