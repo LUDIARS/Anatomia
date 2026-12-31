@@ -3,11 +3,13 @@
 #include "dag/hash.hpp"
 #include "fs/test_tree.hpp"
 #include "graph/cache.hpp"
+#include "obs/support.hpp"
 #include "project/file_cache.hpp"
 #include "serialize.hpp"
 
 #include <lapilli/text.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -95,6 +97,26 @@ LAPILLI_TEST(kDeepFile) {
     for (const auto& fn : context->functions) actual["functions"].push_back(fn.name);
     LAPILLI_CHECK_EQ(actual, depth.at("analysis"));
 }
+
+constexpr auto kContract = "Each finished analysis leaves one observation in the log";
+LAPILLI_TEST(kContract) {
+    const obs::test::Scratch scratch;
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", scratch.root.string());
+    const fs::test::TestTree tree;
+    tree.write("shape.hpp", "inline int side() { return 1; }\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    LAPILLI_CHECK(analyze(tree.root(), options).has_value());
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", "");
+    const auto log = files::read_file_or_throw(scratch.root / "contracts.jsonl", 4096);
+    LAPILLI_CHECK_EQ(std::ranges::count(log, '\n'), 1);
+    const auto event = lapilli::json::parse(log);
+    LAPILLI_CHECK_EQ(event.at("msg"), "contract observed");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("contract"), "C-4");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("id"), "836d3589");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("where"), "src/core.ts:396");
+}
+
 constexpr auto kAnalyze =
     "Analyze all originals, including recovery trees, and compare every context field in order";
 LAPILLI_TEST(kAnalyze) {
