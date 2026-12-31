@@ -1,8 +1,23 @@
-anatomia_add_library(web auth.cpp idle.cpp request_usage.cpp routes.cpp server.cpp source_view_request.cpp)
-target_link_libraries(anatomia_web PUBLIC Lapilli::net PRIVATE Lapilli::crypto anatomia_routes)
+# Who may use the server, and from where. The routes and the server both ask.
+anatomia_add_library(web_access auth.cpp source_view_request.cpp)
+target_link_libraries(anatomia_web_access PUBLIC Lapilli::net PRIVATE Lapilli::crypto)
+ludiars_cxx_enable_strict_warnings(anatomia_web_access)
+target_sources(anatomia_web_access PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES auth.hpp source_view_request.hpp)
+
+anatomia_add_library(web_source_view source_view_candidates.cpp source_view_content.cpp
+  source_view_launch.cpp source_view_target.cpp)
+target_link_libraries(anatomia_web_source_view PRIVATE anatomia_core anatomia_js Lapilli::crypto)
+ludiars_cxx_enable_strict_warnings(anatomia_web_source_view)
+target_sources(anatomia_web_source_view PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
+  FILES source_view_candidates.hpp source_view_content.hpp source_view_launch.hpp source_view_target.hpp)
+
+anatomia_add_library(web idle.cpp request_usage.cpp routes.cpp server.cpp)
+target_link_libraries(anatomia_web PUBLIC Lapilli::net anatomia_web_access
+  PRIVATE Lapilli::crypto anatomia_routes)
 ludiars_cxx_enable_strict_warnings(anatomia_web)
 target_sources(anatomia_web PUBLIC FILE_SET HEADERS BASE_DIRS "${PROJECT_SOURCE_DIR}/src"
-  FILES auth.hpp idle.hpp request_usage.hpp routes.hpp server.hpp source_view_request.hpp)
+  FILES idle.hpp request_usage.hpp routes.hpp server.hpp)
 
 # Ship only the assets explicitly served by server.ts, independent of cwd and the source checkout.
 set(panel_dir "${PROJECT_SOURCE_DIR}/../src/adapters/web/public")
