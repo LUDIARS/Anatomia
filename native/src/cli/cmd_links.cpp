@@ -1,4 +1,5 @@
 // @spec 仕様リンク
+#include "common/json_records.hpp"
 #include "core/analyze.hpp"
 #include "obs/request_usage.hpp"
 #include "obs/vestigium.hpp"
@@ -11,7 +12,6 @@
 #include <lapilli/fs.hpp>
 #include <lapilli/js_math.hpp>
 
-#include <array>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -52,27 +52,15 @@ LinkArgsView parse_links(Arguments args) {
     if (positionals.size() > 1) result.to = positionals.at(1);
     return result;
 }
-constexpr std::array<std::string_view, 3> kEvidence{"explicit", "structural", "semantic"};
-std::string_view evidence_name(const Link& link) {
-    return kEvidence.at(static_cast<std::size_t>(link.evidence));
-}
-Json link_json(const Link& link) {
-    Json row{{"from", link.from.value},
-             {"to", link.to},
-             {"confidence", link.confidence},
-             {"evidence", evidence_name(link)}};
-    if (link.ratified) row["ratified"] = *link.ratified;
-    return row;
-}
 std::string link_flags(const Link& link) {
-    return "  [" + std::string(evidence_name(link)) +
+    return "  [" + std::string(records::name(link.evidence)) +
            " conf=" + lapilli::js_math::js_to_fixed(link.confidence, 2);
 }
 // Only the text view resolves headings, with the last duplicate id winning.
 Output list_links(const spec::RatifyLinkRequest& request, bool json) {
     if (json) {
         auto rows = Json::array();
-        for (const auto& link : request.links) rows.push_back(link_json(link));
+        for (const auto& link : request.links) rows.push_back(records::encode(link));
         return Output{.output = lapilli::json::stringify(Json{{"links", std::move(rows)}}, 2)};
     }
     if (request.links.empty()) return Output{.output = "(no spec links)"};
@@ -103,7 +91,7 @@ Result ratify_pair(const spec::RatifyLinkRequest& request, bool json) {
         return Unexpected(Error{.message = error.message});
     }
     if (json) {
-        const Json doc{{"link", link_json(result->link)},
+        const Json doc{{"link", records::encode(result->link)},
                        {"path", result->path},
                        {"wasProposed", result->was_proposed}};
         return Output{.output = lapilli::json::stringify(doc, 2)};
@@ -150,7 +138,7 @@ Result list_candidates(const LinkArgsView& args, std::span<const Link> links) {
     if (!args.json) return Output{.output = candidate_text(*entries, args.project)};
     auto rows = Json::array();
     for (const auto& entry : *entries)
-        rows.push_back(Json{{"link", link_json(entry.link)}, {"streak", entry.streak}});
+        rows.push_back(Json{{"link", records::encode(entry.link)}, {"streak", entry.streak}});
     return Output{.output = lapilli::json::stringify(
                       Json{{"threshold", *threshold}, {"candidates", std::move(rows)}}, 2)};
 }

@@ -33,6 +33,8 @@ anatomia_add_library(mcp
   src/mcp/registry.cpp
   src/mcp/map_support.cpp
   src/mcp/map_support.hpp
+  src/mcp/schema.cpp
+  src/mcp/session.cpp
   src/mcp/tool_map_domains.cpp
   src/mcp/tool_map_functions.cpp
   src/mcp/tool_map_function.cpp
@@ -51,5 +53,5 @@ anatomia_add_library(mcp
   src/mcp/tool_projects_add.cpp
   src/mcp/tool_projects_analyze.cpp
 )
-target_sources(anatomia_mcp PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/mcp/registry.hpp)
+target_sources(anatomia_mcp PUBLIC FILE_SET HEADERS BASE_DIRS src FILES src/mcp/registry.hpp src/mcp/schema.hpp src/mcp/session.hpp)
 ludiars_cxx_enable_strict_warnings(anatomia_mcp)
