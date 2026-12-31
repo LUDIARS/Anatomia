@@ -37,9 +37,11 @@ struct IntegralContext {
 // Borrow the phases that the search reads. The analysis has to outlive the view.
 [[nodiscard]] IntegralContext context_of(const core::AnalysisContext& analysis
                                          [[clang::lifetimebound]]);
-// Range is the ordered JS value that is hashed together with sorted seeds.
+// Range is the ordered JS value that is hashed together with sorted seeds. Seeds which are not
+// text sort by their String() value.
 [[nodiscard]] Expected<std::string, IntegralError> integral_content_key(
-    std::span<const AnchorId> seeds, const Json& range);
+    std::span<const AnchorId> seeds, const Json& range,
+    std::span<const Json> others = std::span<const Json>{});
 // Expand from resolved anchors within the supplied range and scene model.
 [[nodiscard]] Expected<IntegralResult, IntegralError> integral_search(
     const IntegralContext& ctx, const IntegralQuery& query, const SceneModel& scenes = SceneModel{},

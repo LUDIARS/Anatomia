@@ -14,7 +14,7 @@ namespace anatomia::web {
 namespace {
 using lapilli::Json;
 
-// The number, or 0 for anything else. JSON has no infinity, but 1e999 parses to one.
+// The number, or 0 for anything else.
 double number(const Json* value) {
     if (!value || !value->is_number()) return 0;
     const auto result = lapilli::json::js_number_value(*value);

@@ -45,17 +45,38 @@ void add_to(Groups& groups, const std::string& key, const CostFeedEntry& entry) 
     groups.get(key)->add(entry);
 }
 
+// The comparator of the ranking: cost first, then calls, largest first. A legacy row without a
+// counter makes the sum NaN, which a JavaScript sort reads as a tie.
+double order(const CostAgg& a, const CostAgg& b) {
+    const auto by_cost = b.cost_usd - a.cost_usd;
+    if (by_cost != 0 && !std::isnan(by_cost)) return by_cost;
+    const auto by_calls = b.calls - a.calls;
+    return std::isnan(by_calls) ? 0 : by_calls;
+}
+
+// Ties with NaN are not transitive, so the result depends on the algorithm. These are the steps
+// of V8 for up to 31 rows: keep the leading run, then insert the others by binary search. Without
+// NaN any length has one stable order.
+void rank_like_v8(std::vector<CostAgg>& rows) {
+    if (rows.size() < 2) return;
+    const bool descending = order(rows.at(1), rows.at(0)) < 0;
+    std::size_t run = 2;
+    while (run < rows.size() && (order(rows.at(run), rows.at(run - 1)) < 0) == descending) ++run;
+    const auto begin = rows.begin();
+    if (descending) std::reverse(begin, begin + static_cast<std::ptrdiff_t>(run));
+    for (; run < rows.size(); ++run) {
+        const auto pivot = begin + static_cast<std::ptrdiff_t>(run);
+        const auto place = std::upper_bound(
+            begin, pivot, *pivot, [](const auto& a, const auto& b) { return order(a, b) < 0; });
+        std::rotate(place, pivot, pivot + 1);
+    }
+}
+
 std::vector<CostAgg> ranked(Groups& groups) {
     std::vector<CostAgg> result;
     result.reserve(groups.size());
     for (auto& [key, group] : groups) result.push_back(std::move(group.agg));
-    // Ties retain first appearance. Missing counters on legacy rows become
-    // NaN, serialized as null. Normalize them so the ordering stays strict.
-    const auto rank = [](double n) { return std::isnan(n) ? 0.0 : n; };
-    std::stable_sort(result.begin(), result.end(), [rank](const CostAgg& a, const CostAgg& b) {
-        if (rank(a.cost_usd) != rank(b.cost_usd)) return rank(a.cost_usd) > rank(b.cost_usd);
-        return rank(a.calls) > rank(b.calls);
-    });
+    rank_like_v8(result);
     return result;
 }
 } // namespace

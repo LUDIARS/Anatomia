@@ -22,6 +22,8 @@ struct IntegralGraphHint {
     // The object as the caller sent it. The report repeats it with its own keys and order.
     std::optional<Json> source;
     std::optional<std::vector<AnchorId>> seed_anchors;
+    // Seeds that are not text. They name no function, but the content key covers them.
+    std::vector<Json> other_seeds;
     std::optional<std::vector<std::string>> known_domains;
     std::optional<std::vector<std::string>> known_scenes;
 };
