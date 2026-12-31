@@ -116,6 +116,8 @@ WorkflowResult<EditableDomainDef> orphan_proposal_to_editable_def(
     def->name = draft.name;
     def->description = draft.description;
     def->membership.emplace();
+    // The approved record names its members ahead of the empty rule lists.
+    Json members = Json::array();
     for (const auto& fn : proposal.evidence) {
         auto path = fn.file;
         std::ranges::replace(path, '\\', '/');
@@ -123,8 +125,14 @@ WorkflowResult<EditableDomainDef> orphan_proposal_to_editable_def(
         filter.path_pattern = "(^|/)" + workflow::escaped(path) + "$";
         filter.name_pattern = "^" + workflow::escaped(fn.name) + "$";
         filter.signature_shape_pattern = "^" + workflow::escaped(fn.signature_shape) + "$";
+        members.push_back({{"pathPattern", *filter.path_pattern},
+                           {"namePattern", *filter.name_pattern},
+                           {"signatureShapePattern", *filter.signature_shape_pattern}});
         def->membership->push_back(std::move(filter));
     }
+    def->source_definition = Json{{"name", draft.name},
+                                  {"description", draft.description},
+                                  {"membership", std::move(members)}};
     def->card_template = "Summarise the \"" + draft.name + "\" domain: " + draft.description;
     const auto path = approved_domain_spec_relative_path(draft.name);
     if (!path) return Unexpected{path.error()};

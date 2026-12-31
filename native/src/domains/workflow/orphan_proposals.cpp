@@ -2,7 +2,10 @@
 
 #include "cache/store.hpp"
 #include "common/js/node_path.hpp"
+#include "domains/authoring/json.hpp"
 #include "domains/discovery/investigate_orphans.hpp"
+#include "common/js/json_diagnostic.hpp"
+#include "domains/workflow/json.hpp"
 #include "domains/workflow/support.hpp"
 
 #include <lapilli/crypto.hpp>
@@ -46,45 +49,6 @@ Names references(const Names& requested, Clauses clauses) {
     for (const auto& name : requested)
         if (known.contains(name)) used.insert(name);
     return {used.begin(), used.end()};
-}
-Json domain_record(const DomainDraft& domain) {
-    return {{"name", domain.name},
-            {"description", domain.description},
-            {"pathPatterns", domain.path_patterns},
-            {"namePatterns", domain.name_patterns},
-            {"specRefs", domain.spec_refs},
-            {"mechanics", domain.mechanics},
-            {"rationale", domain.rationale}};
-}
-Json spec_record(const Spec& spec) {
-    return {{"title", spec.title},
-            {"purpose", spec.purpose},
-            {"responsibilities", spec.responsibilities},
-            {"inScope", spec.in_scope},
-            {"outOfScope", spec.out_of_scope},
-            {"dependencies", spec.dependencies},
-            {"acceptanceCriteria", spec.acceptance_criteria},
-            {"assumptions", spec.assumptions},
-            {"openQuestions", spec.open_questions}};
-}
-Json cache_record(const Proposal& proposal) {
-    auto evidence = Json::array();
-    for (const auto& fn : proposal.evidence) {
-        Json row = {{"anchor", fn.anchor.value}, {"name", fn.name},
-                    {"signature", fn.signature}, {"signatureShape", fn.signature_shape},
-                    {"file", fn.file},           {"line", fn.line},
-                    {"endLine", fn.end_line},    {"reason", fn.kReason}};
-        if (fn.enclosing_type) row["enclosingType"] = *fn.enclosing_type;
-        evidence.push_back(std::move(row));
-    }
-    return {{"proposalId", proposal.proposal_id},
-            {"snapshotId", proposal.snapshot_id},
-            {"specSnapshotId", proposal.spec_snapshot_id},
-            {"groupId", proposal.group_id},
-            {"origin", proposal.kOrigin},
-            {"domain", domain_record(proposal.domain)},
-            {"spec", spec_record(proposal.spec)},
-            {"evidence", evidence}};
 }
 Spec spec_from(const Json& row, std::string name, std::string description) {
     return {std::move(name),
@@ -135,12 +99,13 @@ WorkflowResult<Json> parse_response(const std::string& raw) {
     const auto end = raw.rfind('}');
     if (start == std::string::npos || end == std::string::npos || end <= start)
         return workflow::failure("orphan-domain LLM returned no JSON object", WorkflowError::Model);
+    const auto text = raw.substr(start, end - start + 1);
     try {
-        return lapilli::json::parse(raw.substr(start, end - start + 1));
+        return lapilli::json::parse(text);
     } catch (const std::exception& error) {
-        return workflow::failure(
-            "orphan-domain LLM returned malformed JSON: " + std::string{error.what()},
-            WorkflowError::Model);
+        return workflow::failure("orphan-domain LLM returned malformed JSON: SyntaxError: " +
+                                     retune::detail::syntax_error(text, error.what()),
+                                 WorkflowError::Model);
     }
 }
 WorkflowResult<Proposal> propose(const std::string& snapshot, const Group& group, Clauses clauses,
@@ -175,8 +140,8 @@ WorkflowResult<Proposal> propose(const std::string& snapshot, const Group& group
     const auto id = digest({{"snapshotId", snapshot},
                             {"specSnapshotId", *spec_id},
                             {"groupId", group.group_id},
-                            {"domain", domain_record(domain)},
-                            {"spec", spec_record(spec)}});
+                            {"domain", encode(domain)},
+                            {"spec", to_json(spec)}});
     Proposal proposal{id,
                       snapshot,
                       *spec_id,
@@ -185,7 +150,7 @@ WorkflowResult<Proposal> propose(const std::string& snapshot, const Group& group
                       std::move(spec),
                       group.functions};
     if (options.cache) {
-        const auto saved = options.cache->set(key, cache_record(proposal));
+        const auto saved = options.cache->set(key, to_json(proposal));
         if (!saved) return workflow::failure(saved.error(), WorkflowError::Cache);
     }
     return proposal;
