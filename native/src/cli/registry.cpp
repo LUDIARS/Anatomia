@@ -1,5 +1,7 @@
 #include "registry.hpp"
 
+#include "dev/dev.hpp"
+
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -41,6 +43,9 @@ Result run(Arguments args) {
     const auto name = args.empty() ? std::string_view{} : args.front();
     const auto found = std::ranges::find(kCommands, name, &CommandView::name);
     if (found != kCommands.end()) return found->invoke(args.subspan(1));
+    const auto maintenance = dev::commands();
+    const auto tool = std::ranges::find(maintenance, name, &CommandView::name);
+    if (tool != maintenance.end()) return tool->invoke(args.subspan(1));
 
     std::string message = "anatomia: Unknown subcommand \"";
     message.append(name).append("\". Expected: ");

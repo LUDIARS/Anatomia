@@ -2,7 +2,7 @@
 # Node build, so the comparison is registered only where dist/ exists (native/README.md).
 find_program(ANATOMIA_NODE node)
 if(ANATOMIA_NODE AND EXISTS "${PROJECT_SOURCE_DIR}/../dist/core.js")
-  foreach(part IN ITEMS cli web,mcp)
+  foreach(part IN ITEMS cli dev web,mcp)
     string(REPLACE "," "_" name "${part}")
     add_test(NAME parity.${name}
       COMMAND "${ANATOMIA_NODE}" "${PROJECT_SOURCE_DIR}/../scripts/native/parity.mjs"
