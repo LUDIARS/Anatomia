@@ -60,6 +60,7 @@ const cases = [
   { name: "list message", replies: [reply(200, "[1]")] },
   { name: "no body", replies: [reply(204)] },
   { name: "empty body", replies: [reply(200)] },
+  ...["<html>", "{\"content\":", "\ufeff{\"content\":[]}", "[1,]", "{\"a\":\"\u0001\"}", "絵 {"].map((body, i) => ({ name: "broken body " + i, replies: [reply(200, body)] })),
   { name: "odd usage", replies: [reply(200, { ...text("x"), usage: { input_tokens: 0.5, output_tokens: 1e21 } })] },
 ];
 

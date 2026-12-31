@@ -181,19 +181,14 @@ std::string status_message(const ClientResponse& response) {
     const auto status = std::to_string(response.status);
     const auto text = lapilli::text::sanitize_utf8(response.body);
     std::string detail = text;
-    try {
-        const auto error = parse_response(text);
-        if (truthy(error)) {
-            const auto message =
-                error.is_object() ? error.value("message", Json(nullptr)) : Json(nullptr);
-            if (!truthy(message))
-                detail = lapilli::json::stringify(error);
-            else
-                detail = message.is_string() ? message.get<std::string>()
-                                             : lapilli::json::stringify(message);
-        }
-    } catch (const lapilli::json::JsonError&) {
-        detail = text;
+    if (const auto error = parse_response(text); error && truthy(*error)) {
+        const auto message =
+            error->is_object() ? error->value("message", Json(nullptr)) : Json(nullptr);
+        if (!truthy(message))
+            detail = lapilli::json::stringify(*error);
+        else
+            detail = message.is_string() ? message.get<std::string>()
+                                         : lapilli::json::stringify(message);
     }
     return detail.empty() ? status + " status code (no body)" : status + " " + detail;
 }
@@ -268,7 +263,9 @@ ProviderResult<std::string> read_message(const AnthropicLlmConfig& config,
     Json message;
     if (holds_json(response)) {
         if (response.header("content-length") == "0") return unreadable("undefined", "usage");
-        message = parse_response(response.body);
+        auto parsed = parse_response(response.body);
+        if (!parsed) return failure(ProviderError::Response, parsed.error());
+        message = std::move(*parsed);
         if (message.is_null()) return unreadable("null", "usage");
     }
     if (config.on_usage) config.on_usage(usage_of(message));
@@ -295,11 +292,7 @@ ProviderResult<std::string> complete(const AnthropicLlmConfig& config, const std
     if (!request) return Unexpected{request.error()};
     const auto response = post_message(*request);
     if (!response) return Unexpected{response.error()};
-    try {
-        return read_message(config, *response);
-    } catch (const lapilli::json::JsonError& error) {
-        return failure(ProviderError::Response, error.what());
-    }
+    return read_message(config, *response);
 }
 } // namespace
 

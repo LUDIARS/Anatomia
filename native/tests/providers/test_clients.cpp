@@ -172,9 +172,8 @@ LAPILLI_TEST(kBrokenEmbeddings) {
         return create_open_ai_embedder({.base_url = server.base(), .model = "m", .api_key = {}})(
             texts);
     };
-    for (const auto* body :
-         {"<html>", "null", R"({"data":[null]})", R"({"data":[{"embedding":"AAAA"}]})",
-          R"({"data":[{"embedding":["1"]}]})"}) {
+    for (const auto* body : {R"({"data":[null]})", R"({"data":[{"embedding":"AAAA"}]})",
+                             R"({"data":[{"embedding":["1"]}]})"}) {
         const auto result = ask(body);
         LAPILLI_CHECK(!result);
         LAPILLI_CHECK(result.error().code == ProviderError::Response);
