@@ -43,7 +43,9 @@ LAPILLI_TEST(kInvestigations) {
         lapilli::json::parse(lapilli::fs::read_file_or_throw("discovery.json", 1U << 20));
     const web::test::Checkout checkout;
     checkout.write_all("repo", golden.at("files"));
-    const auto analyzed = core::analyze("repo", {.quiet = true});
+    core::AnalyzeOptions quiet;
+    quiet.quiet = true;
+    const auto analyzed = core::analyze("repo", quiet);
     LAPILLI_CHECK(analyzed);
     std::size_t failures = 0;
     for (const auto& row : golden.at("cases")) {

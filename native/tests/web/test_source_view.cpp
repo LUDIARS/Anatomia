@@ -10,6 +10,7 @@
 #include <lapilli/fs.hpp>
 #include <lapilli/json.hpp>
 #include <lapilli/test/check.hpp>
+#include <lapilli/text.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -117,7 +118,9 @@ LAPILLI_TEST(kRequests) {
     const Checkout checkout;
     checkout.write_all("repo", golden.at("files"));
     for (const auto* name : {"outside.txt", "viewer.bin", "mono.ttf"}) checkout.write(name, "");
-    auto analyzed = anatomia::core::analyze("repo", {.quiet = true});
+    anatomia::core::AnalyzeOptions quiet;
+    quiet.quiet = true;
+    auto analyzed = anatomia::core::analyze("repo", quiet);
     LAPILLI_CHECK(analyzed);
     web::App single{web::ContextSource(
         std::make_shared<const anatomia::core::AnalysisContext>(std::move(*analyzed)))};

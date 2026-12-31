@@ -180,9 +180,9 @@ std::string_view to_string(DiscoveryError code) noexcept {
 
 Expected<OrphanInvestigation, DiscoveryDiagnostic> investigate_orphan_functions(
     const core::AnalysisContext& context, const OrphanInvestigationOptions& options) {
-    OrphanInvestigation result{
-        .min_group_functions = options.min_group_functions.value_or(3),
-        .granularity = options.granularity.value_or(modules::ModuleGranularity::Dir)};
+    OrphanInvestigation result{};
+    result.min_group_functions = options.min_group_functions.value_or(3);
+    result.granularity = options.granularity.value_or(modules::ModuleGranularity::Dir);
     if (!lapilli::js_math::js_is_integer(result.min_group_functions) ||
         result.min_group_functions < 1) {
         return Unexpected(DiscoveryDiagnostic{DiscoveryError::InvalidMinimum,
