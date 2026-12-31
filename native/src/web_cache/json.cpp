@@ -1,33 +1,9 @@
 #include "web_cache/json.hpp"
 
-#include "common/json_records.hpp"
-#include "web/export/document.hpp"
-
-#include <array>
 #include <utility>
 
 namespace anatomia::web_cache {
 namespace {
-constexpr std::array<std::string_view, 8> kEntryClasses{
-    "process",   "http-route",          "cli-command", "event-handler",
-    "scheduled", "framework-lifecycle", "screen",      "explicit"};
-constexpr std::array<std::string_view, 9> kDetectors{
-    "explicit-config", "explicit-annotation", "process-main",        "http-route", "cli-command",
-    "event-handler",   "scheduled",           "framework-lifecycle", "screen"};
-constexpr std::array<std::string_view, 3> kDiagnostics{"max-depth", "no-entry-detected",
-                                                       "config-invalid"};
-
-template <std::size_t N, class Enum>
-std::string_view name(const std::array<std::string_view, N>& names, Enum value) {
-    return names.at(static_cast<std::size_t>(value));
-}
-template <std::size_t N, class Enum>
-Json names_of(const std::array<std::string_view, N>& names, const std::vector<Enum>& values) {
-    auto list = Json::array();
-    for (const auto value : values) list.push_back(name(names, value));
-    return list;
-}
-
 Json encode(const knowledge::DomainCorrespondenceEvidence& evidence) {
     return {{"codeSymbols", web_cache::encode(evidence.code_symbols)},
             {"specClauses", web_cache::encode(evidence.spec_clauses)}};
@@ -187,67 +163,6 @@ Json encode(const ProgramDomainView& view) {
     return {{"layers", rows(view.layers)},        {"diagnostics", rows(view.diagnostics)},
             {"classDiagram", view.class_diagram}, {"dependencies", rows(view.dependencies)},
             {"modularity", view.modularity},      {"proposals", std::move(proposals)}};
-}
-
-Json encode(const entrypoints::EntryPointSummary& entry,
-            const std::vector<std::string>& scene_ids) {
-    Json row = {{"id", entry.id},
-                {"classes", names_of(kEntryClasses, entry.classes)},
-                {"detector", names_of(kDetectors, entry.detector)},
-                {"symbol",
-                 {{"anchor", entry.symbol.anchor.value},
-                  {"name", entry.symbol.name},
-                  {"path", entry.symbol.path},
-                  {"line", entry.symbol.line}}}};
-    if (entry.phase && !entry.phase->empty()) row["phase"] = *entry.phase;
-    row["reached"] = entry.reached;
-    row["maxDistance"] = entry.max_distance;
-    row["activatesDomains"] = {{"business", entry.activates_domains.business},
-                               {"program", entry.activates_domains.program}};
-    row["frontierCount"] = entry.frontier_count;
-    row["sceneIds"] = scene_ids;
-    return row;
-}
-
-Json encode(const entrypoints::EntryPointNode& node) {
-    auto distance = Json::object();
-    for (const auto& [entry, steps] : node.distance) distance[entry] = steps;
-    auto via = Json::object();
-    for (const auto& [entry, anchor] : node.via) via[entry] = anchor;
-    auto frontier = Json::array();
-    for (const auto& call : node.frontier) {
-        Json row = {{"calleeName", call.callee_name}};
-        if (call.receiver_type) row["receiverType"] = *call.receiver_type;
-        row["reason"] = web::detail::reason_name(call.reason);
-        frontier.push_back(std::move(row));
-    }
-    Json row = {{"anchor", node.anchor},
-                {"name", node.name},
-                {"path", node.path},
-                {"reachedFrom", node.reached_from},
-                {"distance", std::move(distance)},
-                {"via", std::move(via)},
-                {"frontier", std::move(frontier)}};
-    if (node.owner) row["owner"] = *node.owner;
-    if (node.program_domain) row["programDomain"] = *node.program_domain;
-    return row;
-}
-
-Json encode(const entrypoints::EntryPointEdge& edge) {
-    return {{"from", edge.from},
-            {"to", edge.to},
-            {"kind", records::name(edge.kind)},
-            {"onTreeOf", edge.on_tree_of}};
-}
-
-Json encode(const entrypoints::UnrootedSymbol& symbol) {
-    return {{"anchor", symbol.anchor}, {"name", symbol.name}, {"path", symbol.path}};
-}
-
-Json encode(const entrypoints::EntryPointDiagnostic& diagnostic) {
-    Json row = {{"kind", name(kDiagnostics, diagnostic.kind)}, {"message", diagnostic.message}};
-    if (diagnostic.entry_id) row["entryId"] = *diagnostic.entry_id;
-    return row;
 }
 
 } // namespace anatomia::web_cache

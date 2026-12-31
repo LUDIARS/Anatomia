@@ -29,10 +29,9 @@ Json node_record(const KnowledgeNode& node) {
         revision["sourceRange"] = {{"startLine", source.source_range->start_line},
                                    {"endLine", source.source_range->end_line}};
     }
-    Json record = {{"id", node.id},
-                   {"kind", kNodes.at(static_cast<std::size_t>(node.kind))},
-                   {"revision", revision}};
+    Json record = {{"id", node.id}, {"kind", kNodes.at(static_cast<std::size_t>(node.kind))}};
     if (node.aliases) record["aliases"] = *node.aliases;
+    record["revision"] = std::move(revision);
     if (node.data) record["data"] = *node.data;
     return record;
 }
@@ -140,28 +139,37 @@ KnowledgeStatus read_operation(const Json& value, Draft& draft) {
 }
 } // namespace
 
-Json transaction_record(const KnowledgeTransaction& transaction) {
-    const auto& provenance = transaction.provenance;
+Json draft_record(const KnowledgeTransactionDraft& draft) {
+    const auto& provenance = draft.provenance;
     const auto& approval = provenance.approval;
-    Json auth = {{"kind", kApprovals.at(static_cast<std::size_t>(approval.kind))},
-                 {"reviewRef", nullptr}};
-    if (approval.review_ref) auth["reviewRef"] = *approval.review_ref;
+    Json auth = {{"kind", kApprovals.at(static_cast<std::size_t>(approval.kind))}};
+    if (const auto* text = std::get_if<std::string>(&approval.review_ref))
+        auth["reviewRef"] = *text;
+    else if (std::holds_alternative<std::nullptr_t>(approval.review_ref))
+        auth["reviewRef"] = nullptr;
+    auto operations = Json::array();
+    if (draft.received_operations)
+        operations = *draft.received_operations;
+    else
+        for (const auto& op : draft.operations) operations.push_back(operation_record(op));
+    return {{"transactionId", draft.transaction_id},
+            {"analysisSnapshotId", draft.analysis_snapshot_id},
+            {"sourceRevisions", draft.source_revisions},
+            {"origin", kOrigins.at(static_cast<std::size_t>(draft.origin))},
+            {"operations", std::move(operations)},
+            {"provenance",
+             {{"proposalIds", provenance.proposal_ids},
+              {"approval", std::move(auth)},
+              {"generatorSchema", provenance.generator_schema}}}};
+}
+
+Json transaction_record(const KnowledgeTransaction& transaction) {
     Json record = {{"schemaVersion", KnowledgeTransaction::kSchemaVersion},
-                   {"previousHead", nullptr},
-                   {"transactionId", transaction.transaction_id},
-                   {"analysisSnapshotId", transaction.analysis_snapshot_id},
-                   {"sourceRevisions", transaction.source_revisions},
-                   {"origin", kOrigins.at(static_cast<std::size_t>(transaction.origin))},
-                   {"operations", Json::array()},
-                   {"provenance",
-                    {{"proposalIds", provenance.proposal_ids},
-                     {"approval", auth},
-                     {"generatorSchema", provenance.generator_schema}}}};
+                   {"previousHead", nullptr}};
     if (transaction.previous_head) record["previousHead"] = *transaction.previous_head;
+    record.update(draft_record(transaction));
     if (!transaction.transaction_hash.empty())
         record["transactionHash"] = transaction.transaction_hash;
-    for (const auto& op : transaction.operations)
-        record["operations"].push_back(operation_record(op));
     return record;
 }
 
@@ -184,9 +192,10 @@ KnowledgeResult<KnowledgeTransaction> read_transaction(const Json& record) {
         const auto approval = source.value("approval", Json::object());
         const auto kind = std::ranges::find(kApprovals, approval.value("kind", "human"));
         provenance.approval.kind = static_cast<Draft::Approval::Kind>(kind - kApprovals.begin());
-        if (approval.contains("reviewRef") && !approval.at("reviewRef").is_null()) {
+        if (!approval.contains("reviewRef"))
+            provenance.approval.review_ref = std::monostate{};
+        else if (!approval.at("reviewRef").is_null())
             provenance.approval.review_ref = approval.at("reviewRef").get<std::string>();
-        }
     }
     for (const auto& op : record.at("operations")) {
         auto status = read_operation(op, transaction);

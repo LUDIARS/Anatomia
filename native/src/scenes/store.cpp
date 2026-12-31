@@ -12,7 +12,6 @@
 
 namespace anatomia::scenes {
 namespace {
-using Json = lapilli::json::Json;
 using Scenes = std::vector<integral::SceneRef>;
 
 Json scene_record(const integral::SceneRef& scene) {
@@ -37,19 +36,28 @@ std::string scenes_path(std::string_view repo_path, std::string_view project) {
 #endif
 }
 
-SceneResult<Scenes> load_scenes(std::string_view repo_path, std::string_view project) noexcept {
+Json load_scene_records(std::string_view repo_path, std::string_view project) noexcept {
     try {
-        Scenes scenes;
         const auto path = lapilli::fs::from_utf8(scenes_path(repo_path, project));
         constexpr std::size_t kMaxFile = 0x1fffffe8;
         const auto text =
             lapilli::text::sanitize_utf8(lapilli::fs::read_file_or_throw(path, kMaxFile));
-        const auto doc = lapilli::json::parse(
+        auto doc = lapilli::json::parse(
             text, lapilli::json::JsonLimits{.max_bytes = text.size(), .max_elements = text.size()});
-        if (!doc.is_object() || !doc.contains("version") || doc.at("version") != 1 ||
-            !doc.contains("scenes") || !doc.at("scenes").is_array())
-            return scenes;
-        for (const auto& record : doc.at("scenes")) {
+        if (doc.is_object() && doc.contains("version") && doc.at("version") == 1 &&
+            doc.contains("scenes") && doc.at("scenes").is_array())
+            return std::move(doc.at("scenes"));
+        return Json::array();
+    } catch (const std::exception&) {
+        // An unreadable or malformed manual store is an empty collection for the legacy view.
+        return Json::array();
+    }
+}
+
+SceneResult<Scenes> load_scenes(std::string_view repo_path, std::string_view project) noexcept {
+    try {
+        Scenes scenes;
+        for (const auto& record : load_scene_records(repo_path, project)) {
             integral::SceneRef scene;
             record.at("id").get_to(scene.id);
             if (record.contains("label"))
@@ -59,7 +67,6 @@ SceneResult<Scenes> load_scenes(std::string_view repo_path, std::string_view pro
         }
         return scenes;
     } catch (const std::exception&) {
-        // An unreadable or malformed manual store is an empty collection for the legacy view.
         return Scenes{};
     }
 }

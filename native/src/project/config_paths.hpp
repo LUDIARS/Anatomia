@@ -1,8 +1,6 @@
 #pragma once
 #include "project/manager.hpp"
 
-#include <set>
-
 namespace anatomia::project::detail {
 struct ConfigPaths {
     std::optional<std::string> ontology;
@@ -18,14 +16,13 @@ struct ConfigPaths {
     const std::optional<std::vector<std::string>>& specs);
 [[nodiscard]] bool directory(std::string_view path);
 
-// Track warnings per manager. Invalid registry paths never suppress repository defaults.
-class ConfigResolver {
-public:
-    [[nodiscard]] ConfigPaths resolve(const Project& project);
-    [[nodiscard]] SpecConfigStatus discover(const Project& project);
+// The configured ontology directory while it exists. Callers fall back to the committed one.
+[[nodiscard]] std::optional<std::string> effective_ontology_dir(const Project& project);
 
-private:
-    std::set<std::string> warned_;
-    bool available(const Project& project, std::string_view field, const std::string& path);
+// Track warnings per process, like Node, so a warm server reports a lost directory once.
+// Invalid registry paths never suppress repository defaults.
+struct ConfigResolver {
+    [[nodiscard]] ConfigPaths resolve(const Project& project) const;
+    [[nodiscard]] SpecConfigStatus discover(const Project& project) const;
 };
 } // namespace anatomia::project::detail

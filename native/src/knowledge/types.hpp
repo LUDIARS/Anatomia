@@ -112,7 +112,8 @@ struct KnowledgeTransactionDraft {
     struct Approval {
         enum class Kind { Human, Agent, Automatic, Migration };
         Kind kind{};
-        std::optional<std::string> review_ref;
+        // An approval that never named a reference omits the key instead of storing null.
+        OptionalNullable<std::string> review_ref = nullptr;
     };
     struct Provenance {
         std::vector<std::string> proposal_ids;
@@ -125,6 +126,8 @@ struct KnowledgeTransactionDraft {
     Origin origin{};
     std::vector<KnowledgeOperation> operations;
     Provenance provenance;
+    // Operations that arrived as JSON are hashed and stored as received. Replay validates them.
+    std::optional<Json> received_operations = std::nullopt;
 };
 
 // Bind a draft to the preceding log head and its own integrity hash.

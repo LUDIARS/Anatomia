@@ -4,9 +4,9 @@
 #include "entrypoints/coloring.hpp"
 #include "entrypoints/derive.hpp"
 #include "entrypoints/detect.hpp"
+#include "entrypoints/json.hpp"
 #include "knowledge/code_symbol.hpp"
 #include "knowledge/scene/types.hpp"
-#include "web_cache/json.hpp"
 
 #include <lapilli/text.hpp>
 
@@ -69,19 +69,20 @@ CacheResult<Json> build_entrypoint_view(const core::AnalysisContext& ctx,
     if (!graph) return Unexpected{CacheError{graph.error().message}};
     std::optional<SceneLinks> scenes;
     if (options.scene_inspection != nullptr) scenes.emplace(ctx, *options.scene_inspection);
-    auto entries = Json::array();
+    auto payload = entrypoints::graph_json(*graph);
+    // The identity of the derivation is no part of the view.
+    for (const auto* name :
+         {"schemaVersion", "projectId", "sourceRevision", "definitionFingerprint"})
+        payload.erase(name);
     try {
-        for (const auto& entry : graph->entries)
-            entries.push_back(encode(entry, scenes ? scenes->of(entry.symbol.anchor.value)
-                                                   : std::vector<std::string>{}));
+        for (auto& entry : payload.at("entries"))
+            entry["sceneIds"] = scenes
+                                    ? scenes->of(entry.at("symbol").at("anchor").get<std::string>())
+                                    : std::vector<std::string>{};
     } catch (const std::runtime_error& error) {
         return Unexpected{CacheError{error.what()}};
     }
-    return Json{{"entries", std::move(entries)},
-                {"nodes", encode(graph->nodes)},
-                {"edges", encode(graph->edges)},
-                {"unrooted", encode(graph->unrooted)},
-                {"diagnostics", encode(graph->diagnostics)}};
+    return payload;
 }
 
 } // namespace anatomia::web_cache

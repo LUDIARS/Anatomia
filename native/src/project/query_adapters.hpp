@@ -4,6 +4,10 @@
 #include "mcp/registry.hpp"
 #include "project/query.hpp"
 
+namespace anatomia::knowledge {
+class KnowledgeApplicationService;
+} // namespace anatomia::knowledge
+
 namespace anatomia::cli::detail {
 using project::detail::Lookup;
 
@@ -31,4 +35,8 @@ inline constexpr std::string_view kManagerRequired =
                                    const std::function<Result(const core::AnalysisContext&)>& run);
 // Omission requests the selected project. An explicit empty id stays empty.
 [[nodiscard]] Expected<std::optional<std::string_view>, Error> project_id(const Json& args);
+// Open the knowledge service of the requested project. It needs the registry.
+[[nodiscard]] Result with_knowledge(
+    const ToolContext& source, const Json& args,
+    const std::function<Result(knowledge::KnowledgeApplicationService&)>& run);
 } // namespace anatomia::mcp::detail
