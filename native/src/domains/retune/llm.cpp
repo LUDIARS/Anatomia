@@ -1,8 +1,8 @@
 #include "domains/retune/llm.hpp"
 
+#include "common/js/json_diagnostic.hpp"
 #include "common/js/object.hpp"
 #include "domains/core/error.hpp"
-#include "domains/retune/json_diagnostic.hpp"
 
 #include <lapilli/json.hpp>
 #include <lapilli/text.hpp>
@@ -65,7 +65,7 @@ Expected<Json, RetuneDiagnostic> call_llm_json(const LLMClient& llm,
             return json;
         } catch (const lapilli::json::JsonError& error) {
             const auto reason = error.kind() == lapilli::json::JsonErrorKind::invalid
-                                    ? detail::syntax_error(text, error.what())
+                                    ? js::json_syntax_error(text, error.what())
                                     : std::string(error.what());
             return Unexpected(RetuneDiagnostic{
                 RetuneError::InvalidJson,

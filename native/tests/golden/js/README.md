@@ -16,6 +16,10 @@
 
 `strings[i]` が `input` と `length`、`lower`（toLowerCase）、NFC・NFD・NFKC・NFKD を持つ。`strings[i].compare[j]` は i と j の入力の `localeCompare` の結果で、言語は `locale` の en-US。`sortedUTF16` は同じ入力集合の引数なし `sort()` の結果。
 
+## json.json
+
+`JSON.parse` が受け付けない文章と、そのときの `message` の配列。
+
 ## path.json
 
 `posix` と `win32` は同じ入力の配列。各要素の `normalize`, `isAbsolute`, `basename`, `dirname`, `extname`, `parse` は `input` 単独、`join`, `resolve` は `(base, input)`、`relative` は `(base, resolve の結果)` を各 API に渡した値。基準ディレクトリは固定する。
