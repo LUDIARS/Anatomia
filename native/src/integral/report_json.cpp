@@ -1,5 +1,6 @@
 #include "integral/report_json.hpp"
 
+#include "common/json_records.hpp"
 #include "integral/query_json.hpp"
 
 #include <algorithm>
@@ -9,8 +10,6 @@
 namespace anatomia::integral {
 namespace {
 constexpr std::array<std::string_view, 4> kScopes{"function", "domain", "scene", "scene-adjacent"};
-constexpr std::array<std::string_view, 7> kEdges{"calls",      "depends",   "reads",   "writes",
-                                                 "implements", "overrides", "includes"};
 Json ids(const std::vector<AnchorId>& anchors) {
     auto list = Json::array();
     for (const auto& anchor : anchors) list.push_back(anchor.value);
@@ -20,7 +19,9 @@ Json query_json(const IntegralQuery& q) {
     Json item = {
         {"entry",
          {{"ref", q.entry.ref}, {"scope", kScopes.at(static_cast<std::size_t>(q.entry.scope))}}}};
-    if (q.graph) {
+    if (q.graph && q.graph->source) {
+        item["graph"] = *q.graph->source;
+    } else if (q.graph) {
         auto graph = Json::object();
         if (q.graph->seed_anchors) graph["seedAnchors"] = ids(*q.graph->seed_anchors);
         if (q.graph->known_domains) graph["knownDomains"] = *q.graph->known_domains;
@@ -29,78 +30,6 @@ Json query_json(const IntegralQuery& q) {
     }
     if (q.range) item["range"] = detail::range_json(*q.range);
     return item;
-}
-Json filter_json(const NodeFilter& f) {
-    constexpr std::array<std::string_view, 5> kKinds{"function", "method", "class", "module",
-                                                     "file"};
-    auto out = Json::object();
-    if (f.kind) out["kind"] = kKinds.at(static_cast<std::size_t>(*f.kind));
-    if (f.name_pattern) out["namePattern"] = *f.name_pattern;
-    if (f.signature_shape_pattern) out["signatureShapePattern"] = *f.signature_shape_pattern;
-    if (f.path_pattern) out["pathPattern"] = *f.path_pattern;
-    if (f.tags) out["tags"] = *f.tags;
-    return out;
-}
-Json predicate_json(const Predicate& p) {
-    return std::visit(
-        [](const auto& item) -> Json {
-            using T = std::remove_cvref_t<decltype(item)>;
-            if constexpr (std::is_same_v<T, Predicate::EdgeForbidden>) {
-                return {{"type", "EdgeForbidden"},
-                        {"from", filter_json(item.from)},
-                        {"to", filter_json(item.to)},
-                        {"kind", kEdges.at(static_cast<std::size_t>(item.kind))}};
-            } else if constexpr (std::is_same_v<T, Predicate::TemplatePredicate>) {
-                return {{"type", "TemplatePredicate"}, {"templateId", item.template_id}};
-            } else if constexpr (std::is_same_v<T, Predicate::Not>) {
-                return {{"type", "Not"},
-                        {"child", item.child ? predicate_json(*item.child) : Json(nullptr)}};
-            } else if constexpr (requires { item.children; }) {
-                auto children = Json::array();
-                for (const auto& child : item.children) children.push_back(predicate_json(child));
-                return {{"type", std::is_same_v<T, Predicate::And> ? "And" : "Or"},
-                        {"children", children}};
-            } else {
-                Json out;
-                if constexpr (std::is_same_v<T, Predicate::NoCycle>) {
-                    out = {{"type", "NoCycle"}, {"scope", filter_json(item.scope)}};
-                } else {
-                    out = {
-                        {"type", std::is_same_v<T, Predicate::FanInCap> ? "FanInCap" : "FanOutCap"},
-                        {"target", filter_json(item.target)},
-                        {"max", item.max}};
-                }
-                if (item.kind) out["kind"] = kEdges.at(static_cast<std::size_t>(*item.kind));
-                return out;
-            }
-        },
-        p.value);
-}
-Json clause_json(const SpecClause& c) {
-    constexpr std::array<std::string_view, 6> kKinds{"heading",   "paragraph",  "list-item",
-                                                     "table-row", "definition", "code-reference"};
-    constexpr std::array<std::string_view, 5> kModes{"must", "must-not", "should", "may",
-                                                     "descriptive"};
-    Json out = {{"id", c.id}};
-    if (c.document_id) out["documentId"] = *c.document_id;
-    if (c.explicit_id) out["explicitId"] = *c.explicit_id;
-    out["sourceFile"] = c.source_file;
-    out["heading"] = c.heading;
-    out["text"] = c.text;
-    if (c.unit_kind) out["unitKind"] = kKinds.at(static_cast<std::size_t>(*c.unit_kind));
-    if (c.structural_address) out["structuralAddress"] = *c.structural_address;
-    if (c.source_lines)
-        out["sourceLines"] = {{"start", c.source_lines->start}, {"end", c.source_lines->end}};
-    if (c.revision_hash) out["revisionHash"] = *c.revision_hash;
-    if (c.modality) out["modality"] = kModes.at(static_cast<std::size_t>(*c.modality));
-    if (c.domain_refs) out["domainRefs"] = *c.domain_refs;
-    if (c.symbol_refs) out["symbolRefs"] = *c.symbol_refs;
-    if (c.code_references) out["codeReferences"] = *c.code_references;
-    if (c.provenance)
-        out["provenance"] = {{"method", SpecClause::Provenance::kMethod},
-                             {"sourceRevision", c.provenance->source_revision}};
-    out["embedding"] = c.embedding ? Json(*c.embedding) : Json(nullptr);
-    return out;
 }
 } // namespace
 
@@ -134,13 +63,13 @@ Json detail::result_json(const IntegralResult& r) {
         scenes.push_back(std::move(item));
     }
     auto clauses = Json::array();
-    for (const auto& c : r.spec_clauses) clauses.push_back(clause_json(c));
+    for (const auto& c : r.spec_clauses) clauses.push_back(records::encode(c));
     auto rules = Json::array();
     for (const auto& rule : r.rules)
         rules.push_back({{"id", rule.id},
                          {"scope", rule.scope == RuleScope::Domain ? "domain" : "global"},
                          {"description", rule.description},
-                         {"predicate", predicate_json(rule.predicate)},
+                         {"predicate", records::encode(rule.predicate)},
                          {"severity", rule.severity == RuleSeverity::Block ? "block" : "warn"}});
     return {{"query", query_json(r.query)}, {"seeds", ids(r.seeds)},
             {"anchors", anchors},           {"modules", modules},
@@ -156,6 +85,11 @@ Json detail::decision_json(const ScopeDecision& d) {
             {"reason", d.reason},
             {"confidence", d.confidence},
             {"answer", d.answer ? Json(*d.answer) : Json(nullptr)}};
+}
+Json report_json(const IntegralReport& report) {
+    return {{"result", detail::result_json(report.result)},
+            {"decision", report.decision ? detail::decision_json(*report.decision) : Json(nullptr)},
+            {"cached", report.cached}};
 }
 Expected<ScopeDecision, IntegralError> detail::read_decision(const Json& value) {
     try {

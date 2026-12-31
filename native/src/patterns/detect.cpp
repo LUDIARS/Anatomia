@@ -1,6 +1,7 @@
 #include "patterns/detect.hpp"
 
 #include "domains/core/detect.hpp"
+#include "patterns/json.hpp"
 #include "patterns/scan.hpp"
 
 #include <array>
@@ -136,10 +137,7 @@ Expected<std::vector<AccessPattern>, PatternError> scan_for_patterns(
         out.push_back(std::move(item));
     }
     std::stable_sort(out.begin(), out.end(), [](const auto& a, const auto& b) {
-        constexpr std::array<std::string_view, 4> kNames{"singleton", "service-locator", "facade",
-                                                         "network"};
-        const auto order = scan::compare(kNames.at(static_cast<std::size_t>(a.kind)),
-                                         kNames.at(static_cast<std::size_t>(b.kind)));
+        const auto order = scan::compare(kind_name(a.kind), kind_name(b.kind));
         return order != 0 ? order < 0 : scan::compare(a.name, b.name) < 0;
     });
     return out;

@@ -1,7 +1,6 @@
 #include "cache/store.hpp"
 #include "cache/transcript.hpp"
-#include "dag/hash.hpp"
-#include "fs/test_tree.hpp"
+#include "fs/checkout.hpp"
 #include "graph/cache.hpp"
 #include "project/file_cache.hpp"
 #include "serialize.hpp"
@@ -10,7 +9,6 @@
 
 #include <cstdlib>
 #include <iostream>
-#include <sstream>
 
 namespace anatomia::tests::core {
 namespace {
@@ -20,37 +18,8 @@ using anatomia::core::analyze;
 using anatomia::core::AnalyzeOptions;
 using anatomia::core::FileAnalysisCache;
 using anatomia::core::PriorFiles;
-namespace disk = std::filesystem;
+using fs::test::Checkout;
 namespace files = lapilli::fs;
-
-// Restore all original bytes before changing directories. Expected contexts supply no inputs.
-struct Checkout {
-    fs::test::TestTree tree;
-    disk::path previous = disk::current_path();
-
-    Checkout() {
-        std::istringstream rows{
-            files::read_file_or_throw("native/tests/fixtures/SHA256SUMS", 65536)};
-        std::string digest;
-        std::string path;
-        std::size_t count = 0;
-        while (rows >> digest >> path) {
-            LAPILLI_CHECK(path.starts_with("native/tests/fixtures/") && !path.contains(".."));
-            const auto bytes = files::read_file_or_throw(path + ".fixture", 1U << 20);
-            LAPILLI_CHECK_EQ(dag::sha256_hex(bytes).value(), digest);
-            tree.write(path, bytes);
-            ++count;
-        }
-        LAPILLI_CHECK_EQ(count, 42U);
-        disk::current_path(tree.root());
-    }
-    ~Checkout() noexcept {
-        std::error_code ec;
-        disk::current_path(previous, ec);
-    }
-    Checkout(const Checkout&) = delete;
-    Checkout& operator=(const Checkout&) = delete;
-};
 
 AnalysisContext run(std::string_view root, const AnalyzeOptions& options = AnalyzeOptions{}) {
     auto result = analyze(root, options);

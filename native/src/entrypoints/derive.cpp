@@ -26,13 +26,6 @@ struct SymbolFacts {
 using Facts = lapilli::OrderedMap<AnchorId, SymbolFacts>;
 using Frontiers = std::map<std::string, std::vector<EntryPointFrontier>>;
 
-constexpr std::array<std::string_view, 4> kReasons{"abstract-no-impl", "external-type",
-                                                   "unresolved-receiver", "no-local-candidate"};
-
-std::string_view reason_name(UnresolvedReason reason) {
-    return kReasons.at(static_cast<std::size_t>(reason));
-}
-
 // Dropped calls stay on the node, so "cannot follow" never reads as "does not reach".
 Frontiers frontiers_of(std::span<const UnresolvedCall> unresolved) {
     Frontiers result;
@@ -44,10 +37,10 @@ Frontiers frontiers_of(std::span<const UnresolvedCall> unresolved) {
     for (auto& [anchor, calls] : result) {
         std::ranges::stable_sort(calls, [](const auto& left, const auto& right) {
             if (const auto order = compare(left.callee_name, right.callee_name)) return order < 0;
-            if (const auto order = compare(left.receiver_type.value_or(""),
-                                           right.receiver_type.value_or("")))
+            if (const auto order =
+                    compare(left.receiver_type.value_or(""), right.receiver_type.value_or("")))
                 return order < 0;
-            return compare(reason_name(left.reason), reason_name(right.reason)) < 0;
+            return compare(detail::reason_name(left.reason), detail::reason_name(right.reason)) < 0;
         });
     }
     return result;
@@ -57,9 +50,9 @@ Facts symbol_facts(const core::AnalysisContext& context) {
     Facts facts;
     for (const auto& function : context.functions) {
         if (!function.id || function.id->value.empty()) continue;
-        facts.set(*function.id, {function.name,
-                                 frameworks::scan::relative(context.repo_path,
-                                                            function.source_range.file_path)});
+        facts.set(*function.id,
+                  {function.name,
+                   frameworks::scan::relative(context.repo_path, function.source_range.file_path)});
     }
     return facts;
 }
@@ -69,7 +62,8 @@ class Fold {
 public:
     explicit Fold(const DeriveEntryPointGraphInput& input)
         : input_(input), facts_(symbol_facts(input.context)) {
-        if (const auto& calls = input.context.graph.raw().unresolved) frontiers_ = frontiers_of(*calls);
+        if (const auto& calls = input.context.graph.raw().unresolved)
+            frontiers_ = frontiers_of(*calls);
         diagnostics_ = input.manifest.diagnostics;
         const auto depth = input.manifest.config.traversal.max_depth;
         options_.edge_kinds = input.manifest.config.traversal.edge_kinds;
@@ -83,10 +77,10 @@ public:
         if (reach.depth_limited) {
             const auto cap =
                 lapilli::json::number_to_js_string(input_.manifest.config.traversal.max_depth);
-            diagnostics_.push_back({EntryPointDiagnosticKind::MaxDepth,
-                                    "entry " + entry.symbol.name +
-                                        " hit the traversal depth cap (" + cap + ")",
-                                    entry.id});
+            diagnostics_.push_back(
+                {EntryPointDiagnosticKind::MaxDepth,
+                 "entry " + entry.symbol.name + " hit the traversal depth cap (" + cap + ")",
+                 entry.id});
         }
         EntryPointSummary summary{.id = entry.id,
                                   .classes = entry.classes,
