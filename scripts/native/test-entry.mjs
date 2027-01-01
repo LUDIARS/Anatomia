@@ -73,9 +73,9 @@ test("MCP stdio handshake and every advertised tool return JSON content", () => 
 test("all Hono routes, queued work, static and rendered bytes and mutation auth", async () => {
   const { calls, responses } = read("web/routes.json");
   const keys = new Set(calls.map(row => row.method + " " + row.path));
-  assert.equal(keys.size, 93);
-  assert.equal(calls.length, 97);
-  assert.equal(calls.filter(row => row.response.json !== undefined).length, 89);
+  assert.equal(keys.size, 94);
+  assert.equal(calls.length, 98);
+  assert.equal(calls.filter(row => row.response.json !== undefined).length, 90);
   const { domainOrganizationPage } = await import("../../dist/adapters/web/domain-organization-page.js");
   const { sceneKnowledgePage } = await import("../../dist/adapters/web/scene-knowledge-page.js");
   const pages = new Map([
@@ -110,10 +110,10 @@ test("all Hono routes, queued work, static and rendered bytes and mutation auth"
 
 test("source inventory agrees with every request and both documentation tables", () => {
   const { env, routes } = inventory();
-  assert.equal(routes.size, 93);
+  assert.equal(routes.size, 94);
   const runtime = [...env.keys()].filter(name => [...env.get(name)].some(path => !path.startsWith("scripts/")));
-  assert.equal(runtime.filter(name => !["NODE_ENV", "VITEST"].includes(name)).length, 50);
-  assert.equal(env.size, 56);
+  assert.equal(runtime.filter(name => !["NODE_ENV", "VITEST"].includes(name)).length, 51);
+  assert.equal(env.size, 57);
   for (const key of ["CONCORDIA_TASK_WORKFLOW_URL", "MEMORIA_TASK_URL", "ANATOMIA_BUILTIN_DOMAINS",
     "AUGUR_CONTRACT_LOG_RETENTION_DAYS", "ANATOMIA_AUGUR_DIR"]) assert.ok(env.has(key));
   assert.ok(!env.has("ANATOMIA_ZONE"));

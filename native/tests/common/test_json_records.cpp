@@ -1,5 +1,6 @@
 // The JSON of the shared records, compared with what the Node MCP server sent.
 #include "common/json_records.hpp"
+#include "common/records/fields.hpp"
 
 #include <lapilli/json.hpp>
 
@@ -47,6 +48,15 @@ void test_rules() {
          R"({"namePattern":"^checkout$"},"max":3,"kind":"reads"},{"type":"Not","child":)"
          R"({"type":"TemplatePredicate","templateId":"t"}}]},)"
          R"({"type":"NoCycle","scope":{},"kind":"includes"}]})");
+    for (const auto& predicate : {rule.predicate, nested}) {
+        const auto written = records::encode(predicate);
+        const auto read = records::detail::decode<Predicate>(written);
+        same("read predicate", read ? records::encode(*read) : Json(nullptr),
+             lapilli::json::stringify(written));
+    }
+    if (records::detail::decode<Predicate>({{"type", "Xor"}, {"children", Json::array()}}) ||
+        records::detail::decode<Predicate>({{"type", "Not"}, {"child", nullptr}}))
+        same("unknown predicate", "accepted", "null");
 }
 
 void test_graph() {

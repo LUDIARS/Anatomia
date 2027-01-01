@@ -82,9 +82,69 @@ export async function isolated(run, git = false) {
   }
 }
 
+function maskFixtureRoot(text, path, placeholder) {
+  const windows = /^(?:[A-Za-z]:[\\/]|\\\\)/.test(path);
+  const roots = windows ? [...new Set([path, path.replaceAll("\\", "/")])] : [path];
+  const separators = windows ? "[\\\\/]" : "/";
+  const escape = value => value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, "\\$&");
+
+  function maskPath(value) {
+    for (const root of roots) {
+      const tail = value.slice(root.length);
+      if (value.startsWith(root) && (!tail || new RegExp("^" + separators).test(tail))) {
+        return placeholder + (windows ? tail.replaceAll("\\", "/") : tail);
+      }
+    }
+    return value;
+  }
+
+  function maskStructured(output) {
+    if (!/^\s*[[{"]/.test(output)) return null;
+    try {
+      JSON.parse(output);
+    } catch {
+      return null;
+    }
+    // Keep the original JSON formatting, key order and all untouched escapes.
+    return output.replace(/"(?:[^"\\]|\\[\s\S])*"/g, (token, offset) => {
+      if (/^\s*:/.test(output.slice(offset + token.length))) return token;
+      const value = JSON.parse(token);
+      const path = maskPath(value);
+      if (path !== value) return JSON.stringify(path);
+      // Node's filesystem errors embed a quoted filename in the error value.
+      const diagnostic = value.replace(/(\bENOENT: no such file or directory, (?:open|lstat) ')([^'\r\n]+)(')/g,
+        (_match, prefix, filename, quote) => prefix + maskPath(filename) + quote);
+      if (diagnostic !== value) return JSON.stringify(diagnostic);
+      const nested = maskStructured(value);
+      return nested !== null && nested !== value ? JSON.stringify(nested) : token;
+    });
+  }
+
+  const structured = maskStructured(text);
+  if (structured !== null) return structured;
+  return text.replace(/^.*$/gm, line => {
+    const jsonLine = maskStructured(line);
+    if (jsonLine !== null) return jsonLine;
+    for (const root of roots) {
+      const literal = escape(root);
+      if (line === root) return placeholder;
+      // In diagnostics only an explicitly quoted root or a root followed by
+      // a path separator is unambiguous. Punctuation and spaces can be part
+      // of the name of a sibling directory.
+      line = line.replace(new RegExp("([\"'\\x60])" + literal + "\\1", "g"),
+        (_match, quote) => quote + placeholder + quote);
+      const tail = windows ? "([\\\\/][^\\s\"'\\x60<>|]*?)" + "(?=$|[\\s\"'\\x60<>|])" : "(/)";
+      const child = new RegExp("(^|[\\s\"'\\x60(=\\[:,])" + literal + tail, "g");
+      line = line.replace(child, (_match, prefix, suffix) =>
+        prefix + placeholder + (windows ? suffix.replaceAll("\\", "/") : suffix));
+    }
+    return line;
+  });
+}
+
 // Keep whitespace, line endings, exit status, file contents and error messages.
 export function mask(text, dir) {
-  return text.replaceAll(dir, "<CASE>").replaceAll(root, "<ANATOMIA>")
+  return maskFixtureRoot(maskFixtureRoot(text, dir, "<CASE>"), root, "<ANATOMIA>")
     // A Node stack names Node's own source lines, which move between patch releases.
     .replaceAll(/\n {4}at [^\n]*/g, "")
     .replaceAll(/(elapsed )\d+ms/g, "$1<TIME>ms")

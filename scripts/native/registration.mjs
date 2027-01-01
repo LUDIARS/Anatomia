@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bring praesidium.json and the native part of cc.acceptance.json in line with the tree.
-//   node scripts/native/registration.mjs [--check]
+//   node scripts/native/registration.mjs [--check] [--build-dir PATH]
 // Needs a configured verify build, whose compile_commands.json is the source of the compile flags.
 // praesidium.json is derived completely. An acceptance entry that exists is kept as it is, apart
 // from tests that are gone. A new source gets the tests that include its header, or else the
@@ -8,10 +8,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, posix, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 const root = resolve(import.meta.dirname, "../..");
-const check = process.argv.includes("--check");
+const { values: { check, "build-dir": buildDir } } = parseArgs({ options: {
+  check: { type: "boolean" }, "build-dir": { type: "string", default: "native/build/verify" },
+} });
 const read = path => readFileSync(join(root, path), "utf8");
 const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 1 << 26 });
 const tracked = new Set(git("ls-files", "-co", "--exclude-standard", "native").split("\n").filter(Boolean));
@@ -21,23 +24,32 @@ const slashes = path => path.replaceAll("\\", "/");
 const packages = [
   [/^lib\/lapilli\/native\/include$/, "lp-ddb3a35b0099"],
   [/\/_deps\/json-src\/include$/, "odeum-json-3-11-3"],
-  [/\/_deps\/lorica-src\/include$/, "lr-8ca65b83061d"],
+  [/\/(?:lorica-src|lorica)\/include$/, "lr-bf6e494bb709"],
+  [/\/(?:celeritas-src|celeritas)\/include$/, "ce-551d539022b5"],
+  [/\/(?:portus-src|portus)\/cpp\/include$/, "pt-81eae280bf59"],
   [/\/_deps\/quickjs-d7215b0ad3fc/, "quickjs-ng-d7215b0ad3fc"],
   [/\/_deps\/ts_runtime-src\/lib\/include$/, "tree-sitter-da6fe9beb4f7"],
   [/\/_deps\/boost-src$/, "odeum-boost-1-87-0"],
 ];
 
 function units() {
-  const commands = JSON.parse(read("native/build/verify/compile_commands.json"));
+  const commands = JSON.parse(read(join(buildDir, "compile_commands.json")));
   const list = [];
   for (const { file: absolute, command } of commands) {
     const file = slashes(absolute).replace(slashes(root) + "/", "");
     if (!tracked.has(file)) continue;
-    const words = command.split(/\s+/);
+    // The executable receives an absolute root from CMake. Registration runs
+    // from the checkout root, so record the same location relative to that root.
+    const packageRootDefine = "-DANATOMIA_PACKAGE_ROOT=\\\"";
+    const portableCommand = command.replaceAll(packageRootDefine + root + "\\\"", packageRootDefine + ".\\\"");
+    const words = portableCommand.split(/\s+/);
+    const packageRoot = words.find(word => word.startsWith("-DANATOMIA_PACKAGE_ROOT="));
+    if (packageRoot) assert.equal(packageRoot, packageRootDefine + ".\\\"", file);
+    const compilerSystemInclude = join(dirname(dirname(words[0])), "include");
     const includes = [], used = [];
     words.forEach((word, i) => {
       const path = word.startsWith("-I") ? word.slice(2) : word === "-isystem" ? words[i + 1] : null;
-      if (!path) return;
+      if (!path || (word === "-isystem" && path === compilerSystemInclude)) return;
       const relative = slashes(path).replace(slashes(root) + "/", "");
       const dependency = packages.find(([pattern]) => pattern.test(relative));
       if (dependency) used.push(dependency[1]);

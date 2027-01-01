@@ -1,9 +1,11 @@
-#include "registry.hpp"
+#include "obs/request_usage.hpp"
+#include "obs/vestigium.hpp"
 #include "project/manager.hpp"
+#include "registry.hpp"
+#include "service/services.hpp"
 #include "web/routes/app.hpp"
 #include "web/server.hpp"
 
-#include <lapilli/fs.hpp>
 #include <lapilli/js_math.hpp>
 #include <lapilli/json.hpp>
 #include <lapilli/process.hpp>
@@ -14,6 +16,8 @@
 #include <charconv>
 #include <cstdint>
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -70,18 +74,38 @@ void configure_from_environment(web::WebServerOptions& options) {
     };
     options.token = get("ANATOMIA_WEB_TOKEN");
     options.idle_ms = web::resolve_idle_ms(get("ANATOMIA_IDLE_SHUTDOWN_MS"));
-    if (get("ANATOMIA_VESTIGIUM") != "0" && get("NODE_ENV") != "test" && get("VITEST") != "true") {
-        const auto dir = get("VESTIGIUM_LOGS_DIR");
-        options.record = web::request_recorder(
-            lapilli::fs::from_utf8(lapilli::text::js_trim(dir).empty() ? "logs" : dir));
-    }
+}
+
+// Open the entrance for other services once the port is held, so that a duplicate start still
+// ends quietly. Without settings the server runs as before.
+void attach_services(web::WebServerOptions& options, service::LinkSettings settings,
+                     std::unique_ptr<service::Services>& services) {
+    options.before_run = [settings = std::move(settings), home = options.home_dir,
+                          &services]() mutable -> std::optional<std::string> {
+        auto opened = service::Services::open(
+            {.settings = std::move(settings),
+             .home_dir = home,
+             .log =
+                 [](const std::string& line) { std::cerr << "[anatomia/service] " + line + "\n"; },
+             .local_name = {},
+             .cernere_local_name = {}});
+        if (!opened) return "[anatomia/service] " + opened.error();
+        services = std::move(*opened);
+        return std::nullopt;
+    };
+    options.used_elsewhere = [&services] { return services && services->take_activity(); };
 }
 } // namespace
 
 Result cmd_web(Arguments args) {
     auto parsed = parse_web_args(args);
     if (!parsed) return Unexpected(parsed.error());
+    // Scrub service settings before starting any workers.
+    auto link = service::take_link_settings();
+    if (!link) return Unexpected(Error{.message = "[anatomia/service] " + link.error()});
     auto& options = *parsed;
+    std::unique_ptr<service::Services> services;
+    if (*link) attach_services(options, std::move(**link), services);
     configure_from_environment(options);
     const auto endpoint = options.hostname + ":" + std::to_string(options.port);
     const auto minutes =
@@ -98,7 +122,18 @@ Result cmd_web(Arguments args) {
     if (!manager) return Unexpected(Error{.message = manager.error().message});
     web::App app{web::ContextSource{*manager}};
     options.app = &app;
+    obs::init_vestigium();
+    options.record = [](const lapilli::Json& event) {
+        obs::vg_write("info", obs::kRequestEvent, event);
+    };
+    // A model can take minutes. Its answer has no reader any more.
+    options.on_abandon = [] {
+        obs::vg_shutdown();
+        std::cout.flush();
+        std::_Exit(0);
+    };
     const auto result = web::start_server(options);
+    obs::vg_shutdown();
     if (!result) return Unexpected(Error{.message = result.error()});
     if (*result == web::WebServerStartStatus::AddressInUse) {
         return Unexpected(Error{

@@ -2421,12 +2421,6 @@
       ]
     },
     {
-      "source": "native/src/supply/plan/plan_cli.hpp",
-      "tests": [
-        "native/tests/supply/test_headers.cpp"
-      ]
-    },
-    {
       "source": "native/src/supply/plan/public_api.hpp",
       "tests": [
         "native/tests/supply/test_headers.cpp"
@@ -4098,18 +4092,6 @@
       "source": "native/src/domains/retune/grouping.cpp",
       "tests": [
         "native/tests/domains/retune/test_taxonomy.cpp",
-        "native/tests/domains/retune/test_steps.cpp"
-      ]
-    },
-    {
-      "source": "native/src/domains/retune/json_diagnostic.cpp",
-      "tests": [
-        "native/tests/domains/retune/test_steps.cpp"
-      ]
-    },
-    {
-      "source": "native/src/domains/retune/json_diagnostic.hpp",
-      "tests": [
         "native/tests/domains/retune/test_steps.cpp"
       ]
     },
@@ -5882,6 +5864,2204 @@
         "native/tests/web/test_request_usage.cpp",
         "native/tests/web/test_routes.cpp",
         "native/tests/web/test_server.cpp"
+      ]
+    },
+    {
+      "source": "native/src/augur/plan.cpp",
+      "tests": [
+        "native/tests/augur/test_plan.cpp",
+        "native/tests/web/test_test_suggestions.cpp"
+      ]
+    },
+    {
+      "source": "native/src/augur/plan.hpp",
+      "tests": [
+        "native/tests/augur/test_plan.cpp",
+        "native/tests/web/test_test_suggestions.cpp"
+      ]
+    },
+    {
+      "source": "native/src/branch/diff.cpp",
+      "tests": [
+        "native/tests/branch/test_diff.cpp",
+        "native/tests/branch/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/branch/error.cpp",
+      "tests": [
+        "native/tests/branch/test_diff.cpp",
+        "native/tests/branch/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/branch/git.cpp",
+      "tests": [
+        "native/tests/branch/test_diff.cpp",
+        "native/tests/branch/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/branch/json.cpp",
+      "tests": [
+        "native/tests/branch/test_diff.cpp"
+      ]
+    },
+    {
+      "source": "native/src/branch/json.hpp",
+      "tests": [
+        "native/tests/branch/test_diff.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/commands.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/dev.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/measure.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/perturb.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/perturb.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/retune.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/sample.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/sample.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/dev/self_analyze.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/integral_view.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/integral_view.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/map_scope.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/node_files.cpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/cli/node_files.hpp",
+      "tests": [
+        "native/tests/cli/test_cache_stats.cpp",
+        "native/tests/cli/test_registry.cpp",
+        "native/tests/cli/test_structure_commands.cpp",
+        "native/tests/cli/test_supply_commands.cpp",
+        "native/tests/cli/test_types.cpp"
+      ]
+    },
+    {
+      "source": "native/src/common/external_wait.hpp",
+      "tests": [
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/common/js/json_error.cpp",
+      "tests": [
+        "native/tests/common/js/test_json_error.cpp"
+      ]
+    },
+    {
+      "source": "native/src/common/js/json_error.hpp",
+      "tests": [
+        "native/tests/common/js/test_json_error.cpp"
+      ]
+    },
+    {
+      "source": "native/src/core/bundle.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/core/diff_source.cpp",
+      "tests": [
+        "native/tests/core/test_analyze.cpp"
+      ]
+    },
+    {
+      "source": "native/src/core/diff_source.hpp",
+      "tests": [
+        "native/tests/core/test_analyze.cpp"
+      ]
+    },
+    {
+      "source": "native/src/core/verdict.cpp",
+      "tests": [
+        "native/tests/cache/test_store.cpp",
+        "native/tests/domains/core/test_headers.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/dag/measure.cpp",
+      "tests": [
+        "native/tests/dag/test_measure.cpp",
+        "native/tests/dag/test_public_contract.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/authoring/json.cpp",
+      "tests": [
+        "native/tests/domains/authoring/test_edit.cpp",
+        "native/tests/domains/authoring/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/authoring/json.hpp",
+      "tests": [
+        "native/tests/domains/authoring/test_edit.cpp",
+        "native/tests/domains/authoring/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/authoring/suggest.cpp",
+      "tests": [
+        "native/tests/domains/authoring/test_edit.cpp",
+        "native/tests/domains/authoring/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/authoring/suggest.hpp",
+      "tests": [
+        "native/tests/domains/authoring/test_edit.cpp",
+        "native/tests/domains/authoring/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/core/spec_links.cpp",
+      "tests": [
+        "native/tests/domains/core/test_headers.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/discovery/investigate_orphans.cpp",
+      "tests": [
+        "native/tests/dag/test_public_contract.cpp",
+        "native/tests/domains/discovery/test_orphans.cpp",
+        "native/tests/domains/workflow/test_approval.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/discovery/json.cpp",
+      "tests": [
+        "native/tests/domains/discovery/test_orphans.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/discovery/json.hpp",
+      "tests": [
+        "native/tests/domains/discovery/test_orphans.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/focused_testing/json.cpp",
+      "tests": [
+        "native/tests/domains/focused_testing/test_facts.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/focused_testing/json.hpp",
+      "tests": [
+        "native/tests/domains/focused_testing/test_facts.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/program/json.cpp",
+      "tests": [
+        "native/tests/domains/program/test_diagnose.cpp",
+        "native/tests/domains/program/test_headers.cpp",
+        "native/tests/domains/program/test_program.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/program/json.hpp",
+      "tests": [
+        "native/tests/domains/program/test_diagnose.cpp",
+        "native/tests/domains/program/test_headers.cpp",
+        "native/tests/domains/program/test_program.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/domain_view_payload.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/domain_view_payload.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view_graph.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view_graph.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view_modules.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/view/view_modules.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/workflow/json.cpp",
+      "tests": [
+        "native/tests/domains/workflow/test_approval.cpp",
+        "native/tests/domains/workflow/test_headers.cpp",
+        "native/tests/domains/workflow/test_mutations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/domains/workflow/json.hpp",
+      "tests": [
+        "native/tests/domains/workflow/test_approval.cpp",
+        "native/tests/domains/workflow/test_headers.cpp",
+        "native/tests/domains/workflow/test_mutations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/dynamic/json.cpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/dynamic/json.hpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/entrypoints/json.cpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/entrypoints/json.hpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/cache.cpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/judge.cpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp",
+        "native/tests/integral/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/judge.hpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp",
+        "native/tests/integral/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/request.cpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp",
+        "native/tests/integral/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/request.hpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp",
+        "native/tests/integral/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/integral/run.cpp",
+      "tests": [
+        "native/tests/integral/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/base/markdown_line.cpp",
+      "tests": [
+        "native/tests/knowledge/base/test_okf_parser.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/base/markdown_line.hpp",
+      "tests": [
+        "native/tests/knowledge/base/test_okf_parser.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/json.cpp",
+      "tests": [
+        "native/tests/knowledge/base/test_headers.cpp",
+        "native/tests/knowledge/base/test_okf_parser.cpp",
+        "native/tests/knowledge/base/test_okf_parser_corpus.cpp",
+        "native/tests/knowledge/test_application.cpp",
+        "native/tests/knowledge/test_approvals.cpp",
+        "native/tests/knowledge/test_artifact_writer.cpp",
+        "native/tests/knowledge/test_canonical_json.cpp",
+        "native/tests/knowledge/test_code_symbol.cpp",
+        "native/tests/knowledge/test_derive.cpp",
+        "native/tests/knowledge/test_domain_edit.cpp",
+        "native/tests/knowledge/test_entry_inspection.cpp",
+        "native/tests/knowledge/test_entry_reader.cpp",
+        "native/tests/knowledge/test_entrypoint_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_headers.cpp",
+        "native/tests/knowledge/test_interop.cpp",
+        "native/tests/knowledge/test_log.cpp",
+        "native/tests/knowledge/test_migration.cpp",
+        "native/tests/knowledge/test_scene_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_scene_reader.cpp",
+        "native/tests/knowledge/test_scene_reader_corpus.cpp",
+        "native/tests/knowledge/test_service.cpp",
+        "native/tests/knowledge/test_sync.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/json.hpp",
+      "tests": [
+        "native/tests/knowledge/base/test_headers.cpp",
+        "native/tests/knowledge/base/test_okf_parser.cpp",
+        "native/tests/knowledge/base/test_okf_parser_corpus.cpp",
+        "native/tests/knowledge/test_application.cpp",
+        "native/tests/knowledge/test_approvals.cpp",
+        "native/tests/knowledge/test_artifact_writer.cpp",
+        "native/tests/knowledge/test_canonical_json.cpp",
+        "native/tests/knowledge/test_code_symbol.cpp",
+        "native/tests/knowledge/test_derive.cpp",
+        "native/tests/knowledge/test_domain_edit.cpp",
+        "native/tests/knowledge/test_entry_inspection.cpp",
+        "native/tests/knowledge/test_entry_reader.cpp",
+        "native/tests/knowledge/test_entrypoint_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_headers.cpp",
+        "native/tests/knowledge/test_interop.cpp",
+        "native/tests/knowledge/test_log.cpp",
+        "native/tests/knowledge/test_migration.cpp",
+        "native/tests/knowledge/test_scene_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_scene_reader.cpp",
+        "native/tests/knowledge/test_scene_reader_corpus.cpp",
+        "native/tests/knowledge/test_service.cpp",
+        "native/tests/knowledge/test_sync.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/requests.cpp",
+      "tests": [
+        "native/tests/knowledge/base/test_headers.cpp",
+        "native/tests/knowledge/base/test_okf_parser.cpp",
+        "native/tests/knowledge/base/test_okf_parser_corpus.cpp",
+        "native/tests/knowledge/test_application.cpp",
+        "native/tests/knowledge/test_approvals.cpp",
+        "native/tests/knowledge/test_artifact_writer.cpp",
+        "native/tests/knowledge/test_canonical_json.cpp",
+        "native/tests/knowledge/test_code_symbol.cpp",
+        "native/tests/knowledge/test_derive.cpp",
+        "native/tests/knowledge/test_domain_edit.cpp",
+        "native/tests/knowledge/test_entry_inspection.cpp",
+        "native/tests/knowledge/test_entry_reader.cpp",
+        "native/tests/knowledge/test_entrypoint_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_headers.cpp",
+        "native/tests/knowledge/test_interop.cpp",
+        "native/tests/knowledge/test_log.cpp",
+        "native/tests/knowledge/test_migration.cpp",
+        "native/tests/knowledge/test_scene_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_scene_reader.cpp",
+        "native/tests/knowledge/test_scene_reader_corpus.cpp",
+        "native/tests/knowledge/test_service.cpp",
+        "native/tests/knowledge/test_sync.cpp"
+      ]
+    },
+    {
+      "source": "native/src/knowledge/requests.hpp",
+      "tests": [
+        "native/tests/knowledge/base/test_headers.cpp",
+        "native/tests/knowledge/base/test_okf_parser.cpp",
+        "native/tests/knowledge/base/test_okf_parser_corpus.cpp",
+        "native/tests/knowledge/test_application.cpp",
+        "native/tests/knowledge/test_approvals.cpp",
+        "native/tests/knowledge/test_artifact_writer.cpp",
+        "native/tests/knowledge/test_canonical_json.cpp",
+        "native/tests/knowledge/test_code_symbol.cpp",
+        "native/tests/knowledge/test_derive.cpp",
+        "native/tests/knowledge/test_domain_edit.cpp",
+        "native/tests/knowledge/test_entry_inspection.cpp",
+        "native/tests/knowledge/test_entry_reader.cpp",
+        "native/tests/knowledge/test_entrypoint_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_headers.cpp",
+        "native/tests/knowledge/test_interop.cpp",
+        "native/tests/knowledge/test_log.cpp",
+        "native/tests/knowledge/test_migration.cpp",
+        "native/tests/knowledge/test_scene_project_reader_corpus.cpp",
+        "native/tests/knowledge/test_scene_reader.cpp",
+        "native/tests/knowledge/test_scene_reader_corpus.cpp",
+        "native/tests/knowledge/test_service.cpp",
+        "native/tests/knowledge/test_sync.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/links.cpp",
+      "tests": [
+        "native/tests/map/test_build.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/links.hpp",
+      "tests": [
+        "native/tests/map/test_build.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/node_error.hpp",
+      "tests": [
+        "native/tests/map/test_build.cpp",
+        "native/tests/map/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/path_hints.cpp",
+      "tests": [
+        "native/tests/map/test_build.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/path_hints.hpp",
+      "tests": [
+        "native/tests/map/test_build.cpp"
+      ]
+    },
+    {
+      "source": "native/src/map/source_key.cpp",
+      "tests": [
+        "native/tests/map/test_build.cpp",
+        "native/tests/map/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/mcp/map_support.cpp",
+      "tests": [
+        "native/tests/mcp/test_registry.cpp",
+        "native/tests/mcp/test_session.cpp"
+      ]
+    },
+    {
+      "source": "native/src/mcp/map_support.hpp",
+      "tests": [
+        "native/tests/mcp/test_registry.cpp",
+        "native/tests/mcp/test_session.cpp"
+      ]
+    },
+    {
+      "source": "native/src/modules/json.cpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/modules/json.hpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/patterns/json.cpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/patterns/json.hpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/analysis_desk.cpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/analysis_desk.hpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/job_queue.cpp",
+      "tests": [
+        "native/tests/web_cache/test_jobs.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/job_queue.hpp",
+      "tests": [
+        "native/tests/web_cache/test_jobs.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/map_sources.cpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp",
+        "native/tests/project/test_entry.cpp",
+        "native/tests/project/test_queries.cpp",
+        "native/tests/project/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/map_sources.hpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp",
+        "native/tests/project/test_entry.cpp",
+        "native/tests/project/test_queries.cpp",
+        "native/tests/project/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/model.cpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp",
+        "native/tests/project/test_entry.cpp",
+        "native/tests/project/test_queries.cpp",
+        "native/tests/project/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/project/model.hpp",
+      "tests": [
+        "native/tests/project/test_analysis_desk.cpp",
+        "native/tests/project/test_entry.cpp",
+        "native/tests/project/test_queries.cpp",
+        "native/tests/project/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/anthropic_llm.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/claude_cli_llm.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/concordia_cost.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/contracts/anthropic_model.contract.cpp",
+      "tests": [
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/contracts/runtime.cpp",
+      "tests": [
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/error.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/hash_embedder.cpp",
+      "tests": [
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/http_post.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/http_post.hpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/index.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/providers/openai_embedder.cpp",
+      "tests": [
+        "native/tests/providers/test_clients.cpp",
+        "native/tests/providers/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/baseline.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/boundary.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/build.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/business_domains.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/business_domains.hpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/complexity_snapshot.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/complexity_summary.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/declared_entrypoints.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/domain_review.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/domain_review_by_layer.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/domain_review_format.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/dual_layer_gate.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/error.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/format.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/json.cpp",
+      "tests": [
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/json.hpp",
+      "tests": [
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/locator.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/locator.hpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/pr_diff.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/pr_diff_json.cpp",
+      "tests": [
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/pr_diff_json.hpp",
+      "tests": [
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/quality_scores.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/refactoring_opportunities.cpp",
+      "tests": [
+        "native/tests/review/test_headers.cpp",
+        "native/tests/review/test_pr_diff.cpp",
+        "native/tests/review/test_reports.cpp"
+      ]
+    },
+    {
+      "source": "native/src/review/refactoring_proposals.cpp",
+      "tests": [
+        "native/tests/knowledge/test_application.cpp"
+      ]
+    },
+    {
+      "source": "native/src/scenes/json.cpp",
+      "tests": [
+        "native/tests/scenes/test_canonical.cpp",
+        "native/tests/scenes/test_headers.cpp",
+        "native/tests/scenes/test_reach.cpp",
+        "native/tests/scenes/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/scenes/json.hpp",
+      "tests": [
+        "native/tests/scenes/test_canonical.cpp",
+        "native/tests/scenes/test_headers.cpp",
+        "native/tests/scenes/test_reach.cpp",
+        "native/tests/scenes/test_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/screens/json.cpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/screens/json.hpp",
+      "tests": [
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/analysis_step.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/analysis_step.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/arguments.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/arguments.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/budget.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/code_graph.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/code_graph.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/contract.hpp",
+      "tests": [
+        "native/tests/service/test_jobs.cpp",
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/domain_map.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/domain_map.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/entrance.cpp",
+      "tests": [
+        "native/tests/service/test_jobs.cpp",
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/entrance.hpp",
+      "tests": [
+        "native/tests/service/test_jobs.cpp",
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/jobs.cpp",
+      "tests": [
+        "native/tests/service/test_jobs.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/jobs.hpp",
+      "tests": [
+        "native/tests/service/test_jobs.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/link.cpp",
+      "tests": [
+        "native/tests/service/test_link.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/link.hpp",
+      "tests": [
+        "native/tests/service/test_link.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/scene_graph.cpp",
+      "tests": [
+        "native/tests/service/test_scene_graph.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/scene_graph.hpp",
+      "tests": [
+        "native/tests/service/test_scene_graph.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/scene_source.cpp",
+      "tests": [
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/scene_source.hpp",
+      "tests": [
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/services.cpp",
+      "tests": [
+        "native/tests/service/test_link.cpp",
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/services.hpp",
+      "tests": [
+        "native/tests/service/test_link.cpp",
+        "native/tests/service/test_operations.cpp",
+        "native/tests/service/test_scene_source.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/settings.cpp",
+      "tests": [
+        "native/tests/service/test_settings.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/settings.hpp",
+      "tests": [
+        "native/tests/service/test_settings.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/symbol_search.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/symbol_search.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/symbol_text.cpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/service/symbol_text.hpp",
+      "tests": [
+        "native/tests/service/test_operations.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/bundle.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/cache.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/detectors.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/error.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/convention_drift.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/coupling_delta.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/duplication.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/findings.hpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/plan_conformance.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/rule_conformance.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/spec_linkage.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/gates/types.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/hotspots.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/json.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/json.hpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/katakana_latin.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/landing.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/build.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/collect.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/conformance.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/data_defs.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/decompose_fallback.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/decompose_llm.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/detail.hpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/duplicates.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/exemplar.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/format.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/format_okf.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/hints.cpp",
+      "tests": [
+        "native/tests/map/test_search.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/json.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/json.hpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/layer_warnings.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/lines.hpp",
+      "tests": [
+        "native/tests/map/test_search.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/public_api.cpp",
+      "tests": [
+        "native/tests/supply/test_plan.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/store.cpp",
+      "tests": [
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/plan/ux_critical_bridge.cpp",
+      "tests": [
+        "native/tests/supply/test_plan_store.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/relevance.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/thresholds.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/verify.cpp",
+      "tests": [
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/verify_inputs.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/verify_session.cpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/supply/verify_session.hpp",
+      "tests": [
+        "native/tests/supply/test_context_inputs.cpp",
+        "native/tests/supply/test_headers.cpp",
+        "native/tests/supply/test_metrics.cpp",
+        "native/tests/supply/test_plan.cpp",
+        "native/tests/supply/test_plan_store.cpp",
+        "native/tests/supply/test_verify.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/discord_attachment.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/discord_attachment.hpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/export/projection.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/flow_draft.cpp",
+      "tests": [
+        "native/tests/web/test_flow.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/flow_draft.hpp",
+      "tests": [
+        "native/tests/web/test_flow.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/flow_input.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/flow_input.hpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/focused_testing_input.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/focused_testing_input.hpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/card_model.cpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/card_model.hpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/data.hpp",
+      "tests": [
+        "native/tests/web/test_data_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/knowledge.cpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/knowledge.hpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/knowledge_pages.cpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/knowledge_pages.hpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/refactoring_task_sink.cpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/routes/refactoring_task_sink.hpp",
+      "tests": [
+        "native/tests/project/test_entry.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_routes.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_candidates.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_candidates.hpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_content.cpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_content.hpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_launch.cpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_launch.hpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_target.cpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/source_view_target.hpp",
+      "tests": [
+        "native/tests/web/test_source_view.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/test_suggestions.hpp",
+      "tests": [
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/ux_critical_policies.cpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/ux_critical_policies.hpp",
+      "tests": [
+        "native/tests/web/export/test_document.cpp",
+        "native/tests/web/export/test_headers.cpp",
+        "native/tests/web/export/test_structure.cpp",
+        "native/tests/web/test_auth.cpp",
+        "native/tests/web/test_data_routes.cpp",
+        "native/tests/web/test_flow.cpp",
+        "native/tests/web/test_idle.cpp",
+        "native/tests/web/test_request_usage.cpp",
+        "native/tests/web/test_routes.cpp",
+        "native/tests/web/test_server.cpp",
+        "native/tests/web/test_source_view.cpp",
+        "native/tests/web/test_test_suggestions.cpp",
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/workers.cpp",
+      "tests": [
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web/workers.hpp",
+      "tests": [
+        "native/tests/web/test_waiting.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/build.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/build.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/business_domain_view.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/business_domain_view.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_correspondence.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_correspondence.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator_comments.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator_comments.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator_store.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/domain_locator_store.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/entrypoint_view.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/entrypoint_view.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/files.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/files.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/graph_split.cpp",
+      "tests": [
+        "native/tests/web_cache/test_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/graph_split.hpp",
+      "tests": [
+        "native/tests/web_cache/test_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/json.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/json.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/log2.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/log2.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/module_access.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/module_access.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/prepare.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/prepare.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/program_domain_view.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/program_domain_view.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/refactoring_signals.cpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/refactoring_signals.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/scene_modules.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/scene_modules.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/scene_view.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/scene_view.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/search.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/search.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/search_corpus.cpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/search_corpus.hpp",
+      "tests": [
+        "native/tests/web_cache/test_views.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/store.cpp",
+      "tests": [
+        "native/tests/web_cache/test_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/store.hpp",
+      "tests": [
+        "native/tests/web_cache/test_graph.cpp"
+      ]
+    },
+    {
+      "source": "native/src/web_cache/types.hpp",
+      "tests": [
+        "native/tests/web_cache/test_domain_locator.cpp",
+        "native/tests/web_cache/test_entries.cpp",
+        "native/tests/web_cache/test_graph.cpp",
+        "native/tests/web_cache/test_jobs.cpp",
+        "native/tests/web_cache/test_routes.cpp",
+        "native/tests/web_cache/test_views.cpp"
       ]
     }
   ]

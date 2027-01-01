@@ -1,5 +1,6 @@
 #include "common/js/text.hpp"
 
+#include <lapilli/js_math.hpp>
 #include <lapilli/text.hpp>
 
 #include <unicode/coll.h>
@@ -106,4 +107,12 @@ Text to_lower(std::string_view input) noexcept {
         return Unexpected{TextError::ResourceLimit};
     }
 }
+double parse_int(std::string_view text) {
+    const auto trimmed = lapilli::text::js_trim_start(text);
+    const auto sign = trimmed.starts_with('+') || trimmed.starts_with('-') ? 1U : 0U;
+    const auto end = trimmed.find_first_not_of("0123456789", sign);
+    if (trimmed.size() == sign || end == sign) return std::numeric_limits<double>::quiet_NaN();
+    return lapilli::js_math::js_to_number(std::string_view{trimmed}.substr(0, end));
+}
+
 } // namespace anatomia::js

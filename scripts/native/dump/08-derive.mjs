@@ -274,7 +274,14 @@ async function captureProgram() {
   const cycle=await diagnostic(()=>loadProgramDomainConfig(repoPath));
   const functions=modules.map(m=>({id:m.anchors[0],name:"f",signature:"f()",signatureShape:"f()",sourceRange:{filePath:join(repoPath,m.files[0]),start:{line:1,column:0},end:{line:3,column:0}}}));
   const {repoPath:ignored,...diagnosis}=await diagnoseProgramDomains({repoPath,functions,config});
-  return {raw,graph,cycle,diagnosis};
+  const rejected=[];
+  for (const text of ["","{","null","\uFEFF{}","[]","{\"layers\":[null]}","{\"layers\":[1]}","{\"layers\":[],\"mergeCouplingThreshold\":-1}",
+    "{\"layers\":[],\"mergeCouplingThreshold\":0,\"order\":[\"\"]}","{\"layers\":[],\"mergeCouplingThreshold\":0,\"allow\":null}",
+    "{\"layers\":[],\"mergeCouplingThreshold\":0,\"allow\":{\"a\":1}}"]) {
+    await writeFile(configPath,text);
+    rejected.push({text,message:await diagnostic(()=>loadProgramDomainConfig(repoPath))});
+  }
+  return {raw,graph,cycle,rejected,diagnosis};
 }
 
 async function captureWorkflow() {

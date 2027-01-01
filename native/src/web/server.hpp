@@ -24,13 +24,20 @@ struct WebServerOptions {
     double idle_ms = kDefaultIdleMs;
     RequestRecorder record;
     std::function<void(std::uint16_t)> on_listening;
+    // Runs after the port is held and before the first request. A message keeps the server down.
+    std::function<std::optional<std::string>()> before_run;
+    // Whether anything but this listener was in use since the last call. Delays the idle stop.
+    std::function<bool()> used_elsewhere;
     // Borrowed until start_server returns.
     App* app = nullptr;
+    // Called when the listener has stopped while a request still waits for a model or another
+    // service. It may end the process, as Node does. start_server waits when it returns.
+    std::function<void()> on_abandon;
 };
 
 enum class WebServerStartStatus : std::uint8_t { Stopped, Idle, AddressInUse };
 
-// Thread-safety: one I/O thread per app. Callbacks are synchronous and non-reentrant.
+// Thread-safety: the handler is thread-safe, and calls the recorder and on_access from any thread.
 [[nodiscard]] lapilli::http::SyncHandler create_app(std::string token,
                                                     RequestRecorder record = nullptr,
                                                     std::function<void()> on_access = nullptr,

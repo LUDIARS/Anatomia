@@ -72,6 +72,13 @@ Expected<IntegralGraphHint, IntegralError> read_hint(const Json& value) {
         hint.seed_anchors.emplace();
         for (auto& seed : **seeds) hint.seed_anchors->push_back({std::move(seed)});
     }
+    if (const auto* given = property(value, "seedAnchors"); given && given->is_array()) {
+        for (const auto& seed : *given) {
+            const bool repeated =
+                !seed.is_structured() && std::ranges::contains(hint.other_seeds, seed);
+            if (!seed.is_string() && !repeated) hint.other_seeds.push_back(seed);
+        }
+    }
     auto domains = texts(value, "knownDomains");
     if (!domains) return Unexpected{domains.error()};
     hint.known_domains = std::move(*domains);

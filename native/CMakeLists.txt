@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 
 # Ubuntu installs versioned clang binaries. Honor CC/CXX, -D and toolchain files.
 if(NOT CMAKE_TOOLCHAIN_FILE AND NOT DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
@@ -50,7 +50,7 @@ include(CTest)
 add_library(anatomia_types INTERFACE)
 target_link_libraries(anatomia_types INTERFACE ludiars_cxx_usage Lapilli::core)
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
-  FILES src/common/types.hpp src/common/expected.hpp)
+  FILES src/common/types.hpp src/common/expected.hpp src/common/external_wait.hpp)
 
 # Check the public contracts individually until their implementation targets own them.
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
@@ -63,7 +63,6 @@ target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
     src/domains/core/predicate.hpp
     src/domains/core/presets.hpp
     src/domains/core/template.hpp
-    src/domains/discovery/investigate_orphans.hpp
     src/domains/focused_testing/focused_testing.hpp
     src/domains/retune/error.hpp
     src/domains/retune/gather.hpp
@@ -108,6 +107,7 @@ foreach(entry IN ITEMS cli mcp)
     ANATOMIA_APP_VERSION_PATCH=${PROJECT_VERSION_PATCH})
   target_link_libraries(anatomia_${entry} PRIVATE ${layers})
   target_link_libraries(${exe} PRIVATE anatomia_${entry})
+  anatomia_place_runtime(${exe})
 endforeach()
 
 if(BUILD_TESTING)
@@ -163,7 +163,11 @@ if(BUILD_TESTING)
   anatomia_require_tests(tests/spec spec.evidence spec.link spec.context spec.stability spec.commands)
   anatomia_require_tests(tests/spec_review spec_review.headers spec_review.review)
   anatomia_require_tests(tests/supply supply.headers supply.metrics)
+  anatomia_require_tests(tests/service service.settings service.link
+    service.jobs service.operations service.scene_graph service.scene_source)
   anatomia_require_tests(tests/web web.auth web.idle web.request_usage web.routes web.server)
+  anatomia_require_tests(tests/web_cache web_cache.domain_locator web_cache.graph web_cache.entries web_cache.views
+    web_cache.jobs web_cache.routes)
   anatomia_require_tests(tests/web/export web_export.headers)
 endif()
 ludiars_cxx_check_targets(PREFIX anatomia MODE FATAL_ERROR)

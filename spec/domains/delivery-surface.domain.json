@@ -38,7 +38,7 @@
       "pathPattern": "(^|/)src/web-cache/[^/]+$"
     },
     {
-      "pathPattern": "(^|/)src/project/[^/]+$"
+      "pathPattern": "(^|/)src/project/(?!analysis_desk[.])[^/]+$"
     },
     {
       "pathPattern": "(^|/)src/project/__tests__/[^/]+$"
@@ -53,13 +53,13 @@
       "pathPattern": "(^|/)bin/[^/]+.mjs$"
     },
     {
-      "pathPattern": "^native/src/(branch|cli|mcp|project|web|web_cache)/"
+      "pathPattern": "^native/src/(?!(?:project/(?:test_)?analysis_desk[.]))(augur|branch|cli|mcp|project|service|web|web_cache)/"
     },
     {
       "pathPattern": "^native/src/code_checks/code_check_cli\\."
     },
     {
-      "pathPattern": "^native/tests/(branch|cli|mcp|project|web|web_cache)/"
+      "pathPattern": "^native/tests/(?!(?:project/(?:test_)?analysis_desk[.]))(augur|branch|cli|mcp|project|service|web|web_cache)/"
     }
   ],
   "cardTemplate": "Summarise the \"delivery-surface\" domain: 解析機能を外部に届ける入口。CLI/MCP ハンドラ・web 管理パネル・グラフ HTML エクスポート・ブランチ差分・複数プロジェクト管理。",

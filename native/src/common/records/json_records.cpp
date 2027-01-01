@@ -44,9 +44,43 @@ private:
         return record;
     }
 };
+
+template <class T>
+T field(const Json& data, const char* key) {
+    T value{};
+    Reader::convert(data.at(key), value);
+    return value;
+}
+
+std::optional<EdgeKind> kind_of(const Json& data) {
+    return data.contains("kind") ? std::optional{field<EdgeKind>(data, "kind")} : std::nullopt;
+}
 } // namespace
 
 Json predicate(const Predicate& value) { return std::visit(PredicateWriter{}, value.value); }
+
+Predicate read_predicate(const Json& data) {
+    const auto type = field<std::string>(data, "type");
+    if (type == "EdgeForbidden")
+        return {Predicate::EdgeForbidden{field<NodeFilter>(data, "from"),
+                                         field<NodeFilter>(data, "to"),
+                                         field<EdgeKind>(data, "kind")}};
+    if (type == "FanInCap")
+        return {Predicate::FanInCap{field<NodeFilter>(data, "target"), field<double>(data, "max"),
+                                    kind_of(data)}};
+    if (type == "FanOutCap")
+        return {Predicate::FanOutCap{field<NodeFilter>(data, "target"), field<double>(data, "max"),
+                                     kind_of(data)}};
+    if (type == "NoCycle")
+        return {Predicate::NoCycle{field<NodeFilter>(data, "scope"), kind_of(data)}};
+    if (type == "TemplatePredicate")
+        return {Predicate::TemplatePredicate{field<std::string>(data, "templateId")}};
+    if (type == "Not") return {Predicate::Not{read_predicate(data.at("child"))}};
+    require(type == "And" || type == "Or");
+    auto items = field<std::vector<Predicate>>(data, "children");
+    if (type == "And") return {Predicate::And{std::move(items)}};
+    return {Predicate::Or{std::move(items)}};
+}
 } // namespace detail
 
 Json encode(const AnchorId& value) { return detail::Writer::convert(value); }

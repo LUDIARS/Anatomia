@@ -2,6 +2,7 @@
 #include "providers/anthropic_llm.hpp"
 
 #include "cache/transcript.hpp"
+#include "common/external_wait.hpp"
 #include "common/types.hpp"
 #include "providers/contracts/anthropic_model.contract.hpp"
 #include "providers/http_post.hpp"
@@ -60,22 +61,34 @@ ProviderResult<std::string> resolve(std::optional<std::string_view> requested) {
                        "explicit ID.");
 }
 
+bool header_name(std::string_view name) {
+    constexpr std::string_view kToken =
+        "!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyz"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    return !name.empty() && name.find_first_not_of(kToken) == std::string_view::npos;
+}
+
 // "Name: value" lines, with later sources replacing earlier ones like the SDK's header merge.
-void add_custom_headers(lapilli::http::Headers& headers, std::string_view lines) {
+std::optional<ProviderFailure> add_custom_headers(lapilli::http::Headers& headers,
+                                                  std::string_view lines) {
     for (const auto& line : lapilli::text::js_split(lines, "\n")) {
         const auto colon = line.find(':');
         if (colon == std::string::npos) continue;
         const auto name = js_trim(std::string_view{line}.substr(0, colon));
-        if (name.empty()) continue;
+        if (!header_name(name))
+            return ProviderFailure{ProviderError::Configuration,
+                                   "Headers.delete: \"" + name + "\" is an invalid header name."};
         std::erase_if(headers, [&](const auto& header) {
             return lapilli::text::ascii_iequals(header.first, name);
         });
         headers.emplace_back(name, js_trim(std::string_view{line}.substr(colon + 1)));
     }
+    return std::nullopt;
 }
 
-lapilli::http::ClientRequest message_request(const EnvList& env, std::string_view api_key,
-                                             std::string body) {
+ProviderResult<lapilli::http::ClientRequest> message_request(const EnvList& env,
+                                                             std::string_view api_key,
+                                                             std::string body) {
     const auto setting = [&](std::string_view name) {
         return js_trim(lapilli::process::env_get(env, name).value_or(""));
     };
@@ -87,7 +100,8 @@ lapilli::http::ClientRequest message_request(const EnvList& env, std::string_vie
     request.headers.emplace_back("x-api-key", api_key);
     if (const auto token = setting("ANTHROPIC_AUTH_TOKEN"); !token.empty())
         request.headers.emplace_back("authorization", "Bearer " + token);
-    add_custom_headers(request.headers, setting("ANTHROPIC_CUSTOM_HEADERS"));
+    if (auto problem = add_custom_headers(request.headers, setting("ANTHROPIC_CUSTOM_HEADERS")))
+        return Unexpected{std::move(*problem)};
     return request;
 }
 
@@ -168,24 +182,21 @@ std::string status_message(const ClientResponse& response) {
     const auto status = std::to_string(response.status);
     const auto text = lapilli::text::sanitize_utf8(response.body);
     std::string detail = text;
-    try {
-        const auto error = parse_response(text);
-        if (truthy(error)) {
-            const auto message =
-                error.is_object() ? error.value("message", Json(nullptr)) : Json(nullptr);
-            if (!truthy(message))
-                detail = lapilli::json::stringify(error);
-            else
-                detail = message.is_string() ? message.get<std::string>()
-                                             : lapilli::json::stringify(message);
-        }
-    } catch (const lapilli::json::JsonError&) {
-        detail = text;
+    if (const auto error = parse_response(text); error && truthy(*error)) {
+        const auto message =
+            error->is_object() ? error->value("message", Json(nullptr)) : Json(nullptr);
+        if (!truthy(message))
+            detail = lapilli::json::stringify(*error);
+        else
+            detail = message.is_string() ? message.get<std::string>()
+                                         : lapilli::json::stringify(message);
     }
     return detail.empty() ? status + " status code (no body)" : status + " " + detail;
 }
 
 ProviderResult<ClientResponse> post_message(const lapilli::http::ClientRequest& request) {
+    // The pause before a retry is part of the wait.
+    const ExternalWait wait;
     for (int retry = 0;; ++retry) {
         lapilli::http::FetchFailure problem;
         auto response = lapilli::http::try_fetch(request, &problem);
@@ -217,16 +228,22 @@ cache::LlmUsage usage_of(const Json& message) {
             .cache_creation_tokens = count("cache_creation_input_tokens")};
 }
 
+// Reading a property of nothing is a TypeError in Node, which the callers report as is.
+Unexpected<ProviderFailure> unreadable(std::string_view value, std::string_view property) {
+    return failure(ProviderError::Response, "Cannot read properties of " + std::string{value} +
+                                                " (reading '" + std::string{property} + "')");
+}
+
 ProviderResult<std::string> text_of(const Json& message) {
-    const auto content =
-        message.is_object() ? message.value("content", Json(nullptr)) : Json(nullptr);
-    if (content.is_null())
-        return failure(ProviderError::Response,
-                       "Cannot read properties of undefined (reading 'filter')");
+    if (!message.is_object() || !message.contains("content"))
+        return unreadable("undefined", "filter");
+    const auto& content = message.at("content");
+    if (content.is_null()) return unreadable("null", "filter");
     if (!content.is_array())
         return failure(ProviderError::Response, "res.content.filter is not a function");
     std::string text;
     for (const auto& block : content) {
+        if (block.is_null()) return unreadable("null", "type");
         if (!block.is_object()) continue;
         const auto kind = block.find("type");
         const auto part = block.find("text");
@@ -234,6 +251,28 @@ ProviderResult<std::string> text_of(const Json& message) {
             text += part->get_ref<const std::string&>();
     }
     return text;
+}
+
+// The SDK parses only JSON media types. Any other body is a string without properties.
+bool holds_json(const ClientResponse& response) {
+    const auto type = response.header("content-type").value_or("");
+    const auto media = js_trim(std::string_view{type}.substr(0, type.find(';')));
+    return media.contains("application/json") || media.ends_with("+json");
+}
+
+ProviderResult<std::string> read_message(const AnthropicLlmConfig& config,
+                                         const ClientResponse& response) {
+    if (response.status == 204) return unreadable("null", "usage");
+    Json message;
+    if (holds_json(response)) {
+        if (response.header("content-length") == "0") return unreadable("undefined", "usage");
+        auto parsed = parse_response(response.body);
+        if (!parsed) return failure(ProviderError::Response, parsed.error());
+        message = std::move(*parsed);
+        if (message.is_null()) return unreadable("null", "usage");
+    }
+    if (config.on_usage) config.on_usage(usage_of(message));
+    return text_of(message);
 }
 
 ProviderResult<std::string> complete(const AnthropicLlmConfig& config, const std::string& model,
@@ -251,16 +290,12 @@ ProviderResult<std::string> complete(const AnthropicLlmConfig& config, const std
         {"system", card_distiller_system_prompt},
         {"messages", Json::array({Json{{"role", "user"}, {"content", prompt}}})},
     };
-    const auto response = post_message(message_request(
-        lapilli::process::current_environment(), config.api_key, lapilli::json::stringify(body)));
+    const auto request = message_request(lapilli::process::current_environment(), config.api_key,
+                                         lapilli::json::stringify(body));
+    if (!request) return Unexpected{request.error()};
+    const auto response = post_message(*request);
     if (!response) return Unexpected{response.error()};
-    try {
-        const auto message = parse_response(response->body);
-        if (config.on_usage) config.on_usage(usage_of(message));
-        return text_of(message);
-    } catch (const lapilli::json::JsonError& error) {
-        return failure(ProviderError::Response, error.what());
-    }
+    return read_message(config, *response);
 }
 } // namespace
 

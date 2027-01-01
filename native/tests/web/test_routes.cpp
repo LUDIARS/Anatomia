@@ -1,3 +1,4 @@
+#include "obs/support.hpp"
 #include "web/routes.hpp"
 #include "web/server.hpp"
 
@@ -36,7 +37,7 @@ constexpr auto kRouteTable =
 LAPILLI_TEST(kRouteTable) {
     const auto expected = golden().at("routes");
     const auto table = web::routes();
-    LAPILLI_CHECK_EQ(expected.size(), 93U);
+    LAPILLI_CHECK_EQ(expected.size(), 94U);
     LAPILLI_CHECK_EQ(table.size(), expected.size());
     const auto app = web::create_app("fixture");
     std::size_t served = 0;
@@ -56,6 +57,8 @@ LAPILLI_TEST(kRouteTable) {
         if (route.path == "/" || route.path.ends_with(".js")) {
             LAPILLI_CHECK_EQ(res.status, 200);
             ++served;
+        } else if (route.path == "/api/health") {
+            LAPILLI_CHECK_EQ(res.status, 200);
         } else {
             LAPILLI_CHECK_EQ(res.status, 501);
             ++deferred;
@@ -91,6 +94,39 @@ LAPILLI_TEST(kNodeResponses) {
             LAPILLI_CHECK_EQ(lapilli::crypto::sha256_hex(res.body),
                              sample.at("sha256").get<std::string>());
         }
+    }
+}
+
+constexpr auto kHealth =
+    "liveness answers like Node, without a token, a usage record or an access timestamp";
+LAPILLI_TEST(kHealth) {
+    const auto cases =
+        lapilli::json::parse(lapilli::fs::read_file_or_throw("../04/main-sync.json", 1U << 20))
+            .at("health");
+    LAPILLI_CHECK_EQ(cases.size(), 25U);
+    for (const auto& sample : cases) {
+        const auto& version = sample.at("version");
+        anatomia::obs::test::set_env("EXCUBITOR_SERVICE_VERSION",
+                                     version.is_null() ? "" : version.get<std::string>());
+        std::size_t recorded = 0;
+        std::size_t accessed = 0;
+        const auto app = web::create_app(
+            "fixture", [&recorded](const auto&) { ++recorded; }, [&accessed] { ++accessed; });
+        anatomia::obs::test::set_env("EXCUBITOR_SERVICE_VERSION", "later");
+        Request req;
+        req.target = sample.at("path").get<std::string>();
+        req.path = req.target.substr(0, req.target.find('?'));
+        req.method = sample.at("method").get<std::string>();
+        const auto res = app(req);
+        const auto status = sample.at("status").get<int>();
+        LAPILLI_CHECK_EQ(res.status, status);
+        LAPILLI_CHECK_EQ(lapilli::http::header_value(res.headers, "content-type").value_or(""),
+                         sample.at("type").get<std::string>());
+        // The listener drops the body of a HEAD response.
+        if (req.method != "HEAD") LAPILLI_CHECK_EQ(res.body, sample.at("body").get<std::string>());
+        const std::size_t observed = status == 200 ? 0 : 1;
+        LAPILLI_CHECK_EQ(recorded, observed);
+        LAPILLI_CHECK_EQ(accessed, observed);
     }
 }
 

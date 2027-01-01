@@ -78,18 +78,27 @@ Json detail::encode_taxonomy(const Taxonomy& taxonomy) {
     return doc;
 }
 
+namespace {
+std::optional<Json> parse_document(std::string_view repo,
+                                   std::optional<std::string_view> preferred) {
+    const auto dir = detail::directory(repo, "spec/data");
+    const auto file = select_file(detail::entries(dir), preferred);
+    if (!file) return std::nullopt;
+    const auto text = detail::read(detail::child(dir, *file));
+    if (!text || text->starts_with("\xef\xbb\xbf")) return std::nullopt;
+    auto doc = lapilli::json::parse(*text);
+    if (!doc.contains("domains") || !doc.at("domains").is_array()) return std::nullopt;
+    return doc;
+}
+} // namespace
+
 // Invalid names are diagnostics for authoritative reads, even if another field is malformed.
 Expected<std::optional<Taxonomy>, RetuneDiagnostic> detail::read_taxonomy(
     std::string_view repo, std::optional<std::string_view> preferred) noexcept {
     try {
-        const auto dir = directory(repo, "spec/data");
-        const auto file = select_file(entries(dir), preferred);
-        if (!file) return std::optional<Taxonomy>{};
-        const auto text = read(child(dir, *file));
-        if (!text || text->starts_with("\xef\xbb\xbf")) return std::optional<Taxonomy>{};
-        const auto doc = lapilli::json::parse(*text);
-        if (!doc.contains("domains") || !doc.at("domains").is_array())
-            return std::optional<Taxonomy>{};
+        const auto document = parse_document(repo, preferred);
+        if (!document) return std::optional<Taxonomy>{};
+        const auto& doc = *document;
         const auto invalid = invalid_domain(doc.at("domains"));
         if (invalid) return Unexpected(*invalid);
         Taxonomy result;
@@ -110,6 +119,19 @@ Expected<std::optional<Taxonomy>, RetuneDiagnostic> detail::read_taxonomy(
 Expected<std::optional<Taxonomy>, RetuneDiagnostic> load_taxonomy(
     std::string_view repo_path, std::string_view project) noexcept {
     return detail::read_taxonomy(repo_path, project);
+}
+
+Expected<std::optional<Json>, RetuneDiagnostic> load_taxonomy_document(
+    std::string_view repo_path, std::string_view project) noexcept {
+    try {
+        auto document = parse_document(repo_path, project);
+        if (document)
+            if (const auto invalid = invalid_domain(document->at("domains")))
+                return Unexpected(*invalid);
+        return document;
+    } catch (const std::exception&) {
+        return std::optional<Json>{};
+    }
 }
 
 Expected<RegisterResult, RetuneDiagnostic> save_taxonomy(std::string_view repo_path,

@@ -63,6 +63,8 @@ struct BranchDiffOptions {
     std::optional<std::string> base;
 };
 
+// The current time as Date.toISOString() prints it.
+[[nodiscard]] std::string iso_now();
 // An unavailable comparison is a BranchDiff with available=false and a reason.
 [[nodiscard]] BranchResult<BranchDiff> compute_branch_diff(
     const core::AnalysisContext& ctx, const BranchDiffOptions& opts = BranchDiffOptions{});

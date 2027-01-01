@@ -1,0 +1,4168 @@
+{
+ "generation": "00000000-0000-4000-8000-000000000000",
+ "sources": {
+  "src/a.ts": "// first line\n/* block */\n/// @doc  spaced\nexport function a() {}\n\nconst x = 1;\nfunction b() {}\n",
+  "src/crlf.cs": "/** summary\r\n * 会計 😀\r\n */\r\nvoid Total() {}\r\n　// wide　\r\nvoid Round() {}",
+  "src/long.ts": "// line 0 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 1 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 2 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 3 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\n// line 11 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀\nfunction long() {}\n"
+ },
+ "functions": [
+  {
+   "id": "a1",
+   "name": "Alpha",
+   "sourceRange": {
+    "filePath": "<root>/src/a.ts",
+    "start": {
+     "line": 3,
+     "column": 0
+    },
+    "end": {
+     "line": 3,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "b1",
+   "name": "beta",
+   "sourceRange": {
+    "filePath": "src\\a.ts",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "c1",
+   "name": "Total",
+   "sourceRange": {
+    "filePath": "<root>/src/crlf.cs",
+    "start": {
+     "line": 3,
+     "column": 0
+    },
+    "end": {
+     "line": 3,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "c2",
+   "name": "ROUND",
+   "sourceRange": {
+    "filePath": "src/crlf.cs",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "l1",
+   "name": "long",
+   "sourceRange": {
+    "filePath": "src/long.ts",
+    "start": {
+     "line": 12,
+     "column": 0
+    },
+    "end": {
+     "line": 12,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "far",
+   "name": "Far",
+   "sourceRange": {
+    "filePath": "src/long.ts",
+    "start": {
+     "line": 99,
+     "column": 0
+    },
+    "end": {
+     "line": 99,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "dup",
+   "name": "copy",
+   "sourceRange": {
+    "filePath": "src/a.ts",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "dup",
+   "name": "copy",
+   "sourceRange": {
+    "filePath": "src/crlf.cs",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "x1",
+   "name": "same",
+   "sourceRange": {
+    "filePath": "src/same.ts",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "x2",
+   "name": "same",
+   "sourceRange": {
+    "filePath": "src/same.ts",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "o1",
+   "name": "outside",
+   "sourceRange": {
+    "filePath": "<root>/../elsewhere/o.ts",
+    "start": {
+     "line": 1,
+     "column": 0
+    },
+    "end": {
+     "line": 1,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "o2",
+   "name": "outside",
+   "sourceRange": {
+    "filePath": "../o.ts",
+    "start": {
+     "line": 1,
+     "column": 0
+    },
+    "end": {
+     "line": 1,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "m1",
+   "name": "missing",
+   "sourceRange": {
+    "filePath": "src/none.ts",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 1
+    }
+   }
+  },
+  {
+   "id": "",
+   "name": "blank",
+   "sourceRange": {
+    "filePath": "src/a.ts",
+    "start": {
+     "line": 1,
+     "column": 0
+    },
+    "end": {
+     "line": 1,
+     "column": 1
+    }
+   }
+  },
+  {
+   "name": "none",
+   "sourceRange": {
+    "filePath": "src/a.ts",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 1
+    }
+   }
+  }
+ ],
+ "business": {
+  "domains": [
+   {
+    "id": "sales",
+    "name": "会計",
+    "specRefs": [
+     {
+      "id": "spec:b",
+      "heading": "spec:b",
+      "excerpt": "",
+      "file": "",
+      "line": null
+     },
+     {
+      "id": "spec:a",
+      "heading": "spec:a",
+      "excerpt": "",
+      "file": "",
+      "line": null
+     }
+    ],
+    "programDomains": [
+     {
+      "programDomainId": "p1",
+      "weight": 1,
+      "codeSymbols": [
+       {
+        "id": "k1",
+        "file": "src/crlf.cs",
+        "line": 3
+       },
+       {
+        "id": "k2",
+        "file": "src\\a.ts",
+        "line": 3
+       },
+       {
+        "id": "k3",
+        "file": "src/same.ts",
+        "line": 7
+       },
+       {
+        "id": "k4",
+        "file": "src/a.ts",
+        "line": null
+       }
+      ]
+     },
+     {
+      "programDomainId": "p2",
+      "weight": 1,
+      "codeSymbols": [
+       {
+        "id": "k1",
+        "file": "src/crlf.cs",
+        "line": 3
+       },
+       {
+        "id": "k5",
+        "file": "src/unknown.ts",
+        "line": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Ábc",
+    "name": "empty",
+    "specRefs": [],
+    "programDomains": []
+   },
+   {
+    "id": "shared",
+    "name": "shared",
+    "specRefs": [
+     {
+      "id": "spec:z",
+      "heading": "spec:z",
+      "excerpt": "",
+      "file": "",
+      "line": null
+     }
+    ],
+    "programDomains": [
+     {
+      "programDomainId": "p1",
+      "weight": 1,
+      "codeSymbols": [
+       {
+        "id": "k2",
+        "file": "src/a.ts",
+        "line": 3
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "program": {
+  "layers": [
+   {
+    "layer": "domain",
+    "domains": [
+     {
+      "id": "shared",
+      "codeSymbolIds": [
+       "dup",
+       "a1",
+       "missing-id",
+       "b1",
+       "a1"
+      ],
+      "businessDomains": [
+       {
+        "businessDomainId": "sales",
+        "weight": 1,
+        "evidence": {
+         "codeSymbols": [],
+         "specClauses": [
+          {
+           "id": "spec:b",
+           "file": "",
+           "line": null
+          },
+          {
+           "id": "spec:a",
+           "file": "",
+           "line": null
+          }
+         ]
+        }
+       },
+       {
+        "businessDomainId": "sales",
+        "weight": 1,
+        "evidence": {
+         "codeSymbols": [],
+         "specClauses": [
+          {
+           "id": "spec:a",
+           "file": "",
+           "line": null
+          },
+          {
+           "id": "spec:😀",
+           "file": "",
+           "line": null
+          },
+          {
+           "id": "spec:～",
+           "file": "",
+           "line": null
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "zeta",
+      "codeSymbolIds": [
+       "x2",
+       "x1",
+       "c2",
+       "l1",
+       "dup"
+      ],
+      "businessDomains": []
+     }
+    ]
+   },
+   {
+    "layer": "application",
+    "domains": [
+     {
+      "id": "abd",
+      "codeSymbolIds": [
+       "o1"
+      ],
+      "businessDomains": []
+     }
+    ]
+   }
+  ]
+ },
+ "comments": [
+  [
+   "src/a.ts\u00001",
+   "first line"
+  ],
+  [
+   "src/a.ts\u00002",
+   "first line block */"
+  ],
+  [
+   "src/a.ts\u00003",
+   "first line block */ @doc  spaced"
+  ],
+  [
+   "src/crlf.cs\u00003",
+   "summary 会計 😀"
+  ],
+  [
+   "src/crlf.cs\u00005",
+   "wide"
+  ],
+  [
+   "src/long.ts\u000012",
+   "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ"
+  ]
+ ],
+ "unavailable": [
+  "../elsewhere/o.ts: outside repository",
+  "../o.ts: outside repository",
+  "src/none.ts: ENOENT: no such file or directory, open '<root>/src/none.ts'",
+  "src/same.ts: ENOENT: no such file or directory, open '<root>/src/same.ts'"
+ ],
+ "build": {
+  "domains": [
+   {
+    "id": "Ábc",
+    "layer": "business",
+    "name": "empty",
+    "functionCount": 0,
+    "functions": []
+   },
+   {
+    "id": "sales",
+    "layer": "business",
+    "name": "会計",
+    "functionCount": 2,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     },
+     {
+      "anchor": "c1",
+      "name": "Total",
+      "path": "src/crlf.cs",
+      "line": 3,
+      "comment": "summary 会計 😀",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "shared",
+    "layer": "business",
+    "name": "shared",
+    "functionCount": 1,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:z"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "abd",
+    "layer": "program",
+    "name": "abd",
+    "functionCount": 1,
+    "functions": [
+     {
+      "anchor": "o1",
+      "name": "outside",
+      "path": "../elsewhere/o.ts",
+      "line": 1,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   },
+   {
+    "id": "shared",
+    "layer": "program",
+    "name": "shared",
+    "functionCount": 4,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "b1",
+      "name": "beta",
+      "path": "src/a.ts",
+      "line": 6,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "zeta",
+    "layer": "program",
+    "name": "zeta",
+    "functionCount": 6,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  ]
+ },
+ "uncommented": [
+  [],
+  [
+   null,
+   null
+  ],
+  [
+   null
+  ],
+  [
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ],
+ "files": {
+  "00000000-0000-4000-8000-000000000000/1288e06d0e3be744b7dbde33.json": "{\"id\":\"Ábc\",\"functions\":[]}",
+  "00000000-0000-4000-8000-000000000000/2f883e47ac83b51231462194.json": "{\"id\":\"sales\",\"functions\":[{\"anchor\":\"a1\",\"name\":\"Alpha\",\"path\":\"src/a.ts\",\"line\":3,\"comment\":\"first line block */ @doc  spaced\",\"specRefs\":[\"spec:b\",\"spec:a\"]},{\"anchor\":\"c1\",\"name\":\"Total\",\"path\":\"src/crlf.cs\",\"line\":3,\"comment\":\"summary 会計 😀\",\"specRefs\":[\"spec:b\",\"spec:a\"]}]}",
+  "00000000-0000-4000-8000-000000000000/7203b6c445986a0087a5c6aa.json": "{\"id\":\"shared\",\"functions\":[{\"anchor\":\"a1\",\"name\":\"Alpha\",\"path\":\"src/a.ts\",\"line\":3,\"comment\":\"first line block */ @doc  spaced\",\"specRefs\":[\"spec:z\"]}]}",
+  "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+  "00000000-0000-4000-8000-000000000000/a0baf9fd635e93e28df74cae.json": "{\"id\":\"shared\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[\"spec:a\",\"spec:b\",\"spec:😀\",\"spec:～\"]},{\"anchor\":\"a1\",\"name\":\"Alpha\",\"path\":\"src/a.ts\",\"line\":3,\"comment\":\"first line block */ @doc  spaced\",\"specRefs\":[\"spec:a\",\"spec:b\",\"spec:😀\",\"spec:～\"]},{\"anchor\":\"b1\",\"name\":\"beta\",\"path\":\"src/a.ts\",\"line\":6,\"comment\":null,\"specRefs\":[\"spec:a\",\"spec:b\",\"spec:😀\",\"spec:～\"]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[\"spec:a\",\"spec:b\",\"spec:😀\",\"spec:～\"]}]}",
+  "00000000-0000-4000-8000-000000000000/catalog.json": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+  "00000000-0000-4000-8000-000000000000/d5d95a3246eed391cab36ea0.json": "{\"id\":\"abd\",\"functions\":[{\"anchor\":\"o1\",\"name\":\"outside\",\"path\":\"../elsewhere/o.ts\",\"line\":1,\"comment\":null,\"specRefs\":[]}]}",
+  "current.json": "{\"generation\":\"00000000-0000-4000-8000-000000000000\"}"
+ },
+ "cases": [
+  {
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "sales"
+   ],
+   "result": {
+    "domain": {
+     "id": "sales",
+     "layer": "business",
+     "name": "会計",
+     "functionCount": 2,
+     "shard": "2f883e47ac83b51231462194.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 2,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     },
+     {
+      "anchor": "c1",
+      "name": "Total",
+      "path": "src/crlf.cs",
+      "line": 3,
+      "comment": "summary 会計 😀",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "shared"
+   ],
+   "error": {
+    "code": "domain-not-found",
+    "message": "ambiguous domain \"shared\"; specify layer"
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "shared",
+    50,
+    0,
+    "program"
+   ],
+   "result": {
+    "domain": {
+     "id": "shared",
+     "layer": "program",
+     "name": "shared",
+     "functionCount": 4,
+     "shard": "a0baf9fd635e93e28df74cae.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 4,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "b1",
+      "name": "beta",
+      "path": "src/a.ts",
+      "line": 6,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "shared",
+    50,
+    0,
+    "business"
+   ],
+   "result": {
+    "domain": {
+     "id": "shared",
+     "layer": "business",
+     "name": "shared",
+     "functionCount": 1,
+     "shard": "7203b6c445986a0087a5c6aa.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 1,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:z"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "shared",
+    50,
+    0,
+    ""
+   ],
+   "error": {
+    "code": "domain-not-found",
+    "message": "ambiguous domain \"shared\"; specify layer"
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "sales",
+    50,
+    0,
+    "program"
+   ],
+   "error": {
+    "code": "domain-not-found",
+    "message": "unknown domain \"sales\""
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "unknown"
+   ],
+   "error": {
+    "code": "domain-not-found",
+    "message": "unknown domain \"unknown\""
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    2,
+    0
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": true,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    2,
+    2
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 2,
+    "truncated": true,
+    "functions": [
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    2,
+    9
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 9,
+    "truncated": false,
+    "functions": []
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    0,
+    -1
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    1.5,
+    0.5
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    500,
+    1
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 1,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    50,
+    0,
+    "program",
+    "SAM"
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 2,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    50,
+    0,
+    "program",
+    "round"
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 1,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    50,
+    0,
+    "program",
+    ""
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "functions",
+    "zeta",
+    50,
+    0,
+    "program",
+    "nothing"
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 0,
+    "offset": 0,
+    "truncated": false,
+    "functions": []
+   }
+  },
+  {
+   "query": [
+    "function",
+    "a1"
+   ],
+   "result": {
+    "anchor": "a1",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "sales",
+      "layer": "business"
+     },
+     {
+      "id": "shared",
+      "layer": "business"
+     },
+     {
+      "id": "shared",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:z",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "function",
+    "dup"
+   ],
+   "result": {
+    "anchor": "dup",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "shared",
+      "layer": "program"
+     },
+     {
+      "id": "zeta",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": [
+    "function",
+    "none"
+   ],
+   "result": {
+    "anchor": "none",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [],
+    "functions": []
+   }
+  },
+  {
+   "file": "current.json",
+   "text": null,
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": null,
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": null,
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "null",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "null",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "null",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "[]",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "[]",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "[]",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "﻿{}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "﻿{}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "﻿{}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":\"../00000-0000-4000-8000-000000000000\"}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":\"../00000-0000-4000-8000-000000000000\"}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":\"../00000-0000-4000-8000-000000000000\"}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":1}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":1}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "current.json",
+   "text": "{\"generation\":1}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator generation; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": null,
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": null,
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": null,
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":2,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":2,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":2,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"fresh\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"fresh\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"fresh\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":null,\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":null,\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":null,\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":{}}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":{}}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":{}}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[null]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[null]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[null]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"7\":1,\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}],\"extra\":{\"1\":\"a\",\"2\":\"b\"}}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "7": 1,
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ],
+    "extra": {
+     "1": "a",
+     "2": "b"
+    }
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"7\":1,\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}],\"extra\":{\"1\":\"a\",\"2\":\"b\"}}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"7\":1,\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}],\"extra\":{\"1\":\"a\",\"2\":\"b\"}}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "result": {
+    "anchor": "x1",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "zeta",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"other\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"other\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"other\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":1,\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":1,\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":1,\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":1.5,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":1.5,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":1.5,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":7,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 7,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":7,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":7,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"../x.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"../x.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"../x.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":1}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":1}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":\"zeta\",\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":1}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":null,\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "domains"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":null,\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/catalog.json",
+   "text": "{\"version\":1,\"projectId\":\"demo\",\"fingerprint\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"preparedAt\":\"2026-01-02T03:04:05.000Z\",\"freshness\":\"unchecked\",\"domains\":[{\"id\":\"Ábc\",\"layer\":\"business\",\"name\":\"empty\",\"functionCount\":0,\"shard\":\"1288e06d0e3be744b7dbde33.json\"},{\"id\":\"sales\",\"layer\":\"business\",\"name\":\"会計\",\"functionCount\":2,\"shard\":\"2f883e47ac83b51231462194.json\"},{\"id\":\"shared\",\"layer\":\"business\",\"name\":\"shared\",\"functionCount\":1,\"shard\":\"7203b6c445986a0087a5c6aa.json\"},{\"id\":\"abd\",\"layer\":\"program\",\"name\":\"abd\",\"functionCount\":1,\"shard\":\"d5d95a3246eed391cab36ea0.json\"},{\"id\":\"shared\",\"layer\":\"program\",\"name\":\"shared\",\"functionCount\":4,\"shard\":\"a0baf9fd635e93e28df74cae.json\"},{\"id\":null,\"layer\":\"program\",\"name\":\"zeta\",\"functionCount\":6,\"shard\":\"91b66da65e857aec45f0343d.json\"}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator catalog; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": null,
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": null,
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": null,
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "[]",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "[]",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "[]",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"other\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"other\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"other\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]},{\"anchor\":1,\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":\"1\",\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":\"1\",\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":\"1\",\"comment\":\"wide\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":\"1\",\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":\"1\",\"comment\":null,\"specRefs\":[]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"specRefs\":[]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": "kept",
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": "kept",
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "kept",
+      "specRefs": []
+     },
+     {
+      "anchor": "l1",
+      "name": "long",
+      "path": "src/long.ts",
+      "line": 12,
+      "comment": "kept",
+      "specRefs": []
+     },
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": "kept",
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": "kept",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":\"kept\",\"specRefs\":[]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "result": {
+    "anchor": "x1",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "zeta",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": "kept",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[1]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[1]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[1]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[1]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":[1]},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":[1]},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":[1]}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":null},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":null},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null}]}",
+   "query": [
+    "domains"
+   ],
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":null},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":null},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null}]}",
+   "query": [
+    "functions",
+    "zeta"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  },
+  {
+   "file": "00000000-0000-4000-8000-000000000000/91b66da65e857aec45f0343d.json",
+   "text": "{\"id\":\"zeta\",\"functions\":[{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/a.ts\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"dup\",\"name\":\"copy\",\"path\":\"src/crlf.cs\",\"line\":0,\"comment\":null,\"specRefs\":null},{\"anchor\":\"c2\",\"name\":\"ROUND\",\"path\":\"src/crlf.cs\",\"line\":5,\"comment\":\"wide\",\"specRefs\":null},{\"anchor\":\"l1\",\"name\":\"long\",\"path\":\"src/long.ts\",\"line\":12,\"comment\":\"line 4 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 5 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 6 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 7 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 8 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 9 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀 line 10 あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ😀あ\",\"specRefs\":null},{\"anchor\":\"x1\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null},{\"anchor\":\"x2\",\"name\":\"same\",\"path\":\"src/same.ts\",\"line\":7,\"comment\":null,\"specRefs\":null}]}",
+   "query": [
+    "function",
+    "x1"
+   ],
+   "error": {
+    "code": "prepare-required",
+    "message": "invalid domain locator shard; prepare the web cache again"
+   }
+  }
+ ],
+ "duplicate": "duplicate domain locator identity: business:Ábc",
+ "http": [
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/domains",
+   "status": 200,
+   "body": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/sales",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "sales",
+     "layer": "business",
+     "name": "会計",
+     "functionCount": 2,
+     "shard": "2f883e47ac83b51231462194.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 2,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     },
+     {
+      "anchor": "c1",
+      "name": "Total",
+      "path": "src/crlf.cs",
+      "line": 3,
+      "comment": "summary 会計 😀",
+      "specRefs": [
+       "spec:b",
+       "spec:a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/shared",
+   "status": 404,
+   "body": {
+    "error": "domain-not-found",
+    "message": "ambiguous domain \"shared\"; specify layer"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/shared?layer=program",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "shared",
+     "layer": "program",
+     "name": "shared",
+     "functionCount": 4,
+     "shard": "a0baf9fd635e93e28df74cae.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 4,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "b1",
+      "name": "beta",
+      "path": "src/a.ts",
+      "line": 6,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/shared?layer=",
+   "status": 404,
+   "body": {
+    "error": "domain-not-found",
+    "message": "ambiguous domain \"shared\"; specify layer"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/shared?layer=Program",
+   "status": 400,
+   "body": {
+    "error": "invalid-layer"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=2&offset=1",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 1,
+    "truncated": true,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=0",
+   "status": 400,
+   "body": {
+    "error": "invalid-page"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=",
+   "status": 400,
+   "body": {
+    "error": "invalid-page"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=1.5",
+   "status": 400,
+   "body": {
+    "error": "invalid-page"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=0x3",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 0,
+    "truncated": true,
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?limit=x",
+   "status": 400,
+   "body": {
+    "error": "invalid-page"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?offset=-1",
+   "status": 400,
+   "body": {
+    "error": "invalid-page"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?offset=1e1",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 6,
+    "offset": 10,
+    "truncated": false,
+    "functions": []
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/zeta?name=sam&limit=999",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 2,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "x1",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     },
+     {
+      "anchor": "x2",
+      "name": "same",
+      "path": "src/same.ts",
+      "line": 7,
+      "comment": null,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/%C3%81bc",
+   "status": 200,
+   "body": {
+    "domain": {
+     "id": "Ábc",
+     "layer": "business",
+     "name": "empty",
+     "functionCount": 0,
+     "shard": "1288e06d0e3be744b7dbde33.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 0,
+    "offset": 0,
+    "truncated": false,
+    "functions": []
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/functions/a%2Fb%22",
+   "status": 404,
+   "body": {
+    "error": "domain-not-found",
+    "message": "unknown domain \"a/b\"\""
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/function/dup",
+   "status": 200,
+   "body": {
+    "anchor": "dup",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "shared",
+      "layer": "program"
+     },
+     {
+      "id": "zeta",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/a.ts",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     },
+     {
+      "anchor": "dup",
+      "name": "copy",
+      "path": "src/crlf.cs",
+      "line": 0,
+      "comment": null,
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/demo/map/function/none",
+   "status": 200,
+   "body": {
+    "anchor": "none",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [],
+    "functions": []
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/other/map/domains",
+   "status": 404,
+   "body": {
+    "error": "project-not-found"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/other/map/functions/x?layer=no",
+   "status": 404,
+   "body": {
+    "error": "project-not-found"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/other/map/function/x",
+   "status": 404,
+   "body": {
+    "error": "project-not-found"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/empty/map/domains",
+   "status": 409,
+   "body": {
+    "error": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/empty/map/functions/x",
+   "status": 409,
+   "body": {
+    "error": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "manager": true,
+   "target": "/api/projects/empty/map/function/x",
+   "status": 409,
+   "body": {
+    "error": "prepare-required",
+    "message": "domain locator is missing or corrupt; prepare the web cache again"
+   }
+  },
+  {
+   "manager": false,
+   "target": "/api/projects/demo/map/domains",
+   "status": 501,
+   "body": {
+    "error": "manager-required"
+   }
+  },
+  {
+   "manager": false,
+   "target": "/api/projects/demo/map/functions/sales",
+   "status": 501,
+   "body": {
+    "error": "manager-required"
+   }
+  },
+  {
+   "manager": false,
+   "target": "/api/projects/demo/map/function/dup",
+   "status": 501,
+   "body": {
+    "error": "manager-required"
+   }
+  }
+ ],
+ "tools": [
+  {
+   "manager": true,
+   "tool": "anatomia.map.domains",
+   "args": {},
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.domains",
+   "args": {
+    "project": "demo"
+   },
+   "result": {
+    "version": 1,
+    "projectId": "demo",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "Ábc",
+      "layer": "business",
+      "name": "empty",
+      "functionCount": 0,
+      "shard": "1288e06d0e3be744b7dbde33.json"
+     },
+     {
+      "id": "sales",
+      "layer": "business",
+      "name": "会計",
+      "functionCount": 2,
+      "shard": "2f883e47ac83b51231462194.json"
+     },
+     {
+      "id": "shared",
+      "layer": "business",
+      "name": "shared",
+      "functionCount": 1,
+      "shard": "7203b6c445986a0087a5c6aa.json"
+     },
+     {
+      "id": "abd",
+      "layer": "program",
+      "name": "abd",
+      "functionCount": 1,
+      "shard": "d5d95a3246eed391cab36ea0.json"
+     },
+     {
+      "id": "shared",
+      "layer": "program",
+      "name": "shared",
+      "functionCount": 4,
+      "shard": "a0baf9fd635e93e28df74cae.json"
+     },
+     {
+      "id": "zeta",
+      "layer": "program",
+      "name": "zeta",
+      "functionCount": 6,
+      "shard": "91b66da65e857aec45f0343d.json"
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.domains",
+   "args": {
+    "project": "other"
+   },
+   "error": "ProjectManager: unknown project \"other\""
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.domains",
+   "args": {
+    "project": ""
+   },
+   "error": "ProjectManager: no project specified and none selected"
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.domains",
+   "args": {
+    "project": "empty"
+   },
+   "error": "domain locator is missing or corrupt; prepare the web cache again"
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.functions",
+   "args": {
+    "domainId": "shared"
+   },
+   "error": "ambiguous domain \"shared\"; specify layer"
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.functions",
+   "args": {
+    "domainId": "shared",
+    "layer": "program",
+    "limit": 1,
+    "offset": 1
+   },
+   "result": {
+    "domain": {
+     "id": "shared",
+     "layer": "program",
+     "name": "shared",
+     "functionCount": 4,
+     "shard": "a0baf9fd635e93e28df74cae.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 4,
+    "offset": 1,
+    "truncated": true,
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.functions",
+   "args": {
+    "domainId": "zeta",
+    "name": "ROUND",
+    "project": "demo"
+   },
+   "result": {
+    "domain": {
+     "id": "zeta",
+     "layer": "program",
+     "name": "zeta",
+     "functionCount": 6,
+     "shard": "91b66da65e857aec45f0343d.json"
+    },
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "total": 1,
+    "offset": 0,
+    "truncated": false,
+    "functions": [
+     {
+      "anchor": "c2",
+      "name": "ROUND",
+      "path": "src/crlf.cs",
+      "line": 5,
+      "comment": "wide",
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.functions",
+   "args": {
+    "domainId": "none"
+   },
+   "error": "unknown domain \"none\""
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.function",
+   "args": {
+    "anchor": "a1"
+   },
+   "result": {
+    "anchor": "a1",
+    "preparedAt": "2026-01-02T03:04:05.000Z",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "freshness": "unchecked",
+    "domains": [
+     {
+      "id": "sales",
+      "layer": "business"
+     },
+     {
+      "id": "shared",
+      "layer": "business"
+     },
+     {
+      "id": "shared",
+      "layer": "program"
+     }
+    ],
+    "functions": [
+     {
+      "anchor": "a1",
+      "name": "Alpha",
+      "path": "src/a.ts",
+      "line": 3,
+      "comment": "first line block */ @doc  spaced",
+      "specRefs": [
+       "spec:a",
+       "spec:b",
+       "spec:z",
+       "spec:😀",
+       "spec:～"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "manager": true,
+   "tool": "anatomia.map.function",
+   "args": {
+    "anchor": "none",
+    "project": "empty"
+   },
+   "error": "domain locator is missing or corrupt; prepare the web cache again"
+  },
+  {
+   "manager": false,
+   "tool": "anatomia.map.domains",
+   "args": {},
+   "error": "prepared domain map requires project manager"
+  },
+  {
+   "manager": false,
+   "tool": "anatomia.map.functions",
+   "args": {
+    "domainId": "shared"
+   },
+   "error": "prepared domain map requires project manager"
+  },
+  {
+   "manager": false,
+   "tool": "anatomia.map.function",
+   "args": {
+    "anchor": "a1"
+   },
+   "error": "prepared domain map requires project manager"
+  }
+ ]
+}

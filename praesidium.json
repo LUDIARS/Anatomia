@@ -16,7 +16,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -34,7 +34,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -53,7 +53,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -71,7 +71,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -90,7 +90,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -109,7 +109,97 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/augur/plan.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/branch/diff.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/branch/error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/branch/git.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/branch/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -127,7 +217,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -145,7 +235,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -163,7 +253,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -181,7 +271,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -199,7 +289,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -219,7 +309,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "odeum-boost-1-87-0"
       ]
     },
@@ -238,7 +328,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -256,7 +346,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -274,7 +364,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -292,7 +382,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -310,7 +400,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -328,7 +418,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -346,7 +436,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -364,7 +454,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -382,7 +474,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -400,7 +494,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -418,7 +514,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -436,7 +534,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -454,7 +554,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -472,7 +574,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -490,7 +594,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -508,7 +614,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -526,7 +634,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -544,7 +654,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -562,7 +674,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -580,7 +694,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -598,7 +714,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -616,7 +734,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -634,7 +754,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -652,7 +774,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -670,7 +794,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -688,7 +814,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -706,7 +834,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -724,7 +854,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -742,7 +874,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -760,7 +894,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -778,7 +914,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -796,7 +934,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -814,7 +954,149 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/commands.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/measure.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/perturb.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/retune.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/sample.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/dev/self_analyze.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/cli/integral_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -835,7 +1117,27 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/cli/node_files.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -853,7 +1155,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -871,7 +1175,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -889,7 +1193,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -907,7 +1211,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -925,7 +1229,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -943,7 +1247,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -961,7 +1265,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -979,7 +1283,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -997,7 +1301,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1015,7 +1319,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1033,7 +1337,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1051,7 +1355,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1069,7 +1373,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1087,7 +1391,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1105,7 +1409,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1123,7 +1427,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
+        "quickjs-ng-d7215b0ad3fc"
+      ]
+    },
+    {
+      "file": "native/src/common/js/json_error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1142,7 +1465,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1161,7 +1484,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1180,7 +1503,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1199,7 +1522,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1218,7 +1541,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "quickjs-ng-d7215b0ad3fc"
       ]
     },
@@ -1237,7 +1560,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1255,7 +1578,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1273,7 +1596,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1291,7 +1614,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/core/bundle.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1309,7 +1650,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/core/diff_source.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1327,7 +1686,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1345,7 +1704,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1363,7 +1722,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/core/verdict.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1381,7 +1758,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1399,7 +1776,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1417,7 +1794,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1435,7 +1812,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1453,7 +1830,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1471,7 +1848,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1489,7 +1866,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/dag/measure.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1507,7 +1902,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1525,7 +1920,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1543,7 +1938,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "tree-sitter-da6fe9beb4f7"
       ]
     },
@@ -1560,7 +1955,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "tree-sitter-da6fe9beb4f7"
       ]
     },
@@ -1579,7 +1974,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1597,7 +1992,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1615,7 +2010,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1633,7 +2028,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/authoring/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1651,7 +2064,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1669,7 +2082,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/authoring/suggest.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1687,7 +2118,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1705,7 +2136,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1723,7 +2154,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1741,7 +2172,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1759,7 +2190,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1777,7 +2208,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1795,7 +2226,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1813,7 +2244,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1831,7 +2262,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1849,7 +2280,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1867,7 +2298,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1885,7 +2316,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/core/spec_links.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1903,7 +2352,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1921,7 +2370,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/discovery/investigate_orphans.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/discovery/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1939,7 +2424,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1957,7 +2442,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/focused_testing/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1975,7 +2478,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -1993,7 +2496,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2011,7 +2514,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2029,7 +2532,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2047,7 +2550,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/program/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2065,7 +2586,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2083,7 +2604,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2101,7 +2622,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2119,7 +2640,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2137,7 +2658,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2155,7 +2676,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2173,25 +2694,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
-      ]
-    },
-    {
-      "file": "native/src/domains/retune/json_diagnostic.cpp",
-      "standard": "c++23",
-      "includes": [
-        "native/src"
-      ],
-      "defines": [
-        "NDEBUG",
-        "_FORTIFY_SOURCE=3",
-        "_GLIBCXX_ASSERTIONS",
-        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
-      ],
-      "packages": [
-        "lp-ddb3a35b0099",
-        "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2209,7 +2712,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2227,7 +2730,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2245,7 +2748,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2263,7 +2766,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2281,7 +2784,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2299,7 +2802,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2317,7 +2820,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2335,7 +2838,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2353,7 +2856,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2371,7 +2874,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2389,7 +2892,79 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/view/domain_view_payload.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/view/view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/view/view_graph.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/view/view_modules.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2407,7 +2982,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2425,7 +3000,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2443,7 +3018,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2461,7 +3036,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/domains/workflow/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2479,7 +3072,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2497,7 +3090,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2515,7 +3108,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2534,7 +3127,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2553,7 +3146,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/dynamic/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/build/verify/src/dynamic"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2572,7 +3184,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2591,7 +3203,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2609,7 +3221,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2628,7 +3240,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2647,7 +3259,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2666,7 +3278,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2685,7 +3297,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2704,7 +3316,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2723,7 +3335,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2742,7 +3354,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2760,7 +3372,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2778,7 +3390,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2796,7 +3408,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2814,7 +3426,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2832,7 +3444,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2850,7 +3462,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2868,7 +3480,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2886,7 +3498,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2904,7 +3516,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2922,7 +3534,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2940,7 +3552,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2958,7 +3570,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2976,7 +3588,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -2994,7 +3606,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3012,7 +3624,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3030,7 +3642,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3048,7 +3660,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/entrypoints/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3066,7 +3696,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3084,7 +3714,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3102,7 +3732,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3120,7 +3750,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3138,7 +3768,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3156,7 +3786,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3175,7 +3805,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3194,7 +3824,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3213,7 +3843,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3232,7 +3862,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3251,7 +3881,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3270,7 +3900,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3289,7 +3919,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3308,7 +3938,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3327,7 +3957,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3346,7 +3976,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3365,7 +3995,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3384,7 +4014,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3402,7 +4032,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/integral/cache.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/integral/judge.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3420,7 +4086,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3438,7 +4104,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/integral/request.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3456,7 +4140,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/integral/run.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3474,7 +4176,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3492,7 +4194,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3510,7 +4212,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3528,7 +4230,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3546,7 +4248,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3564,7 +4266,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3582,7 +4284,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3600,7 +4302,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3618,7 +4320,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/knowledge/base/markdown_line.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3636,7 +4356,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3654,7 +4374,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3672,7 +4392,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3690,7 +4410,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3708,7 +4428,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3726,7 +4446,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3744,7 +4464,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3762,7 +4482,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3780,7 +4500,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3798,7 +4518,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3816,7 +4536,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3834,7 +4554,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3852,7 +4572,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3870,7 +4590,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3888,7 +4608,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3906,7 +4626,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3924,7 +4644,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3942,7 +4662,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3960,7 +4680,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3978,7 +4698,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -3996,7 +4716,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4014,7 +4734,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4032,7 +4752,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4050,7 +4770,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4068,7 +4788,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4086,7 +4806,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4104,7 +4824,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/knowledge/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4122,7 +4860,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4140,7 +4878,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4158,7 +4896,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4176,7 +4914,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4194,7 +4932,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4212,7 +4950,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4230,7 +4968,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4248,7 +4986,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4266,7 +5004,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4284,7 +5022,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4302,7 +5040,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4320,7 +5058,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/knowledge/requests.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4338,7 +5094,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4356,7 +5112,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4374,7 +5130,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4392,7 +5148,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4410,7 +5166,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4428,7 +5184,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4446,7 +5202,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4464,7 +5220,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4482,7 +5238,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4500,7 +5256,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4518,7 +5274,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4536,7 +5292,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4554,7 +5310,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4572,7 +5328,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4590,7 +5346,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4608,7 +5364,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/map/links.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/map/path_hints.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4626,7 +5418,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4644,7 +5436,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4662,7 +5454,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/map/source_key.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4680,7 +5490,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4698,7 +5508,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -4719,7 +5529,27 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/mcp/map_support.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4737,7 +5567,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4755,7 +5587,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4773,7 +5607,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4791,7 +5627,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4809,7 +5647,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4827,7 +5667,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4845,7 +5687,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4863,7 +5707,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4881,7 +5727,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4899,7 +5747,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4917,7 +5767,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4935,7 +5787,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4953,7 +5807,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4971,7 +5827,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -4989,7 +5847,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5007,7 +5867,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5025,7 +5887,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5043,7 +5907,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5061,7 +5927,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5079,7 +5947,9 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5097,7 +5967,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5115,7 +5985,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5133,7 +6003,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/modules/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5151,7 +6039,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5169,7 +6057,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5187,7 +6075,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5205,7 +6093,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5223,7 +6111,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5241,7 +6129,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/patterns/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5259,7 +6165,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/project/analysis_desk.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5277,7 +6201,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5295,7 +6219,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5313,7 +6237,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5331,7 +6255,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/project/job_queue.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5349,7 +6291,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/project/map_sources.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/project/model.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5367,7 +6345,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5385,7 +6363,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5403,7 +6381,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5421,7 +6399,547 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/anthropic_llm.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/claude_cli_llm.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/concordia_cost.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/contracts/anthropic_model.contract.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/contracts/runtime.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/hash_embedder.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/http_post.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/index.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/providers/openai_embedder.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/baseline.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/boundary.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/build.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/business_domains.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/complexity_snapshot.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/complexity_summary.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/declared_entrypoints.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/domain_review.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/domain_review_by_layer.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/domain_review_format.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/dual_layer_gate.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/format.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/locator.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/pr_diff.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/pr_diff_json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/quality_scores.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/refactoring_opportunities.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/review/refactoring_proposals.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5439,7 +6957,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5457,7 +6975,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5475,7 +6993,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/scenes/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5493,7 +7029,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5511,7 +7047,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5529,7 +7065,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5547,7 +7083,285 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/screens/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/service/analysis_step.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/arguments.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/code_graph.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/domain_map.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/entrance.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/jobs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/link.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/scene_graph.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/scene_source.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/services.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/settings.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/symbol_search.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/src/service/symbol_text.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -5565,7 +7379,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5583,7 +7397,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5601,7 +7415,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5619,7 +7433,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5637,7 +7451,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5655,7 +7469,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5673,7 +7487,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5691,7 +7505,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5709,7 +7523,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5727,7 +7541,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5745,7 +7559,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5763,11 +7577,30 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
       "file": "native/src/spec_review/review.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "ANATOMIA_PACKAGE_ROOT=\\\".\\\"",
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/bundle.cpp",
       "standard": "c++23",
       "includes": [
         "native/src"
@@ -5781,7 +7614,259 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/cache.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/detectors.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/convention_drift.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/coupling_delta.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/duplication.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/plan_conformance.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/rule_conformance.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/spec_linkage.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/gates/types.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/hotspots.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/katakana_latin.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/landing.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5799,15 +7884,14 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
-      "file": "native/src/web/auth.cpp",
+      "file": "native/src/supply/plan/build.cpp",
       "standard": "c++23",
       "includes": [
-        "native/src",
-        "native/build/verify/src/web"
+        "native/src"
       ],
       "defines": [
         "NDEBUG",
@@ -5818,7 +7902,403 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/collect.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/conformance.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/data_defs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/decompose_fallback.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/decompose_llm.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/duplicates.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/exemplar.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/format.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/format_okf.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/hints.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/layer_warnings.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/public_api.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/store.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/plan/ux_critical_bridge.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/relevance.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/thresholds.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/verify.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/verify_inputs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/supply/verify_session.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/auth.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/discord_attachment.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5836,7 +8316,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5854,7 +8334,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5872,7 +8352,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5890,7 +8370,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5908,7 +8388,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/export/projection.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5926,7 +8424,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5944,7 +8442,61 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/flow_draft.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/flow_input.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/focused_testing_input.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5963,7 +8515,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -5982,7 +8534,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6001,7 +8553,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6019,7 +8571,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6037,7 +8589,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6055,7 +8607,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6073,7 +8625,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6091,7 +8643,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/routes/card_model.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6109,7 +8679,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6127,7 +8697,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6145,7 +8715,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6163,7 +8733,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6181,7 +8751,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6199,7 +8769,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6217,7 +8787,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6235,7 +8805,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/routes/knowledge.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/routes/knowledge_pages.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6253,7 +8859,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6271,7 +8877,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6289,7 +8895,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/routes/refactoring_task_sink.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6307,7 +8931,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6325,7 +8949,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6343,7 +8967,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6361,7 +8985,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6379,7 +9003,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6397,7 +9021,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6416,11 +9040,119 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/source_view_candidates.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/source_view_content.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/source_view_launch.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
       "file": "native/src/web/source_view_request.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/source_view_target.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/ux_critical_policies.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web/workers.cpp",
       "standard": "c++23",
       "includes": [
         "native/src",
@@ -6435,7 +9167,405 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/build.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/business_domain_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/domain_correspondence.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/domain_locator.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/domain_locator_comments.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/domain_locator_store.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/entrypoint_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/files.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/graph_split.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/json.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/log2.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/module_access.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/prepare.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/program_domain_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/refactoring_signals.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/scene_modules.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/scene_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/search.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/search_corpus.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/src/web_cache/store.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/augur/test_plan.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/branch/test_diff.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6453,7 +9583,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6471,7 +9601,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6491,7 +9621,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d",
+        "lr-bf6e494bb709",
         "odeum-boost-1-87-0"
       ]
     },
@@ -6510,7 +9640,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6528,7 +9658,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6546,7 +9676,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6564,7 +9694,43 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/cli/test_structure_commands.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/cli/test_supply_commands.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6582,7 +9748,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6600,7 +9766,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6618,7 +9784,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6636,7 +9802,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6654,7 +9820,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/common/js/test_json_error.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6672,7 +9856,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6690,7 +9874,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6708,7 +9892,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6726,7 +9910,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6744,7 +9928,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6762,7 +9946,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6781,7 +9965,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6800,7 +9984,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6819,7 +10003,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6838,7 +10022,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6857,7 +10041,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6876,7 +10060,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6895,7 +10079,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6914,7 +10098,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6932,7 +10116,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6950,7 +10134,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6968,7 +10152,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -6986,7 +10170,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7004,7 +10188,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/dag/test_measure.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7022,7 +10224,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7040,7 +10242,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7058,7 +10260,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7076,7 +10278,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7094,7 +10296,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7112,7 +10314,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7130,7 +10332,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7148,7 +10350,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7166,7 +10368,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7184,7 +10386,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7202,7 +10404,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7220,7 +10422,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/domains/discovery/test_orphans.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7238,7 +10459,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7256,7 +10477,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7274,7 +10495,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7292,7 +10513,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7311,7 +10532,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/domains/retune/test_pipeline.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7329,7 +10569,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7347,7 +10587,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7365,7 +10605,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7383,7 +10623,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7401,7 +10641,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7419,7 +10659,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7438,7 +10678,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7457,7 +10697,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7475,7 +10715,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7493,7 +10733,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7511,7 +10751,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7529,7 +10769,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7547,7 +10787,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7565,7 +10805,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7583,7 +10823,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7601,7 +10841,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7619,7 +10859,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7638,7 +10878,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7657,7 +10897,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7676,7 +10916,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7694,7 +10934,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7713,7 +10953,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7731,7 +10971,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7749,7 +10989,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7767,7 +11007,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7785,7 +11025,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7803,7 +11043,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7821,7 +11061,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7839,7 +11079,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7858,7 +11098,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7876,7 +11116,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7894,7 +11134,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7912,7 +11152,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7930,7 +11170,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7949,7 +11189,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7967,7 +11207,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -7985,7 +11225,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8003,7 +11243,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8021,7 +11261,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8040,7 +11280,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8058,7 +11298,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8077,7 +11317,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8095,7 +11335,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8113,7 +11353,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/map/test_build.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8131,7 +11389,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8149,7 +11407,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8167,7 +11425,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8186,7 +11444,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8204,7 +11462,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8222,7 +11480,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8240,7 +11498,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8258,7 +11516,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8276,7 +11534,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8294,7 +11552,45 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/project/test_analysis_desk.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/project/test_entry.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8313,7 +11609,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8332,7 +11628,25 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/providers/test_clients.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8350,7 +11664,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8368,7 +11682,45 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/review/test_pr_diff.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/review/test_reports.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8386,7 +11738,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8404,7 +11756,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8422,7 +11774,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8440,7 +11792,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8458,7 +11810,131 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_jobs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_link.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_operations.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_scene_graph.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_scene_source.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
+      ]
+    },
+    {
+      "file": "native/tests/service/test_settings.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709",
+        "ce-551d539022b5",
+        "pt-81eae280bf59"
       ]
     },
     {
@@ -8476,7 +11952,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8495,7 +11971,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8513,7 +11989,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8531,7 +12007,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8549,7 +12025,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8567,7 +12043,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8585,7 +12061,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8603,7 +12079,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/supply/test_context_inputs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8621,7 +12116,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8640,7 +12135,62 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/supply/test_plan.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/supply/test_plan_store.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/supply/test_verify.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8658,7 +12208,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8676,7 +12226,26 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/export/test_structure.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8694,7 +12263,44 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/test_data_routes.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/test_flow.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8712,7 +12318,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8730,14 +12336,15 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
       "file": "native/tests/web/test_routes.cpp",
       "standard": "c++23",
       "includes": [
-        "native/src"
+        "native/src",
+        "native/tests"
       ],
       "defines": [
         "NDEBUG",
@@ -8748,7 +12355,7 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
       ]
     },
     {
@@ -8766,7 +12373,171 @@
       "packages": [
         "lp-ddb3a35b0099",
         "odeum-json-3-11-3",
-        "lr-8ca65b83061d"
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/test_source_view.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/test_test_suggestions.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src",
+        "native/tests"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web/test_waiting.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_domain_locator.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_entries.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_graph.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_jobs.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_routes.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
+      ]
+    },
+    {
+      "file": "native/tests/web_cache/test_views.cpp",
+      "standard": "c++23",
+      "includes": [
+        "native/src"
+      ],
+      "defines": [
+        "NDEBUG",
+        "_FORTIFY_SOURCE=3",
+        "_GLIBCXX_ASSERTIONS",
+        "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"
+      ],
+      "packages": [
+        "lp-ddb3a35b0099",
+        "odeum-json-3-11-3",
+        "lr-bf6e494bb709"
       ]
     }
   ]

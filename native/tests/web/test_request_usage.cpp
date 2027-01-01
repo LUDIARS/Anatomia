@@ -1,4 +1,7 @@
+#include "../obs/support.hpp"
+#include "core/analyze.hpp"
 #include "web/request_usage.hpp"
+#include "web/routes/app.hpp"
 #include "web/server.hpp"
 
 #include <lapilli/crypto.hpp>
@@ -106,4 +109,50 @@ LAPILLI_TEST(kVestigiumEnvelope) {
     LAPILLI_CHECK(std::filesystem::remove(dir / files.front()));
     LAPILLI_CHECK(std::filesystem::remove(dir / "anatomia"));
     LAPILLI_CHECK(std::filesystem::remove(dir));
+}
+
+LAPILLI_TEST("usage reports validate UTC ranges and never record their own reads") {
+    anatomia::obs::test::Scratch scratch;
+    anatomia::obs::test::set_env("VESTIGIUM_LOGS_DIR", lapilli::fs::to_utf8(scratch.root));
+    web::App state{web::ContextSource(std::make_shared<anatomia::core::AnalysisContext>())};
+    unsigned records = 0;
+    unsigned activity = 0;
+    const auto app =
+        web::create_app("fixture", [&](const Json&) { ++records; }, [&] { ++activity; }, &state);
+    Request req;
+    req.method = "GET";
+    req.path = "/api/request-usage";
+
+    const auto today = app(req);
+    LAPILLI_CHECK_EQ(today.status, 200);
+    const auto days = lapilli::json::parse(today.body).at("requestedDays");
+    LAPILLI_CHECK_EQ(days.size(), 1U);
+    const auto day = days.at(0).get<std::string>();
+    req.query = "from=" + day;
+    LAPILLI_CHECK_EQ(lapilli::json::parse(app(req).body).at("requestedDays"), days);
+    req.query = "to=" + day;
+    LAPILLI_CHECK_EQ(lapilli::json::parse(app(req).body).at("requestedDays"), days);
+
+    req.query = "from=2026-01-01&to=2026-01-31";
+    const auto january = app(req);
+    LAPILLI_CHECK_EQ(january.status, 200);
+    LAPILLI_CHECK_EQ(lapilli::json::parse(january.body).at("requestedDays").size(), 31U);
+
+    for (const auto* query : {"from=2026-02-29", "from=", "from=2026-01-01&to=2026-02-01"}) {
+        req.query = query;
+        const auto invalid = app(req);
+        LAPILLI_CHECK_EQ(invalid.status, 400);
+        LAPILLI_CHECK_EQ(lapilli::json::parse(invalid.body).at("error").get<std::string>(),
+                         "Use an inclusive UTC date range of 1 to 31 days (YYYY-MM-DD)");
+    }
+
+    LAPILLI_CHECK(
+        std::filesystem::create_directories(scratch.root / "anatomia" / "2026-01-02.jsonl"));
+    req.query = "from=2026-01-02&to=2026-01-02";
+    const auto unreadable = app(req);
+    LAPILLI_CHECK_EQ(unreadable.status, 503);
+    LAPILLI_CHECK_EQ(lapilli::json::parse(unreadable.body).at("error").get<std::string>(),
+                     "Request log could not be read");
+    LAPILLI_CHECK_EQ(records, 0U);
+    LAPILLI_CHECK_EQ(activity, 0U);
 }

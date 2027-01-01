@@ -1,7 +1,13 @@
 #include "request_usage.hpp"
 
+#include "obs/request_usage_report.hpp"
+#include "obs/utc.hpp"
+#include "obs/vestigium.hpp"
+#include "web/routes/app.hpp"
+
 #include <lapilli/fs.hpp>
 #include <lapilli/text.hpp>
+#include <lapilli/url.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -16,14 +22,6 @@
 namespace anatomia::web {
 namespace {
 bool letter(char ch) noexcept { return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'); }
-
-std::string day_file(std::chrono::system_clock::time_point now) {
-    const auto date = std::chrono::year_month_day{std::chrono::floor<std::chrono::days>(now)};
-    const auto two_digits = [](unsigned number) { return std::to_string(number + 100).substr(1); };
-    return std::to_string(static_cast<int>(date.year())) + "-" +
-           two_digits(static_cast<unsigned>(date.month())) + "-" +
-           two_digits(static_cast<unsigned>(date.day())) + ".jsonl";
-}
 
 int process_id() noexcept {
 #ifdef _WIN32
@@ -42,6 +40,23 @@ std::string caller_label(std::string_view value) {
     return lapilli::text::ascii_lower(value);
 }
 
+lapilli::http::ServerResponse request_usage_report(const lapilli::http::ServerRequest& request) {
+    const auto today = obs::detail::utc_day(
+        std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now()));
+    const auto query = lapilli::url::parse_query(request.query);
+    const auto from = lapilli::url::query_get(query, "from").value_or(today);
+    const auto to = lapilli::url::query_get(query, "to").value_or(today);
+    const auto days = obs::usage_days(from, to);
+    if (!days)
+        return error_response("Use an inclusive UTC date range of 1 to 31 days (YYYY-MM-DD)", 400);
+
+    auto report = obs::read_usage_report(*days);
+    if (!report) return error_response("Request log could not be read", 503);
+    lapilli::Json response{{"loggingEnabled", obs::vg_enabled()}};
+    response.update(*report);
+    return json_response(response);
+}
+
 RequestRecorder request_recorder(std::filesystem::path logs_directory) {
     // Vestigium writer.ts: UTC day, one append per event. No URL, body or header fields.
     return [dir = std::move(logs_directory)](const lapilli::Json& event) {
@@ -55,7 +70,8 @@ RequestRecorder request_recorder(std::filesystem::path logs_directory) {
                                    {"msg", "anatomia request completed"},
                                    {"pid", process_id()},
                                    {"ctx", event}};
-        lapilli::fs::append_file(dir / "anatomia" / day_file(now),
+        const auto day = obs::detail::utc_day(std::chrono::floor<std::chrono::days>(now));
+        lapilli::fs::append_file(dir / "anatomia" / (day + ".jsonl"),
                                  lapilli::json::stringify(row) + "\n");
     };
 }

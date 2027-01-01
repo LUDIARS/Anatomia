@@ -2,11 +2,13 @@
 #include "cache/transcript.hpp"
 #include "fs/checkout.hpp"
 #include "graph/cache.hpp"
+#include "obs/support.hpp"
 #include "project/file_cache.hpp"
 #include "serialize.hpp"
 
 #include <lapilli/text.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 
@@ -44,6 +46,44 @@ void compare(const AnalysisContext& context, const std::string& expected) {
     throw lapilli::test::Failure("Context differs at byte " + std::to_string(pos) +
                                  "\nNative: " + actual.substr(start, 180) +
                                  "\nNode:   " + expected.substr(start, 180));
+}
+
+constexpr auto kDeepFile = "a file nested too deeply is skipped with Node's reason";
+LAPILLI_TEST(kDeepFile) {
+    const auto depth = lapilli::json::parse(files::read_file_or_throw(
+                                                "native/tests/golden/04/main-sync.json", 1U << 20))
+                           .at("depth");
+    const fs::test::TestTree tree;
+    tree.write("deep.cpp", depth.at("deep").get<std::string>());
+    tree.write("plain.cpp", "int plain(){return 1;}\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    const auto context = analyze(tree.root(), options);
+    LAPILLI_CHECK(context.has_value() && context->skipped);
+    auto actual =
+        lapilli::Json{{"skipped", lapilli::Json::array()}, {"functions", lapilli::Json::array()}};
+    for (const auto& file : *context->skipped) actual["skipped"].push_back(file.reason);
+    for (const auto& fn : context->functions) actual["functions"].push_back(fn.name);
+    LAPILLI_CHECK_EQ(actual, depth.at("analysis"));
+}
+
+constexpr auto kContract = "Each finished analysis leaves one observation in the log";
+LAPILLI_TEST(kContract) {
+    const obs::test::Scratch scratch;
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", scratch.root.string());
+    const fs::test::TestTree tree;
+    tree.write("shape.hpp", "inline int side() { return 1; }\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    LAPILLI_CHECK(analyze(tree.root(), options).has_value());
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", "");
+    const auto log = files::read_file_or_throw(scratch.root / "contracts.jsonl", 4096);
+    LAPILLI_CHECK_EQ(std::ranges::count(log, '\n'), 1);
+    const auto event = lapilli::json::parse(log);
+    LAPILLI_CHECK_EQ(event.at("msg"), "contract observed");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("contract"), "C-4");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("id"), "836d3589");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("where"), "src/core.ts:396");
 }
 
 constexpr auto kAnalyze =

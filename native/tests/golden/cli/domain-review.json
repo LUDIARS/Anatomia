@@ -34,5 +34,216 @@
     "stdout": "",
     "stderr": "anatomia: Invalid --mode \"invalid\". Expected: exact | prefix | substring\n",
     "exitCode": 1
+  },
+  {
+    "mode": "plain",
+    "argv": [
+      "domain-review",
+      "--by-layer"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "Domain review of <CASE>/market\n  domains=1 functions=16 assigned=16 coverage=100.0% unassigned=0 overlap=0 isolated=6 specIntegrity=0 boundaryDrift=0 uxCritical=0\n\n# Domains (cohesion = internal / (internal + boundary) calls edges)\n  market  implementors=16 internal=6 boundary=0 cohesion=100.0%  [violations]\n      isolated members:\n        - adjust (src/adjust.cxx:1)\n        - count (src/count.cjs:1)\n        - format (src/format.cts:1)\n        - limit (src/limit.hh:1)\n        - quote (src/price.cc:3)\n        - sum (src/sum.hxx:1)\n\n# Layers (policy: builtin)\n  (unclassified)  domains=1 functions=16 coverage=100.0% unassigned=0 cohesion=100.0% violations=0\n      domains: market\n      所見: 層に分類されていない関数が 16 件ある\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "json",
+    "argv": [
+      "domain-review",
+      "--project",
+      "market",
+      "--by-layer",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "{\n  \"project\": \"<CASE>/market\",\n  \"summary\": {\n    \"domains\": 1,\n    \"functions\": 16,\n    \"assigned\": 16,\n    \"coverage\": 1,\n    \"unassigned\": 0,\n    \"overlap\": 0,\n    \"isolated\": 6,\n    \"specIntegrity\": 0,\n    \"boundaryDrift\": 0,\n    \"uxCritical\": 0\n  },\n  \"domains\": [\n    {\n      \"domain\": \"market\",\n      \"uxCritical\": false,\n      \"implementors\": 16,\n      \"conforms\": false,\n      \"internalEdges\": 6,\n      \"boundaryEdges\": 0,\n      \"cohesion\": 1,\n      \"isolatedCount\": 6,\n      \"isolated\": [\n        {\n          \"anchor\": \"c0617f29b6917fd1\",\n          \"name\": \"adjust\",\n          \"file\": \"src/adjust.cxx\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"6f35e5b5a3692fa6\",\n          \"name\": \"count\",\n          \"file\": \"src/count.cjs\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"b585ef0bbc94ea3d\",\n          \"name\": \"format\",\n          \"file\": \"src/format.cts\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"7b623bc9dd1e8920\",\n          \"name\": \"limit\",\n          \"file\": \"src/limit.hh\",\n          \"line\": 1\n        },\n        {\n          \"anchor\": \"3879c2ad1c120d8a\",\n          \"name\": \"quote\",\n          \"file\": \"src/price.cc\",\n          \"line\": 3\n        },\n        {\n          \"anchor\": \"24435c622119680f\",\n          \"name\": \"sum\",\n          \"file\": \"src/sum.hxx\",\n          \"line\": 1\n        }\n      ]\n    }\n  ],\n  \"unassigned\": [],\n  \"overlap\": [],\n  \"specIntegrity\": [],\n  \"boundaryDrift\": [],\n  \"byLayer\": {\n    \"policySource\": \"builtin\",\n    \"layerOrder\": [\n      \"(unclassified)\"\n    ],\n    \"layers\": [\n      {\n        \"layer\": \"(unclassified)\",\n        \"domains\": [\n          \"market\"\n        ],\n        \"functions\": 16,\n        \"assigned\": 16,\n        \"coverage\": 1,\n        \"unassigned\": 0,\n        \"cohesion\": 1,\n        \"violatingDependencies\": 0,\n        \"violations\": [],\n        \"findings\": [\n          \"層に分類されていない関数が 16 件ある\"\n        ]\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "exitCode": 0
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--project",
+      "missing"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia-crash] uncaughtException Error: ProjectManager: unknown project \"missing\"\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./absent"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/absent'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./absent/other"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/absent'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./absent",
+      "--by-layer",
+      "--json"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/absent'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/absent'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./mix'\"q"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/mix'\"q'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/mix'\"q'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: `<CASE>/market/mix'\"q`\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./mix'\"q/child"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/mix'\"q'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/mix'\"q'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: `<CASE>/market/mix'\"q`\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./both'\"`"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/both'\"`'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/both'\"`'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/both\\'\"`'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./both'\"${x}"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/both'\"${x}'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/both'\"${x}'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/both\\'\"${x}'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./A\u0001Q"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/A\u0001Q'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/A\u0001Q'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/A\\x01Q'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./AQ"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/AQ'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/AQ'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/A\\x8BQ'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./A\tQ"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/A\tQ'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/A\tQ'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/A\\tQ'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./single'"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/single''\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/single''\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: \"<CASE>/market/single'\"\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./double\""
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/double\"'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/double\"'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/double\"'\n}\n",
+    "exitCode": 1
+  },
+  {
+    "mode": "runtime-error",
+    "argv": [
+      "domain-review",
+      "--repo",
+      "./xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nnext\n"
+    ],
+    "stdin": "",
+    "responses": [],
+    "stdout": "",
+    "stderr": "[anatomia/analyze] domain detection failed: Error: ENOENT: no such file or directory, lstat '<CASE>/market/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nnext\n'\n[anatomia-crash] uncaughtException Error: ENOENT: no such file or directory, lstat '<CASE>/market/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nnext\n'\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'lstat',\n  path: '<CASE>/market/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n' +\n    'next\\n'\n}\n",
+    "exitCode": 1
   }
 ]

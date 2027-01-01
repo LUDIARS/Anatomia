@@ -32,4 +32,7 @@ enum class TextError : std::uint8_t { InvalidEncoding, ResourceLimit, CollationF
 // String.toLowerCase uses locale-independent Unicode case mapping.
 [[nodiscard]] Expected<std::string, TextError> to_lower(std::string_view input) noexcept;
 
+// parseInt(text, 10): NaN without a leading number.
+[[nodiscard]] double parse_int(std::string_view text);
+
 } // namespace anatomia::js

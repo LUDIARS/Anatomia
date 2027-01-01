@@ -1,0 +1,60 @@
+name: native Windows
+
+on:
+  pull_request:
+    branches: [feat/cpp-native]
+  push:
+    branches: [feat/cpp-native]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0
+          path: .ci-vcpkg
+          persist-credentials: false
+      - name: Install OpenSSL, ICU and zlib
+        shell: cmd
+        working-directory: .ci-vcpkg
+        run: |
+          call bootstrap-vcpkg.bat -disableMetrics || exit /b 1
+          vcpkg.exe install openssl:x64-windows icu:x64-windows zlib:x64-windows || exit /b 1
+      - name: Build the Node version
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test scripts/native/entry-fixture.node-test.mjs
+      - name: Build and test native
+        shell: cmd
+        working-directory: native
+        env:
+          CC: clang-cl
+          CXX: clang-cl
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+          set "PATH=%GITHUB_WORKSPACE%/.ci-vcpkg/installed/x64-windows/bin;%PATH%"
+          cmake --preset verify -DCMAKE_LINKER=lld-link "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%/.ci-vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows "-DVCPKG_INSTALLED_DIR=%GITHUB_WORKSPACE%/.ci-vcpkg/installed" || exit /b 1
+          cmake --build --preset verify || exit /b 1
+          ctest --preset verify -j %NUMBER_OF_PROCESSORS% || exit /b 1
