@@ -1,18 +1,16 @@
 // @spec feature: PR 差分の一時レビュー（ephemeral PR diff review）
 #include "review/business_domains.hpp"
 
+#include "common/environment.hpp"
 #include "domains/authoring/store.hpp"
 #include "domains/core/ontology.hpp"
 
-#include <cstdlib>
 #include <utility>
 
 namespace anatomia::review {
 
 std::optional<std::string> operator_domains_dir() {
-    const auto* value = std::getenv("ANATOMIA_PLUGIN_DIR");
-    if (!value) return std::nullopt;
-    return value;
+    return anatomia::read_environment_variable("ANATOMIA_PLUGIN_DIR");
 }
 
 ReviewResult<std::vector<domains::EditableDomainDef>> load_business_domains(

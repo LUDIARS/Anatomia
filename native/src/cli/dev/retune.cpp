@@ -1,5 +1,6 @@
 #include "cli/dev/dev.hpp"
 #include "cli/dev/sample.hpp"
+#include "common/environment.hpp"
 #include "common/js/json_error.hpp"
 #include "common/js/object.hpp"
 #include "core/analyze.hpp"
@@ -12,7 +13,6 @@
 #include <lapilli/js_math.hpp>
 
 #include <chrono>
-#include <cstdlib>
 #include <iostream>
 
 namespace anatomia::cli::dev {
@@ -21,8 +21,7 @@ using lapilli::Json;
 namespace retune = domains::retune;
 
 std::string setting(const char* name) {
-    const auto* value = std::getenv(name);
-    return value ? value : "";
+    return anatomia::read_environment_variable(name).value_or("");
 }
 void log(std::string_view line) { std::cerr << line << '\n'; }
 

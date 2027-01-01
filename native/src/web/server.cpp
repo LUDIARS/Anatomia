@@ -1,6 +1,7 @@
 #include "server.hpp"
 
 #include "auth.hpp"
+#include "common/environment.hpp"
 #include "routes.hpp"
 #include "workers.hpp"
 
@@ -11,7 +12,6 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <cstdlib>
 #include <exception>
 #include <memory>
 #include <mutex>
@@ -48,8 +48,8 @@ Response unauthorized() {
 
 // The fixed-shape liveness response of AIFormat RULE_SRE section 2. A blank version is unknown.
 std::string health_body() {
-    const auto* value = std::getenv("EXCUBITOR_SERVICE_VERSION");
-    auto version = lapilli::text::js_trim(lapilli::text::sanitize_utf8(value ? value : ""));
+    const auto value = anatomia::read_environment_variable("EXCUBITOR_SERVICE_VERSION");
+    auto version = lapilli::text::js_trim(lapilli::text::sanitize_utf8(value.value_or("")));
     if (version.empty()) version = "unknown";
     return lapilli::json::stringify(
         lapilli::Json{{"ok", true}, {"service", "anatomia"}, {"version", std::move(version)}});

@@ -50,7 +50,7 @@ include(CTest)
 add_library(anatomia_types INTERFACE)
 target_link_libraries(anatomia_types INTERFACE ludiars_cxx_usage Lapilli::core)
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src
-  FILES src/common/types.hpp src/common/expected.hpp src/common/external_wait.hpp)
+  FILES src/common/environment.hpp src/common/types.hpp src/common/expected.hpp src/common/external_wait.hpp)
 
 # Check the public contracts individually until their implementation targets own them.
 target_sources(anatomia_types INTERFACE FILE_SET HEADERS BASE_DIRS src

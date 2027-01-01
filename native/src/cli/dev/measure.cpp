@@ -3,6 +3,7 @@
 #include "cli/dev/dev.hpp"
 #include "cli/dev/perturb.hpp"
 #include "cli/dev/sample.hpp"
+#include "common/environment.hpp"
 #include "common/json_records.hpp"
 #include "core/analyze.hpp"
 #include "core/bundle.hpp"
@@ -16,7 +17,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <set>
 
 namespace anatomia::cli::dev {
@@ -309,8 +309,8 @@ Result measure(const Strings& roots, const std::string& spec_directory) {
 } // namespace
 
 Result cmd_measure(Arguments args) {
-    const auto* repo = std::getenv("ANATOMIA_SPEC_REPO");
-    const std::string spec = repo && *repo ? repo : "E:/Document/Ars/AdventureCube";
+    const auto repo = anatomia::read_environment_variable("ANATOMIA_SPEC_REPO");
+    const std::string spec = repo && !repo->empty() ? *repo : "E:/Document/Ars/AdventureCube";
     Strings roots(args.begin(), args.end());
     if (roots.empty())
         roots = {"E:/Document/Ars/AdventureCube/src/combat",

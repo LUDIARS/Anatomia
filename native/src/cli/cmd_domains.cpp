@@ -1,5 +1,6 @@
 // @spec domains サブコマンド
 #include "cli/common_args.hpp"
+#include "common/environment.hpp"
 #include "core/analyze.hpp"
 #include "domains/authoring/document.hpp"
 #include "domains/authoring/json.hpp"
@@ -16,7 +17,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <functional>
 #include <span>
 
@@ -118,7 +118,8 @@ Expected<Target, Error> resolve_target(const DomainArgs& args) {
 Result list_domains(const DomainArgs& args, const Target& target) {
     auto dir = args.dir ? args.dir : target.ontology_dir;
     if (!dir)
-        if (const auto* plugin = std::getenv("ANATOMIA_PLUGIN_DIR")) dir = plugin;
+        if (const auto plugin = anatomia::read_environment_variable("ANATOMIA_PLUGIN_DIR"))
+            dir = *plugin;
     // A mistake in a directory that the operator chose is an error, one found by search is not.
     const domains::LoadEditableDomainsOptions options{.skip_invalid = !dir};
     if (!dir) {
