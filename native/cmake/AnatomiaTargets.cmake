@@ -37,13 +37,18 @@ function(anatomia_entries output directory)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${directory}")
   # Read literal names, regardless of the caller's directory display settings.
   if(CMAKE_HOST_WIN32)
-    set(list_command "${CMAKE_COMMAND}" -E env --unset=DIRCMD
-      "$ENV{SystemRoot}/System32/cmd.exe" /d /c dir /b /a)
+    # Enumerate the process working directory literally and write UTF-8 with LF separators.
+    # Keep the script constant so paths never need to be parsed as PowerShell code.
+    execute_process(
+      COMMAND "$ENV{SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe"
+        -NoLogo -NoProfile -NonInteractive -Command
+        [=[$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); foreach ($entry in [IO.Directory]::GetFileSystemEntries([Environment]::CurrentDirectory)) { [Console]::Write([IO.Path]::GetFileName($entry) + [char]10) }]=]
+      WORKING_DIRECTORY "${directory}" ENCODING UTF-8
+      COMMAND_ERROR_IS_FATAL ANY OUTPUT_VARIABLE entries)
   else()
-    set(list_command /bin/ls -1A --quoting-style=literal)
+    execute_process(COMMAND /bin/ls -1A --quoting-style=literal
+      WORKING_DIRECTORY "${directory}" COMMAND_ERROR_IS_FATAL ANY OUTPUT_VARIABLE entries)
   endif()
-  execute_process(COMMAND ${list_command} WORKING_DIRECTORY "${directory}"
-    COMMAND_ERROR_IS_FATAL ANY OUTPUT_VARIABLE entries)
   if(entries MATCHES ";")
     message(FATAL_ERROR "Cannot represent a semicolon in a CMake list of entries in ${directory}")
   endif()

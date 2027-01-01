@@ -71,8 +71,8 @@ node scripts/native/dump/01-fs.mjs --check
 親からの `add_subdirectory` は不要です。`cmake/deps/*.cmake` は層より先に名前順で読みます。
 ソースは各層のファイルに列挙してください。
 
-Ubuntu では列挙時に GNU ls の出力をリテラルに固定し、Windows では dir に
-`DIRCMD` を引き継ぎません。Ubuntu で列挙を検証するときは、通常の構成に加えて
+Ubuntu では GNU ls の出力をリテラルに固定します。Windows では標準の Windows PowerShell で
+直下の名前を UTF-8 で列挙します。Ubuntu で列挙を検証するときは、通常の構成に加えて
 `QUOTING_STYLE=c cmake --preset verify` を実行します。`ctest --preset verify -N` の
 テスト名と `compile_commands.json` のプロジェクト内の翻訳単位が両方で一致し、
 依存記述子も同じ順番で読み込まれることを確認します。
