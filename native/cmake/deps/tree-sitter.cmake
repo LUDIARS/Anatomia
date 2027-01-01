@@ -59,7 +59,14 @@ function(anatomia_tree_sitter_grammar name package)
   add_library(tree_sitter_${name} OBJECT "${directory}/parser.c" "${directory}/scanner.c")
   # The scanners define create() while the ABI declares create(void). In C23 these
   # are the same prototype, including for UBSan's indirect function type check.
-  set_target_properties(tree_sitter_${name} PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED YES)
+  if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    # CMake does not map C23 for clang-cl. Keep the same dialect with extensions
+    # by passing the option through the driver's Clang argument interface.
+    set_property(TARGET tree_sitter_${name} PROPERTY C_STANDARD)
+    target_compile_options(tree_sitter_${name} PRIVATE /clang:-std=gnu23)
+  else()
+    set_target_properties(tree_sitter_${name} PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED YES)
+  endif()
   target_include_directories(tree_sitter_${name} PRIVATE "${directory}")
   if(name STREQUAL "cpp")
     # Only the scanner defines the renamed symbol. parser.c still calls our reset adapter.
