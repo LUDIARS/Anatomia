@@ -1,5 +1,6 @@
 #include "obs/request_usage_report.hpp"
 
+#include "common/environment.hpp"
 #include "obs/request_usage.hpp"
 #include "obs/utc.hpp"
 
@@ -9,7 +10,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <fstream>
 #include <utility>
 
@@ -61,7 +61,10 @@ void UsageTotals::add(std::string_view line) noexcept {
             ++malformed_lines_;
             return;
         }
-        if (!entry->contains("msg") || entry->at("msg") != kRequestEvent) return;
+        const auto message = entry->find("msg");
+        if (message == entry->end()) return;
+        const auto* name = message->get_ptr<const std::string*>();
+        if (name == nullptr || std::string_view{*name} != kRequestEvent) return;
         if (!entry->contains("ctx") || !valid_event(entry->at("ctx"))) {
             ++malformed_lines_;
             return;
@@ -116,8 +119,11 @@ Expected<lapilli::Json, UsageError> read_usage_report(
     std::span<const std::string> days,
     const std::optional<std::filesystem::path>& logs_dir) noexcept {
     try {
-        const auto* configured = std::getenv("VESTIGIUM_LOGS_DIR");
-        auto root = logs_dir ? *logs_dir : lapilli::fs::from_utf8(configured ? configured : "logs");
+        auto root =
+            logs_dir
+                ? *logs_dir
+                : lapilli::fs::from_utf8(
+                      anatomia::read_environment_variable("VESTIGIUM_LOGS_DIR").value_or("logs"));
         if (root.empty()) root = ".";
         root = std::filesystem::absolute(root).lexically_normal() / "anatomia";
         UsageTotals totals;

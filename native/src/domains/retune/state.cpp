@@ -1,11 +1,11 @@
 #include "domains/retune/state.hpp"
 
+#include "common/environment.hpp"
 #include "domains/retune/artifacts.hpp"
 
 #include <lapilli/js_math.hpp>
 #include <lapilli/json.hpp>
 
-#include <cstdlib>
 #include <exception>
 #include <utility>
 
@@ -60,8 +60,8 @@ Expected<std::monostate, RetuneDiagnostic> save_state(std::string_view repo_path
 }
 
 double halt_after_iterations() {
-    const auto* raw = std::getenv("RETUNE_HALT_AFTER");
-    return raw ? lapilli::js_math::js_to_number(raw) : 2;
+    const auto raw = anatomia::read_environment_variable("RETUNE_HALT_AFTER");
+    return raw ? lapilli::js_math::js_to_number(*raw) : 2;
 }
 
 RetuneState record_pass(const RetuneState& state, const Taxonomy& taxonomy,

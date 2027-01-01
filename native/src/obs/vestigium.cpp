@@ -1,5 +1,6 @@
 #include "obs/vestigium.hpp"
 
+#include "common/environment.hpp"
 #include "obs/mutex.hpp"
 #include "obs/utc.hpp"
 
@@ -10,7 +11,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <mutex>
@@ -51,8 +51,8 @@ auto process_id() noexcept {
 }
 
 std::string env(const char* key) {
-    const auto* raw = std::getenv(key);
-    return raw ? raw : "";
+    const auto raw = anatomia::read_environment_variable(key);
+    return raw.value_or("");
 }
 
 bool testing() { return env("NODE_ENV") == "test" || env("VITEST") == "true"; }

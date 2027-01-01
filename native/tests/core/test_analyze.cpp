@@ -1,5 +1,6 @@
 #include "cache/store.hpp"
 #include "cache/transcript.hpp"
+#include "common/environment.hpp"
 #include "fs/checkout.hpp"
 #include "graph/cache.hpp"
 #include "obs/support.hpp"
@@ -9,7 +10,6 @@
 #include <lapilli/text.hpp>
 
 #include <algorithm>
-#include <cstdlib>
 #include <iostream>
 
 namespace anatomia::tests::core {
@@ -100,9 +100,9 @@ LAPILLI_TEST(kAnalyze) {
         }
     }
     // The optional live oracle is supplied only by check_self.mjs, after npm run build.
-    if (const auto* self = std::getenv("ANATOMIA_CORE_SELF_ORACLE")) {
+    if (const auto self = anatomia::read_environment_variable("ANATOMIA_CORE_SELF_ORACLE")) {
         const auto actual = run(".");
-        compare(actual, files::read_file_or_throw(files::from_utf8(self), 512U << 20));
+        compare(actual, files::read_file_or_throw(files::from_utf8(*self), 512U << 20));
     }
 }
 

@@ -1,10 +1,11 @@
 #include "cost/feed.hpp"
 
+#include "common/environment.hpp"
+
 #include <lapilli/fs.hpp>
 #include <lapilli/lines.hpp>
 #include <lapilli/text.hpp>
 
-#include <cstdlib>
 #include <fstream>
 #include <utility>
 
@@ -79,8 +80,8 @@ std::shared_ptr<CostFeed> create_jsonl_cost_feed(std::filesystem::path path) {
 std::shared_ptr<CostFeed> get_cost_feed() {
     obs::LockGuard lock(default_mutex);
     if (!default_feed) {
-        const auto* configured = std::getenv("ANATOMIA_COST_LOG");
-        const auto path = lapilli::text::js_trim(configured ? configured : "");
+        const auto configured = anatomia::read_environment_variable("ANATOMIA_COST_LOG");
+        const auto path = lapilli::text::js_trim(configured.value_or(""));
         default_feed = path.empty() ? create_memory_cost_feed()
                                     : create_jsonl_cost_feed(lapilli::fs::from_utf8(path));
     }

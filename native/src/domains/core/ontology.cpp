@@ -1,6 +1,7 @@
 // @spec オントロジー（プラグイン式）
 #include "domains/core/ontology.hpp"
 
+#include "common/environment.hpp"
 #include "common/js/object.hpp"
 #include "domains/core/assignment.hpp"
 #include "domains/core/parameters.hpp"
@@ -9,7 +10,6 @@
 #include <lapilli/fs.hpp>
 
 #include <array>
-#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 namespace anatomia::domains {
@@ -139,8 +139,8 @@ BuiltinSelection selection_file(const std::string& file) {
 }
 // Handle the two special modes before splitting the comma-separated allowlist.
 std::optional<BuiltinSelection> read_environment() {
-    if (const auto* env = std::getenv("ANATOMIA_BUILTIN_DOMAINS")) {
-        const auto input = js_trim(env);
+    if (const auto env = anatomia::read_environment_variable("ANATOMIA_BUILTIN_DOMAINS")) {
+        const auto input = js_trim(*env);
         if (input == "all") return BuiltinMode::All;
         if (input == "none") return BuiltinMode::None;
         if (!input.empty()) {
@@ -230,10 +230,11 @@ DomainDiagnostic plugin_path_diagnostic(node_path::PathError cause) {
 }
 // Resolve only the plugin search root here. Each root still has its own builtin selection.
 std::string resolve_plugin_dir(std::optional<std::string_view> requested) {
+    std::optional<std::string> env;
     if (!requested || requested->empty()) {
-        const auto* env = std::getenv("ANATOMIA_PLUGIN_DIR");
-        if (!env || *env == '\0') return {};
-        requested = env;
+        env = anatomia::read_environment_variable("ANATOMIA_PLUGIN_DIR");
+        if (!env || env->empty()) return {};
+        requested = *env;
     }
     auto resolved = host::resolve(*requested);
     if (!resolved) throw plugin_path_diagnostic(resolved.error());

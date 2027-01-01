@@ -1,5 +1,6 @@
 #include "domains/retune/steps.hpp"
 
+#include "common/environment.hpp"
 #include "domains/core/error.hpp"
 #include "domains/retune/taxonomy_ops.hpp"
 
@@ -8,7 +9,6 @@
 #include <lapilli/text.hpp>
 
 #include <algorithm>
-#include <cstdlib>
 #include <utility>
 
 namespace anatomia::domains::retune {
@@ -50,8 +50,8 @@ std::string normalize_dir(std::string path) {
 }
 
 double environment_number(const char* key, double fallback) {
-    const auto* raw = std::getenv(key);
-    return raw ? lapilli::js_math::js_to_number(raw) : fallback;
+    const auto raw = anatomia::read_environment_variable(key);
+    return raw ? lapilli::js_math::js_to_number(*raw) : fallback;
 }
 
 bool valid_name(const Json& row, std::string_view key) {
