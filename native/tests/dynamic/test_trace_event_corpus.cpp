@@ -35,7 +35,7 @@ LAPILLI_TEST(kReplay) {
                                  "empty.seed",
                                  "bad_utf8.seed",
                                  "deep.seed",
-                                 "nul.seed",
+                                 "nul_byte.seed",
                                  "non_ascii_key.seed",
                                  "surrogate.seed",
                                  "overflow.seed",
