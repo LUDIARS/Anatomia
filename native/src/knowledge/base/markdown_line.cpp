@@ -35,7 +35,7 @@ std::string_view after_first_character(std::string_view value) {
 // Does a character other than a line break remain?
 bool has_inline_character(std::string_view value) {
     while (!value.empty()) {
-        const auto* mark =
+        const auto mark =
             std::ranges::find_if(kLineBreaks, [value](auto it) { return value.starts_with(it); });
         if (mark == kLineBreaks.end()) return true;
         value.remove_prefix(mark->size());

@@ -29,7 +29,7 @@ std::size_t layer_rank(const std::optional<std::string>& layer) {
     if (!layer) return kUnknown;
     const auto lower = js::to_lower(*layer);
     const auto& name = lower ? *lower : *layer;
-    const auto* const preferred = std::ranges::find(kPreferred, name);
+    const auto preferred = std::ranges::find(kPreferred, name);
     if (preferred != kPreferred.end())
         return static_cast<std::size_t>(preferred - kPreferred.begin());
     return std::ranges::contains(kVendored, name) ? kUnknown + 1 : kUnknown;

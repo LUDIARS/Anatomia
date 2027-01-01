@@ -48,8 +48,8 @@ Json overview_count(const Json& data) {
 
 Json count_of(std::string_view view, const Json& data) {
     if (data.is_array()) return data.size();
-    const auto* list = std::ranges::find(kCountedLists, view,
-                                         &std::pair<std::string_view, std::string_view>::first);
+    const auto list = std::ranges::find(kCountedLists, view,
+                                        &std::pair<std::string_view, std::string_view>::first);
     if (list == kCountedLists.end()) return 0;
     const auto* rows = member(data, list->second);
     if (rows != nullptr && rows->is_array()) return rows->size();

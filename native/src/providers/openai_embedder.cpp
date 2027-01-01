@@ -39,8 +39,7 @@ std::string_view reason(int status) {
         std::pair{503, std::string_view{"Service Unavailable"}},
         std::pair{504, std::string_view{"Gateway Timeout"}},
     };
-    const auto* const found =
-        std::ranges::find(kPhrases, status, [](const auto& p) { return p.first; });
+    const auto found = std::ranges::find(kPhrases, status, [](const auto& p) { return p.first; });
     return found == kPhrases.end() ? std::string_view{} : found->second;
 }
 
