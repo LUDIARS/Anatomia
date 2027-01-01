@@ -98,7 +98,13 @@ void ContractLog::rotate(sys_days today) {
     std::error_code error;
     const auto modified = fs::last_write_time(active, error);
     if (!error) {
-        const auto day = floor<days>(file_clock::to_sys(modified) + hours{9});
+#ifdef _MSVC_STL_VERSION
+        // MSVC's file_clock exposes its conversion through utc_clock.
+        const auto system_time = clock_cast<system_clock>(modified);
+#else
+        const auto system_time = file_clock::to_sys(modified);
+#endif
+        const auto day = floor<days>(system_time + hours{9});
         if (day < today) {
             const auto archive = directory_ / "archive";
             publish(active, archive, utc_day(day));

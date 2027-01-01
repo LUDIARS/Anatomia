@@ -94,7 +94,7 @@ std::size_t replay(std::string_view command) {
         lapilli::fs::read_file_or_throw(path, lapilli::unlimited), {.max_bytes = 1U << 24});
     std::size_t runs = 0;
     for (const auto& row : golden.at("cases")) {
-        if (row.at("steps").at(0).at("argv").at(0) != command) continue;
+        if (row.at("steps").at(0).at("argv").at(0) != lapilli::Json(command)) continue;
         const TestTree tree;
         write_all(tree, "", golden.at("base"));
         write_all(tree, "market/", row.at("files"));

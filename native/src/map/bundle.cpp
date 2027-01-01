@@ -24,11 +24,15 @@ std::optional<std::string> nullable(const Json& value) {
     if (value.is_null()) return std::nullopt;
     return value.get<std::string>();
 }
+bool equals_text(const Json& value, std::string_view expected) {
+    const auto* text = value.get_ptr<const std::string*>();
+    return text && std::string_view{*text} == expected;
+}
 DomainMapKind kind_of(const Json& value) {
     for (const auto kind :
          {DomainMapKind::Content, DomainMapKind::CoreDomain, DomainMapKind::ProgramDomain,
           DomainMapKind::Spec, DomainMapKind::Scene, DomainMapKind::Service}) {
-        if (value == to_string(kind)) return kind;
+        if (equals_text(value, to_string(kind))) return kind;
     }
     throw std::invalid_argument("domain-map kind");
 }
@@ -64,8 +68,9 @@ std::optional<ProjectDomainMap> decode(const Json& env, const MapProjectSource& 
                                        std::string_view source_key, std::string_view roster_key) {
     if (env.at("version") != kWebCacheSchemaVersion) return std::nullopt;
     const auto& data = env.at("data");
-    if (data.at("version") != kDomainMapVersion || data.at("sourceKey") != source_key ||
-        data.at("rosterKey") != roster_key)
+    if (!equals_text(data.at("version"), kDomainMapVersion) ||
+        !equals_text(data.at("sourceKey"), source_key) ||
+        !equals_text(data.at("rosterKey"), roster_key))
         return std::nullopt;
     ProjectDomainMap project;
     // Only the envelope's project id follows a registry rename. Record ids are evidence.

@@ -23,7 +23,10 @@ RetuneState load_state(std::string_view repo_path, std::string_view project) {
         const auto text = detail::read(state_path(repo_path));
         if (!text || text->starts_with("\xef\xbb\xbf")) return fresh;
         const auto doc = lapilli::json::parse(*text);
-        if (doc.at("project") != project || !doc.at("history").is_array()) return fresh;
+        const auto* stored_project = doc.at("project").get_ptr<const std::string*>();
+        if (!stored_project || std::string_view{*stored_project} != project ||
+            !doc.at("history").is_array())
+            return fresh;
         auto state = fresh;
         state.iterations = detail::count_field(doc, "iterations");
         if (doc.contains("lastRunAt")) state.last_run_at = doc.at("lastRunAt").get<std::string>();

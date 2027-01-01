@@ -13,6 +13,14 @@ using fs::test::TestTree;
 namespace stdfs = std::filesystem;
 using namespace std::chrono;
 
+stdfs::file_time_type file_time_for(sys_time<milliseconds> time) {
+#ifdef _MSVC_STL_VERSION
+    return time_point_cast<file_clock::duration>(clock_cast<file_clock>(time));
+#else
+    return time_point_cast<file_clock::duration>(file_clock::from_sys(time));
+#endif
+}
+
 lapilli::Json as_node(const Verdict& verdict) {
     if (verdict) return *verdict;
     return true;
@@ -91,8 +99,7 @@ LAPILLI_TEST(kDailyRotation) {
     const auto yesterday = today - days{1};
     const auto archive = "archive/contracts-" + obs::detail::utc_day(yesterday) + ".jsonl";
     tree.write("contracts.jsonl", "later\n");
-    stdfs::last_write_time(tree.file("contracts.jsonl"),
-                           file_clock::from_sys(yesterday - hours{8}));
+    stdfs::last_write_time(tree.file("contracts.jsonl"), file_time_for(yesterday - hours{8}));
     tree.write(archive, "earlier\n");
     tree.write("archive/.contracts-2000-01-01.1.part");
     tree.write("archive/contracts-2000-01-01.backup");
@@ -105,6 +112,32 @@ LAPILLI_TEST(kDailyRotation) {
     LAPILLI_CHECK(!stdfs::exists(tree.file("archive/.contracts-2000-01-01.1.part")));
     LAPILLI_CHECK(stdfs::exists(tree.file("archive/contracts-2000-01-01.backup")));
     LAPILLI_CHECK(stdfs::exists(tree.file("archive/other-2000-01-01.jsonl")));
+}
+
+LAPILLI_TEST("contract archives use the JST day on both sides of midnight") {
+    const auto today = floor<days>(system_clock::now() + hours{9});
+    const auto day = today - days{2};
+    const auto midnight = day - hours{9};
+    for (const auto offset : {milliseconds{-1}, milliseconds{0}, milliseconds{1}}) {
+        const TestTree tree;
+        const auto observed = midnight + offset;
+        const auto active = tree.file("contracts.jsonl");
+        const auto name =
+            "archive/contracts-" + obs::detail::utc_day(floor<days>(day + offset)) + ".jsonl";
+        tree.write("contracts.jsonl", "previous\n");
+        stdfs::last_write_time(active, file_time_for(observed));
+        ContractLog log(lapilli::process::EnvList{{"VESTIGIUM_LOGS_DIR", tree.root()}});
+        log.record({}, observed, "contract observed", "ok");
+        LAPILLI_CHECK_EQ(lapilli::fs::read_file_or_throw(tree.file(name), lapilli::unlimited),
+                         "previous\n");
+        const auto entry =
+            lapilli::json::parse(lapilli::fs::read_file_or_throw(active, lapilli::unlimited));
+        const auto utc_date = obs::detail::utc_day(day - days{1});
+        const auto clock = offset < milliseconds{0}    ? "T14:59:59.999Z"
+                           : offset == milliseconds{0} ? "T15:00:00.000Z"
+                                                       : "T15:00:00.001Z";
+        LAPILLI_CHECK_EQ(entry.at("ctx").at("observed_at").get<std::string>(), utc_date + clock);
+    }
 }
 } // namespace
 } // namespace anatomia::contracts
