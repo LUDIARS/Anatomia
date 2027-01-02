@@ -1,6 +1,8 @@
 #include "common/js/node_path.hpp"
 #include "golden.hpp"
 
+#include <lapilli/text.hpp>
+
 #include <array>
 #include <chrono>
 #include <filesystem>
@@ -32,7 +34,16 @@ void check_path(const Json& row, bool win) {
     const auto path = win ? w::resolve(base, input) : p::resolve(base, input);
     LAPILLI_CHECK_EQ(path.value(), resolved);
     const auto relative = win ? w::relative(base, resolved) : p::relative(base, resolved);
-    LAPILLI_CHECK_EQ(relative.value(), text(row.at("relative")));
+    auto expected_relative = text(row.at("relative"));
+#ifdef _WIN32
+    // Node resolves this device-less root against the current Windows volume.
+    if (win && base == R"(C:\a\b)" && resolved == R"(\\?\)") {
+        const auto volume = w::parse(lapilli::fs::to_utf8(std::filesystem::current_path())).root;
+        expected_relative =
+            lapilli::text::ascii_iequals(volume, "C:\\") ? R"(..\..\?)" : volume + "?";
+    }
+#endif
+    LAPILLI_CHECK_EQ(relative.value(), expected_relative);
     if (row.contains("suffixes")) {
         for (const auto& pair : row.at("suffixes")) {
             const auto& suffix = text(pair.at(0));

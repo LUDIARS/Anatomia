@@ -15,6 +15,7 @@
 #include <lapilli/test/check.hpp>
 
 #include <algorithm>
+#include <filesystem>
 #include <stdexcept>
 
 namespace anatomia::map {
@@ -122,12 +123,18 @@ LAPILLI_TEST("Registered roots") {
     const TestTree tree;
     for (const auto& [path, text] : expected.at("files").items())
         tree.write(path, replaced(text.get<std::string>(), "<root>", tree.root()));
-    auto key_root = tree.root();
+    auto lexical_root = tree.root();
+    auto live_root = lexical_root;
 #ifdef _WIN32
-    std::ranges::replace(key_root, '\\', '/');
-    const auto folded = js::to_lower(key_root);
-    LAPILLI_CHECK(folded);
-    key_root = *folded;
+    // Node realpath expands the short alias for live roots. Dead roots use path.resolve.
+    live_root =
+        lapilli::fs::to_posix(std::filesystem::canonical(lapilli::fs::from_utf8(lexical_root)));
+    std::ranges::replace(lexical_root, '\\', '/');
+    const auto folded_lexical = js::to_lower(lexical_root);
+    const auto folded_live = js::to_lower(live_root);
+    LAPILLI_CHECK(folded_lexical && folded_live);
+    lexical_root = *folded_lexical;
+    live_root = *folded_live;
 #endif
     for (const auto& test : expected.at("probes")) {
         const auto probe =
@@ -139,7 +146,8 @@ LAPILLI_TEST("Registered roots") {
                           {"key", probe.key},
                           {"isMainCheckout", probe.is_main_checkout}};
         auto expected_probe = test;
-        expected_probe["key"] = replaced(test.at("key").get<std::string>(), "<root>", key_root);
+        expected_probe["key"] = replaced(test.at("key").get<std::string>(), "<root>",
+                                         test.at("dead").is_null() ? live_root : lexical_root);
         LAPILLI_CHECK_EQ(text_of(actual), text_of(expected_probe));
     }
     std::vector<MapProjectSource> sources;

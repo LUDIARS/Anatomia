@@ -7,7 +7,9 @@
 
 #include <lapilli/json.hpp>
 
+#include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace anatomia::branch {
@@ -74,7 +76,25 @@ LAPILLI_TEST(kRepositories) {
         const auto& sample = golden.at("cases").at(i);
         const TestTree tree;
         const auto root = test::replay(tree, golden, i);
-        auto text = lapilli::json::stringify(observed(root, sample), 1);
+        auto actual = observed(root, sample);
+#ifdef _WIN32
+        // Git reports the canonical checkout even if the temporary root used a short alias.
+        const auto canonical =
+            lapilli::fs::to_posix(std::filesystem::canonical(lapilli::fs::from_utf8(root)));
+        for (const auto* field : {"roots", "nested"}) {
+            auto expected = sample.at("expected").at(field);
+            if (!expected.is_null()) {
+                for (const auto* key : {"worktree", "main"}) {
+                    auto path = expected.at(key).get<std::string>();
+                    test::replace(path, "<ROOT>", canonical);
+                    expected[key] = std::move(path);
+                }
+            }
+            LAPILLI_CHECK_EQ(actual.at(field), expected);
+            actual[field] = sample.at("expected").at(field);
+        }
+#endif
+        auto text = lapilli::json::stringify(actual, 1);
         test::replace(text, root, "<ROOT>");
         LAPILLI_CHECK_EQ(text, lapilli::json::stringify(sample.at("expected"), 1));
     }

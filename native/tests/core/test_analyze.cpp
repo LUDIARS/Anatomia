@@ -91,9 +91,13 @@ constexpr auto kAnalyze =
 LAPILLI_TEST(kAnalyze) {
     {
         const Checkout repo;
+        const auto fixture_oracle =
+            anatomia::read_environment_variable("ANATOMIA_CORE_FIXTURE_ORACLE");
+        const auto reference_dir = fixture_oracle ? files::from_utf8(*fixture_oracle)
+                                                  : repo.previous / "native/tests/golden/context";
         for (const std::string name : {"market", "recovery"}) {
             const auto actual = run("native/tests/fixtures/" + name);
-            const auto path = repo.previous / "native/tests/golden/context" / (name + ".json");
+            const auto path = reference_dir / (name + ".json");
             const auto oracle =
                 lapilli::json::parse_strict(files::read_file_or_throw(path, 1U << 24));
             compare(actual, lapilli::json::stringify(oracle));
@@ -147,7 +151,8 @@ LAPILLI_TEST(kIncremental) {
     const auto partial = run(root, options);
     LAPILLI_CHECK(is_partial_scope(partial.partial));
     LAPILLI_CHECK_EQ(partial.files.size(), 1U);
-    LAPILLI_CHECK_EQ(partial.files.front().path, root + "/src/checkout.ts");
+    auto checkout = files::from_utf8(root + "/src/checkout.ts");
+    LAPILLI_CHECK_EQ(partial.files.front().path, files::to_utf8(checkout.make_preferred()));
     LAPILLI_CHECK(partial.domains->empty() && partial.links->empty() &&
                   partial.spec_clauses->empty());
 }

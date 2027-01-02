@@ -35,9 +35,17 @@ export function restoreFixtures(root) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
-  assert.ok(process.argv.length === 4 && process.argv[2] === "--restore",
-    "usage: node scripts/native/analysis.mjs --restore <new-directory>");
-  restoreFixtures(resolve(process.argv[3]));
+  const mode = process.argv[2];
+  assert.ok(process.argv.length === 4 && ["--restore", "--host-reference"].includes(mode),
+    "usage: node scripts/native/analysis.mjs --restore|--host-reference <new-directory>");
+  const destination = resolve(process.argv[3]);
+  if (mode === "--restore") {
+    restoreFixtures(destination);
+  } else {
+    mkdirSync(destination);
+    process.env.ANATOMIA_VESTIGIUM = "0";
+    await analysis(destination);
+  }
 }
 
 function astRows(tree) {
@@ -101,7 +109,7 @@ async function analyzeFixtures(dest) {
   for (const entry of readdirSync(fixtures, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     // Supply a stable relative root before analyze hashes any spec identity.
-    const root = join(fixtures, entry.name);
+    const root = fixtures + "/" + entry.name;
     const ctx = await analyze(root);
     const inputs = readdirSync(root, { recursive: true })
       .filter(file => ANALYZED_SOURCE_EXTS.has(extname(file).toLowerCase()));

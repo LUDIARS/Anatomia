@@ -144,8 +144,10 @@ LAPILLI_TEST("UX-critical domains from the knowledge log") {
 
     const auto log = knowledge_log_path_for(shop.repo_path, "shop");
     LAPILLI_CHECK_EQ(workspace.masked(log), text_of(expected.at("paths").at(0)));
+    // Node's path.join emits the host separator even with a slash-rooted input.
+    auto expected_log = lapilli::fs::from_utf8(expected.at("paths").at(1).get<std::string>());
     LAPILLI_CHECK_EQ(knowledge_log_path_for("/repo/src", "shop", "/repo/knowledge"),
-                     expected.at("paths").at(1).get<std::string>());
+                     lapilli::fs::to_utf8(expected_log.make_preferred()));
     lapilli::fs::write_file(lapilli::fs::from_utf8(log), expected.at("log").get<std::string>());
     LAPILLI_CHECK(take(has_knowledge_log(shop.repo_path, "shop")));
     for (std::size_t at = 0; at < expected.at("surfaces").size(); ++at) {

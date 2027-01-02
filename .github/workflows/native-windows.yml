@@ -57,4 +57,7 @@ jobs:
           set "PATH=%GITHUB_WORKSPACE%/.ci-vcpkg/installed/x64-windows/bin;%PATH%"
           cmake --preset verify -DCMAKE_LINKER=lld-link "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%/.ci-vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows "-DVCPKG_INSTALLED_DIR=%GITHUB_WORKSPACE%/.ci-vcpkg/installed" || exit /b 1
           cmake --build --preset verify || exit /b 1
+          set "ANATOMIA_CORE_NODE_REFERENCE=%RUNNER_TEMP%/anatomia-core-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%"
+          node ../scripts/native/analysis.mjs --host-reference "%ANATOMIA_CORE_NODE_REFERENCE%" || exit /b 1
+          set "ANATOMIA_CORE_FIXTURE_ORACLE=%ANATOMIA_CORE_NODE_REFERENCE%/context"
           ctest --preset verify -j %NUMBER_OF_PROCESSORS% || exit /b 1

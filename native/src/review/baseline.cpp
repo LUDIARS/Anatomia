@@ -9,8 +9,10 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <filesystem>
 #include <fstream>
 #include <optional>
+#include <system_error>
 #include <utility>
 
 namespace anatomia::review {
@@ -133,9 +135,19 @@ ReviewResult<std::monostate> save_baseline(std::string_view path, const ReviewRe
                     {"structuralDup", collect(report.structural_dup, fingerprint_dup)},
                     {"cycles", collect(report.cycles, fingerprint_cycle)},
                     {"domainCoupling", collect(report.domain_coupling, fingerprint_coupling)}};
+    const auto target = lapilli::fs::from_utf8(path);
     errno = 0;
-    std::ofstream output(lapilli::fs::from_utf8(path), std::ios::binary | std::ios::trunc);
-    if (output) output << lapilli::json::stringify(file, 2) << '\n';
+    std::ofstream output(target, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        auto code = errno;
+#ifdef _WIN32
+        // The CRT uses EACCES for a directory. libuv reports EISDIR for writeFile.
+        std::error_code error;
+        if (code == EACCES && std::filesystem::is_directory(target, error)) code = EISDIR;
+#endif
+        return Unexpected{ReviewFailure{ReviewError::Io, open_failure(code, path)}};
+    }
+    output << lapilli::json::stringify(file, 2) << '\n';
     output.close();
     if (!output) return Unexpected{ReviewFailure{ReviewError::Io, open_failure(errno, path)}};
     return std::monostate{};
