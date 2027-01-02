@@ -7,13 +7,23 @@
 #include <lapilli/process.hpp>
 #include <lapilli/test/check.hpp>
 
+#include <array>
 #include <sstream>
 #include <string>
+#include <type_traits>
 
 namespace {
 using lapilli::Json;
 namespace mcp = anatomia::mcp;
 namespace project = anatomia::project;
+
+constexpr std::array kChildren{mcp::Field{"one"}, mcp::Field{"two"}};
+constexpr mcp::Field kNested{"object", mcp::Kind::Object, false, {}, {}, kChildren};
+constexpr auto kNestedView = kNested.fields.as_span();
+static_assert(kNestedView.size() == 2 && kNestedView.data() == kChildren.data());
+static_assert(kNestedView[0].name == "one" && kNestedView[1].name == "two");
+static_assert(mcp::Field{}.fields.as_span().empty());
+static_assert(!std::is_constructible_v<mcp::ChildFields, decltype(kChildren)&&>);
 
 Json recording() {
     return lapilli::json::parse(lapilli::fs::read_file_or_throw("mcp.json", 1U << 20U));

@@ -61,7 +61,12 @@ jobs:
           restore-keys: native-${{ matrix.preset }}-
       - name: Configure
         working-directory: native
-        run: cmake --preset ${{ matrix.preset }}
+        run: |
+          if [ "${{ matrix.preset }}" = asan-ubsan ]; then
+            # Bound memory during the sanitizer build's concurrent executable links.
+            exec cmake --preset asan-ubsan -DCMAKE_JOB_POOLS=asan_link=2 -DCMAKE_JOB_POOL_LINK=asan_link
+          fi
+          exec cmake --preset ${{ matrix.preset }}
       - name: Build
         working-directory: native
         run: |

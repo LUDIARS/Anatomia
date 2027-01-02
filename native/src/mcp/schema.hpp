@@ -2,6 +2,8 @@
 
 #include <lapilli/json.hpp>
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -28,15 +30,41 @@ enum class Kind : std::uint8_t {
     ObjectMap,
 };
 
-// Rows are constant data. The spans and the text refer to static storage.
+struct Field;
+
+// Child rows borrow static storage. Form the span only after Field is complete.
+class ChildFields {
+public:
+    constexpr ChildFields() noexcept = default;
+
+    template <std::size_t N>
+    constexpr ChildFields(const std::array<Field, N>& rows) noexcept;
+
+    template <std::size_t N>
+    ChildFields(const std::array<Field, N>&&) = delete;
+
+    [[nodiscard]] constexpr std::span<const Field> as_span() const noexcept;
+
+private:
+    const Field* data_ = nullptr;
+    std::size_t size_ = 0;
+};
+
+// Rows are constant data. The views and the text refer to static storage.
 struct Field {
     std::string_view name;
     Kind kind = Kind::String;
     bool required = false;
     std::string_view description{};
     std::span<const std::string_view> choices{};
-    std::span<const Field> fields{};
+    ChildFields fields{};
 };
+
+template <std::size_t N>
+constexpr ChildFields::ChildFields(const std::array<Field, N>& rows) noexcept
+    : data_(rows.data()), size_(rows.size()) {}
+
+constexpr std::span<const Field> ChildFields::as_span() const noexcept { return {data_, size_}; }
 
 struct ToolSchema {
     std::string_view name;
