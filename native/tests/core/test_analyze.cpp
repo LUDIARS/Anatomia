@@ -1,13 +1,15 @@
 #include "cache/store.hpp"
 #include "cache/transcript.hpp"
+#include "common/environment.hpp"
 #include "fs/checkout.hpp"
 #include "graph/cache.hpp"
+#include "obs/support.hpp"
 #include "project/file_cache.hpp"
 #include "serialize.hpp"
 
 #include <lapilli/text.hpp>
 
-#include <cstdlib>
+#include <algorithm>
 #include <iostream>
 
 namespace anatomia::tests::core {
@@ -46,23 +48,65 @@ void compare(const AnalysisContext& context, const std::string& expected) {
                                  "\nNode:   " + expected.substr(start, 180));
 }
 
+constexpr auto kDeepFile = "a file nested too deeply is skipped with Node's reason";
+LAPILLI_TEST(kDeepFile) {
+    const auto depth = lapilli::json::parse(files::read_file_or_throw(
+                                                "native/tests/golden/04/main-sync.json", 1U << 20))
+                           .at("depth");
+    const fs::test::TestTree tree;
+    tree.write("deep.cpp", depth.at("deep").get<std::string>());
+    tree.write("plain.cpp", "int plain(){return 1;}\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    const auto context = analyze(tree.root(), options);
+    LAPILLI_CHECK(context.has_value() && context->skipped);
+    auto actual =
+        lapilli::Json{{"skipped", lapilli::Json::array()}, {"functions", lapilli::Json::array()}};
+    for (const auto& file : *context->skipped) actual["skipped"].push_back(file.reason);
+    for (const auto& fn : context->functions) actual["functions"].push_back(fn.name);
+    LAPILLI_CHECK_EQ(actual, depth.at("analysis"));
+}
+
+constexpr auto kContract = "Each finished analysis leaves one observation in the log";
+LAPILLI_TEST(kContract) {
+    const obs::test::Scratch scratch;
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", scratch.root.string());
+    const fs::test::TestTree tree;
+    tree.write("shape.hpp", "inline int side() { return 1; }\n");
+    AnalyzeOptions options;
+    options.quiet = true;
+    LAPILLI_CHECK(analyze(tree.root(), options).has_value());
+    obs::test::set_env("VESTIGIUM_LOGS_DIR", "");
+    const auto log = files::read_file_or_throw(scratch.root / "contracts.jsonl", 4096);
+    LAPILLI_CHECK_EQ(std::ranges::count(log, '\n'), 1);
+    const auto event = lapilli::json::parse(log);
+    LAPILLI_CHECK_EQ(event.at("msg"), "contract observed");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("contract"), "C-4");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("id"), "836d3589");
+    LAPILLI_CHECK_EQ(event.at("ctx").at("where"), "src/core.ts:396");
+}
+
 constexpr auto kAnalyze =
     "Analyze all originals, including recovery trees, and compare every context field in order";
 LAPILLI_TEST(kAnalyze) {
     {
         const Checkout repo;
+        const auto fixture_oracle =
+            anatomia::read_environment_variable("ANATOMIA_CORE_FIXTURE_ORACLE");
+        const auto reference_dir = fixture_oracle ? files::from_utf8(*fixture_oracle)
+                                                  : repo.previous / "native/tests/golden/context";
         for (const std::string name : {"market", "recovery"}) {
             const auto actual = run("native/tests/fixtures/" + name);
-            const auto path = repo.previous / "native/tests/golden/context" / (name + ".json");
+            const auto path = reference_dir / (name + ".json");
             const auto oracle =
                 lapilli::json::parse_strict(files::read_file_or_throw(path, 1U << 24));
             compare(actual, lapilli::json::stringify(oracle));
         }
     }
     // The optional live oracle is supplied only by check_self.mjs, after npm run build.
-    if (const auto* self = std::getenv("ANATOMIA_CORE_SELF_ORACLE")) {
+    if (const auto self = anatomia::read_environment_variable("ANATOMIA_CORE_SELF_ORACLE")) {
         const auto actual = run(".");
-        compare(actual, files::read_file_or_throw(files::from_utf8(self), 512U << 20));
+        compare(actual, files::read_file_or_throw(files::from_utf8(*self), 512U << 20));
     }
 }
 
@@ -107,7 +151,8 @@ LAPILLI_TEST(kIncremental) {
     const auto partial = run(root, options);
     LAPILLI_CHECK(is_partial_scope(partial.partial));
     LAPILLI_CHECK_EQ(partial.files.size(), 1U);
-    LAPILLI_CHECK_EQ(partial.files.front().path, root + "/src/checkout.ts");
+    auto checkout = files::from_utf8(root + "/src/checkout.ts");
+    LAPILLI_CHECK_EQ(partial.files.front().path, files::to_utf8(checkout.make_preferred()));
     LAPILLI_CHECK(partial.domains->empty() && partial.links->empty() &&
                   partial.spec_clauses->empty());
 }

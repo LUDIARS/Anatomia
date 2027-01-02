@@ -105,7 +105,7 @@ LAPILLI_TEST(kObserver) {
     }
     LAPILLI_CHECK_EQ(rows.size(), 6U);
     const auto& event = rows.at(0);
-    LAPILLI_CHECK_EQ(event.at("msg"), obs::kRequestEvent);
+    LAPILLI_CHECK_EQ(event.at("msg"), lapilli::Json(obs::kRequestEvent));
     LAPILLI_CHECK_EQ(event.at("service"), "anatomia");
     LAPILLI_CHECK_EQ(event.at("channel"), "app");
     LAPILLI_CHECK_EQ(event.at("level"), "info");

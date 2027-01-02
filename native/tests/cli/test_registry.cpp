@@ -41,7 +41,7 @@ LAPILLI_TEST("version is a single stdout line") {
 }
 
 LAPILLI_TEST("missing and unknown commands use the Node diagnostic on stderr") {
-    for (const std::string name : {"", "unknown", "--help"}) {
+    for (const std::string name : {"", "unknown", "--help", "会計 🌱"}) {
         lapilli::process::Spec spec;
         spec.argv = {"./anatomia"};
         if (!name.empty()) spec.argv.push_back(name);

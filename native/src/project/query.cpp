@@ -50,4 +50,15 @@ Json list_json(ProjectManager& manager) {
                 {"selected", selected ? Json(*selected) : Json(nullptr)}};
 }
 
+Json spec_config_json(const SpecConfigStatus& status, Json object) {
+    using Source = SpecConfigStatus::Source;
+    switch (status.source) {
+        case Source::Configured: object["source"] = "configured"; break;
+        case Source::Root: object["source"] = "root"; break;
+        case Source::Missing: object["source"] = "missing"; break;
+        case Source::Auto: object["source"] = "auto"; break;
+    }
+    if (status.dirs) object["dirs"] = *status.dirs;
+    return object;
+}
 } // namespace anatomia::project::detail

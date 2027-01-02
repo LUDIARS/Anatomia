@@ -70,7 +70,11 @@ void warn_ontology_skip(const OntologySkip& skip);
 // Data-only loading is unconditional. skip_invalid controls malformed JSON independently.
 struct LoadOntologyOptions {
     bool skip_invalid = false;
-    OntologySkipListener on_skip = warn_ontology_skip;
+    // A std::function constructed from a function pointer cannot throw. Some
+    // standard libraries do not declare that constructor noexcept.
+    OntologySkipListener on_skip = []() noexcept -> OntologySkipListener {
+        return &warn_ontology_skip;
+    }();
     std::optional<BuiltinSelection> builtins;
 };
 

@@ -2,6 +2,7 @@
 #include "domains/authoring/document.hpp"
 #include "domains/core/assignment.hpp"
 #include "domains/core/regex_source.hpp"
+#include "project/paths.hpp"
 
 #include <lapilli/crypto.hpp>
 #include <lapilli/fs.hpp>
@@ -77,7 +78,7 @@ AuthoringResult<EditableDomainDef> checked(const EditableDomainDef& input) {
 } // namespace
 
 std::string domains_dir(std::string_view root) {
-    return to_utf8(from_utf8(root) / from_utf8(kCommittedOntologyDirRel));
+    return project::path::join(root, kCommittedOntologyDirRel);
 }
 AuthoringResult<std::string> domain_file_name(std::string_view name) {
     try {
@@ -115,8 +116,11 @@ AuthoringResult<EditableDomainDef> draft_to_editable_def(const DomainDraft& draf
     add(draft.path_patterns, "path");
     add(draft.name_patterns, "name");
     def->card_template = "Summarise the \"" + draft.name + "\" domain: " + draft.description;
-    return EditableDomainDef{std::move(def),  DomainSource::SpecDraft, {}, draft.mechanics,
-                             draft.spec_refs, draft.rationale,         {}};
+    EditableDomainDef result{
+        def, DomainSource::SpecDraft, {}, draft.mechanics, draft.spec_refs, draft.rationale, {}};
+    // Fields added by a later approval follow the ones the draft already had.
+    def->source_definition = authoring::editable_json(result);
+    return result;
 }
 
 AuthoringResult<Names> editable_domain_document_paths(std::string_view dir) noexcept {
@@ -132,7 +136,7 @@ AuthoringResult<Names> editable_domain_document_paths(std::string_view dir) noex
             if (!fs::is_regular_file(item.symlink_status()) || name == kBuiltinSelectionFile ||
                 lapilli::text::ascii_lower(to_utf8(item.path().extension())) != ".json")
                 continue;
-            paths.push_back(to_utf8(item.path()));
+            paths.push_back(project::path::join(dir, to_utf8(item.path().filename())));
         }
         std::ranges::sort(paths, lapilli::text::JsLess{});
         return paths;
@@ -177,7 +181,7 @@ AuthoringResult<std::string> save_editable_domain(std::string_view dir,
         fs::create_directories(from_utf8(dir));
         const auto name = domain_file_name(item->definition->name);
         if (!name) return Unexpected{name.error()};
-        auto path = to_utf8(from_utf8(dir) / from_utf8(*name));
+        auto path = project::path::join(dir, *name);
         write_file(path, stamped(*item));
         return path;
     } catch (const std::exception& ex) {

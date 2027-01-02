@@ -113,6 +113,7 @@ const descriptions = {
   CONCORDIA_PORT: "費用通知先 URL 未指定時のポート。既定11111",
   CONCORDIA_TASK_WORKFLOW_URL: "cc 選択時のタスク発行 URL",
   CONCORDIA_URL: "プロジェクトコードの取得先と費用通知の基点 URL",
+  EXCUBITOR_SERVICE_VERSION: "`/api/health` が返す版。前後の空白を除いて空なら unknown",
   MEMORIA_TASK_URL: "memoria 選択時のタスク発行 URL",
   NODE_ENV: "test で Vestigium とクラッシュ記録を停止",
   RETUNE_HALT_AFTER: "人間の判断を求めるまでの自動反復数。既定2",

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <future>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -64,6 +65,30 @@ LAPILLI_TEST(kLoopbackServer) {
     const auto result = running.get();
     LAPILLI_CHECK(result.has_value());
     LAPILLI_CHECK_EQ(*result, Status::Idle);
+}
+
+constexpr auto kAttachedParts =
+    "attached parts start after the port is held, delay the idle stop and can refuse the start";
+LAPILLI_TEST(kAttachedParts) {
+    web::WebServerOptions opts;
+    opts.port = 0;
+    opts.idle_ms = 50;
+    int uses = 3;
+    bool listening = false;
+    opts.on_listening = [&listening](std::uint16_t) { listening = true; };
+    opts.used_elsewhere = [&uses] { return uses-- > 0; };
+    const auto start = std::chrono::steady_clock::now();
+    const auto idle = web::start_server(opts);
+    LAPILLI_CHECK(idle.has_value());
+    LAPILLI_CHECK_EQ(*idle, Status::Idle);
+    LAPILLI_CHECK(uses < 0);
+    LAPILLI_CHECK(std::chrono::steady_clock::now() - start >= 150ms);
+    listening = false;
+    opts.before_run = [] { return std::optional<std::string>("not today"); };
+    const auto refused = web::start_server(opts);
+    LAPILLI_CHECK(!refused.has_value());
+    LAPILLI_CHECK_EQ(refused.error(), "not today");
+    LAPILLI_CHECK(!listening);
 }
 
 constexpr auto kDuplicateStart =

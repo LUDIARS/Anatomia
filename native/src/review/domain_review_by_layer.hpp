@@ -43,6 +43,8 @@ struct DomainReviewByLayerReport {
     std::vector<LayerReviewEntry> layers;
 };
 
+// The policy source as the report spells it.
+[[nodiscard]] std::string to_string(DomainReviewByLayerReport::PolicySource source);
 // Project domain ownership and graph dependencies onto configured layers.
 [[nodiscard]] ReviewResult<DomainReviewByLayerReport> build_domain_review_by_layer(
     const core::AnalysisContext& ctx, const DomainReviewReport& review,

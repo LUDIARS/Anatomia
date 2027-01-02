@@ -103,7 +103,8 @@ LAPILLI_TEST(kProjection) {
     tree.write("spec/domains/note.txt");
     const auto result = save_taxonomy(tree.root(), taxonomy);
     LAPILLI_CHECK(result);
-    LAPILLI_CHECK_EQ(result->ontology_dir, lapilli::fs::to_utf8(tree.file("spec/domains")));
+    auto expected_dir = tree.file("spec/domains");
+    LAPILLI_CHECK_EQ(result->ontology_dir, lapilli::fs::to_utf8(expected_dir.make_preferred()));
     LAPILLI_CHECK(!std::filesystem::exists(tree.file("spec/domains/prev.domain.json")));
     LAPILLI_CHECK(std::filesystem::exists(tree.file("spec/domains/note.txt")));
     cases::equal(result->written, data.at("written"));

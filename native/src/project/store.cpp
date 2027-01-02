@@ -2,6 +2,7 @@
 // @spec projects.json（レジストリ）
 #include "project/store.hpp"
 
+#include "common/environment.hpp"
 #include "project/paths.hpp"
 #include "project/query.hpp"
 
@@ -22,7 +23,7 @@ constexpr std::array kLanguages{"cpp", "c_sharp", "typescript", "tsx"};
 
 ProjectResult<std::string> user_home() {
 #ifdef _WIN32
-    if (const auto* home = std::getenv("USERPROFILE")) return std::string{home};
+    if (const auto home = anatomia::read_environment_variable("USERPROFILE")) return *home;
 #else
     if (const auto* home = std::getenv("HOME")) return std::string{home};
     std::array<char, 16384> buffer{};
@@ -110,8 +111,9 @@ void migrate(RegistrySnapshot& snapshot) {
 
 ProjectResult<std::string> resolve_home(std::optional<std::string_view> home) {
     if (home && !lapilli::text::js_trim(*home).empty()) return std::string{*home};
-    if (const auto* env = std::getenv("ANATOMIA_HOME"); env && !lapilli::text::js_trim(env).empty())
-        return std::string{env};
+    if (const auto env = anatomia::read_environment_variable("ANATOMIA_HOME");
+        env && !lapilli::text::js_trim(*env).empty())
+        return *env;
     auto local = path::resolve(".anatomia");
     if (!local) return Unexpected{ProjectError{std::string{node_path::to_string(local.error())}}};
     std::error_code ec;

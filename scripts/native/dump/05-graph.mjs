@@ -18,7 +18,9 @@ import { projectClassView } from "../../../dist/graph/view-projection.js";
 
 assert.equal(process.versions.node.split(".")[0], "22");
 const args = process.argv.slice(2);
-assert.ok(!args.length || (args.length === 1 && args[0] === "--check"));
+const check = args.length === 1 && args[0] === "--check";
+const queryReference = args.length === 2 && args[0] === "--query-reference" ? resolve(args[1]) : null;
+assert.ok(!args.length || check || queryReference, "usage: 05-graph.mjs [--check|--query-reference <file>]");
 const root = resolve(import.meta.dirname, "../../..");
 const output = resolve(root, "native/tests/golden/05/graph.json");
 const repoPath = "sample";
@@ -151,8 +153,8 @@ results.keys = [
   ["", [{ path: "😀\\b", hash: "h" }, { path: "\ue000", hash: "z" }]],
 ].map(([path, entries]) => [path, entries, filesContentKey(entries, path), graphCacheKey(entries, path)]);
 const data = JSON.stringify(results, (_, value) => value instanceof Map || value instanceof Set ? [...value] : value, 2) + "\n";
-if (args.length) assert.ok(readFileSync(output).equals(Buffer.from(data)), "graph golden differs");
-else {
+if (check) assert.ok(readFileSync(output).equals(Buffer.from(data)), "graph golden differs");
+else if (!queryReference) {
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, data);
 }
@@ -285,8 +287,8 @@ async function queryFixture() {
   }
 }
 const queries = await queryFixture();
-const queryOutput = resolve(dirname(output), "queries.json");
+const queryOutput = queryReference ?? resolve(dirname(output), "queries.json");
 const queryData = Buffer.from(JSON.stringify(queries, null, 2) + "\n");
-if (args.length) assert(readFileSync(queryOutput).equals(queryData), "query golden differs");
-else writeFileSync(queryOutput, queryData);
+if (check) assert(readFileSync(queryOutput).equals(queryData), "query golden differs");
+else writeFileSync(queryOutput, queryData, { flag: queryReference ? "wx" : "w" });
 console.log(queries.cli.length, "CLI and", queries.mcp.length, "direct MCP cases");

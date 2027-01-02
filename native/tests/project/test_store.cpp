@@ -1,4 +1,5 @@
 #include "cache/transcript.hpp"
+#include "common/environment.hpp"
 #include "fs/test_tree.hpp"
 #include "project/cache.hpp"
 #include "project/file_cache.hpp"
@@ -6,7 +7,6 @@
 #include "project/store.hpp"
 #include "spec/stability.hpp"
 
-#include <cstdlib>
 #include <iostream>
 
 namespace anatomia::project {
@@ -153,7 +153,8 @@ LAPILLI_TEST(kStore) {
     tree.write("spec/v.json", "[]\n");
     LAPILLI_CHECK(*original !=
                   memo.compute_fingerprint(first->root_path, *first->spec_dirs).value());
-    if (const auto* external = std::getenv("ANATOMIA_PROJECT_EXCHANGE")) exchange(external);
+    if (const auto external = anatomia::read_environment_variable("ANATOMIA_PROJECT_EXCHANGE"))
+        exchange(*external);
 }
 } // namespace
 } // namespace anatomia::project

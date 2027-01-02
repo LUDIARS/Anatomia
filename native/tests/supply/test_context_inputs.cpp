@@ -306,7 +306,7 @@ LAPILLI_TEST(kThresholds) {
     check_same(table(cutoffs), oracle().at("flat"));
     for (const auto& sample : oracle().at("flags")) {
         const auto name = sample.at("key").get<std::string>();
-        const auto* const key = std::ranges::find(kMetricNames, name);
+        const auto key = std::ranges::find(kMetricNames, name);
         LAPILLI_CHECK(key != kMetricNames.end());
         LAPILLI_CHECK_EQ(
             is_flagged(cutoffs,

@@ -1,8 +1,8 @@
+#include "common/environment.hpp"
 #include "dag_cases.hpp"
 
 #include <lapilli/json.hpp>
 
-#include <cstdlib>
 #include <iostream>
 #include <variant>
 
@@ -135,8 +135,8 @@ LAPILLI_TEST(kContexts) {
 
     // check_self.mjs supplies additional live Node records. The committed contexts
     // above always run, including under CTest without Node or a checkout of src/.
-    if (const auto* live = std::getenv("ANATOMIA_DAG_TEST_INPUT")) {
-        std::ifstream input{live, std::ios::binary};
+    if (const auto live = anatomia::read_environment_variable("ANATOMIA_DAG_TEST_INPUT")) {
+        std::ifstream input{*live, std::ios::binary};
         LAPILLI_CHECK(input.is_open());
         std::size_t files = 0;
         std::size_t functions = 0;

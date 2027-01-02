@@ -10,6 +10,8 @@
 #include <lapilli/fs.hpp>
 
 #include <iostream>
+#include <mutex>
+#include <set>
 
 namespace anatomia::project::detail {
 namespace {
@@ -19,6 +21,20 @@ bool git_root(const std::string& dir) {
 }
 bool markdown(const std::string& dir) {
     return !fs::collect_project_files(dir, {".md"}, core::detail::warn_walk).empty();
+}
+bool available(const Project& project, std::string_view field, const std::string& path_name) {
+    if (directory(path_name)) return true;
+    static std::mutex mutex;
+    static std::set<std::string> warned;
+    const std::scoped_lock lock(mutex);
+    if (warned.insert(project.id + '\0' + std::string{field} + '\0' + path_name).second) {
+        std::cerr << "[anatomia] project \"" << project.id << "\": " << field
+                  << " の設定先は存在しません。レジストリの設定を無視してリポジトリ既定 "
+                     "(spec/domains) にフォールバックします。\n";
+        obs::vg_write("warn", "project config dir missing",
+                      {{"project", project.id}, {"field", field}});
+    }
+    return false;
 }
 } // namespace
 
@@ -39,25 +55,16 @@ ProjectResult<std::monostate> validate_root(const std::string& root_path,
     return std::monostate{};
 }
 
-bool ConfigResolver::available(const Project& project, std::string_view field,
-                               const std::string& path_name) {
-    if (directory(path_name)) return true;
-    if (warned_.insert(project.id + '\0' + std::string{field} + '\0' + path_name).second) {
-        std::cerr << "[anatomia] project \"" << project.id << "\": " << field
-                  << " の設定先は存在しません。レジストリの設定を無視してリポジトリ既定 "
-                     "(spec/domains) にフォールバックします。\n";
-        obs::vg_write("warn", "project config dir missing",
-                      {{"project", project.id}, {"field", field}});
-    }
-    return false;
+std::optional<std::string> effective_ontology_dir(const Project& project) {
+    if (!project.ontology_dir || !available(project, "ontologyDir", *project.ontology_dir))
+        return std::nullopt;
+    return project.ontology_dir;
 }
 
-ConfigPaths ConfigResolver::resolve(const Project& project) {
+ConfigPaths ConfigResolver::resolve(const Project& project) const {
     ConfigPaths config;
-    if (project.ontology_dir && available(project, "ontologyDir", *project.ontology_dir)) {
-        config.ontology = project.ontology_dir;
-        config.inputs.push_back(*config.ontology);
-    }
+    config.ontology = effective_ontology_dir(project);
+    if (config.ontology) config.inputs.push_back(*config.ontology);
     if (project.spec_dirs) {
         for (const auto& dir : *project.spec_dirs) {
             if (!available(project, "specDirs", dir)) continue;
@@ -77,7 +84,7 @@ ConfigPaths ConfigResolver::resolve(const Project& project) {
     return config;
 }
 
-SpecConfigStatus ConfigResolver::discover(const Project& project) {
+SpecConfigStatus ConfigResolver::discover(const Project& project) const {
     using Source = SpecConfigStatus::Source;
     if (auto dirs = resolve(project).specs)
         return {project.spec_dirs_auto.value_or(false) ? Source::Auto : Source::Configured,

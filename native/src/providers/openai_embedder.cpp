@@ -1,6 +1,7 @@
 // @spec 実 LLM / embedder（任意）
 #include "providers/openai_embedder.hpp"
 
+#include "common/external_wait.hpp"
 #include "common/types.hpp"
 #include "providers/http_post.hpp"
 
@@ -38,8 +39,7 @@ std::string_view reason(int status) {
         std::pair{503, std::string_view{"Service Unavailable"}},
         std::pair{504, std::string_view{"Gateway Timeout"}},
     };
-    const auto* const found =
-        std::ranges::find(kPhrases, status, [](const auto& p) { return p.first; });
+    const auto found = std::ranges::find(kPhrases, status, [](const auto& p) { return p.first; });
     return found == kPhrases.end() ? std::string_view{} : found->second;
 }
 
@@ -99,7 +99,10 @@ ProviderResult<Vectors> request_embeddings(const OpenAiEmbedderConfig& config,
     auto request = json_post(url, lapilli::json::stringify(body));
     if (config.api_key && !config.api_key->empty())
         request.headers.emplace_back("authorization", "Bearer " + *config.api_key);
-    const auto response = lapilli::http::try_fetch(request);
+    const auto response = [&] {
+        const ExternalWait wait;
+        return lapilli::http::try_fetch(request);
+    }();
     if (!response) return failure(ProviderError::Transport, "fetch failed");
     if (!response->ok()) {
         const auto text = lapilli::text::sanitize_utf8(response->body);
@@ -108,11 +111,9 @@ ProviderResult<Vectors> request_embeddings(const OpenAiEmbedderConfig& config,
                            std::string{reason(response->status)} + " " +
                            lapilli::text::js_slice(text, 0, 200));
     }
-    try {
-        return collect(parse_response(response->body), texts.size());
-    } catch (const lapilli::json::JsonError& error) {
-        return failure(ProviderError::Response, error.what());
-    }
+    const auto answer = parse_response(response->body);
+    if (!answer) return failure(ProviderError::Response, answer.error());
+    return collect(*answer, texts.size());
 }
 } // namespace
 

@@ -1,5 +1,7 @@
 // @spec 振る舞い（入力 → 処理 → 出力）
 #include "cache/embedding.hpp"
+#include "contracts/checks.hpp"
+#include "contracts/runtime.hpp"
 #include "core/analysis_phases.hpp"
 #include "fs/walk.hpp"
 #include "graph/cache.hpp"
@@ -48,32 +50,14 @@ AnalysisContext initial_context(std::string_view root, project::ProjectProfile p
     }
     return context;
 }
-} // namespace
+// A rejected analysis is an exception for the shared wrapper, so that it records no verdict.
+struct Rejected {
+    AnalysisError error;
+};
 
-void detail::warn_walk(std::string_view message) { std::cerr << message << '\n'; }
-
-bool is_partial_scope(const std::optional<AnalysisScope>& scope) noexcept {
-    return scope && ((scope->paths && !scope->paths->empty()) || scope->domains == false ||
-                     scope->spec == false);
-}
-
-Lang lang_for(std::string_view file_path) {
-    const auto ext = project::extension(file_path);
-    if (ext == ".cs") return Lang::CSharp;
-    if (ext == ".tsx" || ext == ".jsx") return Lang::Tsx;
-    if (fs::ts_family_exts().has(ext)) return Lang::TypeScript;
-    return Lang::Cpp;
-}
-
-std::vector<AnchorId> get_impact_radius(const AnalysisContext& context, const AnchorId& anchor) {
-    std::vector<AnchorId> ids;
-    for (auto& node : context.graph.reachable(anchor)) ids.push_back(std::move(node.id));
-    return ids;
-}
-
-Expected<AnalysisContext, AnalysisError> analyze_in_context(std::string_view root,
-                                                            const AnalyzeOptions& options,
-                                                            cache::EmbeddingContext& embeddings) {
+Expected<AnalysisContext, AnalysisError> run_phases(std::string_view root,
+                                                    const AnalyzeOptions& options,
+                                                    cache::EmbeddingContext& embeddings) {
     const auto start = std::chrono::steady_clock::now();
     const auto name = project::path::basename(root);
     obs::vg_write("info", "anatomia analyze start",
@@ -125,6 +109,50 @@ Expected<AnalysisContext, AnalysisError> analyze_in_context(std::string_view roo
          {"links", context.links->size()},
          {"duration_ms", std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count()}});
     return context;
+}
+} // namespace
+
+void detail::warn_walk(std::string_view message) { std::cerr << message << '\n'; }
+
+bool is_partial_scope(const std::optional<AnalysisScope>& scope) noexcept {
+    return scope && ((scope->paths && !scope->paths->empty()) || scope->domains == false ||
+                     scope->spec == false);
+}
+
+Lang lang_for(std::string_view file_path) {
+    const auto ext = project::extension(file_path);
+    if (ext == ".cs") return Lang::CSharp;
+    if (ext == ".tsx" || ext == ".jsx") return Lang::Tsx;
+    if (fs::ts_family_exts().has(ext)) return Lang::TypeScript;
+    return Lang::Cpp;
+}
+
+std::vector<AnchorId> get_impact_radius(const AnalysisContext& context, const AnchorId& anchor) {
+    std::vector<AnchorId> ids;
+    for (auto& node : context.graph.reachable(anchor)) ids.push_back(std::move(node.id));
+    return ids;
+}
+
+Expected<AnalysisContext, AnalysisError> analyze_in_context(std::string_view root,
+                                                            const AnalyzeOptions& options,
+                                                            cache::EmbeddingContext& embeddings) {
+    contracts::ContractLog log;
+    try {
+        return contracts::contract(
+            log, {.contract_id = "C-4", .id = "836d3589", .where = "src/core.ts:396"},
+            [&]() -> AnalysisContext {
+                auto context = run_phases(root, options, embeddings);
+                if (!context) throw Rejected{std::move(context.error())};
+                return std::move(*context);
+            },
+            [](const AnalysisContext& context) {
+                return contracts::cpp_header_analysis(context.files, [&](const AnchorId& id) {
+                    return context.graph.raw().nodes.has(id);
+                });
+            });
+    } catch (Rejected& rejected) {
+        return Unexpected{std::move(rejected.error)};
+    }
 }
 
 Expected<AnalysisContext, AnalysisError> analyze(std::string_view root,

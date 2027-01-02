@@ -1,6 +1,8 @@
+#include "common/environment.hpp"
 #include "fs/test_tree.hpp"
 #include "mcp/registry.hpp"
 #include "project/manager.hpp"
+#include "project/paths.hpp"
 
 #include <lapilli/process.hpp>
 
@@ -14,8 +16,23 @@ namespace disk = lapilli::fs;
 
 Json prepare(const TestTree& tree) {
     const auto tests = disk::from_utf8(__FILE__).parent_path().parent_path();
-    const auto reference =
+    const auto committed =
         lapilli::json::parse(disk::read_file_or_throw(tests / "golden/05/queries.json", 1U << 20));
+    const auto host = read_environment_variable("ANATOMIA_QUERY_FIXTURE_ORACLE");
+    const auto reference =
+        host ? lapilli::json::parse(disk::read_file_or_throw(disk::from_utf8(*host), 1U << 20))
+             : committed;
+    LAPILLI_CHECK_EQ(reference.at("fixture"), committed.at("fixture"));
+    for (const auto& [group, identity] :
+         {std::pair{"cli", std::vector<const char*>{"argv", "code"}},
+          {"mcp", {"scope", "method"}}}) {
+        const auto& got = reference.at(group);
+        const auto& expected = committed.at(group);
+        LAPILLI_CHECK_EQ(got.size(), expected.size());
+        for (std::size_t i = 0; i != expected.size(); ++i)
+            for (const auto* key : identity)
+                LAPILLI_CHECK_EQ(got.at(i).at(key), expected.at(i).at(key));
+    }
     for (const auto& [name, bytes] : reference.at("fixture").items()) {
         LAPILLI_CHECK(!disk::from_utf8(name).is_absolute() && !name.contains(".."));
         tree.write("shop/" + name, bytes.get<std::string>());
@@ -113,7 +130,10 @@ LAPILLI_TEST(kTools) {
             source.analysis = &*analysis;
         auto args = row.at("input");
         if (args.contains("rootPath")) {
-            LAPILLI_CHECK(args.at("rootPath") == "<tmp>/shop");
+            const auto recorded_root = read_environment_variable("ANATOMIA_QUERY_FIXTURE_ORACLE")
+                                           ? project::path::normalize("<tmp>/shop")
+                                           : "<tmp>/shop";
+            LAPILLI_CHECK_EQ(args.at("rootPath"), recorded_root);
             args["rootPath"] = disk::to_utf8(tree.file("shop"));
         }
         const auto result = tool->invoke(source, args);

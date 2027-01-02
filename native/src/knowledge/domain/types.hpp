@@ -3,6 +3,7 @@
 #include "knowledge/types.hpp"
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -54,6 +55,8 @@ struct DomainProposal {
     std::vector<std::string> assumptions;
     std::vector<std::string> unresolved_questions;
     Evidence evidence;
+    // The document an approval sent back. Its fingerprint covers the text as received.
+    std::shared_ptr<const Json> received = nullptr;
 };
 
 // A child-to-parent containment link within the approved hierarchy.
@@ -126,6 +129,11 @@ struct DomainAssignmentAction {
     std::string rationale;
     std::string analysis_snapshot_id;
     std::optional<std::string> expected_head;
+    // The document an approval sent back. Its evidence is stored as received.
+    std::shared_ptr<const Json> received = nullptr;
+    // Why the sent symbol cannot be read. It counts only after the staleness checks, except when
+    // there is no document at all.
+    std::optional<std::string> malformed = std::nullopt;
 };
 
 enum class DomainDriftKind {

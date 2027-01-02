@@ -1,11 +1,11 @@
 #include "obs/request_usage.hpp"
 
+#include "common/environment.hpp"
 #include "obs/vestigium.hpp"
 
 #include <lapilli/text.hpp>
 
 #include <chrono>
-#include <cstdlib>
 
 namespace anatomia::obs {
 
@@ -23,10 +23,7 @@ std::string caller_label(std::string_view value) {
     return lower;
 }
 
-std::string caller_from_env() {
-    const auto* value = std::getenv("ANATOMIA_CALLER");
-    return value ? value : "";
-}
+std::string caller_from_env() { return read_environment_variable("ANATOMIA_CALLER").value_or(""); }
 
 double detail::monotonic_ms() noexcept {
     return std::chrono::duration<double, std::milli>(

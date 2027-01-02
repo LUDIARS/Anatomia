@@ -37,7 +37,9 @@ async function sample(name, mode, args, compile) {
     const output = await capture(box, "bin/anatomia.mjs", argv, stdin);
     const responses = replayed(box.dir);
     // A clean fixture has no knowledge manifest, which requires a rebuild.
-    const expected = mode === "invalid" ? (name === "code-check" ? 2 : 1) : name === "knowledge" ? 1 : 0;
+    const expected = mode === "invalid" || mode === "runtime-error"
+      ? (name === "code-check" ? 2 : 1)
+      : name === "knowledge" ? 1 : 0;
     assert.equal(output.exitCode, expected, JSON.stringify({ argv, output }).slice(0, 1024));
     if (name === "knowledge" && mode !== "invalid") assert.match(output.stdout, /manifest-missing/);
     if (mode === "json" && !["web", "export-graph"].includes(name)) JSON.parse(output.stdout);
@@ -59,6 +61,24 @@ export async function cli(dest, compile) {
         await sample(name, "json", [...args, "--json"], compile),
         await sample(name, "invalid", invalid[name] ?? ["--mode", "invalid"], compile),
       ];
+      if (name === "domain-review") {
+        cases.push(
+          await sample(name, "plain", ["--by-layer"], compile),
+          await sample(name, "json", ["--project", "market", "--by-layer", "--json"], compile),
+          await sample(name, "runtime-error", ["--project", "missing"], compile),
+          await sample(name, "runtime-error", ["--repo", "./absent"], compile),
+          await sample(name, "runtime-error", ["--repo", "./absent/other"], compile),
+          await sample(name, "runtime-error", ["--repo", "./absent", "--by-layer", "--json"], compile),
+        );
+        // Exercise the diagnostic's quoting and escaping with real Node output.
+        for (const path of [
+          "./mix'\"q", "./mix'\"q/child", "./both'\"`", "./both'\"${x}",
+          "./A\u0001Q", "./A\u008BQ", "./A\tQ", "./single'", "./double\"",
+          "./" + "x".repeat(100) + "\nnext\n",
+        ]) {
+          cases.push(await sample(name, "runtime-error", ["--repo", path], compile));
+        }
+      }
       save(join(dest, name + ".json"), cases);
     }
   }

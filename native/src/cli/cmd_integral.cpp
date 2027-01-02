@@ -2,7 +2,9 @@
 #include "cli/common_args.hpp"
 #include "cli/integral_view.hpp"
 #include "cli/node_files.hpp"
+#include "common/js/text.hpp"
 #include "core/analyze.hpp"
+#include "integral/judge.hpp"
 #include "integral/report_json.hpp"
 #include "knowledge/application/manager_port.hpp"
 #include "knowledge/application/service.hpp"
@@ -58,9 +60,9 @@ Expected<IntegralArgs, Error> parse_integral(Arguments args) {
         else if (*flag == "--climb")
             out.climb = next();
         else if (*flag == "--max-hops")
-            out.max_hops = parse_int(next().value_or(""));
+            out.max_hops = js::parse_int(next().value_or(""));
         else if (*flag == "--max-nodes")
-            out.max_nodes = parse_int(next().value_or(""));
+            out.max_nodes = js::parse_int(next().value_or(""));
         else if (*flag == "--judge")
             out.judge = true;
         else if (*flag == "--json" || *flag == "-j")
@@ -117,8 +119,6 @@ Result run_search(const IntegralArgs& options) {
             "usage: anatomia integral --entry <ref> [--scope function|domain|scene] "
             "[--judge]",
             1};
-    // Answering without the judge would hide that the flag had no effect.
-    if (options.judge) return Unexpected{Error{"--judge has no LLM provider in this build"}};
     const auto inputs = load_inputs(options);
     if (!inputs) return Unexpected{inputs.error()};
     if (inputs->refusal) return Output{*inputs->refusal, 1};
@@ -130,9 +130,22 @@ Result run_search(const IntegralArgs& options) {
     integral::RunIntegralOptions search;
     search.scenes = &inputs->scenes;
     search.fingerprint = inputs->fingerprint;
+    std::optional<integral::ProviderJudge> judge;
+    if (options.judge) {
+        auto resolved = integral::resolve_judge();
+        if (!resolved) return Unexpected{Error{resolved.error().message}};
+        judge = std::move(*resolved);
+        search.llm = judge->ask;
+        search.model_id = judge->model_id;
+        search.cache = judge->cache.get();
+    }
     const auto report =
         search_entry(*inputs->context, *options.entry, options.scope, range, std::move(search));
-    if (!report) return Unexpected{report.error()};
+    if (!report) {
+        // The provider's own message is the exception that Node reports.
+        if (judge && judge->failure->message) return Unexpected{Error{*judge->failure->message}};
+        return Unexpected{report.error()};
+    }
     if (options.json) return json_output(integral::report_json(*report));
     return Output{integral_text(*report)};
 }

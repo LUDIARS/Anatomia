@@ -57,8 +57,9 @@ std::uint32_t rank_key(std::string_view key) {
     // The integer parser accepts ASCII only. UTF-8 property names are ordinary JS keys.
     if (!std::ranges::all_of(key, [](char c) { return c >= '0' && c <= '9'; })) return kLast;
     std::uint32_t index{};
-    const auto parsed = std::from_chars(key.begin(), key.end(), index);
-    return parsed.ec == std::errc{} && parsed.ptr == key.end() ? index : kLast;
+    const auto* end = key.data() + key.size();
+    const auto parsed = std::from_chars(key.data(), end, index);
+    return parsed.ec == std::errc{} && parsed.ptr == end ? index : kLast;
 }
 
 void order_members(Json& value) {

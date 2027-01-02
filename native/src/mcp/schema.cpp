@@ -215,7 +215,7 @@ private:
         for (std::size_t i = 0; i < value->size(); ++i) {
             const auto& item = value->at(i);
             if (row.kind == Kind::Objects)
-                object(&item, row.fields, below(path, i));
+                object(&item, row.fields.as_span(), below(path, i));
             else if (!item.is_string())
                 mismatch("string", &item, below(path, i));
         }
@@ -238,13 +238,13 @@ private:
             case Kind::Choice: choice(value, row, path); break;
             case Kind::Strings:
             case Kind::Objects: list(value, row, path); break;
-            case Kind::Object: object(value, row.fields, path); break;
+            case Kind::Object: object(value, row.fields.as_span(), path); break;
             case Kind::AnyObject: any_object(value, path); break;
             case Kind::Record:
                 if (!plain) mismatch("record", value, path);
                 break;
             case Kind::ObjectRecord:
-                object(value, row.fields, path);
+                object(value, row.fields.as_span(), path);
                 if (!plain) mismatch("record", value, path);
                 break;
             case Kind::ObjectMap:

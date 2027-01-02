@@ -79,8 +79,23 @@ LaunchOrigin classify_launch_request(const lapilli::http::ServerRequest& request
     return LaunchOrigin::Local;
 }
 
+std::string_view remote_launch_message(LaunchOrigin origin) noexcept {
+    switch (origin) {
+        case LaunchOrigin::Local: return {};
+        case LaunchOrigin::CrossOrigin:
+            return "別のサイトからの起動要求は受け付けません。Anatomia "
+                   "の画面から操作してください。";
+        case LaunchOrigin::RemoteClient:
+        case LaunchOrigin::Forwarded: break;
+    }
+    return "Tela はこのサーバーの PC "
+           "上に開きます。別の端末や中継経由の画面からは起動できません。"
+           "サーバーの PC で Anatomia "
+           "を開いて操作するか、表示されたファイルと行を参照してください。";
+}
+
 std::optional<lapilli::http::ServerResponse> launch_refusal(
-    const lapilli::http::ServerRequest& request) {
+    const lapilli::http::ServerRequest& request, const LaunchClassifier& classify) {
     using Response = lapilli::http::ServerResponse;
     const auto body = lapilli::json::try_parse(request.body);
     if (!body) {
@@ -93,19 +108,13 @@ std::optional<lapilli::http::ServerResponse> launch_refusal(
     // a TypeError there and Hono translates it to its default 500 response.
     if (body->is_null())
         return Response::text(500, "Internal Server Error", "text/plain; charset=UTF-8");
-    const auto where = classify_launch_request(request);
+    const auto where = classify(request);
     if (where == LaunchOrigin::Local) return std::nullopt;
-    const bool cross = where == LaunchOrigin::CrossOrigin;
     const char* reason = "remote-client";
-    if (cross) reason = "cross-origin";
+    if (where == LaunchOrigin::CrossOrigin) reason = "cross-origin";
     if (where == LaunchOrigin::Forwarded) reason = "forwarded";
-    const auto message =
-        cross ? "別のサイトからの起動要求は受け付けません。Anatomia の画面から操作してください。"
-              : "Tela はこのサーバーの PC "
-                "上に開きます。別の端末や中継経由の画面からは起動できません。"
-                "サーバーの PC で Anatomia "
-                "を開いて操作するか、表示されたファイルと行を参照してください。";
-    lapilli::Json result = {{"ok", false}, {"reason", reason}, {"message", message}};
+    lapilli::Json result = {
+        {"ok", false}, {"reason", reason}, {"message", remote_launch_message(where)}};
     if (body->contains("file") && body->at("file").is_string()) result["file"] = body->at("file");
     if (body->contains("line") && body->at("line").is_number()) result["line"] = body->at("line");
     return Response::text(403, lapilli::json::stringify(result), "application/json");

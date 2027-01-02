@@ -1,19 +1,18 @@
 // @spec 増分の仕組み（2 段）
 #include "cache/store.hpp"
+#include "common/environment.hpp"
 #include "core/analysis_phases.hpp"
 #include "core/records.hpp"
 #include "domains/core/cache.hpp"
 #include "domains/core/compile.hpp"
-
-#include <cstdlib>
 
 namespace anatomia::core::detail {
 Expected<domains::DomainOntology, domains::DomainDiagnostic> ontology_for(
     std::string_view root, const AnalyzeOptions& options) {
     domains::LoadOntologyOptions settings;
     settings.builtins = options.builtins;
-    const auto* env = std::getenv("ANATOMIA_PLUGIN_DIR");
-    if (!options.plugin_dir && (!env || *env == '\0')) {
+    if (!options.plugin_dir &&
+        anatomia::read_environment_variable("ANATOMIA_PLUGIN_DIR").value_or("").empty()) {
         const auto committed = domains::resolve_committed_ontology_dir(root);
         if (!committed) return Unexpected{committed.error()};
         if (*committed) {

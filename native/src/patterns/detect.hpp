@@ -2,6 +2,7 @@
 
 #include "common/expected.hpp"
 #include "common/types.hpp"
+#include "domains/core/detect.hpp"
 
 #include <lapilli/ordered.hpp>
 
@@ -16,9 +17,6 @@
 namespace anatomia::core {
 struct AnalysisContext;
 } // namespace anatomia::core
-namespace anatomia::domains {
-struct DetectionResult;
-} // namespace anatomia::domains
 
 namespace anatomia::patterns {
 

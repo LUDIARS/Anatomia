@@ -14,7 +14,8 @@ namespace anatomia::supply {
 
 // Test surface exported by convention_drift.ts as _internal.
 namespace detail {
-enum class CaseStyle { Camel, Pascal, Snake, Other };
+// Word is one lowercase word, which is valid camelCase and valid snake_case.
+enum class CaseStyle { Camel, Pascal, Snake, Word, Other };
 // Classify identifier casing for the drift comparison.
 [[nodiscard]] CaseStyle case_style(std::string_view name);
 // Select the most frequent value, breaking ties deterministically.

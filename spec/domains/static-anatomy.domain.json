@@ -5,6 +5,9 @@
   "templateRules": [],
   "membership": [
     {
+      "pathPattern": "^native/(src|tests)/project/(test_)?analysis_desk[.](cpp|hpp)$"
+    },
+    {
       "pathPattern": "(^|/)src/frameworks/unity/[^/]+$"
     },
     {

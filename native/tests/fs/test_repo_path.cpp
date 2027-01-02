@@ -1,4 +1,5 @@
 #include "dag/hash.hpp"
+#include "fixture_paths.hpp"
 #include "fs/repo_path.hpp"
 #include "fs/source_extensions.hpp"
 #include "fs/walk.hpp"
@@ -37,6 +38,19 @@ LAPILLI_TEST(kPathNormalization) {
             LAPILLI_CHECK_EQ(restored.error(), row.at("error").get<std::string>());
         }
     }
+}
+
+LAPILLI_TEST("Fixture paths mask the root boundary without changing unrelated strings") {
+    constexpr auto root = R"(C:\work\case)";
+    LAPILLI_CHECK_EQ(fixture_path(R"(C:\work\case)", root, "<root>", true).value(), "<root>");
+    LAPILLI_CHECK_EQ(fixture_path(R"(C:/work/case\a b, c.json)", root, "<root>", true).value(),
+                     "<root>/a b, c.json");
+    for (const auto* other : {R"(C:\work\case-other\file)", R"(C:\work\case other\file)",
+                              R"(C:\work\case,other\file)", R"(error C:\work\case\file)"})
+        LAPILLI_CHECK(!fixture_path(other, root, "<root>", true));
+    LAPILLI_CHECK(!fixture_path(R"(/work/case\other)", "/work/case", "<root>", false));
+    LAPILLI_CHECK_EQ(fixture_path(R"(/work/case/a\b)", "/work/case", "<root>", false).value(),
+                     R"(<root>/a\b)");
 }
 
 constexpr auto kCheckoutIdentity =

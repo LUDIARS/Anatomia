@@ -1,10 +1,12 @@
 #include "../fs/test_tree.hpp"
+#include "project/paths.hpp"
 #include "spec/persist.hpp"
 #include "spec/ratify.hpp"
 #include "spec/stability.hpp"
 
 #include <lapilli/process.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -34,12 +36,31 @@ void expand_root(std::string& text, std::string_view token, const std::string& v
 }
 
 void compare_command(const TestTree& repo, const Json& row, const std::string& criteria) {
+    constexpr std::string_view kSource = "sample/src/market_orders.cpp";
     std::vector<std::string> args;
     row.at("argv").get_to(args);
+    // The Node recorder takes the ratification source from links list on this host.
+    const auto source = project::path::normalize(kSource);
+    if (args.front() == "links" && args.at(1) == "ratify")
+        std::ranges::replace(args, std::string(kSource), source);
     const auto result = lapilli::process::run(cli_process(repo, args));
     auto expected = row.at("out").get_ref<const std::string&>();
-    expand_root(expected, "<cwd>", repo.root());
-    expand_root(expected, "<criteria>", criteria);
+    const auto json_path = [](const std::string& value) {
+        return lapilli::json::stringify(Json(value));
+    };
+    expand_root(expected, "\"<cwd>/rules\"", json_path(project::path::join(repo.root(), "rules")));
+    expand_root(expected, "<cwd>/sample", project::path::join(repo.root(), "sample"));
+    expand_root(expected, "\"<criteria>\"", json_path(criteria));
+    if (args.front() == "links") {
+        if (args.back() == "-j") {
+            expand_root(expected, json_path(std::string(kSource)), json_path(source));
+            constexpr std::string_view kStore = "sample/spec/data/spec-links.json";
+            expand_root(expected, json_path(std::string(kStore)),
+                        json_path(project::path::normalize(kStore)));
+        } else if (args.at(1) == "list") {
+            expand_root(expected, kSource, source);
+        }
+    }
     LAPILLI_CHECK_EQ(result.err, row.at("err").get_ref<const std::string&>());
     LAPILLI_CHECK_EQ(Json(result.exit_code), row.at("status"));
     LAPILLI_CHECK_EQ(result.out, expected);
@@ -56,7 +77,7 @@ LAPILLI_TEST(kCommands) {
         repo.write(file, body.get_ref<const std::string&>());
     LAPILLI_CHECK_EQ(cases.at("cases").size(), 10U);
     for (const auto& row : cases.at("cases")) {
-        compare_command(repo, row, lapilli::fs::to_utf8(criteria));
+        compare_command(repo, row, project::path::normalize(lapilli::fs::to_utf8(criteria)));
     }
 }
 void check_link_errors(const TestTree& repo) {

@@ -9,12 +9,15 @@ G0 で使えるのはビルド、共通型、ハッシュと Merkle、CLI と MC
 
 ## ビルドと検査
 
-Linux は Ubuntu 24.04、clang 18 以上、libstdc++ 13、CMake 3.24 以上、Ninja、
+Linux は Ubuntu 24.04、clang 18 以上、libstdc++ 13、CMake 3.25 以上、Ninja、
 Git、OpenSSL 3 と ICU（uc）の開発ファイルを使います。ASan / UBSan には libclang-rt-18-dev が必要です。
-Windows のツールチェインは clang-cl と lld-link です。
+Windows CI は MSVC のランタイムと Windows SDK を使い、clang-cl / lld-link で `verify` を実行します。
+Windows では OpenSSL 3、ICU（uc、i18n）、zlib が必要です。CI の依存とコマンドは
+[ワークフロー](../.github/workflows/native-windows.yml) にあります。
 
 リポのルートで `git submodule update --init` を済ませ、以下を実行します。
-preset はこのディレクトリにあります。CTest の実行に Node は要りません。
+preset はこのディレクトリにあります。Node 版との比較も CTest に含めるには、
+configure の前にリポのルートで `npm ci && npm run build` を実行します。
 
 ```sh
 cd native
@@ -40,7 +43,9 @@ build/verify/anatomia-mcp --version
 | 変数 | 指すディレクトリ |
 |---|---|
 | `FETCHCONTENT_SOURCE_DIR_LAPILLI` | Lapilli `ddb3a35` のルート (`native/` の親) |
-| `FETCHCONTENT_SOURCE_DIR_LORICA` | Lorica `8ca65b8` のルート |
+| `FETCHCONTENT_SOURCE_DIR_LORICA` | Lorica `bf6e494` のルート |
+| `FETCHCONTENT_SOURCE_DIR_PORTUS` | Portus `81eae28` のルート (`cpp/` の親) |
+| `FETCHCONTENT_SOURCE_DIR_CELERITAS` | Celeritas `551d539` のルート |
 | `FETCHCONTENT_SOURCE_DIR_JSON` | nlohmann_json 3.11.3 のルート |
 | `FETCHCONTENT_SOURCE_DIR_BOOST` | Boost 1.87.0 の `boost/` を含むルート |
 
@@ -55,6 +60,10 @@ node scripts/native/dump/01-obs.mjs --check
 node scripts/native/dump/01-fs.mjs --check
 ```
 
+- サービスどうしの接続 (`src/service/`) は Celeritas と Portus を使う。Celeritas が Lorica の契約の実行時
+  (共有ライブラリ) を要るので、Lorica は契約つきで組み立てる。Windows では `lorica_contracts.dll` を実行ファイルの隣に
+  置く必要があり、`anatomia_place_runtime` が組み立ての後に写す。配るときも一緒に置く。
+
 ## 層とテストを追加する
 
 `src/*/CMakeLists.txt` と `tests/*/CMakeLists.txt` を自動で読みます。
@@ -62,8 +71,8 @@ node scripts/native/dump/01-fs.mjs --check
 親からの `add_subdirectory` は不要です。`cmake/deps/*.cmake` は層より先に名前順で読みます。
 ソースは各層のファイルに列挙してください。
 
-Ubuntu では列挙時に GNU ls の出力をリテラルに固定し、Windows では dir に
-`DIRCMD` を引き継ぎません。Ubuntu で列挙を検証するときは、通常の構成に加えて
+Ubuntu では GNU ls の出力をリテラルに固定します。Windows では標準の Windows PowerShell で
+直下の名前を UTF-8 で列挙します。Ubuntu で列挙を検証するときは、通常の構成に加えて
 `QUOTING_STYLE=c cmake --preset verify` を実行します。`ctest --preset verify -N` の
 テスト名と `compile_commands.json` のプロジェクト内の翻訳単位が両方で一致し、
 依存記述子も同じ順番で読み込まれることを確認します。

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "map/bundle.hpp"
 #include "supply/error.hpp"
 
 #include <memory>
@@ -8,12 +9,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-
-namespace anatomia::map {
-struct DomainMapHit;
-struct MapProjectSource;
-struct LoadBundleOptions;
-} // namespace anatomia::map
 
 namespace anatomia::supply {
 

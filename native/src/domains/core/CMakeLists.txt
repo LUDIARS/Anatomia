@@ -16,6 +16,6 @@ target_sources(anatomia_domains_core_headers INTERFACE FILE_SET HEADERS
 target_sources(anatomia_domains_core_headers INTERFACE FILE_SET HEADERS FILES provider.hpp)
 anatomia_add_library(domains_core
   assignment.cpp cache.cpp card.cpp compile.cpp detect.cpp engine.cpp matcher.cpp ontology.cpp
-  parameters.hpp paths.hpp predicate.cpp presets.cpp provider.cpp regex_source.cpp template.cpp warnings.cpp)
-target_link_libraries(anatomia_domains_core PRIVATE anatomia_cache anatomia_dag anatomia_js
+  parameters.hpp paths.hpp predicate.cpp presets.cpp provider.cpp regex_source.cpp spec_links.cpp template.cpp warnings.cpp)
+target_link_libraries(anatomia_domains_core PRIVATE anatomia_cache anatomia_dag anatomia_js anatomia_records
   Lapilli::crypto)

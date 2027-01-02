@@ -50,9 +50,6 @@ struct CommonArgs {
 // Diagnostics carry the "anatomia: " prefix of main().
 [[nodiscard]] Expected<CommonArgs, Error> parse_common(std::string_view subcommand, Arguments args);
 
-// parseInt(text, 10): NaN without a leading number.
-[[nodiscard]] double parse_int(std::string_view text);
-
 // Resolve --project through the registry, otherwise analyze --repo. The context lives for the
 // callback only. An analysis failure is the exception message that Node prints.
 [[nodiscard]] Result with_context(const CommonArgs& args,

@@ -32,26 +32,16 @@ std::vector<std::string_view> segments(std::string_view path) {
 }
 
 using Table = std::span<const RouteHandler> (*)();
-constexpr std::array<Table, 21> kTables{projects_routes,
-                                        domain_organization_routes,
-                                        analysis_routes,
-                                        spec_links_routes,
-                                        branch_routes,
-                                        domain_view_routes,
-                                        source_view_routes,
-                                        integral_routes,
-                                        patterns_routes,
-                                        screens_routes,
-                                        web_cache_routes,
-                                        refactoring_tasks_routes,
-                                        adjust_routes,
-                                        test_suggestions_routes,
-                                        plan_routes,
-                                        domain_map_routes,
-                                        flow_routes,
-                                        cache_routes,
-                                        cost_routes,
-                                        harness_routes,
+constexpr std::array<Table, 21> kTables{projects_routes,    domain_organization_routes,
+                                        analysis_routes,    spec_links_routes,
+                                        branch_routes,      domain_view_routes,
+                                        source_view_routes, integral_routes,
+                                        patterns_routes,    screens_routes,
+                                        web_cache_routes,   refactoring_tasks_routes,
+                                        adjust_routes,      test_suggestions_routes,
+                                        plan_routes,        domain_map_routes,
+                                        flow_routes,        cache_routes,
+                                        cost_routes,        harness_routes,
                                         data_routes};
 } // namespace
 
@@ -151,7 +141,8 @@ std::optional<Response> invoke_route(std::string_view method, std::string_view r
             if (names.at(i).starts_with(':'))
                 matched.params.emplace(names.at(i).substr(1),
                                        lapilli::url::percent_decode(values.at(i)));
-        const std::scoped_lock lock(app.gate());
+        std::optional<ServingLock> serving;
+        if (!found->ungated) serving.emplace(app.gate());
         return found->invoke(matched, app);
     }
     return std::nullopt;
