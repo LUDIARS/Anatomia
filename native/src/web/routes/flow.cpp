@@ -11,6 +11,7 @@
 #include "modules/types.hpp"
 #include "project/cache.hpp"
 #include "project/map_sources.hpp"
+#include "project/paths.hpp"
 #include "project/registry.hpp"
 #include "providers/index.hpp"
 #include "spec/parse.hpp"
@@ -484,8 +485,20 @@ DraftResult<DraftSource> unregistered_source(const Json& body, const FlowService
         return DraftSource{draft_evidence(*ctx), std::nullopt};
     }
     // One spec file has no module map.
-    auto clauses = spec::parse_md_file(string_member(body, "specPath"));
-    if (!clauses) return Unexpected(DraftFailure{500, clauses.error().message});
+    const auto file = string_member(body, "specPath");
+    auto clauses = spec::parse_md_file(file);
+    if (!clauses) {
+        auto message = std::move(clauses.error().message);
+#ifdef _WIN32
+        // Node's Windows readFile reports the absolute open path on a missing file.
+        constexpr std::string_view kMissing = "ENOENT: no such file or directory, open '";
+        if (message == std::string(kMissing) + file + "'") {
+            if (auto path = project::path::resolve(file))
+                message = std::string(kMissing) + *path + "'";
+        }
+#endif
+        return Unexpected(DraftFailure{500, std::move(message)});
+    }
     DraftSource source;
     source.evidence.inputs.spec_clauses = std::move(*clauses);
     return source;

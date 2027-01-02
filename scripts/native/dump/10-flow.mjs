@@ -193,7 +193,7 @@ const scenarios = {
 };
 
 // The tree fingerprint covers modification times, so it differs on every run.
-const mask = (text, base) => text.replaceAll(base, "<CASE>").replaceAll(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<TIME>").replaceAll(/("lastFingerprint": ")[0-9a-f]{32}/g, "$1<TREE>");
+const mask = (text, base) => text.replaceAll(JSON.stringify(base).slice(1, -1), "<CASE>").replaceAll(base, "<CASE>").replaceAll(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<TIME>").replaceAll(/("lastFingerprint": ")[0-9a-f]{32}/g, "$1<TREE>");
 const tree = folder => existsSync(folder) ? Object.fromEntries(readdirSync(folder, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
   .map(entry => join(entry.parentPath, entry.name)).sort().map(path => [path, readFileSync(path, "utf8")])) : {};
 

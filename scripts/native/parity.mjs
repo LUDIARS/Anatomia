@@ -10,10 +10,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as listen } from "node:net";
 import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -107,8 +108,11 @@ async function commands() {
       const actual = await isolated(async box => {
         // The Node crash diagnostic includes a platform-specific libuv errno and path.
         // Compare the same fixture with Node on Windows so those fields are checked verbatim.
-        if (process.platform === "win32" && command === "domain-review" &&
-            expected.mode === "runtime-error" && expected.argv.includes("--repo")) {
+        // The trace plan follows the host's directory iteration order.
+        const hostReference = command === "trace" && expected.mode === "json";
+        const repoError = command === "domain-review" &&
+          expected.mode === "runtime-error" && expected.argv.includes("--repo");
+        if (process.platform === "win32" && (hostReference || repoError)) {
           platformOutput = await capture(box, "bin/anatomia.mjs", expected.argv, expected.stdin);
           assert.deepEqual(replayed(box.dir), expected.responses);
           assert.equal(platformOutput.exitCode, expected.exitCode);
@@ -166,8 +170,7 @@ async function freePort() {
   return port;
 }
 
-async function routes(box) {
-  const { calls } = golden("web/routes.json");
+async function routes(box, { calls }) {
   const port = await freePort();
   const served = native({ ...box, env: { ...box.env, ANATOMIA_WEB_TOKEN: "fixture-only", ANATOMIA_IDLE_SHUTDOWN_MS: "60000" } }, "anatomia");
   const child = launch(served, "", ["web", "--port", String(port)]);
@@ -239,8 +242,7 @@ async function populate(box) {
   }
 }
 
-async function tools(box) {
-  const { messages } = golden("mcp/stdio.json");
+async function tools(box, { messages }) {
   const temp = join(box.dir, "mcp");
   mkdirSync(temp);
   const child = launch(native({ ...box, env: { ...box.env, TMPDIR: temp } }, "anatomia-mcp"), "", []);
@@ -269,16 +271,46 @@ async function tools(box) {
   report("mcp.exit", code === 0 ? null : `exit ${code}`);
 }
 
+async function serverReference() {
+  const web = golden("web/routes.json");
+  const mcp = golden("mcp/stdio.json");
+  if (process.platform !== "win32") return { web, mcp };
+
+  // Obtain paths, directory order and native errors from Node on the same host.
+  const directory = mkdtempSync(join(tmpdir(), "anatomia-parity-reference-"));
+  try {
+    const { servers } = await import("./entry-servers.mjs");
+    await servers(directory);
+    const read = name => JSON.parse(readFileSync(join(directory, name), "utf8"));
+    const actualWeb = read("web/routes.json");
+    const actualMcp = read("mcp/stdio.json");
+    const webOperations = calls => calls.map(({ method, path, authorized }) => [method, path, authorized]);
+    const mcpOperations = messages => messages.map(({ request, response }) => [
+      request.method, request.id, request.params?.name, response !== undefined,
+    ]);
+    assert.deepEqual(webOperations(actualWeb.calls), webOperations(web.calls));
+    const assets = calls => calls.filter(({ path }) => path === "/" || path.endsWith(".js"));
+    assert.deepEqual(assets(actualWeb.calls), assets(web.calls));
+    assert.deepEqual(mcpOperations(actualMcp.messages), mcpOperations(mcp.messages));
+    assert.deepEqual(actualWeb.responses, web.responses);
+    assert.deepEqual(actualMcp.responses, mcp.responses);
+    return { web: actualWeb, mcp: actualMcp };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 try {
   if (!only.length || only.some(name => name.startsWith("cli"))) await commands();
   if (!only.length || only.some(name => name.startsWith("dev"))) await maintenance();
   if (!only.length || only.some(name => name.startsWith("web") || name.startsWith("mcp"))) {
     // MCP reads the registry, scene projection and locator which the Web calls leave behind.
+    const reference = await serverReference();
     await isolated(async box => {
       box.cwd = box.dir;
       mkdirSync(join(box.dir, "counter"));
-      await routes(box);
-      if (!only.length || only.some(name => name.startsWith("mcp"))) await tools(box);
+      await routes(box, reference.web);
+      if (!only.length || only.some(name => name.startsWith("mcp"))) await tools(box, reference.mcp);
     }, "server");
   }
 } finally {

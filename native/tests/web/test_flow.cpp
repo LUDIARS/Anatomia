@@ -141,7 +141,16 @@ struct Replay {
             response = http::ServerResponse::text(500, "Internal Server Error",
                                                   "text/plain; charset=UTF-8");
         }
-        const auto text = mask(response.body);
+        auto text = mask(response.body);
+        constexpr std::string_view kMissing =
+            R"({"error":"ENOENT: no such file or directory, open ')";
+        if (response.status == 500 && text.starts_with(kMissing)) {
+            const auto root = lapilli::json::stringify(Json(web::test::Checkout::root()));
+            const auto encoded_root = root.substr(1, root.size() - 2);
+            const auto path = std::string_view(text).substr(kMissing.size());
+            if (path.starts_with(encoded_root + "/") || path.starts_with(encoded_root + R"(\\)"))
+                text.replace(kMissing.size(), encoded_root.size(), "<CASE>");
+        }
         const auto expected = step.at("text").get<std::string>();
         if (text != expected || response.status != step.at("status").get<int>())
             throw lapilli::test::Failure(

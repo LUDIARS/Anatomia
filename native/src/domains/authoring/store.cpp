@@ -136,7 +136,7 @@ AuthoringResult<Names> editable_domain_document_paths(std::string_view dir) noex
             if (!fs::is_regular_file(item.symlink_status()) || name == kBuiltinSelectionFile ||
                 lapilli::text::ascii_lower(to_utf8(item.path().extension())) != ".json")
                 continue;
-            paths.push_back(to_utf8(item.path()));
+            paths.push_back(project::path::join(dir, to_utf8(item.path().filename())));
         }
         std::ranges::sort(paths, lapilli::text::JsLess{});
         return paths;
@@ -181,7 +181,7 @@ AuthoringResult<std::string> save_editable_domain(std::string_view dir,
         fs::create_directories(from_utf8(dir));
         const auto name = domain_file_name(item->definition->name);
         if (!name) return Unexpected{name.error()};
-        auto path = to_utf8(from_utf8(dir) / from_utf8(*name));
+        auto path = project::path::join(dir, *name);
         write_file(path, stamped(*item));
         return path;
     } catch (const std::exception& ex) {

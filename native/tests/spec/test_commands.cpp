@@ -45,6 +45,19 @@ void compare_command(const TestTree& repo, const Json& row, const std::string& c
     expand_root(expected, "\"<cwd>/rules\"", json_path(project::path::join(repo.root(), "rules")));
     expand_root(expected, "<cwd>/sample", project::path::join(repo.root(), "sample"));
     expand_root(expected, "\"<criteria>\"", json_path(criteria));
+    if (args.front() == "links") {
+        constexpr std::string_view kSource = "sample/src/market_orders.cpp";
+        if (args.at(1) == "list" || args.at(1) == "candidates") {
+            const auto structural = expected.find("\"evidence\": \"structural\"");
+            if (structural != expected.npos)
+                expand_root(expected, json_path(std::string(kSource)),
+                            json_path(project::path::normalize(kSource)));
+        } else if (args.at(1) == "ratify") {
+            constexpr std::string_view kStore = "sample/spec/data/spec-links.json";
+            expand_root(expected, json_path(std::string(kStore)),
+                        json_path(project::path::normalize(kStore)));
+        }
+    }
     LAPILLI_CHECK_EQ(result.err, row.at("err").get_ref<const std::string&>());
     LAPILLI_CHECK_EQ(Json(result.exit_code), row.at("status"));
     LAPILLI_CHECK_EQ(result.out, expected);
