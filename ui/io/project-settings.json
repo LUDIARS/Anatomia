@@ -1,0 +1,89 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "project-settings",
+ "title": "プロジェクトの設定",
+ "address": "#project-settings",
+ "menu": false,
+ "own": true,
+ "state": {"project":""},
+ "needs": [{"part":"spec-dirs","why":"仕様とコードがつながるように、仕様の文書の場所を決めます。"}],
+ "parts": ["project-name","project-remove","spec-dirs"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name","project-remove"]
+  },
+  {
+   "op": "project.spec-config.read",
+   "level": "read",
+   "about": "仕様の文書を読む場所",
+   "route": "GET /api/projects/:id/spec-config",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"dirs":{"type":"array","text":"文字の並び","required":false},"source":{"type":"string","enum":["configured","auto","root","missing"],"text":"`configured` `auto` `root` `missing`","required":true}},
+   "empty": [],
+   "errors": {"project management requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "決めた場所が無い時は近くの場所を探し、見つけた物を登録に書く。",
+   "parts": ["spec-dirs"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.spec-dirs.write",
+   "level": "write",
+   "about": "仕様の文書を読む場所を決める",
+   "route": "PUT /api/projects/:id/spec-dirs",
+   "planned": {"route":"PUT /api/projects/:id/spec-dirs","why":"今の口 (`PUT /api/projects/:id/spec-config`) は場所を並びで受ける。入力欄は並びを作れないので、1 行に 1 つ書いた文で受ける形が要る。今は画面が行で分けて送っている。"},
+   "input": {"dirs":{"type":"string","maxLength":4000,"required":true,"from":["入力欄「フォルダ」"]},"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "project management requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "parts": ["spec-dirs"]
+  },
+  {
+   "op": "project.spec-config.write",
+   "level": "write",
+   "about": "仕様の文書を読む場所を、自動で探す形に戻す",
+   "route": "PUT /api/projects/:id/spec-config",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"specDirs":{"type":["array","null"],"items":{"type":"string"},"required":true,"from":["null"]}},
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "invalid JSON body": "送った中身の形が違います。画面を読み直してください。",
+    "specDirs or knowledgeWriteRoot is required": "送った中身の形が違います。画面を読み直してください。",
+    "specDirs must be an array of dirs, or null to clear": "送った中身の形が違います。画面を読み直してください。",
+    "specDirs entries must be non-empty strings": "空の行があります。フォルダを 1 行に 1 つ書いてください。",
+    "project management requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "`null` を送ると決めた場所を消す。場所の並びも受けるが、入力欄は並びを作れないので、決める方は `project.spec-dirs.write` に分けた。無いフォルダの断りには、その場所が入る。",
+   "parts": ["spec-dirs"]
+  },
+  {
+   "op": "project.unregister",
+   "level": "human",
+   "about": "プロジェクトの登録を外す。元のファイルは消えない",
+   "route": "DELETE /api/projects/:id",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{id}"]}},
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "project management requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "登録と、その解析の控えを消す (`native/src/project/manager.cpp` の remove_project)。無い ID の断りには ID が入るので、言い換え表に書けない。",
+   "parts": ["project-remove"]
+  }
+ ],
+ "links": ["#project","#projects"]
+}

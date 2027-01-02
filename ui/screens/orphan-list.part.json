@@ -1,0 +1,71 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "orphan-list",
+  "title": "どのドメインにも入らない関数",
+  "props": { "project": { "type": "text" } },
+  "emits": { "source": ["file", "line"] },
+  "state": { "find": "" },
+  "reads": { "o": { "op": "domain.orphans.read", "input": { "id": "{$props.project}" } } },
+  "words": { "gran": { "dir": "フォルダ", "class": "クラス" } },
+  "body": [
+    {
+      "type": "grid",
+      "columns": 3,
+      "body": [
+        { "type": "stat", "label": "入らない関数", "value": "{$reads.o.investigation.functions|count}" },
+        { "type": "stat", "label": "案を作れる群", "value": "{$reads.o.investigation.candidateGroups|count}" },
+        { "type": "stat", "label": "小さくて残した関数", "value": "{$reads.o.investigation.remainingFunctions|count}" }
+      ]
+    },
+    { "type": "text", "value": "{$reads.o.investigation.granularity|words:gran}ごとに分け、{$reads.o.investigation.minGroupFunctions|number} 個以上ある群に案を作ります。", "tone": "soft" },
+    {
+      "type": "section",
+      "title": "案を作れる群",
+      "body": [
+        {
+          "type": "list",
+          "from": "$reads.o.investigation.candidateGroups",
+          "key": "groupId",
+          "title": "{label}",
+          "empty": "案を作るほど大きな群はありません。",
+          "lines": ["関数 {functionCount|number} 個、まとまりの良さ {cohesion|number}"],
+          "body": [
+            {
+              "type": "fold",
+              "title": "関数を見る",
+              "body": [
+                {
+                  "type": "list",
+                  "from": "functions",
+                  "key": "anchor",
+                  "title": "{name}",
+                  "lines": ["{file}、行 {line}"],
+                  "body": [{ "type": "link", "label": "コードを見る", "emit": { "event": "source", "with": { "file": "{file}", "line": "{line}" } } }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fold",
+      "title": "入らない関数の全部",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "list",
+          "from": "$reads.o.investigation.functions",
+          "key": "anchor",
+          "title": "{name}",
+          "where": { "path": "name", "has": "{$state.find}" },
+          "limit": 500,
+          "empty": "ありません。",
+          "lines": ["{file}、行 {line}", "{signature}"],
+          "body": [{ "type": "link", "label": "コードを見る", "emit": { "event": "source", "with": { "file": "{file}", "line": "{line}" } } }]
+        }
+      ]
+    }
+  ]
+}

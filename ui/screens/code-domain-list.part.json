@@ -1,0 +1,43 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "code-domain-list",
+  "title": "コードから見つけたドメイン",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["domain"] },
+  "state": { "find": "", "ok": "" },
+  "reads": { "v": { "op": "view.domains.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "ok",
+          "label": "決まり",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "true", "label": "合う" }, { "value": "false", "label": "合わない" }]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.data",
+      "key": "domain",
+      "title": "{domain}",
+      "where": [{ "path": "domain", "has": "{$state.find}" }, { "path": "conforms", "is": "{$state.ok}" }],
+      "limit": 500,
+      "empty": "ドメインが見つからないか、絞り込みに当たる物がありません。",
+      "badges": [
+        {
+          "value": [{ "when": { "path": "conforms", "is": true }, "value": "決まりに合う" }, "合わない所 {violationCount|number}"],
+          "tone": [{ "when": { "path": "conforms", "is": true }, "value": "good" }, "bad"]
+        }
+      ],
+      "lines": ["属する関数 {implementorCount|number} 個"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "domain": "{domain}" } } }]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "prepare-job-list",
+  "title": "画面用のデータを作る仕事",
+  "reads": { "jobs": { "op": "project.view.jobs" } },
+  "words": {
+    "state": { "queued": "順番待ち", "running": "動いている", "done": "済み", "failed": "失敗" },
+    "tone": { "queued": "soft", "running": "accent", "done": "good", "failed": "bad" },
+    "phase": { "analyzing": "解析している", "building views": "中身を作っている", "writing": "書いている" }
+  },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.jobs.jobs",
+      "key": "id",
+      "title": "{projectId}",
+      "empty": "サーバを起動してから、データを作る仕事はありません。",
+      "sort": [{ "by": "enqueuedAt", "down": true }],
+      "badges": [
+        { "value": "{state|words:state}", "tone": "{state|words:tone}" },
+        { "value": "{phase|words:phase}", "when": [{ "path": "state", "is": "running" }, { "path": "phase", "empty": false }] }
+      ],
+      "lines": [
+        "{enqueuedAt|datetime} に頼みました",
+        { "value": "{startedAt|ago}前に始まりました", "when": { "path": "state", "is": "running" } },
+        { "value": "{finishedAt|datetime} に終わりました", "when": { "path": "finishedAt", "empty": false } },
+        { "value": "{result.views|number} 種類を作りました", "when": { "path": "result", "empty": false } },
+        { "value": "失敗の訳: {error}", "when": { "path": "error", "empty": false } }
+      ]
+    }
+  ]
+}

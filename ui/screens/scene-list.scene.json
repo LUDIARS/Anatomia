@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "scene-list",
+  "title": "シーン",
+  "about": "画面や実行の局面の一覧です。",
+  "needs": [{ "part": "scene-list", "why": "調べたい画面や局面を見つけます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "シーンの記録", "go": "scene-knowledge", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "scene-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "open": { "go": "scene", "with": { "project": "{$state.project}", "id": "{$event.id}" } } }
+    }
+  ]
+}

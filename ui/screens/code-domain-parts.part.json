@@ -1,0 +1,76 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "code-domain-parts",
+  "title": "ドメインの中のまとまり、合わない関数、使っている物、画面",
+  "props": { "project": { "type": "text" }, "domain": { "type": "text" } },
+  "reads": { "v": { "op": "view.domain.parts", "input": { "id": "{$props.project}", "domain": "{$props.domain}" } } },
+  "words": {
+    "access": { "singleton": "1 つだけの物", "service-locator": "部品の呼び出し所", "facade": "まとめ役", "network": "通信" },
+    "stack": { "web": "Web", "unity": "Unity", "native": "デスクトップ" }
+  },
+  "body": [
+    {
+      "type": "section",
+      "title": "まとまり",
+      "body": [
+        { "type": "stat", "label": "分け方の良さ (全体)", "value": "{$reads.v.modularity|number}" },
+        {
+          "type": "table",
+          "from": "$reads.v.modules",
+          "key": "moduleId",
+          "columns": [
+            { "label": "まとまり", "value": "{label??moduleId}" },
+            { "label": "まとまりの良さ", "value": "{cohesion|number|or:測れない}" },
+            { "label": "このドメインの関数", "value": "{domainAnchors|number} / {moduleAnchors|number}" }
+          ],
+          "empty": "まとまりはありません。"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "置き場所が合わない関数",
+      "body": [
+        {
+          "type": "list",
+          "from": "$reads.v.misfits",
+          "key": "anchor",
+          "title": "{name}",
+          "empty": "ありません。",
+          "lines": ["{attractedTo} の方が近い (今の所とのつながり {homeTies|number}、向こうとのつながり {attractedTies|number})"]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "あちこちから使われる物",
+      "body": [
+        {
+          "type": "list",
+          "from": "$reads.v.access",
+          "key": "id",
+          "title": "{name}",
+          "empty": "使っていません。",
+          "badges": [{ "value": "{kind|words:access}" }],
+          "lines": ["{file}", { "value": "相手 {target}", "when": { "path": "target", "empty": false } }, "使い方 {how|join:、}"]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "属する画面",
+      "body": [
+        {
+          "type": "list",
+          "from": "$reads.v.screens",
+          "key": "id",
+          "title": "{name}",
+          "empty": "このドメインの画面は見つかっていません。",
+          "badges": [{ "value": "{stack|words:stack}" }, { "value": "{kind}" }],
+          "lines": [{ "value": "{route}", "when": { "path": "route", "empty": false } }, "{file}"]
+        }
+      ]
+    }
+  ]
+}

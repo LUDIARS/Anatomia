@@ -1,0 +1,27 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "entrypoint",
+  "title": "入口から届く所",
+  "needs": [{ "part": "entry-detail", "why": "この入口から何が動き、どこで途切れるかを見ます。" }],
+  "state": { "project": "", "id": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "入口の一覧", "go": "entrypoints", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "entry-detail",
+      "with": { "project": "{$state.project}", "id": "{$state.id}" },
+      "on": {
+        "business": { "go": "business-domain", "with": { "project": "{$state.project}", "id": "{$event.id}" } },
+        "scene": { "go": "scene", "with": { "project": "{$state.project}", "id": "{$event.id}" } }
+      }
+    }
+  ]
+}

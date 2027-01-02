@@ -1,0 +1,29 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "program-domains",
+  "title": "プログラムのドメイン",
+  "about": "コードの側から見た分け方です。",
+  "needs": [{ "part": "program-domain-list", "why": "層ごとに、どんなまとまりがあるかを見ます。" }, { "part": "program-dependencies", "why": "層の決まりに合わない依存を見つけます。" }],
+  "state": { "project": "", "find": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "直した方がよい所", "go": "refactoring", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "クラスのつながり", "go": "classes", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "program-domain-list",
+      "with": { "project": "{$state.project}", "find": "{$state.find}" },
+      "on": { "open": { "go": "program-domain", "with": { "project": "{$state.project}", "id": "{$event.id}", "layer": "{$event.layer}" } } }
+    },
+    { "type": "section", "title": "ドメインの間の依存", "body": [{ "type": "part", "part": "program-dependencies", "with": { "project": "{$state.project}" } }] },
+    { "type": "fold", "title": "どの層にも入らないまとまり", "body": [{ "type": "part", "part": "program-unclassified", "with": { "project": "{$state.project}" } }] }
+  ]
+}

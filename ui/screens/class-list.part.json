@@ -1,0 +1,31 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "class-list",
+  "title": "クラスのつながり",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "text", "value": "クラス {$reads.v.classDiagram.nodes|count}、つながり {$reads.v.classDiagram.edges|count}" },
+    { "type": "custom", "draw": "class-graph", "with": { "nodes": "{$reads.v.classDiagram.nodes}", "edges": "{$reads.v.classDiagram.edges}" } },
+    { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+    {
+      "type": "table",
+      "from": "$reads.v.classDiagram.nodes",
+      "key": "id",
+      "columns": [
+        { "label": "名前", "value": "{label??id}" },
+        { "label": "ファイル", "value": "{_meta.file}" },
+        { "label": "ドメイン", "value": "{_meta.domain|or:—}" },
+        { "label": "関数", "value": "{_meta.memberCount|number}" },
+        { "label": "つながり", "value": "{_meta.coupling|number}" },
+        { "label": "呼ばれる", "value": "{_meta.fanIn|number}" },
+        { "label": "呼ぶ", "value": "{_meta.fanOut|number}" }
+      ],
+      "where": { "path": "label", "has": "{$state.find}" },
+      "limit": 1000,
+      "empty": "クラスがないか、絞り込みに当たる物がありません。"
+    }
+  ]
+}

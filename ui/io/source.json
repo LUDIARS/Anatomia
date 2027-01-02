@@ -1,0 +1,110 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "source",
+ "title": "コード",
+ "address": "#source",
+ "menu": false,
+ "own": false,
+ "state": {"project":"","file":"","line":"1"},
+ "needs": [{"part":"source-code","why":"見つけた関数の、実際のコードと呼び出しを読みます。"}],
+ "parts": ["source-code","source-open"],
+ "reads": [
+  {
+   "op": "source.viewer.status",
+   "level": "read",
+   "about": "Tela でコードを開けるか",
+   "route": "GET /api/projects/:id/source-view/status",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"configured":{"type":"boolean","text":"真偽","required":true},"local":{"type":"boolean","text":"真偽","required":true},"message":{"type":"string","text":"文字","required":false}},
+   "empty": [],
+   "errors": {},
+   "parts": ["source-open"]
+  },
+  {
+   "op": "source.content.read",
+   "level": "read",
+   "about": "コードの中身と、その行を含む関数の呼び出し元と先",
+   "route": "GET /api/projects/:id/source-view/content",
+   "input": {
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "file": {"type":"string","maxLength":1000,"required":true,"from":["{$props.file}"]},
+    "line": {"type":"integer","required":true,"from":["{$props.line|num}"]}
+   },
+   "output": {
+    "enclosing": {"type":["object","null"],"text":"組 (空あり)","required":true},
+    "enclosing.callees[].anchor": {"type":"string","text":"文字","required":false},
+    "enclosing.callees[].file": {"type":"string","text":"文字","required":false},
+    "enclosing.callees[].line": {"type":"integer","text":"整数","required":false},
+    "enclosing.callees[].name": {"type":"string","text":"文字","required":false},
+    "enclosing.callers[].anchor": {"type":"string","text":"文字","required":false},
+    "enclosing.callers[].file": {"type":"string","text":"文字","required":false},
+    "enclosing.callers[].line": {"type":"integer","text":"整数","required":false},
+    "enclosing.callers[].name": {"type":"string","text":"文字","required":false},
+    "enclosing.enclosingType": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "enclosing.endLine": {"type":"integer","text":"整数","required":false},
+    "enclosing.name": {"type":"string","text":"文字","required":false},
+    "enclosing.startLine": {"type":"integer","text":"整数","required":false},
+    "enclosing.truncated": {"type":"boolean","text":"真偽","required":false},
+    "file": {"type":"string","text":"文字","required":true},
+    "line": {"type":"integer","text":"整数","required":true},
+    "lineCount": {"type":"integer","text":"整数","required":true},
+    "lines": {"type":"array","text":"文字の並び","required":true},
+    "stale": {"type":"boolean","text":"真偽","required":true},
+    "start": {"type":"integer","text":"整数","required":true}
+   },
+   "empty": ["呼び出し元はありません。","呼び出し先はありません。"],
+   "errors": {
+    "unknown-project": "このプロジェクトは登録されていません。",
+    "invalid-request": "送った中身の形が違います。画面を読み直してください。",
+    "outside-repository": "プロジェクトの外のファイルは開けません。",
+    "not-analyzed": "解析していないファイルです。",
+    "missing-file": "ファイルがありません。消えたか、名前が変わっています。",
+    "not-a-file": "ファイルではない物が選ばれています。",
+    "too-large": "大きすぎて開けません。",
+    "not-utf8": "文字として読めないファイルです。",
+    "line-out-of-range": "その行はありません。ファイルが変わったかもしれません。"
+   },
+   "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。`stale` は、解析した後に変わったファイルの印。行は 1 から数える。",
+   "parts": ["source-code"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "source.viewer.launch",
+   "level": "write",
+   "about": "サーバの PC の Tela でコードを開く",
+   "route": "POST /api/projects/:id/source-view/launch",
+   "input": {
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "file": {"type":"string","maxLength":1000,"required":true,"from":["{$props.file}"]},
+    "line": {"type":"integer","required":true,"from":["{$props.line|num}"]},
+    "acceptStale": {"type":"boolean","required":false,"from":["true"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "stale": "解析した後に、ファイルが変わっています。解析し直すか、「変わった後のファイルのまま開く」を使ってください。",
+    "not-configured": "Tela の場所がサーバに設定されていません。",
+    "viewer-missing": "設定した場所に Tela がありません。",
+    "font-missing": "Tela で使う文字のファイルがありません。",
+    "launch-failed": "Tela を起動できませんでした。",
+    "remote-client": "Tela は、サーバの PC で開いた画面からだけ使えます。",
+    "forwarded": "中継を通した画面からは、Tela を開けません。",
+    "cross-origin": "別のサイトからは、Tela を開けません。",
+    "unknown-project": "このプロジェクトは登録されていません。",
+    "invalid-request": "送った中身の形が違います。画面を読み直してください。",
+    "outside-repository": "プロジェクトの外のファイルは開けません。",
+    "not-analyzed": "解析していないファイルです。",
+    "missing-file": "ファイルがありません。消えたか、名前が変わっています。",
+    "not-a-file": "ファイルではない物が選ばれています。",
+    "too-large": "大きすぎて開けません。",
+    "not-utf8": "文字として読めないファイルです。",
+    "line-out-of-range": "その行はありません。ファイルが変わったかもしれません。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。サーバの PC で開いた画面からだけ受ける。画面の口 (`/ui/v1/act`) を通す時も、元の画面がその PC かを同じに確かめる事。",
+   "parts": ["source-open"]
+  }
+ ],
+ "links": ["#code-domains","#project","#source"]
+}

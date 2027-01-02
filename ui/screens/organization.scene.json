@@ -1,0 +1,23 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "organization",
+  "title": "ドメインの整理",
+  "about": "確定した記録と、仕様とコードの食い違いを見ます。",
+  "needs": [{ "part": "domain-map", "why": "今、何がドメインとして決まっているかを見ます。" }, { "part": "drift-list", "why": "仕様とコードの、片方にしか無い物を見つけます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "関数をドメインに入れる", "go": "unassigned", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "仕様からドメインの案を作る", "go": "domain-proposals", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "domain-map", "with": { "project": "{$state.project}" } },
+    { "type": "fold", "title": "仕様とコードの食い違い", "body": [{ "type": "part", "part": "drift-list", "with": { "project": "{$state.project}" } }] },
+    { "type": "fold", "title": "結び付き", "body": [{ "type": "part", "part": "domain-edges", "with": { "project": "{$state.project}" } }] }
+  ]
+}

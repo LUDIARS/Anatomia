@@ -1,0 +1,44 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "scene-record-list",
+  "title": "記録したシーンの一覧",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["id"] },
+  "state": { "find": "", "origin": "" },
+  "reads": { "s": { "op": "scene.graph.read", "input": { "id": "{$props.project}" } } },
+  "words": { "origin": { "static-code": "コード", "engine-asset": "エンジンの素材", "route": "Web の道", "workflow": "仕事の流れ" } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "origin",
+          "label": "見つけた所",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [
+            { "value": "static-code", "label": "コード" },
+            { "value": "engine-asset", "label": "エンジンの素材" },
+            { "value": "route", "label": "Web の道" },
+            { "value": "workflow", "label": "仕事の流れ" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.s.scenes",
+      "key": "id",
+      "title": "{annotation.label??label??id}",
+      "where": [{ "path": "label", "has": "{$state.find}" }, { "path": "origin", "is": "{$state.origin}" }],
+      "limit": 500,
+      "empty": "記録したシーンがないか、絞り込みに当たる物がありません。",
+      "badges": [{ "value": "{origin|words:origin}" }, { "value": "{kind}" }, { "value": "コードから消えた", "tone": "bad", "when": { "path": "tombstone", "is": true } }],
+      "lines": ["{sourceAnchor.path}", "ドメイン {activeDomainIds|count}、部品 {elements|count}、移り先 {transitionSceneIds|count}"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "code-domain-graph",
+  "title": "ドメインの中のまとまりの図",
+  "props": { "project": { "type": "text" }, "domain": { "type": "text" } },
+  "state": { "fold": "yes" },
+  "reads": { "v": { "op": "view.domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "filter", "state": "fold", "label": "小さなまとまり", "as": "buttons", "options": [{ "value": "yes", "label": "たたむ" }, { "value": "no", "label": "全部出す" }] },
+    { "type": "custom", "draw": "unit-graph", "with": { "domain": "{$props.domain}", "graphs": "{$reads.v.data.graphByDomain}", "fold": "{$state.fold}" } }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "slice-view",
+  "title": "まとまり 1 つの中を見る所",
+  "props": { "project": { "type": "text" }, "key": { "type": "text" }, "base": { "type": "text", "default": "" } },
+  "emits": { "open": ["key"], "base": ["base"] },
+  "state": { "mode": "class", "diff": "", "find": "", "base": "{$props.base}" },
+  "reads": {
+    "slice": { "op": "view.graph-slice.read", "input": { "id": "{$props.project}", "mode": "{$state.mode}", "key": "{$props.key}" } },
+    "all": { "op": "view.graph.read", "input": { "id": "{$props.project}" } },
+    "br": { "op": "project.branch.list", "input": { "id": "{$props.project}" } }
+  },
+  "words": { "kind": { "function": "関数", "method": "メソッド", "class": "クラス", "struct": "構造体", "interface": "インターフェース", "enum": "列挙" } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.slice.data.name}",
+      "body": [
+        {
+          "type": "row",
+          "body": [
+            {
+              "type": "filter",
+              "state": "mode",
+              "label": "見る単位",
+              "as": "buttons",
+              "options": [{ "value": "class", "label": "クラスごと" }, { "value": "function", "label": "関数ごと" }]
+            },
+            {
+              "type": "filter",
+              "state": "diff",
+              "label": "ブランチの変更",
+              "as": "buttons",
+              "all": "印を付けない",
+              "options": [{ "value": "all", "label": "印を付ける" }, { "value": "near", "label": "変えた所と隣だけ" }, { "value": "only", "label": "変えた所だけ" }]
+            },
+            {
+              "type": "filter",
+              "state": "base",
+              "label": "比べる元",
+              "as": "select",
+              "all": "自動",
+              "optionsFrom": { "from": "$reads.br.candidates", "value": "{value}", "label": "{value}" }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "value": "出ている点 {$reads.slice.data.nodes|count} / {$reads.slice.data.totalNodeCount|number}、線 {$reads.slice.data.edges|count} / {$reads.slice.data.totalEdgeCount|number}",
+          "tone": "soft"
+        },
+        {
+          "type": "part",
+          "part": "slice-graph",
+          "when": { "path": "$state.diff", "empty": true },
+          "with": { "project": "{$props.project}", "key": "{$props.key}", "mode": "{$state.mode}" }
+        },
+        {
+          "type": "part",
+          "part": "slice-graph-diff",
+          "when": { "path": "$state.diff", "empty": false },
+          "with": { "project": "{$props.project}", "key": "{$props.key}", "mode": "{$state.mode}", "base": "{$state.base}", "show": "{$state.diff}" }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "中にある物",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "list",
+          "from": "$reads.slice.data.nodes",
+          "key": "id",
+          "title": "{label??id}",
+          "where": { "path": "label", "has": "{$state.find}" },
+          "sort": [{ "by": "_meta.coupling", "down": true }],
+          "limit": 300,
+          "empty": "中に物がないか、絞り込みに当たる物がありません。",
+          "badges": [{ "value": "{_meta.kind|words:kind}" }],
+          "lines": [
+            "{_meta.file}、行 {_meta.line}",
+            "ドメイン {_meta.domain|or:なし}、重なるドメイン {_meta.domainOverlap|number}、ほかのドメインに届く深さ {_meta.crossDomainDepth|number}",
+            "つながり {_meta.coupling|number}、分かれ道 {_meta.cyclomatic|number}、呼ばれる {_meta.fanIn|number}、呼ぶ {_meta.fanOut|number}",
+            { "value": "生きている間の役: {_meta.lifecyclePhase??_meta.lifecycle}", "when": { "path": "_meta.lifecycle", "empty": false } }
+          ]
+        },
+        { "type": "text", "value": "行の番号は、0 から数えた物です。", "tone": "soft" }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "となりのまとまり",
+      "body": [
+        {
+          "type": "list",
+          "from": "$reads.slice.data.boundary",
+          "key": "id",
+          "title": "{label}",
+          "empty": "外とのつながりはありません。",
+          "body": [
+            {
+              "type": "list",
+              "from": "$reads.all.data.groups",
+              "key": "key",
+              "title": "関数 {functionCount|number} 個",
+              "where": { "path": "name", "is": "{$up.label}" },
+              "empty": "このまとまりは開けません。",
+              "body": [{ "type": "link", "label": "中を見る", "emit": { "event": "open", "with": { "key": "{key}" } } }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "code-domain",
+  "title": "コードのドメインの中身",
+  "needs": [{ "part": "code-domain-specs", "why": "何をするドメインかを、仕様から確かめます。" }, { "part": "source-candidates", "why": "属する関数のコードを開きます。" }],
+  "state": { "project": "", "domain": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "コードのドメインの一覧", "go": "code-domains", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "code-domain-specs", "with": { "project": "{$state.project}", "domain": "{$state.domain}" } },
+    {
+      "type": "section",
+      "title": "中のまとまりの図",
+      "body": [{ "type": "part", "part": "code-domain-graph", "with": { "project": "{$state.project}", "domain": "{$state.domain}" } }]
+    },
+    {
+      "type": "section",
+      "title": "属する関数",
+      "body": [
+        {
+          "type": "part",
+          "part": "source-candidates",
+          "with": { "project": "{$state.project}", "domain": "{$state.domain}" },
+          "on": { "source": { "go": "source", "with": { "project": "{$state.project}", "file": "{$event.file}", "line": "{$event.line}" } } }
+        }
+      ]
+    },
+    {
+      "type": "fold",
+      "title": "まとまり、合わない関数、使っている物、画面",
+      "body": [
+        { "type": "text", "value": "ドメイン 1 つの分を返す口がまだ無いので、今は中身が出ません。", "tone": "soft" },
+        { "type": "part", "part": "code-domain-parts", "with": { "project": "{$state.project}", "domain": "{$state.domain}" } }
+      ]
+    }
+  ]
+}

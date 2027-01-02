@@ -1,0 +1,22 @@
+{
+  "refactoring.task.issue": {
+    "level": "human",
+    "about": "直す案を、タスクとして外のサービスに出す",
+    "route": "POST /api/projects/:id/refactoring-tasks",
+    "at": "native/src/web/routes/refactoring_tasks.cpp",
+    "input": { "id": "text:200", "proposalId": "text", "confirm": "flag" },
+    "output": { "proposalId": "text", "task": { "id": "text", "status": "=open|done" } },
+    "errors": [
+      "human_confirmation_required: confirm must be true",
+      "proposal is not active",
+      "refactoring task issuance failed",
+      "not-prepared",
+      "unknown project",
+      "body must be JSON",
+      "proposalId must be a string",
+      "refactoring tasks require manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "送る先は、サーバの設定 (`ANATOMIA_REFACTORING_TASK_SINK`) で決まる。設定が無い時も、送れなかった時も、同じ断りになる。"
+  }
+}

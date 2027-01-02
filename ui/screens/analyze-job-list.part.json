@@ -1,0 +1,33 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "analyze-job-list",
+  "title": "解析の仕事",
+  "reads": { "jobs": { "op": "project.analysis.jobs" } },
+  "words": {
+    "state": { "queued": "順番待ち", "running": "動いている", "done": "済み", "failed": "失敗" },
+    "tone": { "queued": "soft", "running": "accent", "done": "good", "failed": "bad" },
+    "phase": { "invalidating cache": "前の結果を捨てている", "analyzing": "解析している", "prewarming": "説明を作っている" }
+  },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.jobs.jobs",
+      "key": "id",
+      "title": "{projectId}",
+      "empty": "サーバを起動してから、解析の仕事はありません。",
+      "sort": [{ "by": "enqueuedAt", "down": true }],
+      "badges": [
+        { "value": "{state|words:state}", "tone": "{state|words:tone}" },
+        { "value": "{phase|words:phase}", "when": [{ "path": "state", "is": "running" }, { "path": "phase", "empty": false }] }
+      ],
+      "lines": [
+        "{enqueuedAt|datetime} に頼みました",
+        { "value": "{startedAt|ago}前に始まりました", "when": { "path": "state", "is": "running" } },
+        { "value": "{finishedAt|datetime} に終わりました", "when": { "path": "finishedAt", "empty": false } },
+        { "value": "{result.files|number} ファイル、関数 {result.functions|number} 個", "when": { "path": "result", "empty": false } },
+        { "value": "失敗の訳: {error}", "when": { "path": "error", "empty": false } }
+      ]
+    }
+  ]
+}

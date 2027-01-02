@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "program-unclassified",
+  "title": "どの層にも入らないまとまり",
+  "props": { "project": { "type": "text" } },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.diagnostics",
+      "key": "moduleId",
+      "title": "{moduleId}",
+      "empty": "全部、どこかの層に入っています。",
+      "lines": ["当たる層の決まりがありません。関数 {symbolIds|count} 個"],
+      "limit": 500
+    }
+  ]
+}

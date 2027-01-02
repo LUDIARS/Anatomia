@@ -1,0 +1,33 @@
+{
+  "project.states.read": {
+    "level": "read",
+    "about": "登録したプロジェクトの全部の、大きさと見る用意の様子",
+    "route": "GET /api/project-states",
+    "input": {},
+    "output": {
+      "projects": [
+        {
+          "id": "text",
+          "name": "text",
+          "files": "integer?",
+          "functions": "integer?",
+          "nodes": "integer?",
+          "domains": "integer?",
+          "warning": "text?",
+          "view": "=ready|stale|missing"
+        }
+      ]
+    },
+    "errors": ["project management requires manager mode"],
+    "why": "今の画面は、プロジェクト 1 つごとに件数 (`/summary`) と用意の様子 (`/web/manifest`) を読みに行く。一覧の 1 件ごとには読めないので、まとめて返す口が要る。"
+  },
+  "project.spec-dirs.write": {
+    "level": "write",
+    "about": "仕様の文書を読む場所を決める",
+    "route": "PUT /api/projects/:id/spec-dirs",
+    "input": { "id": "text:200", "dirs": "text:4000" },
+    "output": { "source": "=configured|auto|root|missing", "dirs": ["text"] },
+    "errors": ["project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "why": "今の口 (`PUT /api/projects/:id/spec-config`) は場所を並びで受ける。入力欄は並びを作れないので、1 行に 1 つ書いた文で受ける形が要る。今は画面が行で分けて送っている。"
+  }
+}

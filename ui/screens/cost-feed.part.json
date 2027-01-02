@@ -1,0 +1,66 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "cost-feed",
+  "title": "AI の使用量と金額",
+  "reads": { "c": { "op": "cost.feed.read" } },
+  "body": [
+    { "type": "text", "when": { "path": "$reads.c.updatedAt", "empty": false }, "value": "{$reads.c.updatedAt|datetime} に届いた分までです。", "tone": "soft" },
+    { "type": "text", "when": { "path": "$reads.c.updatedAt", "empty": true }, "value": "まだ、どのサービスからも届いていません。", "tone": "soft" },
+    {
+      "type": "grid",
+      "columns": 3,
+      "body": [
+        { "type": "stat", "label": "金額 (ドル)", "value": "{$reads.c.total.costUsd|number}" },
+        { "type": "stat", "label": "作業", "value": "{$reads.c.total.sessions|number}" },
+        { "type": "stat", "label": "AI の呼び出し", "value": "{$reads.c.total.calls|number} 回" }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "サービスごと",
+      "body": [
+        {
+          "type": "table",
+          "from": "$reads.c.byService",
+          "key": "key",
+          "columns": [
+            { "label": "名前", "value": "{key}" },
+            { "label": "金額 (ドル)", "value": "{costUsd|number}" },
+            { "label": "作業", "value": "{sessions|number}" },
+            { "label": "呼び出し", "value": "{calls|number}" },
+            { "label": "入れたトークン", "value": "{inputTokens|number}" },
+            { "label": "出たトークン", "value": "{outputTokens|number}" },
+            { "label": "控えから読んだ", "value": "{cacheReadTokens|number}" },
+            { "label": "控えに入れた", "value": "{cacheCreationTokens|number}" }
+          ],
+          "empty": "まだありません。",
+          "sort": [{ "by": "costUsd", "down": true }]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "AI の種類ごと",
+      "body": [
+        {
+          "type": "table",
+          "from": "$reads.c.byModel",
+          "key": "key",
+          "columns": [
+            { "label": "名前", "value": "{key}" },
+            { "label": "金額 (ドル)", "value": "{costUsd|number}" },
+            { "label": "作業", "value": "{sessions|number}" },
+            { "label": "呼び出し", "value": "{calls|number}" },
+            { "label": "入れたトークン", "value": "{inputTokens|number}" },
+            { "label": "出たトークン", "value": "{outputTokens|number}" },
+            { "label": "控えから読んだ", "value": "{cacheReadTokens|number}" },
+            { "label": "控えに入れた", "value": "{cacheCreationTokens|number}" }
+          ],
+          "empty": "まだありません。",
+          "sort": [{ "by": "costUsd", "down": true }]
+        }
+      ]
+    }
+  ]
+}

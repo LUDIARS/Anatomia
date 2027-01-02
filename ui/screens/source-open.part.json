@@ -1,0 +1,32 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "source-open",
+  "title": "Tela でコードを開く所",
+  "props": { "project": { "type": "text" }, "file": { "type": "text" }, "line": { "type": "text" } },
+  "reads": { "t": { "op": "source.viewer.status", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "text", "when": { "path": "$reads.t.message", "empty": false }, "value": "{$reads.t.message}", "tone": "soft" },
+    {
+      "type": "row",
+      "when": [{ "path": "$reads.t.configured", "is": true }, { "path": "$reads.t.local", "is": true }],
+      "body": [
+        {
+          "type": "action",
+          "label": "Tela で開く",
+          "op": "source.viewer.launch",
+          "input": { "id": "{$props.project}", "file": "{$props.file}", "line": "{$props.line|num}" },
+          "done": "Tela で開きました。"
+        },
+        {
+          "type": "action",
+          "label": "変わった後のファイルのまま開く",
+          "op": "source.viewer.launch",
+          "input": { "id": "{$props.project}", "file": "{$props.file}", "line": "{$props.line|num}", "acceptStale": true },
+          "confirm": "{$props.file} は、解析した後に変わっている時も、そのまま開きます。行がずれる事があります。",
+          "done": "Tela で開きました。"
+        }
+      ]
+    }
+  ]
+}

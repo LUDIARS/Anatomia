@@ -1,0 +1,169 @@
+{
+  "project.list.read": {
+    "level": "read",
+    "about": "登録したプロジェクトの一覧",
+    "route": "GET /api/projects",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": {},
+    "output": {
+      "projects": [{ "id": "text", "name": "text", "rootPath": "text", "addedAt": "text", "ontologyDir?": "text", "specDirs?": ["text"], "knowledgeWriteRoot?": "text" }],
+      "selected": "text?"
+    },
+    "errors": [],
+    "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。"
+  },
+  "project.register": {
+    "level": "write",
+    "about": "プロジェクトを登録し、そのまま解析する",
+    "route": "POST /api/projects",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": { "name": "text", "rootPath": "text" },
+    "output": {
+      "project": { "id": "text", "name": "text", "rootPath": "text", "addedAt": "text", "ontologyDir?": "text", "specDirs?": ["text"], "knowledgeWriteRoot?": "text" },
+      "analyzed": { "files": "integer", "functions": "integer" }
+    },
+    "errors": [
+      "invalid JSON body",
+      "name and rootPath are required",
+      "project management requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "解析が終わるまで答えない。フォルダが無いなど、登録の途中の失敗は、語の無い 500 になる。`knowledgeWriteRoot` (ドメインの記録を書く所) も受けるが、今の画面は送らない。"
+  },
+  "project.unregister": {
+    "level": "human",
+    "about": "プロジェクトの登録を外す。元のファイルは消えない",
+    "route": "DELETE /api/projects/:id",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": { "id": "text:200" },
+    "output": { "removed": "flag", "id": "text" },
+    "errors": ["project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "note": "登録と、その解析の控えを消す (`native/src/project/manager.cpp` の remove_project)。無い ID の断りには ID が入るので、言い換え表に書けない。"
+  },
+  "project.analysis.run": {
+    "level": "write",
+    "about": "プロジェクトの解析をやり直す",
+    "route": "POST /api/projects/:id/analyze",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": { "id": "text:200" },
+    "output": { "jobId": "text", "projectId": "text", "state": "=queued|running|done|failed" },
+    "errors": ["project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "note": "順番待ちに入れて 202 を返す。同じプロジェクトの待っている仕事があれば、それを返す。解析の後に、説明の文を AI で作る。"
+  },
+  "project.analysis.jobs": {
+    "level": "read",
+    "about": "解析の順番待ちと結果",
+    "route": "GET /api/analyze-jobs",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": {},
+    "output": {
+      "jobs": [
+        {
+          "id": "text",
+          "projectId": "text",
+          "state": "=queued|running|done|failed",
+          "phase": "=invalidating cache|analyzing|prewarming?",
+          "enqueuedAt": "iso",
+          "startedAt": "iso?",
+          "finishedAt": "iso?",
+          "error": "text?",
+          "result": { "?": true, "files": "integer", "functions": "integer" }
+        }
+      ],
+      "active": "flag"
+    },
+    "errors": ["project management requires manager mode"],
+    "note": "サーバを起動し直すと消える。"
+  },
+  "project.summary.read": {
+    "level": "read",
+    "about": "プロジェクトの大きさと、ドメインの見つかり方の知らせ",
+    "route": "GET /api/projects/:id/summary",
+    "at": "native/src/web/routes/analysis.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "id": "text",
+      "files": "integer",
+      "functions": "integer",
+      "nodes": "integer",
+      "edges": "integer",
+      "domains": "integer",
+      "links": "integer",
+      "warnings?": [
+        {
+          "code": "=domain-count-zero|domain-count-low-vs-taxonomy",
+          "severity": "text",
+          "message": "text",
+          "details": { "threshold": "number", "functionCount": "integer", "source": "=taxonomy|analysis" }
+        }
+      ]
+    },
+    "errors": [],
+    "note": "前の解析の控えですぐ答え、裏で新しくする。失敗は、訳に関わらず全部「その ID は無い」になる。"
+  },
+  "project.spec-config.read": {
+    "level": "read",
+    "about": "仕様の文書を読む場所",
+    "route": "GET /api/projects/:id/spec-config",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": { "id": "text:200" },
+    "output": { "projectId": "text", "source": "=configured|auto|root|missing", "dirs?": ["text"] },
+    "errors": ["project management requires manager mode"],
+    "note": "決めた場所が無い時は近くの場所を探し、見つけた物を登録に書く。"
+  },
+  "project.spec-config.write": {
+    "level": "write",
+    "about": "仕様の文書を読む場所を、自動で探す形に戻す",
+    "route": "PUT /api/projects/:id/spec-config",
+    "at": "native/src/web/routes/projects.cpp",
+    "input": { "id": "text:200", "specDirs": ["text", "?"] },
+    "output": { "projectId": "text", "source": "=configured|auto|root|missing", "dirs?": ["text"] },
+    "errors": [
+      "invalid JSON body",
+      "specDirs or knowledgeWriteRoot is required",
+      "specDirs must be an array of dirs, or null to clear",
+      "specDirs entries must be non-empty strings",
+      "project management requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "`null` を送ると決めた場所を消す。場所の並びも受けるが、入力欄は並びを作れないので、決める方は `project.spec-dirs.write` に分けた。無いフォルダの断りには、その場所が入る。"
+  },
+  "project.branch.list": {
+    "level": "read",
+    "about": "比べる元に選べるブランチ",
+    "route": "GET /api/projects/:id/branches",
+    "at": "native/src/web/routes/branch.cpp",
+    "input": { "id": "text:200" },
+    "output": { "current": "text?", "autoBase": "text?", "candidates": ["text"] },
+    "errors": []
+  },
+  "project.branch-diff.read": {
+    "level": "read",
+    "about": "今のブランチで足した、変えた、消した関数",
+    "route": "GET /api/projects/:id/branch-diff",
+    "at": "native/src/web/routes/branch.cpp",
+    "input": { "id": "text:200", "base?": "text:200" },
+    "output": {
+      "available": "flag",
+      "reason?": "text",
+      "base?": "text",
+      "mergeBase?": "text",
+      "branch?": "text?",
+      "head?": "text?",
+      "generatedAt": "iso",
+      "files": [
+        {
+          "path": "text",
+          "status": "=added|deleted|modified",
+          "added": [{ "anchor": "text?", "name": "text", "line": "integer" }],
+          "changed": [{ "anchor": "text?", "name": "text", "line": "integer" }],
+          "removed": [{ "anchor": "text?", "name": "text", "line": "integer" }]
+        }
+      ],
+      "anchors": { "added": ["text"], "changed": ["text"], "all": ["text"] },
+      "summary": { "filesChanged": "integer", "functionsAdded": "integer", "functionsChanged": "integer", "functionsRemoved": "integer" }
+    },
+    "errors": [],
+    "note": "比べられない時は、断らずに `available` を偽にして、`reason` に英語の訳を入れる。読むたびに git を動かす。"
+  }
+}

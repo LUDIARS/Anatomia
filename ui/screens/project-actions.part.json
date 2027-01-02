@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-actions",
+  "title": "解析し直す、見る用意をし直す所",
+  "props": { "project": { "type": "text" } },
+  "emits": { "jobs": [] },
+  "reads": { "ready": { "op": "view.manifest.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "action", "label": "解析し直す", "op": "project.analysis.run", "input": { "id": "{$props.project}" }, "done": "順番待ちに入れました。進みは「仕事」で見られます。" },
+        {
+          "type": "action",
+          "label": "画面用のデータを作り直す",
+          "op": "project.view.prepare",
+          "input": { "id": "{$props.project}" },
+          "when": [{ "path": "$reads.ready.prepared", "is": true }, { "path": "$reads.ready.stale", "not": true }],
+          "done": "順番待ちに入れました。進みは「仕事」で見られます。"
+        },
+        { "type": "link", "label": "仕事を見る", "emit": { "event": "jobs" } }
+      ]
+    }
+  ]
+}

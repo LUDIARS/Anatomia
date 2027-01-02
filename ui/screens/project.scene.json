@@ -1,0 +1,207 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "project",
+  "title": "プロジェクトの入口",
+  "about": "1 つのプロジェクトの大きさを見て、見たい所へ進みます。",
+  "needs": [
+    { "part": "project-summary", "why": "解析がうまくいっているかを、大きさと知らせで確かめます。" },
+    { "part": "view-status", "why": "見ている中身が、今のコードに合っているかを確かめます。" },
+    { "part": "project-actions", "why": "コードを直した後に、中身を新しくします。" }
+  ],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトの一覧へ", "go": "projects" },
+        { "type": "link", "label": "設定", "go": "project-settings", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "project-summary", "with": { "project": "{$state.project}" } },
+    {
+      "type": "section",
+      "title": "中身の新しさ",
+      "body": [
+        { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+        { "type": "part", "part": "project-actions", "with": { "project": "{$state.project}" }, "on": { "jobs": { "go": "jobs" } } }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "探す",
+      "body": [
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "言葉で探す", "go": "search", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "ふだんの言葉で、コードと仕様を探す", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "目立つ関数", "go": "hotspots", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "つながりや分かれ道の多い関数を見つける", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "入口", "go": "entrypoints", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "どこから動き始めて、どこまで届くかを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "つながりの図", "go": "graph", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "関数のまとまりと、その間のつながりを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "ブランチの変更", "go": "branch-diff", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "今のブランチで変えた関数を見る", "tone": "soft" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "分け方を見る",
+      "body": [
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "シーン", "go": "scene-list", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "画面や実行の局面ごとに、関わる物を見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "ビジネスのドメイン", "go": "business-domains", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "仕様の側から、作ってあるかを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "プログラムのドメイン", "go": "program-domains", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "コードの側から、層と依存を見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "クラスのつながり", "go": "classes", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "クラスどうしのつながりを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "コードのドメイン", "go": "code-domains", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "属する関数と、コードそのものを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "仕様とのつながり", "go": "spec-links", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "仕様の節ごとに、つながるコードを見る", "tone": "soft" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "直す・決める",
+      "body": [
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "直した方がよい所", "go": "refactoring", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "案を見て、タスクにする", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "仕様からドメインを作る", "go": "domain-drafts", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "AI の案を見て、確定する", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "どこにも入らない関数", "go": "orphans", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "残った関数から、ドメインと仕様を作る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "ドメインの整理", "go": "organization", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "記録と、仕様とコードの食い違いを見る", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "シーンの記録", "go": "scene-knowledge", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "シーンの記録を、今のコードに合わせる", "tone": "soft" }
+              ]
+            },
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "前の形の分け方", "go": "taxonomy", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "前に決めた分け方を読む", "tone": "soft" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fold",
+      "title": "まだ動かない画面",
+      "body": [
+        { "type": "text", "value": "欄ごとに受ける口がまだ無いので、開いても送れません。", "tone": "soft" },
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            {
+              "type": "section",
+              "body": [
+                { "type": "link", "label": "テストの案", "go": "test-suggestions", "with": { "project": "{$state.project}" } },
+                { "type": "text", "value": "直した事から、足すテストを考えてもらう", "tone": "soft" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "slice-graph",
+  "title": "まとまり 1 つの中の図",
+  "props": { "project": { "type": "text" }, "key": { "type": "text" }, "mode": { "type": "text" } },
+  "reads": { "slice": { "op": "view.graph-slice.read", "input": { "id": "{$props.project}", "mode": "{$props.mode}", "key": "{$props.key}" } } },
+  "body": [
+    {
+      "type": "custom",
+      "draw": "slice-graph",
+      "with": { "nodes": "{$reads.slice.data.nodes}", "edges": "{$reads.slice.data.edges}", "boundary": "{$reads.slice.data.boundary}" }
+    }
+  ]
+}

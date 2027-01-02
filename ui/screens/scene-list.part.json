@@ -1,0 +1,40 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "scene-list",
+  "title": "シーンの一覧",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["id"] },
+  "state": { "find": "", "stack": "" },
+  "reads": { "v": { "op": "view.scene.read", "input": { "id": "{$props.project}" } } },
+  "words": { "stack": { "web": "Web", "unity": "Unity", "native": "デスクトップ" } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "stack",
+          "label": "作り",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "web", "label": "Web" }, { "value": "unity", "label": "Unity" }, { "value": "native", "label": "デスクトップ" }]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.scenes",
+      "key": "id",
+      "title": "{label??id}",
+      "where": [{ "path": "label", "has": "{$state.find}" }, { "path": "stack", "is": "{$state.stack}" }],
+      "group": { "by": "{stack|or:unknown}", "title": "{group|words:stack} ({size})" },
+      "limit": 500,
+      "empty": "シーンがありません。コードから見つからないか、絞り込みに当たる物がありません。",
+      "badges": [{ "value": "{kind}" }],
+      "lines": ["部品 {elements|count}、移り先 {transitionSceneIds|count}、ビジネスのドメイン {businessDomainIds|count}"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    }
+  ]
+}

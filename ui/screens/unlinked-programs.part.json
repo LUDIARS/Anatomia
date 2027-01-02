@@ -1,0 +1,36 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "unlinked-programs",
+  "title": "ビジネスのドメインにつながっていないプログラム",
+  "props": { "project": { "type": "text" } },
+  "emits": { "program": ["find"] },
+  "reads": { "v": { "op": "view.business-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.unlinkedProgramDomains",
+      "key": "programDomainId",
+      "title": "{programDomainId}",
+      "empty": "全部つながっています。",
+      "lines": ["関数 {codeSymbolCount|number} 個"],
+      "body": [
+        {
+          "type": "fold",
+          "title": "関数を見る",
+          "body": [
+            {
+              "type": "list",
+              "from": "codeSymbols",
+              "key": "id",
+              "title": "{id}",
+              "empty": "関数はありません。",
+              "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }]
+            }
+          ]
+        },
+        { "type": "link", "label": "プログラムのドメインを見る", "emit": { "event": "program", "with": { "find": "{programDomainId}" } } }
+      ]
+    }
+  ]
+}

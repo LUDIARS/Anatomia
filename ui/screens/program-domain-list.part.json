@@ -1,0 +1,36 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "program-domain-list",
+  "title": "プログラムのドメインを、層ごとに",
+  "props": { "project": { "type": "text" }, "find": { "type": "text", "default": "" } },
+  "emits": { "open": ["id", "layer"] },
+  "state": { "find": "{$props.find}" },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "stat", "label": "分け方の良さ", "value": "{$reads.v.modularity|number}" },
+    { "type": "text", "value": "1 に近いほど、中でまとまり、外とのつながりが少ない分け方です。", "tone": "soft" },
+    { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.v.layers",
+      "key": "layer",
+      "title": "{layer} の層",
+      "empty": "層がありません。層の決まりを設定ファイルに書くと、ここに出ます。",
+      "body": [
+        {
+          "type": "list",
+          "from": "domains",
+          "key": "id",
+          "title": "{id}",
+          "where": { "path": "id", "has": "{$state.find}" },
+          "limit": 500,
+          "empty": "この層に、当たる物はありません。",
+          "badges": [{ "value": "置き場所が合わない関数 {misfitCount|number}", "tone": "warn", "when": { "path": "misfitCount", "not": 0 } }],
+          "lines": ["まとまりの良さ {cohesion|number|or:測れない}、分け方の良さ {modularity|number}、まとまりの数 {modules|count}"],
+          "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}", "layer": "{layer}" } } }]
+        }
+      ]
+    }
+  ]
+}

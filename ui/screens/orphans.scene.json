@@ -1,0 +1,27 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "orphans",
+  "title": "どこにも入らない関数",
+  "own": true,
+  "about": "先に、仕様からドメインを作って確定しておく必要があります。",
+  "needs": [{ "part": "orphan-list", "why": "ドメインの定義から漏れたコードを見つけます。" }, { "part": "orphan-draft", "why": "漏れた群に、仕様とドメインを付けます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "仕様からドメインを作る", "go": "domain-drafts", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "orphan-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "source": { "go": "source", "with": { "project": "{$state.project}", "file": "{$event.file}", "line": "{$event.line}" } } }
+    },
+    { "type": "section", "title": "下書きを作って確定する", "body": [{ "type": "part", "part": "orphan-draft", "with": { "project": "{$state.project}" } }] }
+  ]
+}

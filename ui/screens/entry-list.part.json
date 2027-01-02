@@ -1,0 +1,57 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "entry-list",
+  "title": "入口の一覧",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["id"] },
+  "state": { "find": "", "cls": "" },
+  "reads": { "v": { "op": "view.entrypoint.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "cls",
+          "label": "種類",
+          "as": "select",
+          "all": "すべて",
+          "options": [
+            { "value": "process", "label": "プログラムの始まり" },
+            { "value": "http-route", "label": "Web の口" },
+            { "value": "cli-command", "label": "コマンド" },
+            { "value": "event-handler", "label": "知らせの受け口" },
+            { "value": "scheduled", "label": "決まった時刻" },
+            { "value": "framework-lifecycle", "label": "土台からの呼び出し" },
+            { "value": "screen", "label": "画面" },
+            { "value": "explicit", "label": "人が決めた物" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.entries",
+      "key": "id",
+      "title": "{symbol.name}",
+      "where": [{ "path": "symbol.name", "has": "{$state.find}" }, { "path": "classes", "has": "{$state.cls}" }],
+      "limit": 500,
+      "badges": [
+        { "value": "プログラムの始まり", "when": { "path": "classes", "has": "process" } },
+        { "value": "Web の口", "when": { "path": "classes", "has": "http-route" } },
+        { "value": "コマンド", "when": { "path": "classes", "has": "cli-command" } },
+        { "value": "知らせの受け口", "when": { "path": "classes", "has": "event-handler" } },
+        { "value": "決まった時刻", "when": { "path": "classes", "has": "scheduled" } },
+        { "value": "土台からの呼び出し", "when": { "path": "classes", "has": "framework-lifecycle" } },
+        { "value": "画面", "when": { "path": "classes", "has": "screen" } },
+        { "value": "人が決めた物", "when": { "path": "classes", "has": "explicit" } }
+      ],
+      "empty": "入口が見つからないか、絞り込みに当たる物がありません。",
+      "lines": ["{symbol.path}、行 {symbol.line}", "届く関数 {reached|number}、一番深い段 {maxDistance|number}、途切れた所 {frontierCount|number}"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    },
+    { "type": "text", "value": "行の番号は、0 から数えた物です。", "tone": "soft" }
+  ]
+}

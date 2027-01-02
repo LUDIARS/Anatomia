@@ -1,0 +1,135 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "business-domain-detail",
+  "title": "ビジネスのドメイン 1 つの中身",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" } },
+  "emits": { "open": ["id"], "program": ["find"], "scene": ["id"] },
+  "state": { "to": "", "dom": "" },
+  "reads": { "v": { "op": "view.business-domain.read", "input": { "id": "{$props.project}" } } },
+  "words": { "status": { "implemented": "作ってある", "spec-only": "仕様だけ", "missing": "まだ無い" }, "tone": { "implemented": "good", "spec-only": "warn", "missing": "bad" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.domains",
+      "key": "id",
+      "title": "{name}",
+      "where": { "path": "id", "is": "{$props.id}" },
+      "empty": "このドメインは、今の中身にありません。",
+      "badges": [{ "value": "{status|words:status}", "tone": "{status|words:tone}" }],
+      "lines": ["{id}"],
+      "body": [
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "目的", "value": "{purpose|or:まだ書いていません。}" },
+            { "label": "受け持つ事", "value": "{boundary.inScope|join:、|or:まだ書いていません。}" },
+            { "label": "受け持たない事", "value": "{boundary.outOfScope|join:、|or:まだ書いていません。}" }
+          ]
+        },
+        {
+          "type": "list",
+          "from": "$reads.v.domains",
+          "key": "id",
+          "title": "親: {name}",
+          "where": { "path": "id", "is": "{$up.parentId}" },
+          "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }],
+          "when": { "path": "parentId", "empty": false }
+        },
+        {
+          "type": "section",
+          "title": "中にあるドメイン",
+          "when": { "path": "childIds", "empty": false },
+          "body": [
+            {
+              "type": "list",
+              "from": "$reads.v.domains",
+              "key": "id",
+              "title": "{name}",
+              "where": { "path": "parentId", "is": "{$up.id}" },
+              "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "根拠の仕様",
+          "body": [
+            {
+              "type": "list",
+              "from": "specRefs",
+              "key": "id",
+              "title": "{heading}",
+              "empty": "根拠の仕様がありません。",
+              "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }, "{excerpt|or:抜き書きはありません。}"]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "つながるプログラムのドメイン",
+          "body": [
+            {
+              "type": "list",
+              "from": "programDomains",
+              "key": "programDomainId",
+              "title": "{programDomainId}",
+              "empty": "つながるプログラムのドメインがありません。",
+              "lines": ["つながりの強さ {weight|number}"],
+              "body": [
+                {
+                  "type": "fold",
+                  "title": "つながりの根拠の関数",
+                  "body": [
+                    {
+                      "type": "list",
+                      "from": "codeSymbols",
+                      "key": "id",
+                      "title": "{id}",
+                      "empty": "間に入る関数はありません。",
+                      "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }]
+                    }
+                  ]
+                },
+                { "type": "link", "label": "プログラムのドメインを見る", "emit": { "event": "program", "with": { "find": "{programDomainId}" } } }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "関わるシーン",
+          "body": [
+            { "type": "text", "when": { "path": "relatedSceneIds", "empty": true }, "value": "ありません。", "tone": "soft" },
+            {
+              "type": "filter",
+              "when": { "path": "relatedSceneIds", "empty": false },
+              "state": "to",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "relatedSceneIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "scene", "with": { "id": "{$state.to}" } }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "関わるドメイン",
+          "when": { "path": "relatedDomainIds", "empty": false },
+          "body": [
+            {
+              "type": "filter",
+              "when": { "path": "relatedDomainIds", "empty": false },
+              "state": "dom",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "relatedDomainIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "open", "with": { "id": "{$state.dom}" } }
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "text", "value": "コードの行の番号は、0 から数えた物です。", "tone": "soft" }
+  ]
+}

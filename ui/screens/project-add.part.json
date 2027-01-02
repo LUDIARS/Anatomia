@@ -1,0 +1,24 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-add",
+  "title": "プロジェクトを登録する所",
+  "emits": { "added": [] },
+  "body": [
+    {
+      "type": "form",
+      "fields": [
+        { "name": "name", "label": "名前", "input": "text", "required": true },
+        { "name": "rootPath", "label": "フォルダ", "input": "text", "required": true, "hint": "サーバの PC にある、コードの一番上のフォルダを、頭から全部書きます。" }
+      ],
+      "submit": {
+        "label": "登録して解析する",
+        "op": "project.register",
+        "look": "main",
+        "done": "登録しました。{$result.analyzed.files|number} ファイル、関数 {$result.analyzed.functions|number} 個です。",
+        "emit": { "event": "added" }
+      }
+    },
+    { "type": "text", "value": "解析が終わるまで待ちます。大きなプロジェクトでは、時間がかかります。", "tone": "soft" }
+  ]
+}

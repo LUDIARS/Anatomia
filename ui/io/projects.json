@@ -1,0 +1,73 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "projects",
+ "title": "プロジェクト",
+ "about": "解析の相手にしている、コードのフォルダです。",
+ "address": "#projects",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"project-list","why":"どのプロジェクトを見るかを選びます。"},{"part":"project-add","why":"新しいプロジェクトを、解析の相手に加えます。"}],
+ "parts": ["project-add","project-list","project-states"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {
+    "projects[].addedAt": {"type":"string","text":"文字","required":true},
+    "projects[].id": {"type":"string","text":"文字","required":true},
+    "projects[].name": {"type":"string","text":"文字","required":true},
+    "projects[].rootPath": {"type":"string","text":"文字","required":true},
+    "selected": {"type":["string","null"],"text":"文字 (空あり)","required":true}
+   },
+   "empty": ["まだプロジェクトがありません。下の欄から登録してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-list"]
+  },
+  {
+   "op": "project.states.read",
+   "level": "read",
+   "about": "登録したプロジェクトの全部の、大きさと見る用意の様子",
+   "route": "GET /api/project-states",
+   "planned": {"route":"GET /api/project-states","why":"今の画面は、プロジェクト 1 つごとに件数 (`/summary`) と用意の様子 (`/web/manifest`) を読みに行く。一覧の 1 件ごとには読めないので、まとめて返す口が要る。"},
+   "input": {},
+   "output": {
+    "projects[].domains": {"type":["integer","null"],"text":"整数 (空あり)","required":true},
+    "projects[].files": {"type":["integer","null"],"text":"整数 (空あり)","required":true},
+    "projects[].functions": {"type":["integer","null"],"text":"整数 (空あり)","required":true},
+    "projects[].id": {"type":"string","text":"文字","required":true},
+    "projects[].name": {"type":"string","text":"文字","required":true},
+    "projects[].nodes": {"type":["integer","null"],"text":"整数 (空あり)","required":true},
+    "projects[].view": {"type":"string","enum":["ready","stale","missing"],"text":"`ready` `stale` `missing`","required":true},
+    "projects[].warning": {"type":["string","null"],"text":"文字 (空あり)","required":true}
+   },
+   "empty": ["プロジェクトがありません。"],
+   "errors": {"project management requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "parts": ["project-states"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.register",
+   "level": "write",
+   "about": "プロジェクトを登録し、そのまま解析する",
+   "route": "POST /api/projects",
+   "input": {"name":{"type":"string","required":true,"from":["入力欄「名前」"]},"rootPath":{"type":"string","required":true,"from":["入力欄「フォルダ」"]}},
+   "confirm": false,
+   "output": {"analyzed.files":{"type":"integer","text":"整数","required":true},"analyzed.functions":{"type":"integer","text":"整数","required":true}},
+   "errors": {
+    "invalid JSON body": "送った中身の形が違います。画面を読み直してください。",
+    "name and rootPath are required": "名前とフォルダの両方を入れてください。",
+    "project management requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "解析が終わるまで答えない。フォルダが無いなど、登録の途中の失敗は、語の無い 500 になる。`knowledgeWriteRoot` (ドメインの記録を書く所) も受けるが、今の画面は送らない。",
+   "parts": ["project-add"]
+  }
+ ],
+ "links": ["#project"]
+}

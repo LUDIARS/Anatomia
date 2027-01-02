@@ -1,0 +1,40 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "corpus-search",
+  "title": "ふだんの言葉で探す所",
+  "props": { "project": { "type": "text" } },
+  "emits": { "domain": ["domain"] },
+  "words": { "kind": { "function": "関数", "domain": "ドメイン", "module": "まとまり", "spec": "仕様" } },
+  "body": [
+    {
+      "type": "form",
+      "fields": [{ "name": "query", "label": "探したい事", "input": "text", "required": true, "hint": "「支払いに失敗した時の処理」のように、文で書けます。AI が探すので、少し待ちます。" }],
+      "submit": {
+        "label": "探す",
+        "op": "corpus.search",
+        "input": { "id": "{$props.project}" },
+        "look": "main",
+        "show": [
+          { "type": "text", "value": "「{$result.query}」の結果です。{$result.intent}", "tone": "soft" },
+          {
+            "type": "list",
+            "from": "$result.results",
+            "key": "ref",
+            "title": "{title}",
+            "empty": "見つかりませんでした。言い方を変えてください。",
+            "badges": [{ "value": "{kind|words:kind}" }],
+            "lines": [
+              "{reason}",
+              { "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } },
+              { "value": "ドメイン {domains|join:、}", "when": { "path": "domains", "empty": false } },
+              { "value": "まとまり {module}", "when": { "path": "module", "empty": false } }
+            ],
+            "body": [{ "type": "link", "when": { "path": "kind", "is": "domain" }, "label": "ドメインを開く", "emit": { "event": "domain", "with": { "domain": "{title}" } } }]
+          },
+          { "type": "text", "value": "行の番号は、0 から数えた物です。", "tone": "soft" }
+        ]
+      }
+    }
+  ]
+}

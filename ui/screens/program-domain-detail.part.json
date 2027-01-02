@@ -1,0 +1,131 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "program-domain-detail",
+  "title": "プログラムのドメイン 1 つの中身",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" }, "layer": { "type": "text" } },
+  "emits": { "business": ["id"] },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.layers",
+      "key": "layer",
+      "title": "{layer} の層",
+      "where": { "path": "layer", "is": "{$props.layer}" },
+      "empty": "この層は、今の中身にありません。",
+      "body": [
+        {
+          "type": "list",
+          "from": "domains",
+          "key": "id",
+          "title": "{id}",
+          "where": { "path": "id", "is": "{$props.id}" },
+          "empty": "このドメインは、今の中身にありません。",
+          "lines": ["まとまりの良さ {cohesion|number|or:測れない}、分け方の良さ {modularity|number}、置き場所が合わない関数 {misfitCount|number}"],
+          "body": [
+            {
+              "type": "section",
+              "title": "まとまり",
+              "body": [
+                {
+                  "type": "table",
+                  "from": "modules",
+                  "key": "moduleId",
+                  "columns": [
+                    { "label": "まとまり", "value": "{moduleId}" },
+                    { "label": "まとまりの良さ", "value": "{cohesion|number|or:測れない}" },
+                    { "label": "置き場所が合わない関数", "value": "{misfitCount|number}" }
+                  ],
+                  "empty": "まとまりはありません。"
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "中での依存",
+              "body": [
+                {
+                  "type": "list",
+                  "from": "moduleDependencies",
+                  "key": "toModuleId",
+                  "title": "{toModuleId} へ",
+                  "group": { "by": "{fromModuleId}", "title": "{group} から" },
+                  "empty": "中での依存はありません。",
+                  "lines": ["強さ {weight|number}"]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "つながるビジネスのドメイン",
+              "body": [
+                {
+                  "type": "list",
+                  "from": "businessDomains",
+                  "key": "businessDomainId",
+                  "title": "{businessDomainId}",
+                  "empty": "つながるビジネスのドメインがありません。",
+                  "lines": ["つながりの強さ {weight|number}"],
+                  "body": [
+                    {
+                      "type": "fold",
+                      "title": "根拠の関数",
+                      "body": [
+                        {
+                          "type": "list",
+                          "from": "evidence.codeSymbols",
+                          "key": "id",
+                          "title": "{id}",
+                          "empty": "関数はありません。",
+                          "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "fold",
+                      "title": "根拠の仕様",
+                      "body": [
+                        {
+                          "type": "list",
+                          "from": "evidence.specClauses",
+                          "key": "id",
+                          "title": "{id}",
+                          "empty": "仕様はありません。",
+                          "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }]
+                        }
+                      ]
+                    },
+                    { "type": "link", "label": "開く", "emit": { "event": "business", "with": { "id": "{businessDomainId}" } } }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "どこにもつながらない関数",
+              "body": [
+                { "type": "text", "value": "{unlinkedCodeSymbolCount|number} 個あります。" },
+                {
+                  "type": "fold",
+                  "title": "関数を見る",
+                  "body": [
+                    {
+                      "type": "list",
+                      "from": "unlinkedCodeSymbols",
+                      "key": "id",
+                      "title": "{id}",
+                      "empty": "ありません。",
+                      "lines": [{ "value": "{file}、行 {line|or:不明}", "when": { "path": "file", "empty": false } }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "text", "value": "コードの行の番号は、0 から数えた物です。", "tone": "soft" }
+  ]
+}

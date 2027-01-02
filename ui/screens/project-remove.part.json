@@ -1,0 +1,33 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-remove",
+  "title": "プロジェクトの登録を外す所",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "emits": { "removed": [] },
+  "reads": { "all": { "op": "project.list.read" } },
+  "body": [
+    { "type": "text", "value": "登録と、解析した結果の控えを消します。元のフォルダのファイルは消えません。", "tone": "soft" },
+    {
+      "type": "list",
+      "from": "$reads.all.projects",
+      "key": "id",
+      "title": "{name}",
+      "where": { "path": "id", "is": "{$props.project}" },
+      "lines": ["{rootPath}"],
+      "body": [
+        {
+          "type": "action",
+          "label": "登録を外す",
+          "op": "project.unregister",
+          "input": { "id": "{id}" },
+          "look": "danger",
+          "confirm": "「{name}」({rootPath}) の登録を外し、解析した結果の控えを消します。元のファイルは消えません。",
+          "done": "登録を外しました。",
+          "emit": { "event": "removed" }
+        }
+      ]
+    }
+  ]
+}

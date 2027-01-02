@@ -1,0 +1,122 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "unassigned-list",
+  "title": "まだドメインに入れていない関数を、入れる所",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "m": { "op": "domain.map.read", "input": { "id": "{$props.project}" } } },
+  "words": {
+    "does": { "assign-existing": "ドメインに入れる", "move": "別のドメインへ移す", "unassign": "ドメインから外す", "abstain": "決めずに置く" },
+    "ev": {
+      "explicit-annotation": "コードの印",
+      "ratified-spec-link": "確かめた仕様のつながり",
+      "signature": "関数の形",
+      "call-neighborhood": "呼び合う相手",
+      "path-pattern": "ファイルの場所",
+      "name-pattern": "名前",
+      "negative-boundary": "受け持たない範囲"
+    }
+  },
+  "body": [
+    { "type": "text", "value": "まだ入れていない関数は {$reads.m.unassignedCodeSymbols|count} 個です。" },
+    { "type": "filter", "state": "find", "label": "ファイルの場所で絞る", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.m.unassignedCodeSymbols",
+      "key": "id",
+      "title": "{qualifiedName}",
+      "where": { "path": "sourcePath", "has": "{$state.find}" },
+      "limit": 100,
+      "empty": "入れていない関数がないか、絞り込みに当たる物がありません。",
+      "lines": ["{sourcePath}、行 {sourceRange.startLine|or:不明}"],
+      "body": [
+        { "type": "text", "when": { "path": "anchorId", "empty": true }, "value": "この関数は、今のコードと結び付いていないので、入れられません。", "tone": "soft" },
+        {
+          "type": "form",
+          "when": { "path": "anchorId", "empty": false },
+          "fields": [
+            {
+              "name": "domainId",
+              "label": "入れるドメイン",
+              "input": "select",
+              "required": true,
+              "optionsFrom": { "from": "$reads.m.domains", "value": "{id}", "label": "{name}" }
+            }
+          ],
+          "submit": {
+            "label": "案を作る",
+            "op": "domain.organization.propose-assignment",
+            "input": { "id": "{$props.project}", "anchorId": "{anchorId}" },
+            "show": [
+              {
+                "type": "section",
+                "title": "{$result.action.symbol.qualifiedName}: {$result.action.action|words:does}",
+                "body": [
+                  {
+                    "type": "detail",
+                    "rows": [
+                      { "label": "場所", "value": "{$result.action.symbol.sourcePath}、行 {$result.action.symbol.startLine}" },
+                      { "label": "今のドメイン", "value": "{$result.action.beforeOwner|or:なし}" },
+                      { "label": "入れる先", "value": "{$result.action.afterOwner|or:なし}" },
+                      { "label": "訳", "value": "{$result.action.rationale}" },
+                      { "label": "確かさ", "value": "{$result.action.confidence|number} (1 に近いほど確か)" }
+                    ]
+                  },
+                  {
+                    "type": "section",
+                    "title": "合う根拠",
+                    "when": { "path": "$result.action.positiveEvidence", "empty": false },
+                    "body": [
+                      {
+                        "type": "list",
+                        "from": "$result.action.positiveEvidence",
+                        "key": "detail",
+                        "title": "{detail}",
+                        "badges": [{ "value": "{kind|words:ev}" }],
+                        "lines": ["確かさ {confidence|number}"]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "section",
+                    "title": "合わない根拠",
+                    "when": { "path": "$result.action.negativeEvidence", "empty": false },
+                    "body": [
+                      {
+                        "type": "list",
+                        "from": "$result.action.negativeEvidence",
+                        "key": "detail",
+                        "title": "{detail}",
+                        "badges": [{ "value": "{kind|words:ev}" }],
+                        "lines": ["確かさ {confidence|number}"]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "action",
+                    "label": "この案を確定する",
+                    "op": "domain.change.apply-assignment",
+                    "input": {
+                      "id": "{$props.project}",
+                      "confirmApply": true,
+                      "actions": ["{$result.action}"],
+                      "expectedHead": "{$result.expectedHead}",
+                      "codeRevision": "{$result.codeRevision}",
+                      "reviewRef": "web:domain-organization"
+                    },
+                    "look": "main",
+                    "confirm": "{$result.action.symbol.qualifiedName} を「{$result.action.afterOwner|or:なし}」に入れて確定します。記録は消せません。違った時は、別の案で移します。",
+                    "done": "確定しました。残りは、仕様の節 {$result.residual.clauses|number}、関数 {$result.residual.codeSymbols|number} です。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    { "type": "text", "value": "一度に出すのは 100 個までです。残りは、場所で絞ってください。行の番号は、0 から数えた物です。", "tone": "soft" }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "project.screens.read": {
+    "level": "read",
+    "about": "コードから見つけた画面と、属するドメイン",
+    "route": "GET /api/projects/:id/screens",
+    "at": "native/src/web/routes/screens.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "screens": [
+        {
+          "name": "text",
+          "file": "text",
+          "line": "integer",
+          "kind": "=page|view|panel|dialog|menu|hud|scene",
+          "stack": "=web|unity|native",
+          "route?": "text",
+          "contains": ["text"],
+          "navigatesTo": ["text"],
+          "reason": "text",
+          "domains": ["text"]
+        }
+      ],
+      "summary": { "total": "integer" }
+    },
+    "errors": [],
+    "note": "同じ名前の画面が、別のファイルにある事がある。見分ける ID は無い。"
+  },
+  "scene.graph.read": {
+    "level": "read",
+    "about": "コードから導いて記録したシーン",
+    "route": "GET /api/projects/:id/scenes",
+    "at": "native/src/web/routes/screens.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "manifest": { "?": true, "projectId": "text", "knowledgeHead": "text", "sourceRevision": "text", "definitionFingerprint": "text" },
+      "knowledgeHead?": "text?",
+      "scenes": [
+        {
+          "id": "text",
+          "nativeIdentity": "text",
+          "referenceKeys": ["text"],
+          "label": "text",
+          "kind": "text",
+          "origin": "=static-code|engine-asset|route|workflow",
+          "sourceRevision": "text",
+          "identityBasis": "=native-id|explicit-id|route-id|qualified-entry|source-fallback",
+          "sourceAnchor": { "path": "text", "startLine": "integer", "endLine": "integer", "detector": "text", "reason": "text" },
+          "aliases": ["text"],
+          "tombstone": "flag",
+          "entryCodeSymbolIds": ["text"],
+          "reachedCodeSymbolIds": ["text"],
+          "activeDomainIds": ["text"],
+          "relatedSpecClauseIds": ["text"],
+          "containedSceneIds": ["text"],
+          "transitionSceneIds": ["text"],
+          "elements": [
+            {
+              "id": "text",
+              "label": "text",
+              "sourceAnchor": { "path": "text", "startLine": "integer", "endLine": "integer", "detector": "text", "reason": "text" },
+              "realizedByCodeSymbolIds": ["text"]
+            }
+          ],
+          "annotation": { "?": true, "sceneId": "text", "label?": "text", "description?": "text", "reviewNote?": "text" }
+        }
+      ],
+      "observations": [
+        {
+          "observationId": "text",
+          "traceRevision": "text",
+          "sceneId": "text?",
+          "observedAnchorIds": ["text"],
+          "frameRange": { "?": true, "start": "number", "end": "number" },
+          "confidence": "number",
+          "provisionalDiagnostic": "text?"
+        }
+      ],
+      "stale": "flag",
+      "staleReasons": ["text"]
+    },
+    "errors": [],
+    "note": "1 度も同期していない時は `manifest` が空で、`knowledgeHead` が付く。"
+  },
+  "scene.graph.sync": {
+    "level": "write",
+    "about": "今のコードからシーンを導き直し、記録する",
+    "route": "POST /api/projects/:id/scenes/sync",
+    "at": "native/src/web/routes/screens.cpp",
+    "input": { "id": "text:200", "confirmSync": "flag", "expectedHead": "text?" },
+    "output": { "knowledgeHead": "text", "canonicalChanged": "flag", "canonicalCommitted": "flag", "projectionsStale": "flag", "projectionError": "text?" },
+    "errors": [
+      "scene sync requires expectedHead",
+      "scene sync requires confirmSync=true",
+      "project management requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "消せない記録に足す。中身はコードから導くので、コードを直して同期し直せば戻る。版が合わない時の断りは、英語の文に版の番号が入るので、言い換え表に書けない。"
+  }
+}

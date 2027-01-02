@@ -1,0 +1,70 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "branch-diff",
+  "title": "今のブランチで変えた関数",
+  "props": { "project": { "type": "text" }, "base": { "type": "text", "default": "" } },
+  "state": { "base": "{$props.base}", "status": "" },
+  "reads": {
+    "br": { "op": "project.branch.list", "input": { "id": "{$props.project}" } },
+    "diff": { "op": "project.branch-diff.read", "input": { "id": "{$props.project}", "base": "{$state.base}" } }
+  },
+  "words": { "status": { "added": "足した", "deleted": "消した", "modified": "変えた" }, "tone": { "added": "good", "deleted": "bad", "modified": "warn" } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        {
+          "type": "filter",
+          "state": "base",
+          "label": "比べる元",
+          "as": "select",
+          "all": "自動",
+          "optionsFrom": { "from": "$reads.br.candidates", "value": "{value}", "label": "{value}" }
+        },
+        {
+          "type": "filter",
+          "state": "status",
+          "label": "ファイル",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "added", "label": "足した" }, { "value": "deleted", "label": "消した" }, { "value": "modified", "label": "変えた" }]
+        }
+      ]
+    },
+    { "type": "text", "value": "今のブランチは {$reads.br.current|or:不明} です。自動の時は {$reads.br.autoBase|or:決まらない} と比べます。", "tone": "soft" },
+    { "type": "text", "when": { "path": "$reads.diff.available", "is": false }, "value": "比べられませんでした。{$reads.diff.reason}", "tone": "warn" },
+    {
+      "type": "section",
+      "when": { "path": "$reads.diff.available", "is": true },
+      "body": [
+        {
+          "type": "grid",
+          "columns": 4,
+          "body": [
+            { "type": "stat", "label": "変わったファイル", "value": "{$reads.diff.summary.filesChanged|number}" },
+            { "type": "stat", "label": "足した関数", "value": "{$reads.diff.summary.functionsAdded|number}" },
+            { "type": "stat", "label": "変えた関数", "value": "{$reads.diff.summary.functionsChanged|number}" },
+            { "type": "stat", "label": "消した関数", "value": "{$reads.diff.summary.functionsRemoved|number}" }
+          ]
+        },
+        {
+          "type": "list",
+          "from": "$reads.diff.files",
+          "key": "path",
+          "title": "{path}",
+          "where": { "path": "status", "is": "{$state.status}" },
+          "limit": 500,
+          "empty": "変わったファイルはありません。",
+          "badges": [{ "value": "{status|words:status}", "tone": "{status|words:tone}" }],
+          "body": [
+            { "type": "list", "from": "added", "key": "name", "title": "足した: {name}", "lines": ["行 {line}"], "when": { "path": "added", "empty": false } },
+            { "type": "list", "from": "changed", "key": "name", "title": "変えた: {name}", "lines": ["行 {line}"], "when": { "path": "changed", "empty": false } },
+            { "type": "list", "from": "removed", "key": "name", "title": "消した: {name}", "lines": ["行 {line}"], "when": { "path": "removed", "empty": false } }
+          ]
+        },
+        { "type": "text", "value": "行の番号は、0 から数えた物です。", "tone": "soft" }
+      ]
+    }
+  ]
+}

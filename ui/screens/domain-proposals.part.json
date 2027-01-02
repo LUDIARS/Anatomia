@@ -1,0 +1,91 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "domain-proposals",
+  "title": "仕様の見出しから、ドメインの案を作る所",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "body": [
+    { "type": "text", "value": "仕様の見出しから、決まった規則で案を作ります。AI は使わず、作るだけでは何も書きません。", "tone": "soft" },
+    {
+      "type": "action",
+      "label": "案を作る",
+      "op": "domain.organization.propose-spec",
+      "input": { "id": "{$props.project}" },
+      "look": "main",
+      "done": "案を作りました。まだ確定していません。",
+      "show": [
+        {
+          "type": "list",
+          "from": "$result.proposals",
+          "key": "proposalId",
+          "title": "{name}",
+          "limit": 500,
+          "empty": "新しい案はありません。",
+          "badges": [{ "value": "まとめるだけの物", "when": { "path": "assignable", "is": false } }],
+          "lines": ["{purpose}", "根拠の節 {sourceClauseIds|count}"],
+          "body": [
+            {
+              "type": "detail",
+              "rows": [
+                { "label": "役目", "value": "{responsibilities|join:、|or:—}" },
+                { "label": "受け持つ事", "value": "{boundary.inScope|join:、|or:—}" },
+                { "label": "受け持たない事", "value": "{boundary.outOfScope|join:、|or:—}" },
+                { "label": "仮に決めた事", "value": "{assumptions|join:、|or:—}" },
+                { "label": "まだ決まらない事", "value": "{unresolvedQuestions|join:、|or:—}" }
+              ]
+            },
+            {
+              "type": "fold",
+              "title": "根拠",
+              "body": [{ "type": "list", "from": "evidence.deterministic", "key": "clauseId", "title": "{clauseId}", "empty": "根拠はありません。", "lines": ["{reason}"] }]
+            },
+            {
+              "type": "fold",
+              "title": "直して確定する",
+              "body": [
+                {
+                  "type": "form",
+                  "fields": [
+                    { "name": "purpose", "label": "目的", "input": "textarea", "required": true, "value": "{purpose}" },
+                    {
+                      "name": "parentCandidateId",
+                      "label": "親にするドメイン",
+                      "input": "select",
+                      "optionsFrom": { "from": "$result.proposals", "value": "{candidateId}", "label": "{name}" },
+                      "hint": "選ばなければ、一番上に置きます。"
+                    },
+                    { "name": "assignable", "label": "関数を入れてよい", "input": "checkbox", "value": "{assignable}", "blank": false }
+                  ],
+                  "submit": {
+                    "label": "この 1 つを確定する",
+                    "op": "organization.domain.approve-one",
+                    "input": { "id": "{$props.project}", "proposalId": "{proposalId}", "expectedHead": "{$result.expectedHead}", "reviewRef": "web:domain-organization" },
+                    "confirm": "ドメイン「{name}」を確定します。記録は消せません。\n目的: {$input.purpose}",
+                    "done": "確定しました。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "action",
+          "label": "案の全部を、このまま確定する",
+          "op": "organization.domain.approve",
+          "input": {
+            "id": "{$props.project}",
+            "confirmApply": true,
+            "proposals": "{$result.proposals}",
+            "hierarchy": [],
+            "expectedHead": "{$result.expectedHead}",
+            "reviewRef": "web:domain-organization"
+          },
+          "when": { "path": "$result.proposals", "empty": false },
+          "confirm": "{$result.proposals|count} 個のドメインを、親子を付けずに確定し、プロジェクトに文書を書きます。記録は消せません。",
+          "done": "確定しました。書いた文書は {$result.writtenDomainFiles|count} 個です。"
+        }
+      ]
+    }
+  ]
+}

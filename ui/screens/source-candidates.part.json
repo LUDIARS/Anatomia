@@ -1,0 +1,24 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "source-candidates",
+  "title": "ドメインに属する関数と、そのコード",
+  "props": { "project": { "type": "text" }, "domain": { "type": "text" } },
+  "emits": { "source": ["file", "line"] },
+  "state": { "find": "" },
+  "reads": { "c": { "op": "source.candidates.read", "input": { "id": "{$props.project}", "domain": "{$props.domain}" } } },
+  "body": [
+    { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.c.candidates",
+      "key": "anchor",
+      "title": "{name}",
+      "where": { "path": "name", "has": "{$state.find}" },
+      "limit": 300,
+      "empty": "関数がないか、絞り込みに当たる物がありません。",
+      "lines": [{ "value": "{enclosingType} の中", "when": { "path": "enclosingType", "empty": false } }, "{file}、行 {line}"],
+      "body": [{ "type": "link", "label": "コードを見る", "emit": { "event": "source", "with": { "file": "{file}", "line": "{line}" } } }]
+    }
+  ]
+}

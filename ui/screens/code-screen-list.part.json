@@ -1,0 +1,35 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "code-screen-list",
+  "title": "コードから見つけた画面と、属するドメイン",
+  "props": { "project": { "type": "text" } },
+  "state": { "stack": "" },
+  "reads": { "s": { "op": "project.screens.read", "input": { "id": "{$props.project}" } } },
+  "words": {
+    "stack": { "web": "Web", "unity": "Unity", "native": "デスクトップ" },
+    "kind": { "page": "ページ", "view": "表示", "panel": "パネル", "dialog": "小窓", "menu": "メニュー", "hud": "重ねて出す表示", "scene": "シーン" }
+  },
+  "body": [
+    {
+      "type": "filter",
+      "state": "stack",
+      "label": "作り",
+      "as": "buttons",
+      "all": "すべて",
+      "options": [{ "value": "web", "label": "Web" }, { "value": "unity", "label": "Unity" }, { "value": "native", "label": "デスクトップ" }]
+    },
+    {
+      "type": "list",
+      "from": "$reads.s.screens",
+      "key": "name",
+      "title": "{name}",
+      "where": { "path": "stack", "is": "{$state.stack}" },
+      "group": { "by": "{file}", "title": "{group}" },
+      "empty": "画面は見つかっていません。",
+      "limit": 500,
+      "badges": [{ "value": "{stack|words:stack}" }, { "value": "{kind|words:kind}" }],
+      "lines": [{ "value": "{route}", "when": { "path": "route", "empty": false } }, "属するドメイン {domains|join:、|or:なし}"]
+    }
+  ]
+}

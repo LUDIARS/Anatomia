@@ -1,0 +1,19 @@
+{
+  "organization.domain.approve-one": {
+    "level": "human",
+    "about": "ドメインの案を 1 つ、直した中身で確定する",
+    "route": "POST /api/projects/:id/domain-organization/proposals/approve-one",
+    "input": {
+      "id": "text:200",
+      "proposalId": "text",
+      "expectedHead": "text?",
+      "purpose": "text:4000",
+      "parentCandidateId?": "text:400",
+      "assignable?": "flag",
+      "reviewRef": "text"
+    },
+    "output": { "knowledgeHead": "text", "writtenDomainFiles": ["text"] },
+    "errors": ["project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "why": "今の口 (`gate-a`) は、案の全部を、直した後の並びと親子の並びで 1 度に受ける。入力欄は並びを作れないので、案の番号と、直した欄だけを受ける形が要る。"
+  }
+}

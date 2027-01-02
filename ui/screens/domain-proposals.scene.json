@@ -1,0 +1,21 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "domain-proposals",
+  "title": "仕様からドメインの案を作る (規則で)",
+  "own": true,
+  "needs": [{ "part": "domain-proposals", "why": "仕様にあるのに決まっていないドメインを、確定します。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "ドメインの整理", "go": "organization", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "AI で案を作る", "go": "domain-drafts", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "domain-proposals", "with": { "project": "{$state.project}" } }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-summary",
+  "title": "プロジェクトの大きさと、気になる事",
+  "props": { "project": { "type": "text" } },
+  "reads": { "sum": { "op": "project.summary.read", "input": { "id": "{$props.project}" } } },
+  "words": { "code": { "domain-count-zero": "ドメインが 1 つも見つかっていません。", "domain-count-low-vs-taxonomy": "ドメインの数が、目安より少なくなっています。" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.sum.warnings",
+      "key": "code",
+      "title": "{code|words:code}",
+      "when": { "path": "$reads.sum.warnings", "empty": false },
+      "badges": [{ "value": "確かめる", "tone": "warn" }],
+      "lines": ["目安は {details.threshold|number} 個。関数は {details.functionCount|number} 個あります。仕様の場所と、ドメインの定義を確かめてください。"]
+    },
+    {
+      "type": "grid",
+      "columns": 3,
+      "body": [
+        { "type": "stat", "label": "ファイル", "value": "{$reads.sum.files|number}" },
+        { "type": "stat", "label": "関数", "value": "{$reads.sum.functions|number}" },
+        { "type": "stat", "label": "ドメイン", "value": "{$reads.sum.domains|number}" },
+        { "type": "stat", "label": "つながりの点", "value": "{$reads.sum.nodes|number}" },
+        { "type": "stat", "label": "つながりの線", "value": "{$reads.sum.edges|number}" },
+        { "type": "stat", "label": "仕様とのつながり", "value": "{$reads.sum.links|number}" }
+      ]
+    }
+  ]
+}

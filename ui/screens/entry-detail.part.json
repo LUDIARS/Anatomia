@@ -1,0 +1,128 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "entry-detail",
+  "title": "入口 1 つと、そこから届く関数",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" } },
+  "emits": { "business": ["id"], "scene": ["id"] },
+  "state": { "find": "", "to": "", "dom": "" },
+  "reads": { "one": { "op": "view.entrypoint.one", "input": { "id": "{$props.project}", "entryId": "{$props.id}" } } },
+  "words": { "why": { "abstract-no-impl": "中身が見つからない", "external-type": "外の部品", "unresolved-receiver": "相手が分からない", "no-local-candidate": "当たる物が無い" } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.one.entry.symbol.name}",
+      "body": [
+        { "type": "text", "value": "{$reads.one.entry.symbol.path}、行 {$reads.one.entry.symbol.line} (0 から数えた物)", "tone": "soft" },
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            { "type": "stat", "label": "届く関数", "value": "{$reads.one.entry.reached|number}" },
+            { "type": "stat", "label": "一番深い段", "value": "{$reads.one.entry.maxDistance|number}" },
+            { "type": "stat", "label": "途切れた所", "value": "{$reads.one.entry.frontierCount|number}" }
+          ]
+        },
+        {
+          "type": "row",
+          "body": [
+            { "type": "text", "value": "種類と見つけ方:", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "process" }, "value": "プログラムの始まり" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "http-route" }, "value": "Web の口" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "cli-command" }, "value": "コマンド" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "event-handler" }, "value": "知らせの受け口" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "scheduled" }, "value": "決まった時刻" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "framework-lifecycle" }, "value": "土台からの呼び出し" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "screen" }, "value": "画面" },
+            { "type": "text", "when": { "path": "$reads.one.entry.classes", "has": "explicit" }, "value": "人が決めた物" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "explicit-config" }, "value": "設定ファイルで決めた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "explicit-annotation" }, "value": "コードの印で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "process-main" }, "value": "始まりの関数で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "http-route" }, "value": "Web の口の登録で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "cli-command" }, "value": "コマンドの登録で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "event-handler" }, "value": "受け口の登録で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "scheduled" }, "value": "時刻の登録で見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "framework-lifecycle" }, "value": "土台の決まりで見つけた", "tone": "soft" },
+            { "type": "text", "when": { "path": "$reads.one.entry.detector", "has": "screen" }, "value": "画面として見つけた", "tone": "soft" }
+          ]
+        },
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "局面", "value": "{$reads.one.entry.phase}", "when": { "path": "$reads.one.entry.phase", "empty": false } },
+            {
+              "label": "動くプログラムのドメイン",
+              "value": "{$reads.one.entry.activatesDomains.program|join:、}",
+              "when": { "path": "$reads.one.entry.activatesDomains.program", "empty": false }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "動くビジネスのドメイン",
+      "when": { "path": "$reads.one.entry.activatesDomains.business", "empty": false },
+      "body": [
+        {
+          "type": "filter",
+          "when": { "path": "$reads.one.entry.activatesDomains.business", "empty": false },
+          "state": "dom",
+          "label": "押すと開きます",
+          "as": "buttons",
+          "optionsFrom": { "from": "$reads.one.entry.activatesDomains.business", "value": "{value}", "label": "{value}" },
+          "emit": { "event": "business", "with": { "id": "{$state.dom}" } }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "関わるシーン",
+      "when": { "path": "$reads.one.entry.sceneIds", "empty": false },
+      "body": [
+        {
+          "type": "filter",
+          "when": { "path": "$reads.one.entry.sceneIds", "empty": false },
+          "state": "to",
+          "label": "押すと開きます",
+          "as": "buttons",
+          "optionsFrom": { "from": "$reads.one.entry.sceneIds", "value": "{value}", "label": "{value}" },
+          "emit": { "event": "scene", "with": { "id": "{$state.to}" } }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "届く順の図",
+      "body": [{ "type": "custom", "draw": "reach-tree", "with": { "entry": "{$reads.one.entry.id}", "nodes": "{$reads.one.nodes}", "edges": "{$reads.one.edges}" } }]
+    },
+    {
+      "type": "section",
+      "title": "届く関数",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "list",
+          "from": "$reads.one.nodes",
+          "key": "anchor",
+          "title": "{name}",
+          "where": { "path": "name", "has": "{$state.find}" },
+          "limit": 500,
+          "empty": "届く関数がないか、絞り込みに当たる物がありません。",
+          "badges": [{ "value": "ここで途切れる", "tone": "warn", "when": { "path": "frontier", "empty": false } }],
+          "lines": ["{path}", { "value": "ドメイン {owner??programDomain}", "when": { "any": [{ "path": "owner", "empty": false }, { "path": "programDomain", "empty": false }] } }],
+          "body": [
+            {
+              "type": "list",
+              "from": "frontier",
+              "key": "calleeName",
+              "title": "{calleeName} の先が分からない",
+              "lines": ["{reason|words:why}"],
+              "when": { "path": "frontier", "empty": false }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "domain-edges",
+  "title": "記録の中の結び付き",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "m": { "op": "domain.map.read", "input": { "id": "{$props.project}" } } },
+  "words": {
+    "edge": {
+      "subdomain-of": "ドメインが、別のドメインの中にある",
+      "domain-relates-domain": "ドメインどうしが関わる",
+      "domain-owns-spec": "ドメインが仕様の節を持つ",
+      "domain-relates-spec": "ドメインが仕様の節と関わる",
+      "domain-owns-code": "ドメインが関数を持つ",
+      "program-domain-contains-code": "プログラムのドメインに関数がある",
+      "domain-uses-code": "ドメインが関数を使う",
+      "code-relates-spec": "関数が仕様の節と関わる",
+      "scene-contains": "シーンに部品がある",
+      "subscene-of": "シーンが、別のシーンの中にある",
+      "scene-transitions-to": "シーンから移る",
+      "scene-has-entry": "シーンの入口の関数",
+      "scene-activates-code": "シーンが関数を動かす",
+      "scene-activates-domain": "シーンがドメインを動かす",
+      "scene-relates-spec": "シーンが仕様の節と関わる",
+      "scene-element-realized-by": "部品を作っている関数",
+      "entry-point-has-symbol": "入口の関数",
+      "entry-point-activates-domain": "入口がドメインを動かす"
+    }
+  },
+  "body": [
+    { "type": "filter", "state": "find", "label": "元の名前で探す", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.m.typedEdges",
+      "key": "id",
+      "title": "{from} から {to}",
+      "where": { "path": "from", "has": "{$state.find}" },
+      "group": { "by": "{kind}", "title": "{group|words:edge} ({size})" },
+      "limit": 500,
+      "empty": "結び付きがないか、絞り込みに当たる物がありません。",
+      "lines": [
+        { "value": "訳: {evidence.rationale}", "when": { "path": "evidence.rationale", "empty": false } },
+        { "value": "確かさ {evidence.confidence|number} (1 に近いほど確か)", "when": { "path": "evidence.confidence", "empty": false } }
+      ]
+    }
+  ]
+}

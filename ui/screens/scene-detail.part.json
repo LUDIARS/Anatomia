@@ -1,0 +1,77 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "scene-detail",
+  "title": "シーン 1 つの中身",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" } },
+  "emits": { "scene": ["id"], "business": ["id"], "program": ["find"] },
+  "state": { "to": "", "dom": "" },
+  "reads": { "v": { "op": "view.scene.read", "input": { "id": "{$props.project}" } } },
+  "words": { "stack": { "web": "Web", "unity": "Unity", "native": "デスクトップ" }, "fid": { "capture": "実際の画面の写しがある", "wireframe": "模式図", "tree": "部品だけ" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.scenes",
+      "key": "id",
+      "title": "{label??id}",
+      "where": { "path": "id", "is": "{$props.id}" },
+      "empty": "このシーンは、今の中身にありません。",
+      "badges": [{ "value": "{stack|words:stack}", "when": { "path": "stack", "empty": false } }, { "value": "{kind}" }],
+      "lines": ["{id}", "見せられる形: {fidelity|words:fid}"],
+      "body": [
+        { "type": "text", "when": { "path": "fidelity", "is": "capture" }, "value": "画面の写しは、{captureUrl} にあります。画像を返す口が無いので、ここには出せません。", "tone": "soft" },
+        {
+          "type": "section",
+          "title": "部品",
+          "body": [{ "type": "list", "from": "elements", "key": "id", "title": "{label??id}", "limit": 500, "empty": "部品は見つかっていません。" }]
+        },
+        {
+          "type": "section",
+          "title": "画面の並び (模式図)",
+          "when": { "path": "wireframe", "empty": false },
+          "body": [{ "type": "list", "from": "wireframe.nodes", "key": "id", "title": "{label??id}", "empty": "並びはありません。", "badges": [{ "value": "{kind}" }] }]
+        },
+        {
+          "type": "section",
+          "title": "ここから移る先",
+          "body": [
+            { "type": "text", "when": { "path": "transitionSceneIds", "empty": true }, "value": "ほかのシーンへは移りません。", "tone": "soft" },
+            {
+              "type": "filter",
+              "when": { "path": "transitionSceneIds", "empty": false },
+              "state": "to",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "transitionSceneIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "scene", "with": { "id": "{$state.to}" } }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "関わるビジネスのドメイン",
+          "body": [
+            { "type": "text", "when": { "path": "businessDomainIds", "empty": true }, "value": "割り当てたドメインはありません。", "tone": "soft" },
+            {
+              "type": "filter",
+              "when": { "path": "businessDomainIds", "empty": false },
+              "state": "dom",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "businessDomainIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "business", "with": { "id": "{$state.dom}" } }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "関わるプログラムのドメイン",
+          "body": [
+            { "type": "text", "value": "{programDomainIds|join:、|or:ありません。}" },
+            { "type": "link", "label": "プログラムのドメインを見る", "emit": { "event": "program", "with": { "find": "" } } }
+          ]
+        }
+      ]
+    }
+  ]
+}

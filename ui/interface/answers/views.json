@@ -1,0 +1,528 @@
+{
+  "view.manifest.read": {
+    "level": "read",
+    "about": "見る用意ができているか",
+    "route": "GET /api/projects/:id/web/manifest",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "prepared": "flag",
+      "version?": "integer",
+      "projectId?": "text",
+      "preparedAt?": "iso",
+      "fingerprint?": "text",
+      "views?": ["text"],
+      "counts?": { "*": "integer" },
+      "stale?": "flag"
+    },
+    "errors": ["web cache requires manager mode"],
+    "note": "`stale` は、作った後にコードが変わった印。"
+  },
+  "project.view.prepare": {
+    "level": "write",
+    "about": "画面で見る物を、今のコードから作り直す",
+    "route": "POST /api/projects/:id/prepare-web-cache",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": { "jobId": "text", "projectId": "text", "state": "=queued|running|done|failed" },
+    "errors": ["web cache requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。"
+  },
+  "project.view.jobs": {
+    "level": "read",
+    "about": "見る用意の順番待ちと結果",
+    "route": "GET /api/prepare-jobs",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": {},
+    "output": {
+      "jobs": [
+        {
+          "id": "text",
+          "projectId": "text",
+          "state": "=queued|running|done|failed",
+          "phase": "=analyzing|building views|writing?",
+          "enqueuedAt": "iso",
+          "startedAt": "iso?",
+          "finishedAt": "iso?",
+          "error": "text?",
+          "result": { "?": true, "views": "integer", "counts": { "*": "integer" } }
+        }
+      ],
+      "active": "flag"
+    },
+    "errors": ["web cache requires manager mode"],
+    "note": "サーバを起動し直すと消える。失敗の訳は英語の文で返る。"
+  },
+  "view.scene.read": {
+    "level": "read",
+    "about": "シーン (画面や実行の局面) の一覧",
+    "route": "GET /api/projects/:id/scene-view",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "scenes": [
+        {
+          "id": "text",
+          "label": "text",
+          "kind": "text",
+          "stack": "=web|unity|native?",
+          "fidelity": "=capture|wireframe|tree",
+          "captureUrl": "text?",
+          "wireframe": { "?": true, "nodes": [{ "id": "text", "label": "text", "kind": "text" }], "transitions": ["text"] },
+          "elements": [{ "id": "text", "label": "text" }],
+          "businessDomainIds": ["text"],
+          "programDomainIds": ["text"],
+          "transitionSceneIds": ["text"]
+        }
+      ]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "今の画面は同じ中身を `/web/scene-view` から読む。`captureUrl` は、プロジェクトの中のファイルの道で、その画像を返す口は無い。"
+  },
+  "view.business-domain.read": {
+    "level": "read",
+    "about": "ビジネスのドメイン、根拠の仕様、つながるプログラム",
+    "route": "GET /api/projects/:id/business-domain-view",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "domains": [
+        {
+          "id": "text",
+          "name": "text",
+          "purpose": "text",
+          "boundary": { "inScope": ["text"], "outOfScope": ["text"] },
+          "status": "=implemented|spec-only|missing",
+          "parentId": "text?",
+          "childIds": ["text"],
+          "specRefs": [{ "id": "text", "heading": "text", "excerpt": "text", "file": "text", "line": "integer?" }],
+          "programDomains": [{ "programDomainId": "text", "weight": "integer", "codeSymbols": [{ "id": "text", "file": "text", "line": "integer?" }] }],
+          "relatedSceneIds": ["text"],
+          "relatedDomainIds": ["text"],
+          "uxCritical": "flag"
+        }
+      ],
+      "relations": [{ "from": "text", "to": "text", "relation": "text", "rationale": "text" }],
+      "unlinkedProgramDomains": [{ "programDomainId": "text", "codeSymbolCount": "integer", "codeSymbols": [{ "id": "text", "file": "text", "line": "integer?" }] }]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"]
+  },
+  "view.program-domain.read": {
+    "level": "read",
+    "about": "プログラムのドメインを層ごとに、依存と直す案と一緒に",
+    "route": "GET /api/projects/:id/program-domain-view",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "layers": [
+        {
+          "layer": "text",
+          "domains": [
+            {
+              "id": "text",
+              "layer": "text",
+              "moduleIds": ["text"],
+              "codeSymbolIds": ["text"],
+              "cohesion": "number?",
+              "modularity": "number",
+              "misfitCount": "integer",
+              "modules": [{ "moduleId": "text", "cohesion": "number?", "misfitCount": "integer" }],
+              "moduleDependencies": [{ "fromModuleId": "text", "toModuleId": "text", "weight": "integer" }],
+              "businessDomains": [
+                {
+                  "businessDomainId": "text",
+                  "weight": "integer",
+                  "evidence": { "codeSymbols": [{ "id": "text", "file": "text", "line": "integer?" }], "specClauses": [{ "id": "text", "file": "text", "line": "integer?" }] }
+                }
+              ],
+              "unlinkedCodeSymbolCount": "integer",
+              "unlinkedCodeSymbols": [{ "id": "text", "file": "text", "line": "integer?" }]
+            }
+          ]
+        }
+      ],
+      "diagnostics": [{ "kind": "=unclassified", "moduleId": "text", "symbolIds": ["text"], "reason": "=no-layer-rule" }],
+      "classDiagram": {
+        "nodes": [
+          {
+            "id": "text",
+            "label": "text",
+            "title": "text",
+            "group": "text",
+            "size": "number",
+            "color": { "background": "text", "border": "text" },
+            "_meta": {
+              "name": "text",
+              "kind": "text",
+              "file": "text",
+              "line": "integer",
+              "domain": "text",
+              "coupling": "integer",
+              "cyclomatic": "integer",
+              "fanIn": "integer",
+              "fanOut": "integer",
+              "domainOverlap": "integer",
+              "crossDomainDepth": "integer",
+              "memberAnchors": ["text"],
+              "memberCount": "integer",
+              "lifecycle": "text?",
+              "lifecyclePhase": "text?",
+              "lifecycleEvents": ["text"]
+            }
+          }
+        ],
+        "edges": [{ "from": "text", "to": "text", "label": "text", "width": "number" }]
+      },
+      "dependencies": [
+        {
+          "from": "text",
+          "to": "text",
+          "weight": "integer",
+          "layerViolation": "flag",
+          "modules": [{ "fromModuleId": "text", "toModuleId": "text", "weight": "integer" }]
+        }
+      ],
+      "modularity": "number",
+      "proposals": [
+        {
+          "proposalId": "text",
+          "rule": "=misfit|low-cohesion|layer-violation|cycle|structural-dup",
+          "action": "=move|split-module|break-cycle|dedupe|layer-fix",
+          "targets": [{ "stableId": "text", "file": "text", "line": "integer" }],
+          "evidence": { "metric": "=external-ties|cohesion|layer-edge-weight|cycle-members|duplicate-copies", "value": "number", "threshold": "number", "detail": "text" },
+          "impactRadius": { "codeSymbols": "integer", "modules": "integer", "domains": "integer" },
+          "task?": { "id": "text", "status": "=open|done" }
+        }
+      ]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "`proposals` の行は 1 から、`classDiagram` の行は 0 から数える。出したタスクの印は、作り直すまで付かない。"
+  },
+  "view.entrypoint.read": {
+    "level": "read",
+    "about": "入口の一覧と、どこからも届かない関数",
+    "route": "GET /api/projects/:id/entrypoint-graph",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "entries": [
+        {
+          "id": "text",
+          "classes": ["text"],
+          "detector": ["text"],
+          "symbol": { "anchor": "text", "name": "text", "path": "text", "line": "integer" },
+          "phase?": "text",
+          "reached": "integer",
+          "maxDistance": "integer",
+          "activatesDomains": { "business": ["text"], "program": ["text"] },
+          "frontierCount": "integer",
+          "sceneIds": ["text"]
+        }
+      ],
+      "nodes": [{ "anchor": "text", "name": "text", "path": "text" }],
+      "edges": [{ "from": "text", "to": "text", "kind": "text", "onTreeOf": ["text"] }],
+      "unrooted": [{ "anchor": "text", "name": "text", "path": "text" }],
+      "diagnostics": [{ "kind": "=max-depth|no-entry-detected|config-invalid", "message": "text", "entryId?": "text" }]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "今の画面は同じ中身を `/web/entrypoint-view` から読む。行の番号は 0 から数えた物が返る。"
+  },
+  "view.entrypoint.one": {
+    "level": "read",
+    "about": "入口 1 つと、そこから届く関数",
+    "route": "GET /api/projects/:id/entrypoint-graph/:entryId",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/entrypoint-graph/:entryId",
+    "input": { "id": "text:200", "entryId": "text:200" },
+    "output": {
+      "entry": {
+        "id": "text",
+        "classes": ["text"],
+        "detector": ["text"],
+        "symbol": { "anchor": "text", "name": "text", "path": "text", "line": "integer" },
+        "phase?": "text",
+        "reached": "integer",
+        "maxDistance": "integer",
+        "activatesDomains": { "business": ["text"], "program": ["text"] },
+        "frontierCount": "integer",
+        "sceneIds": ["text"]
+      },
+      "nodes": [
+        {
+          "anchor": "text",
+          "name": "text",
+          "path": "text",
+          "reachedFrom": ["text"],
+          "distance": { "*": "integer" },
+          "via": { "*": "text" },
+          "frontier": [{ "calleeName": "text", "receiverType?": "text", "reason": "=abstract-no-impl|external-type|unresolved-receiver|no-local-candidate" }],
+          "owner?": "text",
+          "programDomain?": "text"
+        }
+      ],
+      "edges": [{ "from": "text", "to": "text", "kind": "text", "onTreeOf": ["text"] }],
+      "diagnostics": [{ "kind": "=max-depth|no-entry-detected|config-invalid", "message": "text", "entryId?": "text" }]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "今の画面は全部を読んでから 1 つを選び分けている。`distance` は入口の ID を名前にした組なので、宣言からは引けず、段の数は図の部品だけが使う。行の番号は 0 から数えた物が返る。"
+  },
+  "view.graph.read": {
+    "level": "read",
+    "about": "関数のまとまりと、その間のつながり",
+    "route": "GET /api/projects/:id/web/graph",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": {
+        "schema": "=graph-overview-v1",
+        "defaultView": "=function|class",
+        "summary": {
+          "title": "text",
+          "fileCount": "integer",
+          "funcCount": "integer",
+          "nodeCount": "integer",
+          "edgeCount": "integer",
+          "groupCount": "integer",
+          "unresolvedCount": "integer",
+          "viewMode": "text"
+        },
+        "groups": [{ "key": "text", "name": "text", "functionCount": "integer", "classCount": "integer" }],
+        "overview": {
+          "nodes": [{ "id": "text", "label": "text", "title": "text", "group": "text", "size": "number", "color": { "background": "text", "border": "text" } }],
+          "edges": [{ "from": "text", "to": "text", "label": "text", "width": "number" }]
+        },
+        "prunedEdgeCount": "integer",
+        "unresolvedCount": "integer"
+      }
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"]
+  },
+  "view.graph-slice.read": {
+    "level": "read",
+    "about": "まとまり 1 つの中の、関数かクラスのつながり",
+    "route": "GET /api/projects/:id/web/graph-slice/:mode/:key",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/graph-slice/",
+    "input": { "id": "text:200", "mode": "=function|class", "key": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": {
+        "schema": "=graph-slice-v1",
+        "key": "text",
+        "name": "text",
+        "mode": "=function|class",
+        "nodes": [
+          {
+            "id": "text",
+            "label": "text",
+            "title": "text",
+            "group": "text",
+            "size": "number",
+            "color": { "background": "text", "border": "text" },
+            "_meta": {
+              "name": "text",
+              "kind": "text",
+              "file": "text",
+              "line": "integer",
+              "domain": "text",
+              "coupling": "integer",
+              "cyclomatic": "integer",
+              "fanIn": "integer",
+              "fanOut": "integer",
+              "domainOverlap": "integer",
+              "crossDomainDepth": "integer",
+              "memberAnchors": ["text"],
+              "memberCount": "integer",
+              "lifecycle": "text?",
+              "lifecyclePhase": "text?",
+              "lifecycleEvents": ["text"]
+            }
+          }
+        ],
+        "edges": [{ "from": "text", "to": "text", "label": "text", "width": "number" }],
+        "boundary": [{ "id": "text", "label": "text", "title": "text", "group": "text", "size": "number", "color": { "background": "text", "border": "text" } }],
+        "totalNodeCount": "integer",
+        "totalEdgeCount": "integer",
+        "prunedNodeCount": "integer",
+        "prunedEdgeCount": "integer"
+      }
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "行の番号は 0 から数えた物が返る。"
+  },
+  "view.hotspots.read": {
+    "level": "read",
+    "about": "つながりか分かれ道の多い関数",
+    "route": "GET /api/projects/:id/web/hotspots",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": [
+        {
+          "anchor": "text",
+          "name": "text",
+          "file": "text",
+          "line": "integer",
+          "coupling": "integer",
+          "cyclomatic": "integer",
+          "fanIn": "integer",
+          "fanOut": "integer",
+          "domainOverlap": "integer",
+          "crossDomainDepth": "integer"
+        }
+      ]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "つながりの多い順。行の番号は 0 から数えた物が返る。"
+  },
+  "view.domains.read": {
+    "level": "read",
+    "about": "コードから見つけたドメインと、決まりに合うか",
+    "route": "GET /api/projects/:id/web/domains",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": [{ "domain": "text", "implementorCount": "integer", "conforms": "flag", "violationCount": "integer" }]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"]
+  },
+  "view.spec-links.read": {
+    "level": "read",
+    "about": "コードと仕様の節のつながり",
+    "route": "GET /api/projects/:id/web/spec-links",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": [
+        {
+          "from": "text",
+          "fromName": "text",
+          "to": "text",
+          "clauseHeading": "text",
+          "clauseFile": "text",
+          "confidence": "number",
+          "evidence": "=explicit|structural|semantic",
+          "ratified": "flag"
+        }
+      ]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "1 件を見分ける ID は無い。`from` と `to` の組が 1 件になる。"
+  },
+  "view.domain.read": {
+    "level": "read",
+    "about": "ドメインごとの、根拠の仕様と、機能のまとまり",
+    "route": "GET /api/projects/:id/web/domain-view",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": {
+        "views": [
+          {
+            "domain": "text",
+            "implementorCount": "integer",
+            "conforms": "flag",
+            "violationCount": "integer",
+            "implementors": ["text"],
+            "specRefs": [{ "clauseId": "text", "heading": "text", "file": "text", "excerpt": "text", "confidence": "number", "evidence": "=explicit|structural|semantic" }],
+            "description": "text?"
+          }
+        ],
+        "modulesByDomain": { "*": [{ "moduleId": "text", "label": "text", "cohesion": "number?", "domainAnchors": "integer", "moduleAnchors": "integer" }] },
+        "modularity": "number",
+        "granularity": "=dir|class",
+        "misfits": [{ "anchor": "text", "name": "text", "homeModule": "text", "attractedTo": "text", "homeTies": "integer", "attractedTies": "integer" }],
+        "graphByDomain": {
+          "*": {
+            "units": ["text"],
+            "unit": { "*": { "count": "integer", "color": "text", "fns": ["text"] } },
+            "pairs": [{ "from": "text", "to": "text", "w": "number" }],
+            "totalUnits": "integer",
+            "totalFns": "integer"
+          }
+        }
+      }
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "note": "まとまりと図は、ドメインの名前を名前にした組で返る。"
+  },
+  "view.access-patterns.read": {
+    "level": "read",
+    "about": "1 つだけの物や通信など、あちこちから使われる物",
+    "route": "GET /api/projects/:id/web/access-patterns",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "find": "/web/:view",
+    "input": { "id": "text:200" },
+    "output": {
+      "view": "text",
+      "preparedAt": "iso",
+      "fingerprint": "text",
+      "data": [
+        {
+          "name": "text",
+          "file": "text",
+          "line": "integer",
+          "kind": "=singleton|service-locator|facade|network",
+          "reason": "text",
+          "target?": "text",
+          "accessors": [{ "domain": "text", "access": "text" }]
+        }
+      ]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"]
+  },
+  "corpus.search": {
+    "level": "write",
+    "about": "ふだんの言葉で、コードと仕様を探す",
+    "route": "POST /api/projects/:id/web/search",
+    "at": "native/src/web/routes/web_cache.cpp",
+    "input": { "id": "text:200", "query": "text" },
+    "output": {
+      "query": "text",
+      "intent": "text",
+      "results": [
+        {
+          "kind": "=function|domain|module|spec",
+          "ref": "text",
+          "title": "text",
+          "file?": "text?",
+          "line?": "integer?",
+          "domains?": ["text"],
+          "module?": "text?",
+          "reason": "text"
+        }
+      ]
+    },
+    "errors": [
+      "not-prepared",
+      "web cache requires manager mode",
+      "search requires a real LLM. LUDIARS runs the claude CLI (claude -p, no API key) — ensure `claude` is on PATH, or set ANATOMIA_LLM_BACKEND to a non-stub backend. The offline stub does not support search (no substring fallback).",
+      "body must be JSON { query }",
+      "missing query (non-empty string)",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "何も書かない。AI を 2 回呼ぶので、読み直しのたびに動かないよう、行う操作にした。AI の答えが使えない時は、言葉の一致だけで返し、`reason` が `keyword match` になる。行の番号は 0 から数えた物が返る。"
+  }
+}

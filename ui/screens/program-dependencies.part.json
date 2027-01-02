@@ -1,0 +1,41 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "program-dependencies",
+  "title": "プログラムのドメインの間の依存",
+  "props": { "project": { "type": "text" } },
+  "state": { "bad": "" },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "filter", "state": "bad", "label": "見る物", "as": "buttons", "all": "すべて", "options": [{ "value": "true", "label": "層の決まりに合わない物" }] },
+    {
+      "type": "list",
+      "from": "$reads.v.dependencies",
+      "key": "to",
+      "title": "{to} へ",
+      "where": { "path": "layerViolation", "is": "{$state.bad}" },
+      "group": { "by": "{from}", "title": "{group} から" },
+      "limit": 500,
+      "empty": "ドメインをまたぐ依存はありません。",
+      "badges": [{ "value": "層の決まりに合わない", "tone": "bad", "when": { "path": "layerViolation", "is": true } }],
+      "lines": ["強さ {weight|number}"],
+      "body": [
+        {
+          "type": "fold",
+          "title": "まとまりごとの内訳",
+          "body": [
+            {
+              "type": "list",
+              "from": "modules",
+              "key": "toModuleId",
+              "title": "{toModuleId} へ",
+              "group": { "by": "{fromModuleId}", "title": "{group} から" },
+              "empty": "内訳はありません。",
+              "lines": ["強さ {weight|number}"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

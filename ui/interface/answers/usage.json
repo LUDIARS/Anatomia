@@ -1,0 +1,70 @@
+{
+  "cache.stats.read": {
+    "level": "read",
+    "about": "前の答えを使い回せた割合",
+    "route": "GET /api/cache-stats",
+    "at": "native/src/web/routes/cache.cpp",
+    "input": {},
+    "output": {
+      "enabled": "flag",
+      "logPath?": "text",
+      "report?": {
+        "global": { "gets": "integer", "hits": "integer", "misses": "integer", "hitRate": "number" },
+        "byNamespace": { "*": { "gets": "integer", "hits": "integer", "misses": "integer", "hitRate": "number" } },
+        "bySession": { "*": { "gets": "integer", "hits": "integer", "misses": "integer", "hitRate": "number" } },
+        "llmCalls": "number",
+        "tokens": { "inputTokens": "number", "outputTokens": "number", "cacheReadTokens": "number", "cacheCreationTokens": "number" },
+        "estimatedCallsSaved": "number",
+        "estimatedTokensSaved": "number"
+      },
+      "cost?": { "?": true, "perCallUsd": "number", "basis": "text", "savedUsd": "number", "spentUsd": "number", "projectedUsd": "number" }
+    },
+    "errors": [],
+    "note": "記録するファイルをサーバに設定した時だけ数える。金額 (`cost`) も返るが、今の画面は出していない。"
+  },
+  "cost.feed.read": {
+    "level": "read",
+    "about": "各サービスが送ってきた、AI の使用量と金額",
+    "route": "GET /api/cost-feed",
+    "at": "native/src/web/routes/cost.cpp",
+    "input": {},
+    "output": {
+      "total": {
+        "key": "text",
+        "sessions": "integer",
+        "calls": "number",
+        "inputTokens": "number",
+        "outputTokens": "number",
+        "cacheReadTokens": "number",
+        "cacheCreationTokens": "number",
+        "costUsd": "number"
+      },
+      "byService": [
+        {
+          "key": "text",
+          "sessions": "integer",
+          "calls": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "cacheReadTokens": "number",
+          "cacheCreationTokens": "number",
+          "costUsd": "number"
+        }
+      ],
+      "byModel": [
+        {
+          "key": "text",
+          "sessions": "integer",
+          "calls": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "cacheReadTokens": "number",
+          "cacheCreationTokens": "number",
+          "costUsd": "number"
+        }
+      ],
+      "updatedAt": "ms?"
+    },
+    "errors": []
+  }
+}

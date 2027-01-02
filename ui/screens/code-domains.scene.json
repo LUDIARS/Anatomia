@@ -1,0 +1,29 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "code-domains",
+  "title": "コードのドメイン",
+  "about": "コードから見つけた分け方です。",
+  "needs": [{ "part": "code-domain-list", "why": "決まりに合わない所のあるドメインを見つけます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "仕様とのつながり", "go": "spec-links", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "code-domain-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "open": { "go": "code-domain", "with": { "project": "{$state.project}", "domain": "{$event.domain}" } } }
+    },
+    { "type": "fold", "title": "置き場所が合わない関数", "body": [{ "type": "part", "part": "misfit-list", "with": { "project": "{$state.project}" } }] },
+    { "type": "fold", "title": "あちこちから使われる物", "body": [{ "type": "part", "part": "access-list", "with": { "project": "{$state.project}" } }] },
+    { "type": "fold", "title": "コードから見つけた画面", "body": [{ "type": "part", "part": "code-screen-list", "with": { "project": "{$state.project}" } }] }
+  ]
+}

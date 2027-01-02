@@ -1,0 +1,63 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "jobs",
+ "title": "仕事",
+ "about": "頼んだ解析と、画面用のデータ作りの進みです。サーバを起動し直すと消えます。",
+ "address": "#jobs",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"analyze-job-list","why":"解析が終わったか、失敗したかを見ます。"},{"part":"prepare-job-list","why":"画面の中身が、いつ新しくなるかを見ます。"}],
+ "parts": ["analyze-job-list","prepare-job-list"],
+ "reads": [
+  {
+   "op": "project.view.jobs",
+   "level": "read",
+   "about": "見る用意の順番待ちと結果",
+   "route": "GET /api/prepare-jobs",
+   "input": {},
+   "output": {
+    "jobs[].enqueuedAt": {"type":"string","text":"ISO 8601 の時刻","required":true},
+    "jobs[].error": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "jobs[].finishedAt": {"type":["string","null"],"text":"ISO 8601 の時刻 (空あり)","required":true},
+    "jobs[].id": {"type":"string","text":"文字","required":true},
+    "jobs[].phase": {"type":["string","null"],"enum":["analyzing","building views","writing",null],"text":"`analyzing` `building views` `writing` (空あり)","required":true},
+    "jobs[].projectId": {"type":"string","text":"文字","required":true},
+    "jobs[].result": {"type":["object","null"],"text":"組 (空あり)","required":true},
+    "jobs[].result.views": {"type":"integer","text":"整数","required":false},
+    "jobs[].startedAt": {"type":["string","null"],"text":"ISO 8601 の時刻 (空あり)","required":true},
+    "jobs[].state": {"type":"string","enum":["queued","running","done","failed"],"text":"`queued` `running` `done` `failed`","required":true}
+   },
+   "empty": ["サーバを起動してから、データを作る仕事はありません。"],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "サーバを起動し直すと消える。失敗の訳は英語の文で返る。",
+   "parts": ["prepare-job-list"]
+  },
+  {
+   "op": "project.analysis.jobs",
+   "level": "read",
+   "about": "解析の順番待ちと結果",
+   "route": "GET /api/analyze-jobs",
+   "input": {},
+   "output": {
+    "jobs[].enqueuedAt": {"type":"string","text":"ISO 8601 の時刻","required":true},
+    "jobs[].error": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "jobs[].finishedAt": {"type":["string","null"],"text":"ISO 8601 の時刻 (空あり)","required":true},
+    "jobs[].id": {"type":"string","text":"文字","required":true},
+    "jobs[].phase": {"type":["string","null"],"enum":["invalidating cache","analyzing","prewarming",null],"text":"`invalidating cache` `analyzing` `prewarming` (空あり)","required":true},
+    "jobs[].projectId": {"type":"string","text":"文字","required":true},
+    "jobs[].result": {"type":["object","null"],"text":"組 (空あり)","required":true},
+    "jobs[].result.files": {"type":"integer","text":"整数","required":false},
+    "jobs[].result.functions": {"type":"integer","text":"整数","required":false},
+    "jobs[].startedAt": {"type":["string","null"],"text":"ISO 8601 の時刻 (空あり)","required":true},
+    "jobs[].state": {"type":"string","enum":["queued","running","done","failed"],"text":"`queued` `running` `done` `failed`","required":true}
+   },
+   "empty": ["サーバを起動してから、解析の仕事はありません。"],
+   "errors": {"project management requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "サーバを起動し直すと消える。",
+   "parts": ["analyze-job-list"]
+  }
+ ],
+ "acts": [],
+ "links": []
+}

@@ -1,0 +1,95 @@
+{
+  "screens": [
+    {
+      "title": "プロジェクトの一覧",
+      "route": "/",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["projects", "project-settings"],
+      "note": "仕様の場所 (今は小窓で聞く) と、登録を外すボタンは、設定のシーンに分けた。解析し直すボタンは、プロジェクトの入口に置いた。一覧の件数と用意の様子は、1 つずつ読みに行っているので、まとめて返す口ができるまで折りたたんだ。"
+    },
+    {
+      "title": "プロジェクトの画面の頭",
+      "route": "/ (プロジェクトを開いた所)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["project"],
+      "note": "10 個のタブは、入口から開くシーンにした。用意した物の種類ごとの件数は、名前を名前にした組で返るので出していない。"
+    },
+    { "title": "順番待ち (右下の小窓)", "route": "/ (QUEUE)", "file": "src/adapters/web/public/index.html", "scenes": ["jobs"], "note": "いつも浮いている小窓ではなく、メニューのシーンにした。" },
+    {
+      "title": "使い回しの割合と、AI の使用量 (折りたたみ 2 つ)",
+      "route": "/ (一覧の下)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["usage"],
+      "note": "種類と作業ごとの内訳は、並びで返す口ができるまで動かない。"
+    },
+    {
+      "title": "シーン",
+      "route": "/ (Scenes)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["scene-list", "scene"],
+      "note": "一覧と中身を分けた。画面の写しの画像は、返す口が無く今も出ないので、場所の文字だけを出す。"
+    },
+    {
+      "title": "ドメイン (ビジネス / プログラム)",
+      "route": "/ (ドメイン)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["business-domains", "business-domain", "program-domains", "program-domain", "refactoring", "classes", "code-domain"],
+      "note": "2 つの見方と、直す案、クラスのつながりを別のシーンにした。中に埋めていたドメインの整理の画面は、リンクで開く。「仕様原文ビューへ」は今も何も見つけないので置いていない。ほかの画面から番地で開いた時だけ出る、仕様、使っている物、画面、まとまりの図は、コードのドメインの一覧と中身に移した。ドメイン 1 つの分だけを出す所は、口ができるまで動かない。"
+    },
+    {
+      "title": "入口",
+      "route": "/ (入口)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["entrypoints", "entrypoint"],
+      "note": "届く関数ごとの段の数は、入口の ID を名前にした組で返るので、一覧には出さず、図にだけ出す。"
+    },
+    {
+      "title": "つながりの図",
+      "route": "/ (Graph)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["graph", "graph-group", "branch-diff"],
+      "note": "全体と、まとまりの中を分けた。図をドメインやファイルで絞る欄は、前の形のデータでだけ出る物で、今の形では使われていない。点を押すと出る中身は、下の一覧に全部出す。"
+    },
+    { "title": "探す", "route": "/ (Search)", "file": "src/adapters/web/public/index.html", "scenes": ["search"] },
+    { "title": "目立つ関数", "route": "/ (Hotspots)", "file": "src/adapters/web/public/index.html", "scenes": ["hotspots"] },
+    { "title": "コードのドメイン", "route": "/ (Domains)", "file": "src/adapters/web/public/index.html", "scenes": ["code-domains", "code-domain"] },
+    {
+      "title": "コードを見る",
+      "route": "/ (Domains の中の「コードを見る」)",
+      "file": "src/adapters/web/public/source-view-panel.js",
+      "scenes": ["code-domain", "source"],
+      "note": "関数を選ぶ所はドメインの中身に、コードは別のシーンにした。"
+    },
+    { "title": "仕様とのつながり", "route": "/ (Spec Links)", "file": "src/adapters/web/public/index.html", "scenes": ["spec-links"], "note": "1 行ずつの表を、仕様の節ごとの並びにした。" },
+    {
+      "title": "テストの案",
+      "route": "/ (Test Suggestions)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["test-suggestions"],
+      "note": "今の口は入れ子の形で受けるので、欄ごとに受ける口ができるまで動かない。"
+    },
+    {
+      "title": "調整",
+      "route": "/ (Adjust)",
+      "file": "src/adapters/web/public/index.html",
+      "scenes": ["domain-drafts", "orphans", "taxonomy", "scene-knowledge"],
+      "note": "案を JSON の文で直す所は、1 つずつ欄で直す形にした (口は無い)。案をまとめて、そのまま確定する所は今の口で動く。分け方とシーンを足す、変える、消す、作り直すボタンは、口がいつも断る (410、廃止) ので落とした。"
+    },
+    {
+      "title": "ドメインの整理",
+      "route": "/domain-organization/:id",
+      "file": "native/src/web/routes/knowledge_pages.cpp",
+      "scenes": ["organization", "unassigned", "domain-proposals"],
+      "note": "3 つの列を、記録を見る所、関数を入れる所、仕様から案を作る所に分けた。案の目的、親、関数を入れてよいかを直す所は、1 つずつ受ける口ができるまで動かない。"
+    },
+    {
+      "title": "シーンの記録",
+      "route": "/scene-knowledge/:id",
+      "file": "native/src/web/routes/knowledge_pages.cpp",
+      "scenes": ["scene-knowledge", "scene-record"],
+      "note": "今の画面はどこからも開けないので、プロジェクトの入口とシーンの一覧からつないだ。"
+    },
+    { "title": "公開の説明のページ", "route": "docs/*.html", "file": "docs/index.html", "without": "サービスの画面ではなく、公開の説明の文書なので対象にしない。" },
+    { "title": "書き出した図のファイル", "route": "(コマンドが作る HTML)", "file": "native/src/cli/cmd_export_graph.cpp", "without": "コマンドが作る 1 枚のファイルで、サービスが配る画面ではない。" }
+  ]
+}

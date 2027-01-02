@@ -1,0 +1,37 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "cache-rows",
+  "title": "使い回せた数の内訳",
+  "reads": { "s": { "op": "cache.stats.rows" } },
+  "body": [
+    {
+      "type": "section",
+      "title": "種類ごと",
+      "body": [
+        {
+          "type": "table",
+          "from": "$reads.s.namespaces",
+          "key": "name",
+          "columns": [{ "label": "種類", "value": "{name}" }, { "label": "使い回せた", "value": "{hits|number} 回" }, { "label": "頼んだ", "value": "{gets|number} 回" }],
+          "empty": "まだ記録がありません。",
+          "sort": [{ "by": "name" }]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "作業ごと",
+      "body": [
+        {
+          "type": "table",
+          "from": "$reads.s.sessions",
+          "key": "name",
+          "columns": [{ "label": "作業の番号", "value": "{name}" }, { "label": "使い回せた", "value": "{hits|number} 回" }, { "label": "頼んだ", "value": "{gets|number} 回" }],
+          "empty": "まだ記録がありません。",
+          "sort": [{ "by": "name" }]
+        }
+      ]
+    }
+  ]
+}

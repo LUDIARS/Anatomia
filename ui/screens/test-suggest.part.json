@@ -1,0 +1,84 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "test-suggest",
+  "title": "テストの案を作ってもらう所",
+  "props": { "project": { "type": "text" } },
+  "words": {
+    "kind": { "unit": "単体", "integration": "組み合わせ", "contract": "取り決め", "e2e": "通し", "performance": "速さ", "regression": "戻り防ぎ", "security": "安全", "flaky": "不安定な試験" },
+    "pri": { "critical": "今すぐ", "high": "急ぐ", "medium": "ふつう", "low": "後でよい" },
+    "prit": { "critical": "bad", "high": "warn", "medium": "plain", "low": "soft" },
+    "how": { "minimal": "小さく直す", "behavior_preserving": "動きを変えない", "contract_first": "取り決めを先に書く", "test_first": "テストを先に書く", "investigate_first": "先に調べる" }
+  },
+  "body": [
+    {
+      "type": "form",
+      "fields": [
+        {
+          "name": "kind",
+          "label": "何をしたか",
+          "input": "select",
+          "required": true,
+          "value": "bug_fix",
+          "options": [
+            { "value": "bug_fix", "label": "不具合を直した" },
+            { "value": "regression", "label": "前に動いた物が動かなくなった" },
+            { "value": "new_feature", "label": "新しい機能を足した" },
+            { "value": "refactor", "label": "動きを変えずに整えた" },
+            { "value": "performance", "label": "速くした" },
+            { "value": "stability", "label": "止まりにくくした" },
+            { "value": "security", "label": "安全にした" },
+            { "value": "unknown", "label": "決まっていない" }
+          ]
+        },
+        { "name": "description", "label": "中身", "input": "textarea", "required": true, "hint": "何が起きていて、何を変えたかを書きます。" },
+        { "name": "desiredOutcome", "label": "こうなってほしい", "input": "textarea" },
+        { "name": "changedFiles", "label": "変えたファイル", "input": "textarea", "hint": "1 行に 1 つ、プロジェクトのフォルダから見た場所を書きます。" },
+        { "name": "focus", "label": "重く見るドメイン", "input": "textarea", "hint": "1 行に 1 つ、「ドメイン | 1 から 5 の重さ | 訳」の形で書きます。" }
+      ],
+      "submit": {
+        "label": "案を作ってもらう",
+        "op": "test.suggestion.request",
+        "input": { "id": "{$props.project}" },
+        "look": "main",
+        "show": [
+          {
+            "type": "section",
+            "title": "テストの案",
+            "body": [
+              { "type": "text", "value": "{$result.summary}" },
+              { "type": "text", "when": { "path": "$result.strategy", "empty": false }, "value": "進め方: {$result.strategy|words:how}" },
+              { "type": "text", "value": "作った物: {$result.source}", "tone": "soft" },
+              { "type": "text", "when": { "path": "$result.notes", "empty": false }, "value": "気を付ける事: {$result.notes|join:、}", "tone": "warn" },
+              {
+                "type": "list",
+                "from": "$result.suggestions",
+                "key": "id",
+                "title": "{title}",
+                "empty": "足した方がよいテストはありません。",
+                "badges": [{ "value": "{kind|words:kind}" }, { "value": "{priority|words:pri}", "tone": "{priority|words:prit}" }],
+                "lines": ["{rationale}", { "value": "変えるファイル {targetFiles|join:、}", "when": { "path": "targetFiles", "empty": false } }, "確かさ {confidence|number} (1 に近いほど確か)"],
+                "body": [
+                  {
+                    "type": "fold",
+                    "title": "下書き",
+                    "body": [
+                      { "type": "text", "value": "{draft.description}" },
+                      {
+                        "type": "detail",
+                        "rows": [
+                          { "label": "使う道具", "value": "{draft.framework}", "when": { "path": "draft.framework", "empty": false } },
+                          { "label": "手順", "value": "{draft.outline|join:／}", "when": { "path": "draft.outline", "empty": false } }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

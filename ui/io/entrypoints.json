@@ -1,0 +1,83 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "entrypoints",
+ "title": "入口",
+ "about": "プログラムが動き始める所です。",
+ "address": "#entrypoints",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"entry-list","why":"どこから動き始めるかを見て、1 つ選びます。"},{"part":"unrooted-list","why":"使われていないかもしれない関数を見つけます。"}],
+ "parts": ["entry-list","entry-notes","project-name","unrooted-list","view-status"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.entrypoint.read",
+   "level": "read",
+   "about": "入口の一覧と、どこからも届かない関数",
+   "route": "GET /api/projects/:id/entrypoint-graph",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "diagnostics[].kind": {"type":"string","enum":["max-depth","no-entry-detected","config-invalid"],"text":"`max-depth` `no-entry-detected` `config-invalid`","required":true},
+    "diagnostics[].message": {"type":"string","text":"文字","required":true},
+    "entries[].classes": {"type":"array","text":"文字の並び","required":true},
+    "entries[].frontierCount": {"type":"integer","text":"整数","required":true},
+    "entries[].id": {"type":"string","text":"文字","required":true},
+    "entries[].maxDistance": {"type":"integer","text":"整数","required":true},
+    "entries[].reached": {"type":"integer","text":"整数","required":true},
+    "entries[].symbol.line": {"type":"integer","text":"整数","required":true},
+    "entries[].symbol.name": {"type":"string","text":"文字","required":true},
+    "entries[].symbol.path": {"type":"string","text":"文字","required":true},
+    "unrooted": {"type":"array","text":"並び","required":true},
+    "unrooted[].anchor": {"type":"string","text":"文字","required":true},
+    "unrooted[].name": {"type":"string","text":"文字","required":true},
+    "unrooted[].path": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["知らせはありません。","入口が見つからないか、絞り込みに当たる物がありません。","ありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "今の画面は同じ中身を `/web/entrypoint-view` から読む。行の番号は 0 から数えた物が返る。",
+   "parts": ["entry-list","entry-notes","unrooted-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#entrypoint","#project"]
+}

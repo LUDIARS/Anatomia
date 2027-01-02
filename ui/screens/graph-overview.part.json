@@ -1,0 +1,43 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "graph-overview",
+  "title": "関数のまとまりの全体",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["key"] },
+  "state": { "find": "" },
+  "reads": { "v": { "op": "view.graph.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "grid",
+      "columns": 3,
+      "body": [
+        { "type": "stat", "label": "ファイル", "value": "{$reads.v.data.summary.fileCount|number}" },
+        { "type": "stat", "label": "関数", "value": "{$reads.v.data.summary.funcCount|number}" },
+        { "type": "stat", "label": "つながり", "value": "{$reads.v.data.summary.edgeCount|number}" },
+        { "type": "stat", "label": "まとまり", "value": "{$reads.v.data.summary.groupCount|number}" },
+        { "type": "stat", "label": "相手が分からない呼び出し", "value": "{$reads.v.data.unresolvedCount|number}" }
+      ]
+    },
+    {
+      "type": "text",
+      "when": { "path": "$reads.v.data.prunedEdgeCount", "not": 0 },
+      "value": "細いつながり {$reads.v.data.prunedEdgeCount|number} 本は、図から省いています。",
+      "tone": "soft"
+    },
+    { "type": "custom", "draw": "group-graph", "with": { "nodes": "{$reads.v.data.overview.nodes}", "edges": "{$reads.v.data.overview.edges}" } },
+    { "type": "filter", "state": "find", "label": "まとまりの名前で探す", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.v.data.groups",
+      "key": "key",
+      "title": "{name}",
+      "where": { "path": "name", "has": "{$state.find}" },
+      "sort": [{ "by": "functionCount", "down": true }],
+      "limit": 500,
+      "empty": "まとまりがないか、絞り込みに当たる物がありません。",
+      "lines": ["関数 {functionCount|number}、クラス {classCount|number}"],
+      "body": [{ "type": "link", "label": "中を見る", "emit": { "event": "open", "with": { "key": "{key}" } } }]
+    }
+  ]
+}

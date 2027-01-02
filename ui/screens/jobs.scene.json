@@ -1,0 +1,12 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "jobs",
+  "title": "仕事",
+  "about": "頼んだ解析と、画面用のデータ作りの進みです。サーバを起動し直すと消えます。",
+  "needs": [{ "part": "analyze-job-list", "why": "解析が終わったか、失敗したかを見ます。" }, { "part": "prepare-job-list", "why": "画面の中身が、いつ新しくなるかを見ます。" }],
+  "body": [
+    { "type": "section", "title": "画面用のデータ作り", "body": [{ "type": "part", "part": "prepare-job-list" }] },
+    { "type": "section", "title": "解析", "body": [{ "type": "part", "part": "analyze-job-list" }] }
+  ]
+}

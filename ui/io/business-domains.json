@@ -1,0 +1,80 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "business-domains",
+ "title": "ビジネスのドメイン",
+ "about": "仕様の側から見た分け方です。",
+ "address": "#business-domains",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"business-domain-list","why":"仕様にある事が、作ってあるかを見ます。"}],
+ "parts": ["business-domain-list","project-name","unlinked-programs","view-status"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.business-domain.read",
+   "level": "read",
+   "about": "ビジネスのドメイン、根拠の仕様、つながるプログラム",
+   "route": "GET /api/projects/:id/business-domain-view",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "domains[].id": {"type":"string","text":"文字","required":true},
+    "domains[].name": {"type":"string","text":"文字","required":true},
+    "domains[].parentId": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "domains[].programDomains": {"type":"array","text":"並び","required":true},
+    "domains[].purpose": {"type":"string","text":"文字","required":true},
+    "domains[].specRefs": {"type":"array","text":"並び","required":true},
+    "domains[].status": {"type":"string","enum":["implemented","spec-only","missing"],"text":"`implemented` `spec-only` `missing`","required":true},
+    "unlinkedProgramDomains[].codeSymbolCount": {"type":"integer","text":"整数","required":true},
+    "unlinkedProgramDomains[].codeSymbols[].file": {"type":"string","text":"文字","required":true},
+    "unlinkedProgramDomains[].codeSymbols[].id": {"type":"string","text":"文字","required":true},
+    "unlinkedProgramDomains[].codeSymbols[].line": {"type":["integer","null"],"text":"整数 (空あり)","required":true},
+    "unlinkedProgramDomains[].programDomainId": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["確定したビジネスのドメインがないか、絞り込みに当たる物がありません。","全部つながっています。","関数はありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "parts": ["business-domain-list","unlinked-programs"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#business-domain","#organization","#program-domains","#project"]
+}

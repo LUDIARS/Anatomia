@@ -1,0 +1,20 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "unassigned",
+  "title": "関数をドメインに入れる",
+  "own": true,
+  "needs": [{ "part": "unassigned-list", "why": "ドメインの決まっていない関数を、正しい所に入れます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "ドメインの整理", "go": "organization", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "unassigned-list", "with": { "project": "{$state.project}" } }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "orphans",
+ "title": "どこにも入らない関数",
+ "about": "先に、仕様からドメインを作って確定しておく必要があります。",
+ "address": "#orphans",
+ "menu": false,
+ "own": true,
+ "state": {"project":""},
+ "needs": [{"part":"orphan-list","why":"ドメインの定義から漏れたコードを見つけます。"},{"part":"orphan-draft","why":"漏れた群に、仕様とドメインを付けます。"}],
+ "parts": ["orphan-draft","orphan-list","project-name"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "domain.orphans.read",
+   "level": "read",
+   "about": "確定したドメインの、どこにも入らない関数",
+   "route": "GET /api/projects/:id/flow/orphans",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "investigation.candidateGroups": {"type":"array","text":"並び","required":true},
+    "investigation.candidateGroups[].cohesion": {"type":"number","text":"数","required":true},
+    "investigation.candidateGroups[].functionCount": {"type":"integer","text":"整数","required":true},
+    "investigation.candidateGroups[].functions[].anchor": {"type":"string","text":"文字","required":true},
+    "investigation.candidateGroups[].functions[].file": {"type":"string","text":"文字","required":true},
+    "investigation.candidateGroups[].functions[].line": {"type":"integer","text":"整数","required":true},
+    "investigation.candidateGroups[].functions[].name": {"type":"string","text":"文字","required":true},
+    "investigation.candidateGroups[].groupId": {"type":"string","text":"文字","required":true},
+    "investigation.candidateGroups[].label": {"type":"string","text":"文字","required":true},
+    "investigation.functions": {"type":"array","text":"並び","required":true},
+    "investigation.functions[].anchor": {"type":"string","text":"文字","required":true},
+    "investigation.functions[].file": {"type":"string","text":"文字","required":true},
+    "investigation.functions[].line": {"type":"integer","text":"整数","required":true},
+    "investigation.functions[].name": {"type":"string","text":"文字","required":true},
+    "investigation.functions[].signature": {"type":"string","text":"文字","required":true},
+    "investigation.granularity": {"type":"string","enum":["dir","class"],"text":"`dir` `class`","required":true},
+    "investigation.minGroupFunctions": {"type":"number","text":"数","required":true},
+    "investigation.remainingFunctions": {"type":"array","text":"並び","required":true},
+    "investigation.snapshotId": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["案を作るほど大きな群はありません。","ありません。"],
+   "errors": {
+    "gate_a_required: approve the spec-derived domain baseline before orphan investigation": "先に、仕様からドメインを作って確定してください。",
+    "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again": "確定した後に、ドメインの定義が変わりました。もう一度、仕様からドメインを作って確定してください。",
+    "flow requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"
+   },
+   "note": "コードが変わった後は、解析を待ってから答える。行は 1 から数える。",
+   "parts": ["orphan-draft","orphan-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "domain.orphan.propose",
+   "level": "write",
+   "about": "大きな群ごとに、ドメインと仕様の下書きを AI で作る",
+   "route": "POST /api/projects/:id/flow/orphan-proposals",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"snapshotId":{"type":"string","required":true,"from":["{$reads.o.investigation.snapshotId}"]}},
+   "confirm": false,
+   "output": {
+    "proposals[].domain.description": {"type":"string","text":"文字","required":true},
+    "proposals[].domain.name": {"type":"string","text":"文字","required":true},
+    "proposals[].domain.rationale": {"type":"string","text":"文字","required":true},
+    "proposals[].evidence": {"type":"array","text":"並び","required":true},
+    "proposals[].evidence[].anchor": {"type":"string","text":"文字","required":true},
+    "proposals[].evidence[].file": {"type":"string","text":"文字","required":true},
+    "proposals[].evidence[].line": {"type":"integer","text":"整数","required":true},
+    "proposals[].evidence[].name": {"type":"string","text":"文字","required":true},
+    "proposals[].proposalId": {"type":"string","text":"文字","required":true},
+    "proposals[].spec.acceptanceCriteria": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.assumptions": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.dependencies": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.inScope": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.openQuestions": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.outOfScope": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.purpose": {"type":"string","text":"文字","required":true},
+    "proposals[].spec.responsibilities": {"type":"array","text":"文字の並び","required":true},
+    "proposals[].spec.title": {"type":"string","text":"文字","required":true},
+    "snapshotId": {"type":"string","text":"文字","required":true}
+   },
+   "errors": {
+    "stale_orphan_investigation": "調べた後に、コードかドメインが変わりました。画面を読み直してください。",
+    "gate_a_required: approve the spec-derived domain baseline before orphan investigation": "先に、仕様からドメインを作って確定してください。",
+    "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again": "確定した後に、ドメインの定義が変わりました。もう一度、仕様からドメインを作って確定してください。",
+    "draft synthesis requires a real LLM. LUDIARS uses the claude CLI (claude -p, no API key) — ensure `claude` is on PATH or set ANATOMIA_LLM_BACKEND to a non-stub backend. Pass noLlm=true to use the deterministic skeleton seed instead.": "AI を使えません。サーバの PC で、AI の道具が動くかを確かめてください。",
+    "orphan-domain LLM returned no JSON object": "AI の答えを読めませんでした。もう一度試してください。",
+    "orphan-domain LLM response requires non-empty name and description": "AI の答えに、名前か説明がありませんでした。もう一度試してください。",
+    "snapshotId is required": "送った中身の形が違います。画面を読み直してください。",
+    "body must be JSON": "送った中身の形が違います。画面を読み直してください。",
+    "flow requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "何も書かない。群を選ぶ `groupIds` も受ける。送らなければ全部で、今の画面も全部を送っている。",
+   "parts": ["orphan-draft"]
+  },
+  {
+   "op": "domain.orphan.approve",
+   "level": "human",
+   "about": "群の下書きを 1 つ、補足を付けて確定する",
+   "route": "POST /api/projects/:id/flow/orphan-proposals/approve",
+   "planned": {"route":"POST /api/projects/:id/flow/orphan-proposals/approve","why":"今の口 (`POST …/flow/orphan-apply`) は、下書きの全部を、補足を書き込んだ並びで受ける。今の画面は JSON の文をそのまま直させている。下書きはサーバの側が持ち、番号と、直した欄と補足だけを受ける形が要る。"},
+   "input": {
+    "name": {"type":"string","maxLength":200,"required":true,"from":["入力欄「名前」"]},
+    "description": {"type":"string","maxLength":4000,"required":true,"from":["入力欄「説明」"]},
+    "purpose": {"type":"string","maxLength":4000,"required":true,"from":["入力欄「仕様の目的」"]},
+    "humanSupplement": {"type":"string","maxLength":8000,"required":true,"from":["入力欄「人からの補足」"]},
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "snapshotId": {"type":"string","required":true,"from":["{$result.snapshotId}"]},
+    "proposalId": {"type":"string","required":true,"from":["{proposalId}"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "stale_orphan_proposal": "下書きを作った後に、コードかドメインが変わりました。下書きを作り直してください。",
+    "gate_a_required: approve the spec-derived domain baseline before orphan investigation": "先に、仕様からドメインを作って確定してください。",
+    "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again": "確定した後に、ドメインの定義が変わりました。もう一度、仕様からドメインを作って確定してください。",
+    "flow requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "parts": ["orphan-draft"]
+  }
+ ],
+ "links": ["#domain-drafts","#project","#source"]
+}
