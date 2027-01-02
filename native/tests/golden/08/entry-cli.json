@@ -1,0 +1,1005 @@
+{
+ "files": {
+  "src/pages/CartPage.tsx": "import { total } from \"../cart/total.js\";\nexport default function CartPage() {\n  const navigate = useNavigate();\n  const amount = total([1, 2]);\n  return <button onClick={() => navigate(\"/orders\")}>{amount}</button>;\n}\n",
+  "src/pages/OrdersPage.tsx": "import { load } from \"../orders/store.js\";\nexport default function OrdersPage() {\n  return <ul>{load().length}</ul>;\n}\n",
+  "src/routes.tsx": "export const routes = [\n  { path: \"/cart\", element: <CartPage /> },\n  { path: \"/orders\", element: <OrdersPage /> },\n];\n",
+  "src/cart/total.ts": "export function total(prices: number[]) {\n  return prices.reduce(add, 0);\n}\nfunction add(a: number, b: number) {\n  return a + b;\n}\n",
+  "src/orders/store.ts": "export function load() {\n  return [record(\"é\")];\n}\nexport function record(name: string) {\n  return { name };\n}\n",
+  "tools/report.ts": "export function report() {\n  return 1;\n}\n",
+  "spec/cart.md": "---\ntype: feature\ntitle: Cart / 合計\nservice: shop\nx-anatomia:\n  kind: specification\n  id: spec:shop/cart\n---\n# Cart / 合計\n\nThe cart adds every price.\n\n## Rounding\n\nRound at the end.\n",
+  "spec/orders.md": "---\ntype: feature\ntitle: Orders\nservice: shop\nx-anatomia:\n  kind: specification\n  id: spec:shop/orders\n---\n# Orders\n\nAn order must keep its name.\n"
+ },
+ "cases": [
+  {
+   "name": "knowledge arguments",
+   "commands": [
+    {
+     "args": [
+      "knowledge"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: Unknown knowledge action \"\". Expected: status | migration-plan\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "plan"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: Unknown knowledge action \"plan\". Expected: status | migration-plan\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "--project"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: knowledge --project requires an id\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "--project",
+      "--json"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: knowledge --project requires an id\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "extra"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: Unknown knowledge option \"extra\"\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "-p",
+      ""
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: knowledge --project requires an id\n"
+    }
+   ]
+  },
+  {
+   "name": "knowledge",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "knowledge",
+      "status"
+     ],
+     "code": 1,
+     "stdout": "knowledge shop: head <empty> / scene missing / manifest-missing\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "-p",
+      "shop",
+      "-j"
+     ],
+     "code": 1,
+     "stdout": "{\n  \"projectId\": \"shop\",\n  \"knowledgeHead\": null,\n  \"sourceRevision\": null,\n  \"rebuildRequired\": true,\n  \"sceneProjection\": \"missing\",\n  \"staleReasons\": [\n    \"manifest-missing\"\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "--project",
+      "missing"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ProjectManager: unknown project \"missing\"\n"
+    },
+    {
+     "args": [
+      "knowledge",
+      "migration-plan"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"schemaVersion\": 1,\n  \"projectId\": \"shop\",\n  \"expectedHead\": null,\n  \"sourceFingerprint\": \"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n  \"inventory\": [\n    {\n      \"kind\": \"editable-domain\",\n      \"path\": \".anatomia/domains\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"domain-def\",\n      \"path\": \"spec/data/ontology\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"taxonomy\",\n      \"path\": \"spec/data/shop.taxonomy.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"screens\",\n      \"path\": \"spec/data/shop.screens.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"manual-scenes\",\n      \"path\": \"spec/data/shop.scenes.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    }\n  ],\n  \"transactionDraft\": {\n    \"transactionId\": \"tx:migration/7c82ddcaf2a9c2320fb9835c\",\n    \"analysisSnapshotId\": \"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n    \"sourceRevisions\": {\n      \"legacy\": \"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n      \"spec\": null,\n      \"code\": null,\n      \"trace\": null\n    },\n    \"origin\": \"migration\",\n    \"operations\": [],\n    \"provenance\": {\n      \"proposalIds\": [],\n      \"approval\": {\n        \"kind\": \"migration\",\n        \"reviewRef\": null\n      },\n      \"generatorSchema\": 1\n    }\n  },\n  \"annotationWrites\": [],\n  \"conflicts\": [],\n  \"warnings\": [],\n  \"canApply\": true,\n  \"originalsRetained\": true\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "scenes",
+      "--project",
+      "shop"
+     ],
+     "code": 1,
+     "stdout": "scene manifest unavailable: ENOENT: no such file or directory, open '<tmp>/shop/spec/data/generated/anatomia/scene-manifest.json'\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "scenes",
+      "--project",
+      "missing",
+      "--json"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ProjectManager: unknown project \"missing\"\n"
+    },
+    {
+     "args": [
+      "project",
+      "analyze"
+     ],
+     "code": 0,
+     "stdout": "analyzed \"shop\": 6 files, 7 functions\n入口: 2 entries\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "project",
+      "analyze",
+      "shop",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"project\": \"shop\",\n  \"files\": 6,\n  \"functions\": 7,\n  \"cacheHit\": false,\n  \"specConfig\": {\n    \"source\": \"root\"\n  },\n  \"entrypoints\": {\n    \"status\": \"synced\",\n    \"entries\": 2\n  }\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "status",
+      "--json"
+     ],
+     "code": 1,
+     "stdout": "{\n  \"projectId\": \"shop\",\n  \"knowledgeHead\": \"sha256:aab19a75cd279ce4b27e8e42a2e333e3f5513c01171bee825951a3b000d83670\",\n  \"sourceRevision\": null,\n  \"rebuildRequired\": true,\n  \"sceneProjection\": \"missing\",\n  \"staleReasons\": [\n    \"manifest-missing\"\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "migration-plan",
+      "--project",
+      "shop",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"schemaVersion\": 1,\n  \"projectId\": \"shop\",\n  \"expectedHead\": \"sha256:aab19a75cd279ce4b27e8e42a2e333e3f5513c01171bee825951a3b000d83670\",\n  \"sourceFingerprint\": \"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n  \"inventory\": [\n    {\n      \"kind\": \"editable-domain\",\n      \"path\": \".anatomia/domains\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"domain-def\",\n      \"path\": \"spec/data/ontology\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"taxonomy\",\n      \"path\": \"spec/data/shop.taxonomy.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"screens\",\n      \"path\": \"spec/data/shop.screens.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"manual-scenes\",\n      \"path\": \"spec/data/shop.scenes.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    }\n  ],\n  \"transactionDraft\": {\n    \"transactionId\": \"tx:migration/fed2c4b0d1caccb35d0d9fe9\",\n    \"analysisSnapshotId\": \"migration:sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n    \"sourceRevisions\": {\n      \"legacy\": \"sha256:33764047300f008ef83920d6f4c36a7f011efcb41e27b6dd07c2f7accb2688d9\",\n      \"spec\": null,\n      \"code\": null,\n      \"trace\": null\n    },\n    \"origin\": \"migration\",\n    \"operations\": [],\n    \"provenance\": {\n      \"proposalIds\": [],\n      \"approval\": {\n        \"kind\": \"migration\",\n        \"reviewRef\": null\n      },\n      \"generatorSchema\": 1\n    }\n  },\n  \"annotationWrites\": [],\n  \"conflicts\": [],\n  \"warnings\": [],\n  \"canApply\": true,\n  \"originalsRetained\": true\n}\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "migration sources",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]",
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"id\":\"scene:web/CartPage\",\"label\":\"買い物\",\"domains\":[\"cart\"]}]}",
+    "spec/data/shop.taxonomy.json": "{\"version\":1,\"note\":\"kept\",\"project\":\"shop\",\"iterations\":2,\"domains\":[{\"name\":\"cart\",\"description\":\"Prices\",\"modules\":[{\"name\":\"total\",\"description\":\"\",\"paths\":[\"src/cart\"]}]}]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "knowledge",
+      "migration-plan"
+     ],
+     "code": 1,
+     "stdout": "{\n  \"schemaVersion\": 1,\n  \"projectId\": \"shop\",\n  \"expectedHead\": null,\n  \"sourceFingerprint\": \"sha256:d9030fac6ba7463b9c586e4ec1d41647a2d9809afa50e8bf370e5cd8e4ad547a\",\n  \"inventory\": [\n    {\n      \"kind\": \"editable-domain\",\n      \"path\": \".anatomia/domains\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"domain-def\",\n      \"path\": \"spec/data/ontology\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"taxonomy\",\n      \"path\": \"spec/data/shop.taxonomy.json\",\n      \"exists\": true,\n      \"recordCount\": 1,\n      \"contentHash\": \"sha256:2861c0a32e5308e0a47cdb5ea986b46e971eaeb4ffe446ac0ede585fc1c303d2\"\n    },\n    {\n      \"kind\": \"screens\",\n      \"path\": \"spec/data/shop.screens.json\",\n      \"exists\": false,\n      \"recordCount\": 0,\n      \"contentHash\": null\n    },\n    {\n      \"kind\": \"manual-scenes\",\n      \"path\": \"spec/data/shop.scenes.json\",\n      \"exists\": true,\n      \"recordCount\": 1,\n      \"contentHash\": \"sha256:2124cc29de28fb6a167ffe9db8065b7dc1c0adf5b6ef11215f5a317283d1689b\"\n    }\n  ],\n  \"transactionDraft\": {\n    \"transactionId\": \"tx:migration/07cb79e1a1ad270e9c4f1eb9\",\n    \"analysisSnapshotId\": \"migration:sha256:d9030fac6ba7463b9c586e4ec1d41647a2d9809afa50e8bf370e5cd8e4ad547a\",\n    \"sourceRevisions\": {\n      \"legacy\": \"sha256:d9030fac6ba7463b9c586e4ec1d41647a2d9809afa50e8bf370e5cd8e4ad547a\",\n      \"spec\": null,\n      \"code\": null,\n      \"trace\": null\n    },\n    \"origin\": \"migration\",\n    \"operations\": [\n      {\n        \"op\": \"upsert-node\",\n        \"record\": {\n          \"id\": \"domain:shop/cart-1c42ddc0285b\",\n          \"kind\": \"domain\",\n          \"aliases\": [\n            \"cart\"\n          ],\n          \"revision\": {\n            \"sourceRevision\": \"sha256:d9030fac6ba7463b9c586e4ec1d41647a2d9809afa50e8bf370e5cd8e4ad547a\",\n            \"contentFingerprint\": \"sha256:6c15ce27bb077d059693ce3027e09482bfbef0a4c8624f58ef96ab2c77350a52\"\n          },\n          \"data\": {\n            \"name\": \"cart\",\n            \"purpose\": \"Prices\",\n            \"responsibilities\": [],\n            \"boundary\": {\n              \"inScope\": [],\n              \"outOfScope\": []\n            },\n            \"assignable\": true,\n            \"migrationSources\": [\n              \"spec/data/shop.taxonomy.json\"\n            ]\n          }\n        }\n      }\n    ],\n    \"provenance\": {\n      \"proposalIds\": [],\n      \"approval\": {\n        \"kind\": \"migration\",\n        \"reviewRef\": null\n      },\n      \"generatorSchema\": 1\n    }\n  },\n  \"annotationWrites\": [],\n  \"conflicts\": [\n    {\n      \"code\": \"stale-scene-manifest\",\n      \"path\": \"data/generated/anatomia/scene-manifest.json\",\n      \"detail\": \"canonical scene manifest is stale: manifest-missing\"\n    },\n    {\n      \"code\": \"unmatched-manual-scene\",\n      \"path\": \"spec/data/shop.scenes.json\",\n      \"detail\": \"scene:web/CartPage cannot be attached to a canonical scene\"\n    }\n  ],\n  \"warnings\": [\n    \"manual scene scene:web/CartPage domain override is intentionally not migrated\"\n  ],\n  \"canApply\": false,\n  \"originalsRetained\": true\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "project",
+      "analyze"
+     ],
+     "code": 0,
+     "stdout": "analyzed \"shop\": 6 files, 7 functions\n入口: 2 entries\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "status"
+     ],
+     "code": 1,
+     "stdout": "knowledge shop: head sha256:aab19a75cd279ce4b27e8e42a2e333e3f5513c01171bee825951a3b000d83670 / scene missing / manifest-missing\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "no registry",
+   "projects": [],
+   "commands": [
+    {
+     "args": [
+      "knowledge",
+      "status"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ProjectManager: no project specified and none selected\n"
+    },
+    {
+     "args": [
+      "project",
+      "analyze"
+     ],
+     "code": 1,
+     "stdout": "ProjectManager: no project specified and none selected\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--project",
+      "shop"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ProjectManager: unknown project \"shop\"\n"
+    }
+   ]
+  },
+  {
+   "name": "unwritable knowledge root",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "knowledgeWriteRoot": "lost",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "project",
+      "analyze",
+      "shop",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"project\": \"shop\",\n  \"files\": 6,\n  \"functions\": 7,\n  \"cacheHit\": false,\n  \"specConfig\": {\n    \"source\": \"root\"\n  },\n  \"entrypoints\": {\n    \"status\": \"skipped\",\n    \"reason\": \"knowledgeWriteRoot must be inside project root: <tmp>/lost\"\n  }\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "knowledge",
+      "status"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "knowledgeWriteRoot must be inside project root: <tmp>/lost\n"
+    },
+    {
+     "args": [
+      "scenes",
+      "-p",
+      "shop"
+     ],
+     "code": 1,
+     "stdout": "scene manifest unavailable: knowledgeWriteRoot must be inside project root: <tmp>/lost\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "derived scenes",
+   "commands": [
+    {
+     "args": [
+      "scenes"
+     ],
+     "code": 0,
+     "stdout": "シーン: 2 scenes (derived 2, manual 0) — 1 transitions, 0 domains covered\n  [page] CartPage  domains: -  → OrdersPage  fns 1/2\n  [page] OrdersPage  domains: -  fns 1/3\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "scenes",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"derived\": {\n    \"version\": 1,\n    \"scenes\": [\n      {\n        \"id\": \"CartPage\",\n        \"label\": \"CartPage (/CartPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/CartPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/CartPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 2,\n        \"transitions\": [\n          \"OrdersPage\"\n        ]\n      },\n      {\n        \"id\": \"OrdersPage\",\n        \"label\": \"OrdersPage (/OrdersPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/OrdersPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/OrdersPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 3,\n        \"transitions\": []\n      }\n    ],\n    \"summary\": {\n      \"total\": 2,\n      \"withEntries\": 2,\n      \"transitions\": 1,\n      \"domainsCovered\": 0\n    }\n  },\n  \"manual\": [],\n  \"merged\": [\n    {\n      \"id\": \"CartPage\",\n      \"label\": \"CartPage (/CartPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/CartPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/CartPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 2,\n      \"transitions\": [\n        \"OrdersPage\"\n      ]\n    },\n    {\n      \"id\": \"OrdersPage\",\n      \"label\": \"OrdersPage (/OrdersPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/OrdersPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/OrdersPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 3,\n      \"transitions\": []\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "scenes",
+      "--max-depth",
+      "1",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"derived\": {\n    \"version\": 1,\n    \"scenes\": [\n      {\n        \"id\": \"CartPage\",\n        \"label\": \"CartPage (/CartPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/CartPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/CartPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 2,\n        \"transitions\": [\n          \"OrdersPage\"\n        ]\n      },\n      {\n        \"id\": \"OrdersPage\",\n        \"label\": \"OrdersPage (/OrdersPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/OrdersPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/OrdersPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 2,\n        \"transitions\": []\n      }\n    ],\n    \"summary\": {\n      \"total\": 2,\n      \"withEntries\": 2,\n      \"transitions\": 1,\n      \"domainsCovered\": 0\n    }\n  },\n  \"manual\": [],\n  \"merged\": [\n    {\n      \"id\": \"CartPage\",\n      \"label\": \"CartPage (/CartPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/CartPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/CartPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 2,\n      \"transitions\": [\n        \"OrdersPage\"\n      ]\n    },\n    {\n      \"id\": \"OrdersPage\",\n      \"label\": \"OrdersPage (/OrdersPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/OrdersPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/OrdersPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 2,\n      \"transitions\": []\n    }\n  ]\n}\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "manual scenes",
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"label\":\"買い物\",\"id\":\"scene:web/CartPage\",\"domains\":[\"cart\",\"cart\"],\"note\":{\"b\":1,\"a\":2}},{\"id\":\"attract\",\"domains\":[]},{\"id\":\"attract\",\"domains\":[\"orders\"]}]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "scenes"
+     ],
+     "code": 0,
+     "stdout": "シーン: 4 scenes (derived 2, manual 3) — 1 transitions, 0 domains covered\n  [page] CartPage  domains: -  → OrdersPage  fns 1/2\n  [page] OrdersPage  domains: -  fns 1/3\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "scenes",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"derived\": {\n    \"version\": 1,\n    \"scenes\": [\n      {\n        \"id\": \"CartPage\",\n        \"label\": \"CartPage (/CartPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/CartPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/CartPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 2,\n        \"transitions\": [\n          \"OrdersPage\"\n        ]\n      },\n      {\n        \"id\": \"OrdersPage\",\n        \"label\": \"OrdersPage (/OrdersPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/OrdersPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/OrdersPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 3,\n        \"transitions\": []\n      }\n    ],\n    \"summary\": {\n      \"total\": 2,\n      \"withEntries\": 2,\n      \"transitions\": 1,\n      \"domainsCovered\": 0\n    }\n  },\n  \"manual\": [\n    {\n      \"label\": \"買い物\",\n      \"id\": \"scene:web/CartPage\",\n      \"domains\": [\n        \"cart\",\n        \"cart\"\n      ],\n      \"note\": {\n        \"b\": 1,\n        \"a\": 2\n      }\n    },\n    {\n      \"id\": \"attract\",\n      \"domains\": []\n    },\n    {\n      \"id\": \"attract\",\n      \"domains\": [\n        \"orders\"\n      ]\n    }\n  ],\n  \"merged\": [\n    {\n      \"id\": \"CartPage\",\n      \"label\": \"CartPage (/CartPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/CartPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/CartPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 2,\n      \"transitions\": [\n        \"OrdersPage\"\n      ]\n    },\n    {\n      \"id\": \"OrdersPage\",\n      \"label\": \"OrdersPage (/OrdersPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/OrdersPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/OrdersPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 3,\n      \"transitions\": []\n    },\n    {\n      \"label\": \"買い物\",\n      \"id\": \"scene:web/CartPage\",\n      \"domains\": [\n        \"cart\",\n        \"cart\"\n      ],\n      \"note\": {\n        \"b\": 1,\n        \"a\": 2\n      }\n    },\n    {\n      \"id\": \"attract\",\n      \"domains\": [\n        \"orders\"\n      ]\n    }\n  ]\n}\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "manual scene without domains",
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[{\"id\":\"attract\"}]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "scenes"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "s.domains is not iterable\n"
+    }
+   ]
+  },
+  {
+   "name": "manual scene null",
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":1,\"project\":\"shop\",\"scenes\":[null]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "scenes",
+      "--json"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "Cannot read properties of null (reading 'id')\n"
+    }
+   ]
+  },
+  {
+   "name": "manual scenes of another version",
+   "files": {
+    "spec/data/shop.scenes.json": "{\"version\":2,\"scenes\":[{}]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "scenes",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"derived\": {\n    \"version\": 1,\n    \"scenes\": [\n      {\n        \"id\": \"CartPage\",\n        \"label\": \"CartPage (/CartPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/CartPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/CartPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 2,\n        \"transitions\": [\n          \"OrdersPage\"\n        ]\n      },\n      {\n        \"id\": \"OrdersPage\",\n        \"label\": \"OrdersPage (/OrdersPage)\",\n        \"domains\": [],\n        \"file\": \"src/pages/OrdersPage.tsx\",\n        \"kind\": \"page\",\n        \"stack\": \"web\",\n        \"route\": \"/OrdersPage\",\n        \"directDomains\": [],\n        \"entryFunctions\": 1,\n        \"reachedFunctions\": 3,\n        \"transitions\": []\n      }\n    ],\n    \"summary\": {\n      \"total\": 2,\n      \"withEntries\": 2,\n      \"transitions\": 1,\n      \"domainsCovered\": 0\n    }\n  },\n  \"manual\": [],\n  \"merged\": [\n    {\n      \"id\": \"CartPage\",\n      \"label\": \"CartPage (/CartPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/CartPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/CartPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 2,\n      \"transitions\": [\n        \"OrdersPage\"\n      ]\n    },\n    {\n      \"id\": \"OrdersPage\",\n      \"label\": \"OrdersPage (/OrdersPage)\",\n      \"domains\": [],\n      \"file\": \"src/pages/OrdersPage.tsx\",\n      \"kind\": \"page\",\n      \"stack\": \"web\",\n      \"route\": \"/OrdersPage\",\n      \"directDomains\": [],\n      \"entryFunctions\": 1,\n      \"reachedFunctions\": 3,\n      \"transitions\": []\n    }\n  ]\n}\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "domains arguments",
+   "commands": [
+    {
+     "args": [
+      "domains"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: Unknown domains action \"\". Expected: draft | list | reconstruct | suggest | program\n"
+    },
+    {
+     "args": [
+      "domains",
+      "add"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: Unknown domains action \"add\". Expected: draft | list | reconstruct | suggest | program\n"
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "--project",
+      "shop",
+      "--repo",
+      "."
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "anatomia: domains program accepts either --project <id> or --repo <path>, not both\n"
+    },
+    {
+     "args": [
+      "domains",
+      "draft"
+     ],
+     "code": 1,
+     "stdout": "direct DomainDef write was removed; use the domain-organization Gate A/B/C workflow. Existing files remain migration inputs.\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "reconstruct",
+      "--force",
+      "--dir",
+      "elsewhere"
+     ],
+     "code": 1,
+     "stdout": "direct DomainDef write was removed; use the domain-organization Gate A/B/C workflow. Existing files remain migration inputs.\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list"
+     ],
+     "code": 0,
+     "stdout": "(no editable domains in <tmp>/shop/spec/domains)\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"dir\": \"<tmp>/shop/spec/domains\",\n  \"domains\": []\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--dir",
+      "lost"
+     ],
+     "code": 0,
+     "stdout": "(no editable domains in lost)\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "domains",
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "list"
+     ],
+     "code": 0,
+     "stdout": "cart\t[manual]\t0 rules\tmech: money,合計\norders\t[spec-draft]\t1 rules\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"dir\": \"<tmp>/shop/spec/domains\",\n  \"domains\": [\n    {\n      \"name\": \"cart\",\n      \"description\": \"Prices\",\n      \"presetRules\": [],\n      \"templateRules\": [],\n      \"source\": \"manual\",\n      \"membership\": [\n        {\n          \"pathPattern\": \"/cart/\"\n        }\n      ],\n      \"mechanics\": [\n        \"money\",\n        \"合計\"\n      ],\n      \"note\": \"kept\"\n    },\n    {\n      \"source\": \"spec-draft\",\n      \"name\": \"orders\",\n      \"description\": \"Orders\",\n      \"presetRules\": [\n        {\n          \"preset\": \"noCycle\",\n          \"params\": {}\n        }\n      ],\n      \"templateRules\": [],\n      \"membership\": [\n        {\n          \"pathPattern\": \"/orders/\"\n        }\n      ]\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--dir",
+      "spec/domains"
+     ],
+     "code": 0,
+     "stdout": "cart\t[manual]\t0 rules\tmech: money,合計\norders\t[spec-draft]\t1 rules\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--no-llm"
+     ],
+     "code": 0,
+     "stdout": "domain suggestions: 2\n- Cart: The cart adds every price. specs=Cart / 合計,Cart / 合計 / Rounding\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n- Orders: An order must keep its name. specs=Orders\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--no-llm",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": [\n    {\n      \"name\": \"Cart\",\n      \"description\": \"The cart adds every price.\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [\n        \"Cart / 合計\",\n        \"Cart / 合計 / Rounding\"\n      ],\n      \"mechanics\": [],\n      \"rationale\": \"seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\"\n    },\n    {\n      \"name\": \"Orders\",\n      \"description\": \"An order must keep its name.\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [\n        \"Orders\"\n      ],\n      \"mechanics\": [],\n      \"rationale\": \"seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--no-llm",
+      "--only",
+      " Orders , Cart ,,missing"
+     ],
+     "code": 0,
+     "stdout": "domain suggestions: 2\n- Cart: The cart adds every price. specs=Cart / 合計,Cart / 合計 / Rounding\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n- Orders: An order must keep its name. specs=Orders\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--no-llm",
+      "--only",
+      "missing"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "broken domain documents",
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]",
+    "spec/domains/broken.json": "{"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "list"
+     ],
+     "code": 0,
+     "stdout": "cart\t[manual]\t0 rules\tmech: money,合計\norders\t[spec-draft]\t1 rules\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "--dir",
+      "spec/domains"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "invalid JSON in spec/domains/broken.json\n"
+    }
+   ]
+  },
+  {
+   "name": "registered domains",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "ontologyDir": "shop/rules",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "rules/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "list",
+      "--project",
+      "shop"
+     ],
+     "code": 0,
+     "stdout": "cart\t[manual]\t0 rules\tmech: money,合計\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "-p",
+      "shop"
+     ],
+     "code": 0,
+     "stdout": "program domains: 0 (modules 4, symbols 7)\nlayers.json: absent (builtin + framework + heuristic only)\nunclassified: 4 module(s), 7 symbol(s)\n  - src/cart\t2 symbol(s)\tno-layer-rule\n      src/cart/total.ts\n  - src/orders\t2 symbol(s)\tno-layer-rule\n      src/orders/store.ts\n  - src/pages\t2 symbol(s)\tno-layer-rule\n      src/pages/CartPage.tsx\n      src/pages/OrdersPage.tsx\n  - tools\t1 symbol(s)\tno-layer-rule\n      tools/report.ts\nhint: add { \"glob\": \"<path glob>\", \"layer\": \"<layer>\" } entries to .anatomia/layers.json for the files above.\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "-p",
+      "shop",
+      "--no-llm"
+     ],
+     "code": 0,
+     "stdout": "domain suggestions: 2\n- Cart: The cart adds every price. specs=Cart / 合計,Cart / 合計 / Rounding\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n- Orders: An order must keep its name. specs=Orders\n  seeded from spec heading (deterministic, no LLM) — fill membership patterns by hand\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "list",
+      "-p",
+      "missing"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ProjectManager: unknown project \"missing\"\n"
+    }
+   ]
+  },
+  {
+   "name": "lost ontology",
+   "projects": [
+    {
+     "id": "shop",
+     "name": "shop",
+     "rootPath": "shop",
+     "ontologyDir": "lost",
+     "addedAt": "2026-01-02T03:04:05.000Z"
+    }
+   ],
+   "files": {
+    "spec/domains/cart.json": "{\"name\":\"cart\",\"description\":\"Prices\",\"presetRules\":[],\"templateRules\":[],\"source\":\"manual\",\"membership\":[{\"pathPattern\":\"/cart/\"}],\"mechanics\":[\"money\",\"合計\"],\"note\":\"kept\"}",
+    "spec/domains/orders.json": "[{\"source\":\"spec-draft\",\"name\":\"orders\",\"description\":\"Orders\",\"presetRules\":[{\"preset\":\"noCycle\",\"params\":{}}],\"templateRules\":[],\"membership\":[{\"pathPattern\":\"/orders/\"}]}]"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "list",
+      "--project",
+      "shop"
+     ],
+     "code": 0,
+     "stdout": "cart\t[manual]\t0 rules\tmech: money,合計\norders\t[spec-draft]\t1 rules\n",
+     "stderr": "[anatomia] project \"shop\": ontologyDir の設定先は存在しません。レジストリの設定を無視してリポジトリ既定 (spec/domains) にフォールバックします。\n"
+    }
+   ]
+  },
+  {
+   "name": "program domains",
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "program"
+     ],
+     "code": 0,
+     "stdout": "program domains: 0 (modules 4, symbols 7)\nlayers.json: absent (builtin + framework + heuristic only)\nunclassified: 4 module(s), 7 symbol(s)\n  - src/cart\t2 symbol(s)\tno-layer-rule\n      src/cart/total.ts\n  - src/orders\t2 symbol(s)\tno-layer-rule\n      src/orders/store.ts\n  - src/pages\t2 symbol(s)\tno-layer-rule\n      src/pages/CartPage.tsx\n      src/pages/OrdersPage.tsx\n  - tools\t1 symbol(s)\tno-layer-rule\n      tools/report.ts\nhint: add { \"glob\": \"<path glob>\", \"layer\": \"<layer>\" } entries to .anatomia/layers.json for the files above.\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"repoPath\": \"<tmp>/shop\",\n  \"config\": {\n    \"layers\": [],\n    \"mergeCouplingThreshold\": 1\n  },\n  \"configPresent\": false,\n  \"layers\": [],\n  \"modules\": [\n    {\n      \"moduleId\": \"src/cart\",\n      \"layer\": null,\n      \"source\": null,\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/cart/total.ts\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/orders\",\n      \"layer\": null,\n      \"source\": null,\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/orders/store.ts\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/pages\",\n      \"layer\": null,\n      \"source\": null,\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/pages/CartPage.tsx\",\n        \"src/pages/OrdersPage.tsx\"\n      ]\n    },\n    {\n      \"moduleId\": \"tools\",\n      \"layer\": null,\n      \"source\": null,\n      \"symbolCount\": 1,\n      \"files\": [\n        \"tools/report.ts\"\n      ]\n    }\n  ],\n  \"unclassified\": [\n    {\n      \"moduleId\": \"src/cart\",\n      \"reason\": \"no-layer-rule\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/cart/total.ts\"\n      ],\n      \"sampleSymbolIds\": [\n        \"09eb9b0d2761fa3b\",\n        \"1640941e4273b6bd\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/orders\",\n      \"reason\": \"no-layer-rule\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/orders/store.ts\"\n      ],\n      \"sampleSymbolIds\": [\n        \"50cbbdaa85ed1da7\",\n        \"e7ee72f94234ba0f\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/pages\",\n      \"reason\": \"no-layer-rule\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/pages/CartPage.tsx\",\n        \"src/pages/OrdersPage.tsx\"\n      ],\n      \"sampleSymbolIds\": [\n        \"6c34dddcfc13d442\",\n        \"e2352ee816451edb\"\n      ]\n    },\n    {\n      \"moduleId\": \"tools\",\n      \"reason\": \"no-layer-rule\",\n      \"symbolCount\": 1,\n      \"files\": [\n        \"tools/report.ts\"\n      ],\n      \"sampleSymbolIds\": [\n        \"8778443195bc09f4\"\n      ]\n    }\n  ],\n  \"totals\": {\n    \"modules\": 4,\n    \"symbols\": 7,\n    \"domains\": 0,\n    \"unclassifiedModules\": 4,\n    \"unclassifiedSymbols\": 7\n  }\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "--unclassified"
+     ],
+     "code": 0,
+     "stdout": "unclassified: 4 module(s), 7 symbol(s)\n  - src/cart\t2 symbol(s)\tno-layer-rule\n      src/cart/total.ts\n  - src/orders\t2 symbol(s)\tno-layer-rule\n      src/orders/store.ts\n  - src/pages\t2 symbol(s)\tno-layer-rule\n      src/pages/CartPage.tsx\n      src/pages/OrdersPage.tsx\n  - tools\t1 symbol(s)\tno-layer-rule\n      tools/report.ts\nhint: add { \"glob\": \"<path glob>\", \"layer\": \"<layer>\" } entries to .anatomia/layers.json for the files above.\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "declared layers",
+   "files": {
+    ".anatomia/layers.json": "{\"mergeCouplingThreshold\":1.5,\"layers\":[{\"layer\":\"domain\",\"glob\":\"src/cart/**\",\"note\":\"kept\"},{\"glob\":\"src/pages/**\",\"layer\":\"presentation\"},{\"glob\":\"src/**\",\"layer\":\"application\"},{\"glob\":\"tools/**\",\"layer\":\"infrastructure\"}],\"allow\":{\"presentation\":[\"application\"],\"application\":[\"domain\"],\"domain\":[],\"infrastructure\":[]},\"order\":[\"presentation\",\"application\",\"domain\",\"infrastructure\"]}"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "program"
+     ],
+     "code": 0,
+     "stdout": "program domains: 4 (modules 4, symbols 7)\nlayers.json: 4 rule(s)\nlayers:\n  application\t3 domain(s)\t3 module(s)\t6 symbol(s)\n  infrastructure\t1 domain(s)\t1 module(s)\t1 symbol(s)\nunclassified: 0 module(s), 0 symbol(s)\n  (every module has a layer — the two-layer program gate would pass)\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"repoPath\": \"<tmp>/shop\",\n  \"config\": {\n    \"layers\": [\n      {\n        \"glob\": \"src/**\",\n        \"layer\": \"application\"\n      },\n      {\n        \"layer\": \"domain\",\n        \"glob\": \"src/cart/**\",\n        \"note\": \"kept\"\n      },\n      {\n        \"glob\": \"src/pages/**\",\n        \"layer\": \"presentation\"\n      },\n      {\n        \"glob\": \"tools/**\",\n        \"layer\": \"infrastructure\"\n      }\n    ],\n    \"mergeCouplingThreshold\": 1.5,\n    \"order\": [\n      \"presentation\",\n      \"application\",\n      \"domain\",\n      \"infrastructure\"\n    ],\n    \"allow\": {\n      \"application\": [\n        \"domain\"\n      ],\n      \"domain\": [],\n      \"infrastructure\": [],\n      \"presentation\": [\n        \"application\"\n      ]\n    }\n  },\n  \"configPresent\": true,\n  \"layers\": [\n    {\n      \"layer\": \"application\",\n      \"domainCount\": 3,\n      \"moduleCount\": 3,\n      \"symbolCount\": 6\n    },\n    {\n      \"layer\": \"infrastructure\",\n      \"domainCount\": 1,\n      \"moduleCount\": 1,\n      \"symbolCount\": 1\n    }\n  ],\n  \"modules\": [\n    {\n      \"moduleId\": \"src/cart\",\n      \"layer\": \"application\",\n      \"source\": \"config\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/cart/total.ts\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/orders\",\n      \"layer\": \"application\",\n      \"source\": \"config\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/orders/store.ts\"\n      ]\n    },\n    {\n      \"moduleId\": \"src/pages\",\n      \"layer\": \"application\",\n      \"source\": \"config\",\n      \"symbolCount\": 2,\n      \"files\": [\n        \"src/pages/CartPage.tsx\",\n        \"src/pages/OrdersPage.tsx\"\n      ]\n    },\n    {\n      \"moduleId\": \"tools\",\n      \"layer\": \"infrastructure\",\n      \"source\": \"config\",\n      \"symbolCount\": 1,\n      \"files\": [\n        \"tools/report.ts\"\n      ]\n    }\n  ],\n  \"unclassified\": [],\n  \"totals\": {\n    \"modules\": 4,\n    \"symbols\": 7,\n    \"domains\": 4,\n    \"unclassifiedModules\": 0,\n    \"unclassifiedSymbols\": 0\n  }\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "program",
+      "--unclassified",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"repoPath\": \"<tmp>/shop\",\n  \"configPresent\": true,\n  \"totals\": {\n    \"modules\": 4,\n    \"symbols\": 7,\n    \"domains\": 4,\n    \"unclassifiedModules\": 0,\n    \"unclassifiedSymbols\": 0\n  },\n  \"unclassified\": []\n}\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "model drafts",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "anthropic",
+    "ANTHROPIC_API_KEY": "fixture-only",
+    "ANTHROPIC_BASE_URL": "<server>",
+    "ANATOMIA_LLM_MODEL": "claude-opus-4-8",
+    "LUDIARS_MODEL_ROLES_FILE": "<tmp>/roles.json"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"name\\\":\\\"cart\\\",\\\"description\\\":\\\"買い物\\\",\\\"pathPatterns\\\":[\\\"src/cart/\\\"],\\\"specRefs\\\":[\\\"Cart\\\"],\\\"rationale\\\":\\\"prices\\\"},{\\\"name\\\":\\\"orders\\\"}]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    },
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    },
+    {
+     "status": 400,
+     "body": "{\"error\":{\"message\":\"no recording\"}}"
+    },
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"no drafts here\"}]}"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "domain suggestions: 2\n- cart: 買い物 paths=src/cart/ specs=Cart\n  prices\n- orders: \n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": []\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "400 {\"error\":{\"message\":\"no recording\"}}\n"
+    },
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ],
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "cached model drafts",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "anthropic",
+    "ANTHROPIC_API_KEY": "fixture-only",
+    "ANTHROPIC_BASE_URL": "<server>",
+    "ANATOMIA_LLM_MODEL": "claude-opus-4-8",
+    "LUDIARS_MODEL_ROLES_FILE": "<tmp>/roles.json",
+    "ANATOMIA_CACHE_DIR": "<tmp>/cards"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "body": "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"name\\\":\\\"cart\\\",\\\"pathPatterns\\\":[\\\"src/cart/\\\"]},{\\\"name\\\":\\\"orders\\\",\\\"mechanics\\\":[\\\"m\\\"]}]\"}],\"usage\":{\"input_tokens\":32,\"output_tokens\":16}}"
+    }
+   ],
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": [\n    {\n      \"name\": \"cart\",\n      \"description\": \"\",\n      \"pathPatterns\": [\n        \"src/cart/\"\n      ],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [],\n      \"rationale\": \"\"\n    },\n    {\n      \"name\": \"orders\",\n      \"description\": \"\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [\n        \"m\"\n      ],\n      \"rationale\": \"\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--only",
+      "orders",
+      "--json"
+     ],
+     "code": 0,
+     "stdout": "{\n  \"drafts\": [\n    {\n      \"name\": \"orders\",\n      \"description\": \"\",\n      \"pathPatterns\": [],\n      \"namePatterns\": [],\n      \"specRefs\": [],\n      \"mechanics\": [\n        \"m\"\n      ],\n      \"rationale\": \"\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    {
+     "args": [
+      "domains",
+      "suggest",
+      "--only",
+      "x"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ],
+   "sent": [
+    {
+     "method": "POST",
+     "path": "/v1/messages",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"system\":\"You are Anatomia's domain-card distiller. You receive a domain detection report (the domain name, its implementing functions, and any rule violations) and must summarise the domain canonically. Respond with ONLY a JSON object of the shape {\\\"summary\\\": string, \\\"rules\\\": string[], \\\"specRefs\\\": string[], \\\"complexity\\\": \\\"low\\\"|\\\"medium\\\"|\\\"high\\\"}. No prose, no markdown fences — JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"You are seeding Anatomia's domain ontology from a project's spec. Propose a\\nCOARSE set of domains (a human will refine them). A domain is a semantic\\ngrouping of code; it MAY or MAY NOT involve game mechanics; scene/runtime\\nstate is NOT a domain (omit it). Keep it coarse — favour ~5–15 domains.\\n\\nSPEC CLAUSES:\\n  - Cart / 合計 [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    The cart adds every price.\\n  - Cart / 合計 / Rounding [spec:shop/cart#cart-%2F-%E5%90%88%E8%A8%88/rounding/paragraph[0]] (<tmp>/shop/spec/cart.md)\\n    Round at the end.\\n  - Orders [spec:shop/orders#orders/paragraph[0]] (<tmp>/shop/spec/orders.md)\\n    An order must keep its name.\\n\\nMODULE MAP (directory → #files):\\n  - <tmp>/shop/src/pages (2)\\n  - <tmp>/shop/src (1)\\n  - <tmp>/shop/src/cart (1)\\n  - <tmp>/shop/src/orders (1)\\n  - <tmp>/shop/tools (1)\\n\\nReturn a JSON array. Each element:\\n  { name: string,\\n    description: string,\\n    pathPatterns: string[]   (regex on source paths, e.g. \\\"/combat/\\\"),\\n    namePatterns: string[]   (regex on function names),\\n    specRefs: string[]       (spec headings this domain ties to),\\n    mechanics: string[]      (game mechanics involved; [] if none),\\n    rationale: string }\\nUse module-map directories for pathPatterns where a domain maps to a directory.\\nThe name \\\"unassigned\\\" is reserved for missing ownership; never propose it as a domain.\"}]}"
+    }
+   ]
+  },
+  {
+   "name": "unknown model backend",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "other"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "ANATOMIA_LLM_BACKEND=\"other\" is not a valid backend (anthropic | claude-cli | stub).\n"
+    }
+   ]
+  },
+  {
+   "name": "stub model",
+   "env": {
+    "ANATOMIA_LLM_BACKEND": "stub"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "suggest"
+     ],
+     "code": 0,
+     "stdout": "no domain suggestions\n",
+     "stderr": ""
+    }
+   ]
+  },
+  {
+   "name": "invalid layers",
+   "files": {
+    ".anatomia/layers.json": "{\"layers\":{}}"
+   },
+   "commands": [
+    {
+     "args": [
+      "domains",
+      "program"
+     ],
+     "code": 1,
+     "stdout": "",
+     "stderr": "invalid .anatomia/layers.json: layers must be path-glob/layer declarations\n"
+    }
+   ]
+  }
+ ]
+}

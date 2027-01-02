@@ -28,6 +28,7 @@ Json metadata(const VisNodeMeta& meta) {
             {"lifecyclePhase", nullable(meta.lifecycle_phase)},
             {"lifecycleEvents", meta.lifecycle_events}};
 }
+} // namespace
 Json node_json(const VisNode& node) {
     const auto& highlight = node.color.highlight;
     Json colors = {
@@ -58,6 +59,7 @@ Json edge_json(const VisEdge& edge) {
     if (edge.member_edge_count) out["memberEdgeCount"] = *edge.member_edge_count;
     return out;
 }
+namespace {
 Json view_json(const VisGraphView& view) {
     auto nodes = Json::array();
     auto edges = Json::array();

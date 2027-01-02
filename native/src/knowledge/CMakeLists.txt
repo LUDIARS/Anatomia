@@ -34,12 +34,14 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
     entrypoint/sync.hpp
     entrypoint/types.hpp
     error.hpp
+    json.hpp
     log.hpp
     migration/apply.hpp
     migration/inventory.hpp
     migration/plan.hpp
     migration/types.hpp
     refactoring_tasks.hpp
+    requests.hpp
     scene/derive.hpp
     scene/inventory.hpp
     scene/project_reader.hpp
@@ -53,7 +55,7 @@ target_sources(anatomia_knowledge_headers INTERFACE FILE_SET HEADERS
 anatomia_add_library(knowledge
   artifact_writer.cpp canonical_json.cpp code_symbol.cpp generation.cpp generation.hpp
   log.cpp log_graph.cpp log_record.cpp log_record.hpp persistence.cpp persistence.hpp
-  symbol_metadata.cpp)
+  symbol_metadata.cpp json.cpp requests.cpp)
 target_link_libraries(anatomia_knowledge PUBLIC anatomia_knowledge_headers
   PRIVATE Lapilli::crypto anatomia_js anatomia_knowledge_base)
 # Batch 3 extends the existing knowledge implementation from cpp/08-log.

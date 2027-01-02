@@ -86,13 +86,13 @@ LAPILLI_TEST(kTask) {
         return RefactoringTask{"task/1", RefactoringTaskStatus::Open};
     };
     auto service = RefactoringTaskService::create(port, sink).value();
-    review::RefactoringProposal proposal{};
-    proposal.proposal_id = "refactoring-proposal:demo/f";
-    proposal.rule = review::RefactoringSignalRule::Misfit;
-    proposal.action = review::RefactoringAction::Move;
-    proposal.targets = {{"a", "src/a.ts", 2}};
-    proposal.evidence = {"weight", 4, 3, "move"};
-    proposal.impact_radius = {1, 1, 1};
+    const Json proposal = {
+        {"proposalId", "refactoring-proposal:demo/f"},
+        {"rule", "misfit"},
+        {"action", "move"},
+        {"targets", {{{"stableId", "a"}, {"file", "src/a.ts"}, {"line", 2}}}},
+        {"evidence", {{"metric", "weight"}, {"value", 4}, {"threshold", 3}, {"detail", "move"}}},
+        {"impactRadius", {{"codeSymbols", 1}, {"modules", 1}, {"domains", 1}}}};
     LAPILLI_CHECK_EQ(service.issue(proposal).value().id, "task/1");
     LAPILLI_CHECK_EQ(service.issue(proposal).value().id, "task/1");
     LAPILLI_CHECK_EQ(count, 1U);
