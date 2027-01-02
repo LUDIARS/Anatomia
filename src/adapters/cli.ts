@@ -235,6 +235,8 @@ export interface CliArgs {
   writeBaseline?: string;
   /** For pr-review: explicit branch/base ref (default resolution is origin/main, main, ...). */
   base?: string;
+  /** For pr-review: also report callers of the changed functions, this many levels up. */
+  callerDepth?: number;
   /** For pr-review: make the migration's dual-layer gate affect the exit code. */
   enforceDualLayerDomainGate?: boolean;
   /** For links: action (list | ratify). */
@@ -386,6 +388,7 @@ export function parseArgs(argv: string[]): CliArgs {
   let baselinePath: string | undefined;
   let writeBaseline: string | undefined;
   let base: string | undefined;
+  let callerDepth: number | undefined;
   let enforceDualLayerDomainGate = false;
   let sceneMaxDepth: number | undefined;
   let entryRef: string | undefined;
@@ -448,6 +451,10 @@ export function parseArgs(argv: string[]): CliArgs {
       planPath = next !== undefined && !next.startsWith("-") ? args[++i] : "";
     } else if (flag === "--base") {
       base = args[++i];
+    } else if (flag === "--caller-depth" && subcommand === "pr-review") {
+      const value = args[++i] ?? "";
+      if (!/^\d+$/.test(value)) throw new Error("--caller-depth expects a non-negative integer");
+      callerDepth = Number(value);
     } else if (flag === "--enforce-dual-layer-domain-gate") {
       enforceDualLayerDomainGate = true;
     } else if (subcommand === "export-graph" && !flag.startsWith("-")) {
@@ -468,7 +475,7 @@ export function parseArgs(argv: string[]): CliArgs {
     }
   }
 
-  return { subcommand, repoPath, diff, file, task, symbol, mode, limit, json, project, output, baselinePath, writeBaseline, base, enforceDualLayerDomainGate, sceneMaxDepth, entryRef, unrooted, frontier, byLayer, exportMode, planPath };
+  return { subcommand, repoPath, diff, file, task, symbol, mode, limit, json, project, output, baselinePath, writeBaseline, base, callerDepth, enforceDualLayerDomainGate, sceneMaxDepth, entryRef, unrooted, frontier, byLayer, exportMode, planPath };
 }
 
 /**
@@ -962,6 +969,7 @@ export async function runCli(
     const report = await buildPrDiffReview(ctx, {
       base: args.base,
       dualLayerMode: args.enforceDualLayerDomainGate ? "enforced" : "advisory",
+      ...(args.callerDepth === undefined ? {} : { callerDepth: args.callerDepth }),
     });
     return {
       exitCode: report.domain.dualLayer.blocking || report.spec.dualLayer.blocking ? 1 : 0,
