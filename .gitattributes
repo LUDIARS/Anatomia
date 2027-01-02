@@ -3,3 +3,8 @@ native/tests/fixtures/** -text
 native/tests/golden/** -text
 native/tests/ref-*/** -text
 native/cmake/grammar-pins/** -text
+
+# These inputs are embedded or compared byte for byte.
+runtime/cpp/anatomia_trace.hpp -text
+runtime/csharp/AnatomiaTrace.cs -text
+native/fuzz/knowledge/corpus/okf_parser/generated.seed -text

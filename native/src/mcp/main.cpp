@@ -59,11 +59,6 @@ int run() {
         return 1;
     }
     anatomia::obs::init_vestigium({.capture_console = false});
-#ifdef _WIN32
-    // Messages end with a single newline and may hold any byte.
-    if (_setmode(_fileno(stdin), _O_BINARY) == -1 || _setmode(_fileno(stdout), _O_BINARY) == -1)
-        return 1;
-#endif
     const anatomia::mcp::ToolContext context{.manager = &*manager};
     anatomia::mcp::serve(anatomia::mcp::Session{context}, std::cin, std::cout);
     anatomia::obs::vg_shutdown();
@@ -73,6 +68,13 @@ int run() {
 
 int main(int argc, char** argv) noexcept {
     try {
+#ifdef _WIN32
+        // Apply the byte-stream contract to version output and errors as well as MCP messages.
+        if (_setmode(_fileno(stdin), _O_BINARY) == -1 ||
+            _setmode(_fileno(stdout), _O_BINARY) == -1 ||
+            _setmode(_fileno(stderr), _O_BINARY) == -1)
+            return 1;
+#endif
         const std::vector<std::string_view> args(argv, argv + argc);
         if (args.size() > 1 && args.at(1) == "--version") {
             std::cout << ANATOMIA_APP_VERSION_MAJOR << '.' << ANATOMIA_APP_VERSION_MINOR << '.'

@@ -4,8 +4,21 @@
 #include <string_view>
 #include <vector>
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+
+#include <stdio.h>
+#endif
+
 int main(int argc, char** argv) noexcept {
     try {
+#ifdef _WIN32
+        // Node writes UTF-8 bytes with LF, including when these streams are redirected.
+        if (_setmode(_fileno(stdout), _O_BINARY) == -1 ||
+            _setmode(_fileno(stderr), _O_BINARY) == -1)
+            return 1;
+#endif
         std::vector<std::string_view> args;
         for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
         if (!args.empty() && args.front() == "--version") {

@@ -84,7 +84,12 @@ public:
 
     void put(const Json& files) const {
         for (const auto& [name, text] : files.items()) {
-            tree.write(name, swap_all(text.get<std::string>(), kPlace, tree.root()));
+            auto root = tree.root();
+            if (name == "home/projects.json") {
+                const auto quoted = lapilli::json::stringify(Json(root));
+                root = quoted.substr(1, quoted.size() - 2);
+            }
+            tree.write(name, swap_all(text.get<std::string>(), kPlace, root));
             if (name.ends_with(".sh"))
                 disk::permissions(tree.file(name), disk::perms::owner_exec,
                                   disk::perm_options::add);
