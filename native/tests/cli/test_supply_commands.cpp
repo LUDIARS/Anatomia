@@ -29,8 +29,14 @@ class Workspace {
 public:
     explicit Workspace(const Json& data) {
         const auto& files = data.at("files");
-        for (const auto& [name, body] : files.items())
-            write(name, replaced(body.get<std::string>(), kRoot, root()));
+        for (const auto& [name, body] : files.items()) {
+            auto replacement = root();
+            if (name == "home/projects.json") {
+                const auto quoted = lapilli::json::stringify(Json(replacement));
+                replacement = quoted.substr(1, quoted.size() - 2);
+            }
+            write(name, replaced(body.get<std::string>(), kRoot, replacement));
+        }
         const auto& binary = data.at("binary");
         for (const auto& [name, bytes] : binary.items()) {
             std::string body;
