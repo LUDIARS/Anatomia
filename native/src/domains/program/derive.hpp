@@ -1,6 +1,7 @@
 #pragma once
 
 #include "domains/program/types.hpp"
+#include "modules/types.hpp"
 
 #include <lapilli/ordered.hpp>
 

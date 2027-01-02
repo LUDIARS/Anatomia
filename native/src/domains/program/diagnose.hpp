@@ -2,6 +2,7 @@
 
 #include "common/types.hpp"
 #include "domains/program/types.hpp"
+#include "modules/types.hpp"
 
 #include <cstddef>
 #include <optional>
