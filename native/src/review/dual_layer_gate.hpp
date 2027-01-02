@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.hpp"
+#include "domains/authoring/types.hpp"
 #include "review/error.hpp"
 
 #include <lapilli/ordered.hpp>
@@ -9,10 +10,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-
-namespace anatomia::domains {
-struct EditableDomainDef;
-} // namespace anatomia::domains
 
 namespace anatomia::review {
 
