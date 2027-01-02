@@ -1,5 +1,6 @@
 // Replays the integral, pattern, cost, cache and data requests which Node has answered.
 #include "../fs/test_tree.hpp"
+#include "../obs/support.hpp"
 #include "core/analyze.hpp"
 #include "cost/feed.hpp"
 #include "domains/core/card.hpp"
@@ -62,17 +63,21 @@ public:
         tree.write("home/projects.json", registry.dump());
         names_["ANATOMIA_HOME"] = std::string{kPlace} + "/home";
         for (const auto& [name, value] : names_.items())
-            LAPILLI_CHECK_EQ(
-                ::setenv(name.c_str(),
-                         swap_all(value.get<std::string>(), kPlace, tree.root()).c_str(), 1),
-                0);
+            obs::test::set_env(name.c_str(),
+                               swap_all(value.get<std::string>(), kPlace, tree.root()));
         cost::reset_cost_feed();
         disk::current_path(tree.root());
     }
     ~Box() {
         std::error_code ignored;
         disk::current_path(start_, ignored);
-        for (const auto& [name, value] : names_.items()) ::unsetenv(name.c_str());
+        for (const auto& [name, value] : names_.items()) {
+#ifdef _WIN32
+            ::_putenv_s(name.c_str(), "");
+#else
+            ::unsetenv(name.c_str());
+#endif
+        }
     }
     Box(const Box&) = delete;
     Box& operator=(const Box&) = delete;
