@@ -22,7 +22,7 @@
  * `group` per node), so this route builds vis-data and threads its nodes/edges
  * into the payload builder — keeping the domains layer free of an adapters dep.
  *
- * SRP: HTTP routing + 404 shaping. View assembly is in domains/view*.ts; module
+ * SRP: HTTP routing. View assembly is in domains/view*.ts; module
  * evaluation in modules/.
  */
 
@@ -35,15 +35,11 @@ import type { WebContextSource } from "../context.js";
 export function mountDomainViewRoute(app: Hono, source: WebContextSource): void {
   app.get("/api/projects/:id/domain-view", async (c) => {
     const id = c.req.param("id");
-    try {
-      const payload = await source.cachedArtifact(id, "domain-view", async (ctx) => {
-        const moduleResolver = await loadTaxonomyResolver(ctx.repoPath);
-        const vis = await buildVisData(ctx, undefined, { moduleResolver });
-        return buildDomainViewPayload(ctx, undefined, vis.nodes, vis.edges);
-      });
-      return c.json(payload);
-    } catch {
-      return c.json({ error: `no such project "${id}"` }, 404);
-    }
+    const payload = await source.cachedArtifact(id, "domain-view", async (ctx) => {
+      const moduleResolver = await loadTaxonomyResolver(ctx.repoPath);
+      const vis = await buildVisData(ctx, undefined, { moduleResolver });
+      return buildDomainViewPayload(ctx, undefined, vis.nodes, vis.edges);
+    });
+    return c.json(payload);
   });
 }

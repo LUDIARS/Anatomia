@@ -67,6 +67,7 @@ import { ProjectManager } from "../../project/manager.js";
 import { initVestigium, installCrashLogging, vgShutdown, vgWrite } from "../../obs/vestigium.js";
 import { mountRequestUsage } from "./request-usage.js";
 import { webContextSourceFrom } from "./context.js";
+import { answerFailure } from "./failure.js";
 import { resolveWebToken, mutationAuth, assertBindAllowed } from "./auth.js";
 import { mountProjectRoutes } from "./routes/projects.js";
 import { mountAnalysisRoutes } from "./routes/analysis.js";
@@ -184,6 +185,7 @@ export function createApp(
   const manager = src instanceof ProjectManager ? src : null;
   const trace: TraceSource = traceSource ?? new RecordedTraceSource([]);
   const app = new Hono();
+  app.onError(answerFailure);
   mountRequestUsage(app);
 
   // ── Access tracking (warm-server idle shutdown) ──────────────────────────

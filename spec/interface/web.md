@@ -33,6 +33,12 @@ ProjectManager を背後に持つ（multi-project）か bare AnalysisContext（s
 | GET | `/` | 管理パネル SPA（index.html） |
 | GET | `/domain-view-logic.js`、`/web-views-logic.js`、`/deeplink-logic.js`、`/source-view-logic.js`、`/source-view-panel.js` | 管理パネルの部品 |
 
+ここの口と、下の per-project データと warm harness の口は、失敗を同じ決まりで分ける。
+
+- 登録の無い `project` / `:id`: 404 `{ error: 'no such project "<id>"' }`。
+- 登録はあるが解析や計算が失敗した: 500 `{ error }`。原因はサーバのログに書く。原因の文にはローカルのパスが
+  入ることがあるので、応答には載せない。
+
 ## プロジェクト管理（manager モードのみ）
 
 | メソッド | パス | 内容 |

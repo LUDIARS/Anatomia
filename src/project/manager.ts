@@ -30,6 +30,7 @@ import { vgWrite, withVgSpan } from "../obs/vestigium.js";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { resolveKnowledgeWriteRoot } from "../knowledge/write-root.js";
+import { UnknownProjectError } from "./unknown-project.js";
 import {
   detectSpecDirCandidates,
   hasMarkdownSources,
@@ -248,10 +249,10 @@ export class ProjectManager {
   resolveId(id?: string): string {
     const target = id ?? this.registry.selected;
     if (!target) {
-      throw new Error("ProjectManager: no project specified and none selected");
+      throw new UnknownProjectError();
     }
     if (!this.registry.has(target)) {
-      throw new Error(`ProjectManager: unknown project "${target}"`);
+      throw new UnknownProjectError(target);
     }
     return target;
   }
