@@ -2,6 +2,7 @@
 
 #include "common/expected.hpp"
 #include "common/types.hpp"
+#include "domains/core/detect.hpp"
 #include "screens/types.hpp"
 
 #include <cstdint>
@@ -12,9 +13,6 @@
 namespace anatomia::core {
 struct AnalysisContext;
 } // namespace anatomia::core
-namespace anatomia::domains {
-struct DetectionResult;
-} // namespace anatomia::domains
 
 namespace anatomia::screens {
 

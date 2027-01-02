@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.hpp"
+#include "integral/scene.hpp"
 #include "scenes/error.hpp"
 
 #include <span>
@@ -8,11 +9,6 @@
 #include <string_view>
 #include <variant>
 #include <vector>
-
-namespace anatomia::integral {
-struct SceneRef;
-class SceneModel;
-} // namespace anatomia::integral
 
 namespace anatomia::scenes {
 

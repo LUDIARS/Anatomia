@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.hpp"
+#include "domains/core/detect.hpp"
 #include "review/error.hpp"
 
 #include <cstddef>
@@ -12,10 +13,6 @@
 namespace anatomia::graph {
 struct CodeGraphQuery;
 } // namespace anatomia::graph
-
-namespace anatomia::domains {
-struct DetectionResult;
-} // namespace anatomia::domains
 
 namespace anatomia::review {
 
