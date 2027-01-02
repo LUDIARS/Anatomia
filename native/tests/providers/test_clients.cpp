@@ -47,11 +47,6 @@ void check_same(const Json& actual, const Json& expected) {
     LAPILLI_CHECK_EQ(lapilli::json::stringify(actual), lapilli::json::stringify(expected));
 }
 
-void replace_all(std::string& text, const std::string& from, std::string_view to) {
-    for (auto at = text.find(from); at != text.npos; at = text.find(from, at + to.size()))
-        text.replace(at, from.size(), to);
-}
-
 std::string_view backend_name(LlmBackend backend) {
     if (backend == LlmBackend::Anthropic) return "anthropic";
     return backend == LlmBackend::ClaudeCli ? "claude-cli" : "stub";
@@ -279,6 +274,11 @@ LAPILLI_TEST(kMessages) {
 }
 
 #ifndef _WIN32
+void replace_all(std::string& text, const std::string& from, std::string_view to) {
+    for (auto at = text.find(from); at != text.npos; at = text.find(from, at + to.size()))
+        text.replace(at, from.size(), to);
+}
+
 // The recorded script, which stands in for the claude CLI.
 std::string script(const Json& sample) {
     const auto sleep = std::to_string(sample.at("sleep").get<int>());
