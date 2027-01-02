@@ -62,4 +62,10 @@ jobs:
           set "ANATOMIA_CORE_FIXTURE_ORACLE=%ANATOMIA_CORE_NODE_REFERENCE%/context"
           set "ANATOMIA_FLOW_FIXTURE_ORACLE=%RUNNER_TEMP%/anatomia-flow-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%.json"
           node ../scripts/native/dump/10-flow.mjs --host-reference "%ANATOMIA_FLOW_FIXTURE_ORACLE%" || exit /b 1
+          set "ANATOMIA_SUPPLY_FIXTURE_ORACLE=%RUNNER_TEMP%/anatomia-supply-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%.json"
+          node ../scripts/native/dump/09-commands.mjs --host-reference "%ANATOMIA_SUPPLY_FIXTURE_ORACLE%" || exit /b 1
+          set "ANATOMIA_AUGUR_PROCESS_ORACLE=%RUNNER_TEMP%/anatomia-augur-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%.json"
+          node ../scripts/native/dump/10-test-suggestions.mjs --process-reference "%ANATOMIA_AUGUR_PROCESS_ORACLE%" || exit /b 1
+          set "ANATOMIA_QUERY_FIXTURE_ORACLE=%RUNNER_TEMP%/anatomia-queries-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%.json"
+          node ../scripts/native/dump/05-graph.mjs --query-reference "%ANATOMIA_QUERY_FIXTURE_ORACLE%" || exit /b 1
           ctest --preset verify -j %NUMBER_OF_PROCESSORS% || exit /b 1

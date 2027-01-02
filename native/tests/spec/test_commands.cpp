@@ -6,6 +6,7 @@
 
 #include <lapilli/process.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -35,8 +36,13 @@ void expand_root(std::string& text, std::string_view token, const std::string& v
 }
 
 void compare_command(const TestTree& repo, const Json& row, const std::string& criteria) {
+    constexpr std::string_view kSource = "sample/src/market_orders.cpp";
     std::vector<std::string> args;
     row.at("argv").get_to(args);
+    // The Node recorder takes the ratification source from links list on this host.
+    const auto source = project::path::normalize(kSource);
+    if (args.front() == "links" && args.at(1) == "ratify")
+        std::ranges::replace(args, std::string(kSource), source);
     const auto result = lapilli::process::run(cli_process(repo, args));
     auto expected = row.at("out").get_ref<const std::string&>();
     const auto json_path = [](const std::string& value) {
@@ -46,16 +52,13 @@ void compare_command(const TestTree& repo, const Json& row, const std::string& c
     expand_root(expected, "<cwd>/sample", project::path::join(repo.root(), "sample"));
     expand_root(expected, "\"<criteria>\"", json_path(criteria));
     if (args.front() == "links") {
-        constexpr std::string_view kSource = "sample/src/market_orders.cpp";
-        if (args.at(1) == "list" || args.at(1) == "candidates") {
-            const auto structural = expected.find("\"evidence\": \"structural\"");
-            if (structural != expected.npos)
-                expand_root(expected, json_path(std::string(kSource)),
-                            json_path(project::path::normalize(kSource)));
-        } else if (args.at(1) == "ratify") {
+        if (args.back() == "-j") {
+            expand_root(expected, json_path(std::string(kSource)), json_path(source));
             constexpr std::string_view kStore = "sample/spec/data/spec-links.json";
             expand_root(expected, json_path(std::string(kStore)),
                         json_path(project::path::normalize(kStore)));
+        } else if (args.at(1) == "list") {
+            expand_root(expected, kSource, source);
         }
     }
     LAPILLI_CHECK_EQ(result.err, row.at("err").get_ref<const std::string&>());

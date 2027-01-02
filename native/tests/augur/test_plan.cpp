@@ -1,4 +1,5 @@
 #include "augur/plan.hpp"
+#include "common/environment.hpp"
 #include "web/checkout.hpp"
 
 #include <lapilli/fs.hpp>
@@ -41,16 +42,28 @@ constexpr auto kProcesses = "each way the Augur process can end";
 LAPILLI_TEST(kProcesses) {
     const auto golden = lapilli::json::parse(
         lapilli::fs::read_file_or_throw("test-suggestions.json", std::size_t{4} << 20));
+    const auto& committed = golden.at("processes");
+    const auto host = anatomia::read_environment_variable("ANATOMIA_AUGUR_PROCESS_ORACLE");
+    const auto recorded = host ? lapilli::json::parse(lapilli::fs::read_file_or_throw(
+                                     lapilli::fs::from_utf8(*host), 1U << 20))
+                               : committed;
+    LAPILLI_CHECK_EQ(recorded.size(), committed.size());
     const Checkout checkout;
-    for (const auto& item : golden.at("processes")) {
+    const auto root = Checkout::root();
+    const auto quoted_root = lapilli::json::stringify(Json(root));
+    const auto encoded_root = quoted_root.substr(1, quoted_root.size() - 2);
+    for (std::size_t i = 0; i != recorded.size(); ++i) {
+        const auto& item = recorded.at(i);
+        for (const auto* key : {"name", "script", "request"})
+            LAPILLI_CHECK_EQ(item.at(key), committed.at(i).at(key));
         const auto name = item.at("name").get<std::string>();
         if (!item.at("script").is_null())
             checkout.write(name + "/bin/augur.mjs", item.at("script").get<std::string>());
-        const auto actual = outcome(item, Checkout::root());
+        const auto actual = outcome(item, root);
         const std::string key = item.contains("value") ? "value" : "error";
-        LAPILLI_CHECK_EQ(anatomia::web::test::replace_all(lapilli::json::stringify(actual),
-                                                          Checkout::root(), "<CASE>"),
-                         lapilli::json::stringify(Json{{key, item.at(key)}}));
+        const auto marked = anatomia::web::test::replace_all(lapilli::json::stringify(actual),
+                                                             encoded_root, "<CASE>");
+        LAPILLI_CHECK_EQ(marked, lapilli::json::stringify(Json{{key, item.at(key)}}));
         std::cout << "  " << name << "\n";
     }
 }

@@ -7,8 +7,10 @@ import { dirname, join, resolve } from "node:path";
 import { Hono } from "hono";
 
 assert.equal(process.versions.node.split(".")[0], "22");
-const check = process.argv[2] === "--check";
-assert.deepEqual(process.argv.slice(2), check ? ["--check"] : []);
+const args = process.argv.slice(2);
+const check = args.length === 1 && args[0] === "--check";
+const processReference = args.length === 2 && args[0] === "--process-reference" ? resolve(args[1]) : null;
+assert.ok(!args.length || check || processReference, "usage: 10-test-suggestions.mjs [--check|--process-reference <file>]");
 const root = resolve(import.meta.dirname, "../../..");
 for (const key of Object.keys(process.env)) if (/^(ANATOMIA_|ANTHROPIC_|VESTIGIUM_)/.test(key)) delete process.env[key];
 process.env.ANATOMIA_VESTIGIUM = "0";
@@ -165,12 +167,18 @@ process.on("exit", () => {
 });
 mkdirSync(base);
 process.chdir(base);
-const output = { processes: await processes(base), routes: await routes(base) };
-const text = JSON.stringify(output, null, 1) + "\n";
-const target = join(root, "native/tests/golden/10/test-suggestions.json");
-if (check) assert.equal(readFileSync(target, "utf8"), text);
-else {
-  assert.ok(existsSync(dirname(target)));
-  writeFileSync(target, text);
+const processCases = await processes(base);
+if (processReference) {
+  writeFileSync(processReference, JSON.stringify(processCases, null, 1) + "\n", { flag: "wx" });
+  console.log(processCases.length, "Augur process cases");
+} else {
+  const output = { processes: processCases, routes: await routes(base) };
+  const text = JSON.stringify(output, null, 1) + "\n";
+  const target = join(root, "native/tests/golden/10/test-suggestions.json");
+  if (check) assert.equal(readFileSync(target, "utf8"), text);
+  else {
+    assert.ok(existsSync(dirname(target)));
+    writeFileSync(target, text);
+  }
+  console.log(processCases.length, "Augur processes,", output.routes.steps.length, "test suggestion requests");
 }
-console.log(output.processes.length, "Augur processes,", output.routes.steps.length, "test suggestion requests");

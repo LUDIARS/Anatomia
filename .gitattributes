@@ -6,6 +6,8 @@ native/tests/ref-*/** -text
 native/cmake/grammar-pins/** -text
 
 # These inputs are embedded or compared byte for byte.
+src/adapters/web/public/index.html text eol=lf
+src/adapters/web/public/*.js text eol=lf
 runtime/cpp/anatomia_trace.hpp -text
 runtime/csharp/AnatomiaTrace.cs -text
 native/fuzz/knowledge/corpus/okf_parser/generated.seed -text

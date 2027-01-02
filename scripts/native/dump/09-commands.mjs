@@ -10,8 +10,10 @@ import { parseArgs, runCli } from "../../../dist/adapters/cli.js";
 
 assert.equal(process.versions.node.split(".")[0], "22");
 const args = process.argv.slice(2);
-assert.ok(!args.length || (args.length === 1 && args[0] === "--check"));
-const output = resolve(import.meta.dirname, "../../../native/tests/golden/09/commands.json");
+const check = args.length === 1 && args[0] === "--check";
+const hostReference = args.length === 2 && args[0] === "--host-reference" ? resolve(args[1]) : null;
+assert.ok(!args.length || check || hostReference, "usage: 09-commands.mjs [--check|--host-reference <file>]");
+const output = hostReference ?? resolve(import.meta.dirname, "../../../native/tests/golden/09/commands.json");
 for (const key of Object.keys(process.env)) if (/^(ANATOMIA|ANTHROPIC|LUDIARS|CONCORDIA)_/.test(key)) delete process.env[key];
 const root = mkdtempSync(join(realpathSync(tmpdir()), "anatomia-09-"));
 process.env.ANATOMIA_HOME = join(root, "home");
@@ -78,7 +80,8 @@ for (const [name, age] of [["good", 1000], ["covered", 2000]]) {
   writeFileSync(file, files[`plans/${name}.json`]);
   utimesSync(file, age, age);
 }
-const hide = text => text.replaceAll(root, "<root>");
+const encodedRoot = JSON.stringify(root).slice(1, -1);
+const hide = text => text.replaceAll(encodedRoot, "<root>").replaceAll(root, "<root>");
 
 console.error = () => {};
 const recorded = [];
@@ -93,10 +96,10 @@ for (const argv of commands) {
 rmSync(root, { recursive: true, force: true });
 const { "bytes.diff": bytesDiff, "home/projects.json": registry, ...texts } = files;
 const bytes = JSON.stringify({ files: { ...texts, "home/projects.json": hide(registry) }, binary: { "bytes.diff": [...bytesDiff] }, recorded }) + "\n";
-if (args.length) {
+if (check) {
   assert.equal(readFileSync(output, "utf8"), bytes);
 } else {
   mkdirSync(dirname(output), { recursive: true });
-  writeFileSync(output, bytes);
+  writeFileSync(output, bytes, { flag: hostReference ? "wx" : "w" });
 }
 console.log("commands", recorded.length, "runs", bytes.length, "bytes");

@@ -2,6 +2,7 @@
 // @spec 着地点のみ（where）
 #include "../obs/support.hpp"
 #include "cli/registry.hpp"
+#include "common/environment.hpp"
 
 #include <lapilli/fs.hpp>
 #include <lapilli/json.hpp>
@@ -22,6 +23,12 @@ std::string replaced(std::string text, std::string_view from, std::string_view t
     for (auto at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size()))
         text.replace(at, from.size(), to);
     return text;
+}
+
+std::string masked_root(std::string text, const std::string& root) {
+    const auto quoted = lapilli::json::stringify(Json(root));
+    text = replaced(std::move(text), quoted.substr(1, quoted.size() - 2), kRoot);
+    return replaced(std::move(text), root, kRoot);
 }
 
 // The repository, plans and diffs which the generator wrote for the Node version.
@@ -73,8 +80,21 @@ private:
 } // namespace
 
 LAPILLI_TEST("verify, context and where answer with the output and exit code of Node") {
-    const auto data = lapilli::json::parse_strict(
+    const auto committed = lapilli::json::parse_strict(
         lapilli::fs::read_file_or_throw("golden/09/commands.json", lapilli::unlimited));
+    const auto host = anatomia::read_environment_variable("ANATOMIA_SUPPLY_FIXTURE_ORACLE");
+    const auto data = host ? lapilli::json::parse_strict(lapilli::fs::read_file_or_throw(
+                                 lapilli::fs::from_utf8(*host), lapilli::unlimited))
+                           : committed;
+    const auto& cases = committed.at("recorded");
+    const auto& recorded = data.at("recorded");
+    LAPILLI_CHECK_EQ(recorded.size(), cases.size());
+    for (std::size_t i = 0; i != cases.size(); ++i) {
+        LAPILLI_CHECK_EQ(recorded.at(i).at("argv"), cases.at(i).at("argv"));
+        LAPILLI_CHECK_EQ(recorded.at(i).contains("error"), cases.at(i).contains("error"));
+        if (cases.at(i).contains("exitCode"))
+            LAPILLI_CHECK_EQ(recorded.at(i).at("exitCode"), cases.at(i).at("exitCode"));
+    }
     const Workspace workspace{data};
     for (const auto& sample : data.at("recorded")) {
         std::vector<std::string> words;
@@ -85,13 +105,13 @@ LAPILLI_TEST("verify, context and where answer with the output and exit code of 
         const auto name = lapilli::json::stringify(sample.at("argv")) + "\n";
         if (sample.contains("error")) {
             LAPILLI_CHECK(!result.has_value());
-            LAPILLI_CHECK_EQ(name + replaced(result.error().message, workspace.root(), kRoot),
+            LAPILLI_CHECK_EQ(name + masked_root(result.error().message, workspace.root()),
                              name + sample.at("error").get<std::string>());
             LAPILLI_CHECK_EQ(result.error().exit_code, 1);
             continue;
         }
         LAPILLI_CHECK_EQ(result ? std::string{} : name + result.error().message, std::string{});
-        LAPILLI_CHECK_EQ(name + replaced(result->output, workspace.root(), kRoot),
+        LAPILLI_CHECK_EQ(name + masked_root(result->output, workspace.root()),
                          name + sample.at("output").get<std::string>());
         LAPILLI_CHECK_EQ(result->exit_code, sample.at("exitCode").get<int>());
     }
