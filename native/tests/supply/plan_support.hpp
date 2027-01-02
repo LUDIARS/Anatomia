@@ -1,6 +1,7 @@
 #pragma once
 // The recorded planner run: scripts/native/dump/09-plan.mjs writes the golden file.
 
+#include "../fs/fixture_paths.hpp"
 #include "../fs/test_tree.hpp"
 #include "core/analyze.hpp"
 #include "supply/plan/collect.hpp"
@@ -66,7 +67,20 @@ public:
     }
     // Compare like the recorder wrote it: the same text, with the root masked.
     [[nodiscard]] std::string masked(const Json& value) const {
-        return replaced(lapilli::json::stringify(value), tree_.root(), kRoot);
+        auto recorded = value;
+        const auto root = tree_.root();
+        fs::test::mask_fixture_paths(recorded, root, kRoot);
+        if (auto* message = recorded.get_ptr<std::string*>()) {
+            for (const std::string_view prefix :
+                 {"plan file does not match plan-v2: ", "plan file is not valid JSON: "}) {
+                if (!message->starts_with(prefix)) continue;
+                if (const auto path = fs::test::fixture_path(
+                        std::string_view(*message).substr(prefix.size()), root, kRoot))
+                    *message = std::string(prefix) + *path;
+                break;
+            }
+        }
+        return replaced(lapilli::json::stringify(recorded), root, kRoot);
     }
 
 private:

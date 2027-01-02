@@ -55,8 +55,11 @@ http::ServerResponse ask(web::App& app, const Json& step, Json& sent) {
 
 std::string masked(std::string text) {
     const auto base = std::filesystem::current_path();
-    text = web::test::replace_all(std::move(text),
-                                  lapilli::fs::to_utf8(base.parent_path() / "Augur"), "<AUGUR>");
+    const auto augur_dir = lapilli::fs::to_utf8(base.parent_path() / "Augur");
+    // JSON output contains an escaped spelling of the path on Windows.
+    text = web::test::replace_all(std::move(text), lapilli::json::stringify(Json(augur_dir)),
+                                  lapilli::json::stringify(Json("<AUGUR>")));
+    text = web::test::replace_all(std::move(text), augur_dir, "<AUGUR>");
     return web::test::replace_all(std::move(text), lapilli::fs::to_utf8(base), "<CASE>");
 }
 } // namespace

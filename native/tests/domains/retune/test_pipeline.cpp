@@ -2,6 +2,7 @@
 #include "domains/retune/graph_stats.hpp"
 #include "domains/retune/pipeline.hpp"
 #include "domains/retune/screens.hpp"
+#include "fs/fixture_paths.hpp"
 #include "fs/test_tree.hpp"
 #include "retune_cases.hpp"
 
@@ -50,9 +51,10 @@ Json encode(const RetuneReport& report) {
 }
 Json masked(const RetuneReport& report, const std::string& root) {
     auto value = encode(report);
-    auto dir = value.at("ontologyDir").get<std::string>();
-    LAPILLI_CHECK(dir.starts_with(root));
-    value["ontologyDir"] = "<REPO>" + dir.substr(root.size());
+    const auto dir =
+        fs::test::fixture_path(value.at("ontologyDir").get<std::string>(), root, "<REPO>");
+    LAPILLI_CHECK(dir);
+    value["ontologyDir"] = *dir;
     return value;
 }
 

@@ -1,6 +1,7 @@
 // @spec feature: ドメインマップと検索
 // The recorded builds: scripts/native/dump/03-map-build.mjs writes the golden file.
 #include "../fs/test_tree.hpp"
+#include "common/js/text.hpp"
 #include "domains/program/config.hpp"
 #include "map/bundle.hpp"
 #include "map/content_sources.hpp"
@@ -13,6 +14,7 @@
 #include <lapilli/json.hpp>
 #include <lapilli/test/check.hpp>
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace anatomia::map {
@@ -120,6 +122,13 @@ LAPILLI_TEST("Registered roots") {
     const TestTree tree;
     for (const auto& [path, text] : expected.at("files").items())
         tree.write(path, replaced(text.get<std::string>(), "<root>", tree.root()));
+    auto key_root = tree.root();
+#ifdef _WIN32
+    std::ranges::replace(key_root, '\\', '/');
+    const auto folded = js::to_lower(key_root);
+    LAPILLI_CHECK(folded);
+    key_root = *folded;
+#endif
     for (const auto& test : expected.at("probes")) {
         const auto probe =
             take(probe_project_root(path_in(tree, test.at("name").get<std::string>())));
@@ -129,7 +138,9 @@ LAPILLI_TEST("Registered roots") {
                           {"dead", dead},
                           {"key", probe.key},
                           {"isMainCheckout", probe.is_main_checkout}};
-        LAPILLI_CHECK_EQ(replaced(text_of(actual), tree.root(), "<root>"), text_of(test));
+        auto expected_probe = test;
+        expected_probe["key"] = replaced(test.at("key").get<std::string>(), "<root>", key_root);
+        LAPILLI_CHECK_EQ(text_of(actual), text_of(expected_probe));
     }
     std::vector<MapProjectSource> sources;
     for (const auto& row : expected.at("ids")) {

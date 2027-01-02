@@ -6,6 +6,7 @@
 #include "domains/authoring/store.hpp"
 #include "domains/core/spec_links.hpp"
 #include "domains/program/config.hpp"
+#include "fs/fixture_paths.hpp"
 #include "fs/test_tree.hpp"
 #include "review/index.hpp"
 #include "review/json.hpp"
@@ -39,7 +40,13 @@ void replace(std::string& text, std::string_view from, std::string_view to) {
 
 // Compare the bytes that a consumer reads, including key order. Only the root and its hash vary.
 void same(const Json& actual, const Json& expected, const std::string& root) {
+#ifdef _WIN32
+    auto value = actual;
+    fs::test::mask_fixture_paths(value, root, kRoot);
+    auto text = lapilli::json::stringify(value, 1);
+#else
     auto text = lapilli::json::stringify(actual, 1);
+#endif
     const auto quoted = lapilli::json::stringify(root);
     replace(text, quoted.substr(1, quoted.size() - 2), kRoot);
     for (auto at = text.find(kProvisional); at != std::string::npos;
