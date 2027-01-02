@@ -64,7 +64,123 @@ jobs:
         run: cmake --preset ${{ matrix.preset }}
       - name: Build
         working-directory: native
-        run: cmake --build --preset ${{ matrix.preset }}
+        run: |
+          if [ "${{ matrix.preset }}" != asan-ubsan ]; then
+            exec cmake --build --preset ${{ matrix.preset }}
+          fi
+          exec python3 - cmake --build --preset asan-ubsan <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import signal
+          import subprocess
+          import sys
+          import time
+
+          def cgroup_dir():
+              try:
+                  for line in Path("/proc/self/cgroup").read_text().splitlines():
+                      if line.startswith("0::/"):
+                          return Path("/sys/fs/cgroup") / line[4:]
+              except OSError:
+                  pass
+              return None
+
+          def memory(cgroup):
+              peak = oom = oom_kill = "na"
+              if cgroup is not None:
+                  try:
+                      peak = int((cgroup / "memory.peak").read_text())
+                  except (OSError, ValueError):
+                      pass
+                  try:
+                      events = dict(line.split() for line in (cgroup / "memory.events").read_text().splitlines())
+                      oom = int(events["oom"])
+                      oom_kill = int(events["oom_kill"])
+                  except (OSError, ValueError, KeyError):
+                      pass
+              return peak, oom, oom_kill
+
+          def disk(path):
+              try:
+                  usage = shutil.disk_usage(path)
+                  return usage.total, usage.free
+              except OSError:
+                  return "na", "na"
+
+          def linkers(build_pid):
+              try:
+                  rows = subprocess.check_output(["ps", "-eo", "pid=,ppid=,comm="], text=True,
+                                                 stderr=subprocess.DEVNULL, timeout=1).splitlines()
+                  processes = [row.split(None, 2) for row in rows]
+                  parents = {pid: ppid for pid, ppid, _ in processes}
+
+                  def is_descendant(pid):
+                      while pid in parents:
+                          pid = parents[pid]
+                          if pid == str(build_pid):
+                              return True
+                      return False
+
+                  names = {"ld", "ld.bfd", "ld.gold", "ld.lld", "lld", "mold", "ld.mold"}
+                  return sum(name.split("-", 1)[0] in names and is_descendant(pid)
+                             for pid, _, name in processes)
+              except (OSError, ValueError, subprocess.SubprocessError):
+                  return "na"
+
+          def sample(cgroup, build_pid):
+              workspace_total, workspace_free = disk(".")
+              temporary_total, temporary_free = disk(os.environ.get("TMPDIR") or "/tmp")
+              peak, oom, oom_kill = memory(cgroup)
+              print(f"[asan-build] workspace_total_bytes={workspace_total} workspace_free_bytes={workspace_free} "
+                    f"tmp_total_bytes={temporary_total} tmp_free_bytes={temporary_free} "
+                    f"memory_peak_bytes={peak} oom={oom} oom_kill={oom_kill} linkers={linkers(build_pid)}",
+                    flush=True)
+
+          build = None
+          interrupted = 0
+
+          def stop_build(signum):
+              try:
+                  os.killpg(build.pid, signum)
+              except ProcessLookupError:
+                  pass
+
+          def interrupt(signum, _frame):
+              global interrupted
+              interrupted = interrupted or signum
+              if build is not None:
+                  stop_build(signum)
+
+          for signum in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+              signal.signal(signum, interrupt)
+
+          cgroup = cgroup_dir()
+          build = subprocess.Popen(sys.argv[1:], start_new_session=True)
+          try:
+              next_sample = 0
+              while not interrupted:
+                  now = time.monotonic()
+                  if now >= next_sample:
+                      sample(cgroup, build.pid)
+                      next_sample = now + 10
+                  try:
+                      status = build.wait(timeout=min(1, max(0, next_sample - time.monotonic())))
+                      break
+                  except subprocess.TimeoutExpired:
+                      pass
+          finally:
+              if interrupted or build.poll() is None:
+                  stop_build(interrupted or signal.SIGTERM)
+                  try:
+                      build.wait(timeout=2)
+                  except subprocess.TimeoutExpired:
+                      pass
+                  stop_build(signal.SIGKILL)
+                  build.wait()
+
+          sys.exit(128 + interrupted if interrupted else status if status >= 0 else 128 - status)
+          PY
       - name: Test
         working-directory: native
         run: ctest --preset ${{ matrix.preset }} -j "$(nproc)"
