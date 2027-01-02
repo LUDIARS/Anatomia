@@ -2,6 +2,7 @@
 #include "domains/authoring/document.hpp"
 #include "domains/core/assignment.hpp"
 #include "domains/core/regex_source.hpp"
+#include "project/paths.hpp"
 
 #include <lapilli/crypto.hpp>
 #include <lapilli/fs.hpp>
@@ -77,7 +78,7 @@ AuthoringResult<EditableDomainDef> checked(const EditableDomainDef& input) {
 } // namespace
 
 std::string domains_dir(std::string_view root) {
-    return to_utf8(from_utf8(root) / from_utf8(kCommittedOntologyDirRel));
+    return project::path::join(root, kCommittedOntologyDirRel);
 }
 AuthoringResult<std::string> domain_file_name(std::string_view name) {
     try {

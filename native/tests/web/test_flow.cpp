@@ -1,5 +1,6 @@
 #include "cache/store.hpp"
 #include "checkout.hpp"
+#include "common/environment.hpp"
 #include "core/analyze.hpp"
 #include "domains/core/error.hpp"
 #include "project/manager.hpp"
@@ -28,8 +29,11 @@ using anatomia::Unexpected;
 using lapilli::Json;
 
 const Json& golden() {
-    static const Json kData =
-        lapilli::json::parse(lapilli::fs::read_file_or_throw("flow.json", 4U << 20));
+    static const Json kData = [] {
+        const auto host = anatomia::read_environment_variable("ANATOMIA_FLOW_FIXTURE_ORACLE");
+        return lapilli::json::parse(lapilli::fs::read_file_or_throw(
+            lapilli::fs::from_utf8(host.value_or("flow.json")), 4U << 20));
+    }();
     return kData;
 }
 

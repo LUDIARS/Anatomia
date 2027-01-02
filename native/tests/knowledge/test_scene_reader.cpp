@@ -35,7 +35,8 @@ LAPILLI_TEST(kProjectScene) {
     lapilli::fs::write_file(log, cases::read_bytes("transactions.jsonl"));
     install_notes(dir.scratch_path() / "spec/data/scene-annotations", row);
     const auto current = read_project_scene_inspection(project).value();
-    LAPILLI_CHECK(!current.stale && current.stale_reasons.empty());
+    LAPILLI_CHECK_EQ(Json(current.stale_reasons), Json::array());
+    LAPILLI_CHECK(!current.stale);
     const auto expected = row.at("current").at("manifest");
     const auto rendered = canonical_json(detail::scene_manifest_json(current.manifest)).value();
     const auto reference = canonical_json(expected).value();

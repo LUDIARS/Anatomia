@@ -7,8 +7,10 @@ import { dirname, join, resolve } from "node:path";
 import { Hono } from "hono";
 
 assert.equal(process.versions.node.split(".")[0], "22");
-const check = process.argv[2] === "--check";
-assert.deepEqual(process.argv.slice(2), check ? ["--check"] : []);
+const args = process.argv.slice(2);
+const check = args.length === 1 && args[0] === "--check";
+const hostReference = args.length === 2 && args[0] === "--host-reference" ? resolve(args[1]) : null;
+assert.ok(args.length === 0 || check || hostReference, "usage: 10-flow.mjs [--check|--host-reference <file>]");
 const root = resolve(import.meta.dirname, "../../..");
 for (const key of Object.keys(process.env)) if (/^(ANATOMIA_|ANTHROPIC_|VESTIGIUM_)/.test(key)) delete process.env[key];
 process.env.ANATOMIA_VESTIGIUM = "0";
@@ -261,10 +263,10 @@ for (const name of Object.keys(scenarios)) {
   }
 }
 const text = JSON.stringify(output, null, 1) + "\n";
-const target = join(root, "native/tests/golden/10/flow.json");
+const target = hostReference ?? join(root, "native/tests/golden/10/flow.json");
 if (check) assert.equal(readFileSync(target, "utf8"), text);
 else {
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, text);
+  writeFileSync(target, text, { flag: hostReference ? "wx" : "w" });
 }
 console.log(requests, "learning flow requests");

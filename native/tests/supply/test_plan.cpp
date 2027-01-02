@@ -2,6 +2,7 @@
 #include "domains/program/config.hpp"
 #include "map/types.hpp"
 #include "plan_support.hpp"
+#include "project/paths.hpp"
 #include "supply/gates/types.hpp"
 #include "supply/plan/build.hpp"
 #include "supply/plan/format.hpp"
@@ -196,10 +197,16 @@ LAPILLI_TEST("Names and paths") {
     }
     for (const auto& test : names.at("tests"))
         LAPILLI_CHECK_EQ(is_test_file_path(test.at(0).get<std::string>()), test.at(1).get<bool>());
-    for (const auto& test : names.at("relative"))
-        LAPILLI_CHECK_EQ(
-            repo_relative(test.at(0).get<std::string>(), test.at(1).get<std::string>()),
-            test.at(2).get<std::string>());
+    for (const auto& test : names.at("relative")) {
+        const auto root = test.at(0).get<std::string>();
+        const auto file = test.at(1).get<std::string>();
+        auto expected = test.at(2).get<std::string>();
+        // Node treats the backslash in this input as a separator only on Windows.
+        if constexpr (project::path::kSep == '\\') {
+            if (root == "/repo/a" && file == "/repo/a\\b") expected = "b";
+        }
+        LAPILLI_CHECK_EQ(repo_relative(root, file), expected);
+    }
 }
 } // namespace
 } // namespace anatomia::supply

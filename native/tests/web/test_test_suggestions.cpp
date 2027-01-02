@@ -2,6 +2,7 @@
 #include "checkout.hpp"
 #include "core/analyze.hpp"
 #include "project/manager.hpp"
+#include "project/paths.hpp"
 #include "web/routes.hpp"
 #include "web/routes/app.hpp"
 #include "web/test_suggestions.hpp"
@@ -59,7 +60,13 @@ std::string masked(std::string text) {
     // JSON output contains an escaped spelling of the path on Windows.
     text = web::test::replace_all(std::move(text), lapilli::json::stringify(Json(augur_dir)),
                                   lapilli::json::stringify(Json("<AUGUR>")));
-    text = web::test::replace_all(std::move(text), augur_dir, "<AUGUR>");
+    // This diagnostic embeds the exact Node path rather than a JSON path value.
+    const auto detail = [](const std::string& path) {
+        return lapilli::json::stringify(Json("Augur CLI not found at " + path +
+                                             "; set ANATOMIA_AUGUR_DIR to the Augur checkout"));
+    };
+    const auto cli = anatomia::project::path::join(augur_dir, "bin/augur.mjs");
+    text = web::test::replace_all(std::move(text), detail(cli), detail("<AUGUR>/bin/augur.mjs"));
     return web::test::replace_all(std::move(text), lapilli::fs::to_utf8(base), "<CASE>");
 }
 } // namespace

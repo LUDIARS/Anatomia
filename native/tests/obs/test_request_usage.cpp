@@ -25,21 +25,33 @@ LAPILLI_TEST(kCliUsage) {
     LAPILLI_CHECK_EQ(code, 2);
     LAPILLI_CHECK_EQ(events, golden.at("completed"));
 
-    const auto error = std::make_exception_ptr(std::runtime_error("private payload"));
-    std::exception_ptr caught;
+    const std::runtime_error* original = nullptr;
+    bool rethrown = false;
     try {
         obs::observe_request(
-            "mcp", "where", [error] { std::rethrow_exception(error); }, "", {}, emit);
-    } catch (...) {
-        caught = std::current_exception();
+            "mcp", "where",
+            [&] {
+                try {
+                    throw std::runtime_error("private payload");
+                } catch (const std::runtime_error& error) {
+                    original = &error;
+                    throw;
+                }
+            },
+            "", {}, emit);
+    } catch (const std::runtime_error& error) {
+        // A bare rethrow preserves the exception object; exception_ptr may copy it.
+        LAPILLI_CHECK_EQ(&error, original);
+        LAPILLI_CHECK_EQ(std::string_view(error.what()), "private payload");
+        rethrown = true;
     }
-    LAPILLI_CHECK_EQ(caught, error);
+    LAPILLI_CHECK(rethrown);
     LAPILLI_CHECK_EQ(events.size(), 2U);
     LAPILLI_CHECK_EQ(events.at(1).at("status"), 500);
     LAPILLI_CHECK(lapilli::json::stringify(events).find("private payload") == std::string::npos);
     LAPILLI_CHECK_EQ(obs::observe_request(
                          "cli", "plan", [] { return 1; }, "", {},
-                         [error](const auto&) { std::rethrow_exception(error); }),
+                         [](const auto&) { throw std::runtime_error("private payload"); }),
                      1);
 }
 

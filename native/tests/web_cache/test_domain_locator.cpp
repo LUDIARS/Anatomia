@@ -1,4 +1,5 @@
 #include "core/analyze.hpp"
+#include "project/paths.hpp"
 #include "support.hpp"
 #include "web_cache/domain_locator_comments.hpp"
 #include "web_cache/domain_locator_store.hpp"
@@ -117,10 +118,19 @@ LAPILLI_TEST(kIndex) {
     for (const auto& row : data.at("comments"))
         LAPILLI_CHECK_EQ(read.comments.at(row.at(0).get<std::string>()),
                          row.at(1).get<std::string>());
-    std::vector<std::string> unavailable;
-    for (const auto& text : read.unavailable) unavailable.push_back(replaced(text, repo, "<root>"));
+    auto expected = data.at("unavailable").get<std::vector<std::string>>();
+    constexpr std::string_view kRoot = "open '<root>/";
+    for (auto& row : expected) {
+        const auto token = row.find(kRoot);
+        if (token == std::string::npos) continue;
+        LAPILLI_CHECK(row.ends_with("'"));
+        const auto child = token + kRoot.size();
+        const auto path = project::path::join(repo, row.substr(child, row.size() - child - 1));
+        row.replace(token, std::string::npos, "open '" + path + "'");
+    }
+    auto unavailable = read.unavailable;
     std::ranges::sort(unavailable);
-    LAPILLI_CHECK_EQ(Json(unavailable), data.at("unavailable"));
+    LAPILLI_CHECK_EQ(unavailable, expected);
     const auto owners = business(data.at("business"));
     const auto programs = program(data.at("program"));
     LAPILLI_CHECK_EQ(

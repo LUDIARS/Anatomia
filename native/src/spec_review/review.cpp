@@ -41,8 +41,7 @@ std::string lower_name(std::string_view name) {
 // The bundled criteria are resolved from Anatomia, independently of the reviewed tree.
 SpecReviewReport::Criteria bundled_criteria(const SpecReviewOptions& options) {
     SpecReviewReport::Criteria result;
-    const auto package = from_utf8(ANATOMIA_PACKAGE_ROOT);
-    result.root = options.aiformat_root.value_or(to_utf8(package / "lib" / "aiformat"));
+    result.root = options.aiformat_root.value_or(path::join(ANATOMIA_PACKAGE_ROOT, "lib/aiformat"));
     for (const auto* file : {"FORMAT_SPEC.md", "common/REVIEW_QUALITY.md", "REVIEW.md"}) {
         std::error_code error;
         if (fs::exists(from_utf8(result.root) / file, error)) result.files.emplace_back(file);
