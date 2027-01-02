@@ -48,6 +48,11 @@ std::string read_failure(std::string_view file) {
     std::error_code error;
     const auto status = fs::status(lapilli::fs::from_utf8(file), error);
     if (fs::is_directory(status)) return map::node_error(EISDIR, "read");
+#ifdef _WIN32
+    // Like Node's readFile error, identify the absolute path used for the open.
+    const auto resolved = project::path::resolve(file);
+    if (resolved) file = *resolved;
+#endif
     if (error == std::errc::not_a_directory) return map::node_error(ENOTDIR, quoted("open", file));
     return map::node_error(status.type() == fs::file_type::not_found ? ENOENT : EACCES,
                            quoted("open", file));

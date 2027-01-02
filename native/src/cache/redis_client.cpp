@@ -262,6 +262,8 @@ private:
         io_.run_until(deadline);
         if (succeeded && Clock::now() < deadline) return true;
         Error ignored;
+        // End the send stream before closing with a read still outstanding.
+        socket_.shutdown(Tcp::socket::shutdown_send, ignored);
         socket_.close(ignored);
         io_.restart();
         io_.run();

@@ -46,7 +46,11 @@ std::string resolve_augur_dir() {
 }
 
 Expected<std::string, Unavailable> resolve_augur_cli(std::string_view augur_dir) {
-    const std::string dir(augur_dir);
+    std::string dir(augur_dir);
+#ifdef _WIN32
+    // The reported checkout uses the same separators as the resolved CLI path.
+    dir = path::normalize(dir);
+#endif
     auto cli = path::join(path::join(dir, "bin"), "augur.mjs");
     std::error_code error;
     if (std::filesystem::exists(lapilli::fs::from_utf8(cli), error)) return cli;

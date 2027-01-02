@@ -1,5 +1,6 @@
 // @spec verify — 5 ゲート検証パイプライン
 #include "cli/common_args.hpp"
+#include "common/js/node_path.hpp"
 #include "common/json_records.hpp"
 #include "core/analyze.hpp"
 #include "core/verdict.hpp"
@@ -37,8 +38,14 @@ Expected<std::string, Error> read_input(const std::optional<std::string>& source
     const auto file = lapilli::fs::read_file(lapilli::fs::from_utf8(*source), lapilli::unlimited);
     switch (file.status) {
         case lapilli::fs::ReadStatus::ok: return lapilli::text::sanitize_utf8(file.bytes);
-        case lapilli::fs::ReadStatus::missing:
-            return Unexpected{Error{"ENOENT: no such file or directory, open '" + *source + "'"}};
+        case lapilli::fs::ReadStatus::missing: {
+            auto path = *source;
+#ifdef _WIN32
+            // Node reports the resolved path when the Windows file open fails.
+            if (auto resolved = node_path::win32::resolve(path)) path = std::move(*resolved);
+#endif
+            return Unexpected{Error{"ENOENT: no such file or directory, open '" + path + "'"}};
+        }
         default: break;
     }
     if (file.error.ends_with("is a directory"))
