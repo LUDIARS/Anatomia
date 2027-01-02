@@ -1,0 +1,67 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "refactoring-list",
+  "title": "直した方がよい所の案",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "emits": { "source": ["file", "line"] },
+  "state": { "rule": "" },
+  "reads": { "v": { "op": "view.program-domain.read", "input": { "id": "{$props.project}" } } },
+  "words": {
+    "rule": { "misfit": "置き場所が合わない", "low-cohesion": "まとまりが弱い", "layer-violation": "層の決まりに合わない", "cycle": "互いに頼り合う輪がある", "structural-dup": "同じ作りが重なっている" },
+    "does": { "move": "移す", "split-module": "分ける", "break-cycle": "輪を切る", "dedupe": "1 つにまとめる", "layer-fix": "層の向きを直す" },
+    "metric": { "external-ties": "外とのつながりの数", "cohesion": "まとまりの良さ", "layer-edge-weight": "決まりに合わない依存の強さ", "cycle-members": "輪に入っている数", "duplicate-copies": "重なっている数" },
+    "task": { "open": "タスクを出した", "done": "タスクは済み" }
+  },
+  "body": [
+    {
+      "type": "filter",
+      "state": "rule",
+      "label": "種類",
+      "as": "select",
+      "all": "すべて",
+      "options": [
+        { "value": "misfit", "label": "置き場所が合わない" },
+        { "value": "low-cohesion", "label": "まとまりが弱い" },
+        { "value": "layer-violation", "label": "層の決まりに合わない" },
+        { "value": "cycle", "label": "互いに頼り合う輪がある" },
+        { "value": "structural-dup", "label": "同じ作りが重なっている" }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.proposals",
+      "key": "proposalId",
+      "title": "{rule|words:rule}: {action|words:does}",
+      "where": { "path": "rule", "is": "{$state.rule}" },
+      "limit": 500,
+      "empty": "直す案はありません。",
+      "badges": [{ "value": "{task.status|words:task}", "tone": "good", "when": { "path": "task", "empty": false } }],
+      "lines": [
+        "{evidence.metric|words:metric} {evidence.value|number} (目安 {evidence.threshold|number})",
+        "{evidence.detail}",
+        "関わる広さ: 関数 {impactRadius.codeSymbols|number}、まとまり {impactRadius.modules|number}、ドメイン {impactRadius.domains|number}",
+        { "value": "タスクの番号 {task.id}", "when": { "path": "task", "empty": false } }
+      ],
+      "body": [
+        {
+          "type": "list",
+          "from": "targets",
+          "key": "stableId",
+          "title": "{file}、行 {line}",
+          "body": [{ "type": "link", "label": "コードを見る", "emit": { "event": "source", "with": { "file": "{file}", "line": "{line}" } } }]
+        },
+        {
+          "type": "action",
+          "label": "タスクを出す",
+          "op": "refactoring.task.issue",
+          "input": { "id": "{$props.project}", "proposalId": "{proposalId}", "confirm": true },
+          "when": { "path": "task", "empty": true },
+          "confirm": "「{rule|words:rule}: {action|words:does}」を、タスクとして外のサービスに出します。ほかの人にも見えます。",
+          "done": "タスク {$result.task.id} を出しました。一覧の印は、画面用のデータを作り直すと付きます。"
+        }
+      ]
+    }
+  ]
+}

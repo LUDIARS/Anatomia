@@ -1,0 +1,28 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "scene",
+  "title": "シーンの中身",
+  "needs": [{ "part": "scene-detail", "why": "この画面に、何があり、どこへ移り、どのドメインが関わるかを見ます。" }],
+  "state": { "project": "", "id": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "シーンの一覧", "go": "scene-list", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "scene-detail",
+      "with": { "project": "{$state.project}", "id": "{$state.id}" },
+      "on": {
+        "scene": { "go": "scene", "with": { "project": "{$state.project}", "id": "{$event.id}" } },
+        "business": { "go": "business-domain", "with": { "project": "{$state.project}", "id": "{$event.id}" } },
+        "program": { "go": "program-domains", "with": { "project": "{$state.project}", "find": "{$event.find}" } }
+      }
+    }
+  ]
+}

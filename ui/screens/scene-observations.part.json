@@ -1,0 +1,23 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "scene-observations",
+  "title": "動かした時に見えた事",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" } },
+  "reads": { "s": { "op": "scene.graph.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.s.observations",
+      "key": "observationId",
+      "title": "確かさ {confidence|number} (1 に近いほど確か)",
+      "where": { "path": "sceneId", "is": "{$props.id}" },
+      "empty": "動かした記録はありません。",
+      "lines": [
+        "動いた関数 {observedAnchorIds|count} 個",
+        { "value": "コマ {frameRange.start|number} から {frameRange.end|number}", "when": { "path": "frameRange", "empty": false } },
+        { "value": "{provisionalDiagnostic}", "when": { "path": "provisionalDiagnostic", "empty": false } }
+      ]
+    }
+  ]
+}

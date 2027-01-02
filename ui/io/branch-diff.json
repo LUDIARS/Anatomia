@@ -1,0 +1,72 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "branch-diff",
+ "title": "ブランチの変更",
+ "address": "#branch-diff",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"branch-diff","why":"今のブランチで、どの関数を変えたかを確かめます。"}],
+ "parts": ["branch-diff","project-name"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "project.branch.list",
+   "level": "read",
+   "about": "比べる元に選べるブランチ",
+   "route": "GET /api/projects/:id/branches",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "autoBase": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "candidates": {"type":"array","text":"文字の並び","required":true},
+    "current": {"type":["string","null"],"text":"文字 (空あり)","required":true}
+   },
+   "empty": [],
+   "errors": {},
+   "parts": ["branch-diff"]
+  },
+  {
+   "op": "project.branch-diff.read",
+   "level": "read",
+   "about": "今のブランチで足した、変えた、消した関数",
+   "route": "GET /api/projects/:id/branch-diff",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"base":{"type":"string","maxLength":200,"required":false,"from":["{$state.base}"]}},
+   "output": {
+    "available": {"type":"boolean","text":"真偽","required":true},
+    "files[].added": {"type":"array","text":"並び","required":true},
+    "files[].added[].line": {"type":"integer","text":"整数","required":true},
+    "files[].added[].name": {"type":"string","text":"文字","required":true},
+    "files[].changed": {"type":"array","text":"並び","required":true},
+    "files[].changed[].line": {"type":"integer","text":"整数","required":true},
+    "files[].changed[].name": {"type":"string","text":"文字","required":true},
+    "files[].path": {"type":"string","text":"文字","required":true},
+    "files[].removed": {"type":"array","text":"並び","required":true},
+    "files[].removed[].line": {"type":"integer","text":"整数","required":true},
+    "files[].removed[].name": {"type":"string","text":"文字","required":true},
+    "files[].status": {"type":"string","enum":["added","deleted","modified"],"text":"`added` `deleted` `modified`","required":true},
+    "reason": {"type":"string","text":"文字","required":false},
+    "summary.filesChanged": {"type":"integer","text":"整数","required":true},
+    "summary.functionsAdded": {"type":"integer","text":"整数","required":true},
+    "summary.functionsChanged": {"type":"integer","text":"整数","required":true},
+    "summary.functionsRemoved": {"type":"integer","text":"整数","required":true}
+   },
+   "empty": ["変わったファイルはありません。"],
+   "errors": {},
+   "note": "比べられない時は、断らずに `available` を偽にして、`reason` に英語の訳を入れる。読むたびに git を動かす。",
+   "parts": ["branch-diff"]
+  }
+ ],
+ "acts": [],
+ "links": ["#graph","#project"]
+}

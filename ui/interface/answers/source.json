@@ -1,0 +1,79 @@
+{
+  "source.candidates.read": {
+    "level": "read",
+    "about": "ドメインに属する関数と、その場所",
+    "route": "GET /api/projects/:id/source-view/candidates",
+    "at": "native/src/web/routes/source_view.cpp",
+    "input": { "id": "text:200", "domain": "text:200" },
+    "output": { "ok": "flag", "domain": "text", "candidates": [{ "anchor": "text", "name": "text", "enclosingType": "text?", "file": "text", "line": "integer" }] },
+    "errors": ["unknown-project", "invalid-request", "unknown-domain"],
+    "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。行は 1 から数える。"
+  },
+  "source.content.read": {
+    "level": "read",
+    "about": "コードの中身と、その行を含む関数の呼び出し元と先",
+    "route": "GET /api/projects/:id/source-view/content",
+    "at": "native/src/web/routes/source_view.cpp",
+    "input": { "id": "text:200", "file": "text:1000", "line": "integer" },
+    "output": {
+      "ok": "flag",
+      "file": "text",
+      "line": "integer",
+      "lineCount": "integer",
+      "stale": "flag",
+      "start": "integer",
+      "lines": ["text"],
+      "enclosing": {
+        "?": true,
+        "anchor": "text",
+        "name": "text",
+        "enclosingType": "text?",
+        "startLine": "integer",
+        "endLine": "integer",
+        "callers": [{ "anchor": "text", "name": "text", "file": "text", "line": "integer" }],
+        "callees": [{ "anchor": "text", "name": "text", "file": "text", "line": "integer" }],
+        "truncated": "flag"
+      }
+    },
+    "errors": ["unknown-project", "invalid-request", "outside-repository", "not-analyzed", "missing-file", "not-a-file", "too-large", "not-utf8", "line-out-of-range"],
+    "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。`stale` は、解析した後に変わったファイルの印。行は 1 から数える。"
+  },
+  "source.viewer.status": {
+    "level": "read",
+    "about": "Tela でコードを開けるか",
+    "route": "GET /api/projects/:id/source-view/status",
+    "at": "native/src/web/routes/source_view.cpp",
+    "input": { "id": "text:200" },
+    "output": { "configured": "flag", "local": "flag", "message?": "text" },
+    "errors": []
+  },
+  "source.viewer.launch": {
+    "level": "write",
+    "about": "サーバの PC の Tela でコードを開く",
+    "route": "POST /api/projects/:id/source-view/launch",
+    "at": "native/src/web/routes/source_view.cpp",
+    "input": { "id": "text:200", "file": "text:1000", "line": "integer", "acceptStale?": "flag" },
+    "output": { "ok": "flag", "file": "text", "line": "integer", "stale": "flag" },
+    "errors": [
+      "stale",
+      "not-configured",
+      "viewer-missing",
+      "font-missing",
+      "launch-failed",
+      "remote-client",
+      "forwarded",
+      "cross-origin",
+      "unknown-project",
+      "invalid-request",
+      "outside-repository",
+      "not-analyzed",
+      "missing-file",
+      "not-a-file",
+      "too-large",
+      "not-utf8",
+      "line-out-of-range",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。サーバの PC で開いた画面からだけ受ける。画面の口 (`/ui/v1/act`) を通す時も、元の画面がその PC かを同じに確かめる事。"
+  }
+}

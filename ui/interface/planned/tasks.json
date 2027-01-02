@@ -1,0 +1,41 @@
+{
+  "test.suggestion.request": {
+    "level": "write",
+    "about": "直した事から、テストの案を作ってもらう",
+    "route": "POST /api/projects/:id/test-suggestions/request",
+    "input": {
+      "id": "text:200",
+      "kind": "=bug_fix|regression|new_feature|refactor|performance|stability|security|unknown",
+      "description": "text:4000",
+      "desiredOutcome?": "text:4000",
+      "changedFiles?": "text:8000",
+      "focus?": "text:8000"
+    },
+    "output": {
+      "summary": "text",
+      "strategy": "=minimal|behavior_preserving|contract_first|test_first|investigate_first?",
+      "source": "text",
+      "suggestions": [
+        {
+          "id": "text",
+          "title": "text",
+          "kind": "=unit|integration|contract|e2e|performance|regression|security|flaky",
+          "priority": "=critical|high|medium|low",
+          "confidence": "number",
+          "targetFiles?": ["text"],
+          "rationale": "text",
+          "draft": { "framework?": "text", "description": "text", "outline?": ["text"] }
+        }
+      ],
+      "notes": ["text"]
+    },
+    "errors": [
+      "Augur is not available",
+      "Augur plan request failed",
+      "Augur returned a response that is not JSON",
+      "objective.description is required",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "why": "今の口 (`POST /api/projects/:id/test-suggestions`) は、目的、直したファイル、重く見るドメインを、入れ子の組と並びで受ける。今の画面は、行と区切りで書いた文を自分で読み解いて組にしている (`index.html` の augurFocusedTesting)。欄ごとの文のままで受け、サーバが読み解く形が要る。"
+  }
+}

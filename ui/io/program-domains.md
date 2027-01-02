@@ -1,0 +1,122 @@
+# プログラムのドメイン (`program-domains`)
+
+<!-- node ui/tools/build.mjs が作る。手で直さない -->
+
+コードの側から見た分け方です。
+
+開く所: `#program-domains`
+
+受け取る値 (`#program-domains?名前=値`): `project`、`find`
+
+必須パーツ:
+
+- `program-domain-list`: 層ごとに、どんなまとまりがあるかを見ます。
+- `program-dependencies`: 層の決まりに合わない依存を見つけます。
+
+## 読む
+
+### `project.list.read`
+
+登録したプロジェクトの一覧。段は `read`。使うパーツ: `project-name`
+
+今の口: `GET /api/projects`
+
+渡す物は無い。
+
+| 受け取って使う欄 | 型 | 必ずあるか |
+|---|---|---|
+| `projects[].id` | 文字 | 必ず |
+| `projects[].name` | 文字 | 必ず |
+| `projects[].rootPath` | 文字 | 必ず |
+
+1 件も無い時: 「このプロジェクトは登録されていません。一覧から選び直してください。」
+
+`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。
+
+### `view.manifest.read`
+
+見る用意ができているか。段は `read`。使うパーツ: `view-status`
+
+今の口: `GET /api/projects/:id/web/manifest`
+
+| 渡す物 | 型 | 必須 | 中身 |
+|---|---|---|---|
+| `id` | 文字、200 文字まで | 必須 | `{$props.project}` |
+
+| 受け取って使う欄 | 型 | 必ずあるか |
+|---|---|---|
+| `prepared` | 真偽 | 必ず |
+| `preparedAt` | ISO 8601 の時刻 | 無い時がある |
+| `stale` | 真偽 | 無い時がある |
+
+断り:
+
+- `web cache requires manager mode`: サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。
+
+`stale` は、作った後にコードが変わった印。
+
+### `view.program-domain.read`
+
+プログラムのドメインを層ごとに、依存と直す案と一緒に。段は `read`。使うパーツ: `program-dependencies`、`program-domain-list`、`program-unclassified`
+
+今の口: `GET /api/projects/:id/program-domain-view`
+
+| 渡す物 | 型 | 必須 | 中身 |
+|---|---|---|---|
+| `id` | 文字、200 文字まで | 必須 | `{$props.project}` |
+
+| 受け取って使う欄 | 型 | 必ずあるか |
+|---|---|---|
+| `dependencies[].from` | 文字 | 必ず |
+| `dependencies[].group` | 形の決まらない値 | 無い時がある |
+| `dependencies[].layerViolation` | 真偽 | 必ず |
+| `dependencies[].modules[].fromModuleId` | 文字 | 必ず |
+| `dependencies[].modules[].group` | 形の決まらない値 | 無い時がある |
+| `dependencies[].modules[].toModuleId` | 文字 | 必ず |
+| `dependencies[].modules[].weight` | 整数 | 必ず |
+| `dependencies[].to` | 文字 | 必ず |
+| `dependencies[].weight` | 整数 | 必ず |
+| `diagnostics[].moduleId` | 文字 | 必ず |
+| `diagnostics[].symbolIds` | 文字の並び | 必ず |
+| `layers[].domains[].cohesion` | 数 (空あり) | 必ず |
+| `layers[].domains[].id` | 文字 | 必ず |
+| `layers[].domains[].layer` | 文字 | 必ず |
+| `layers[].domains[].misfitCount` | 整数 | 必ず |
+| `layers[].domains[].modularity` | 数 | 必ず |
+| `layers[].domains[].modules` | 並び | 必ず |
+| `layers[].layer` | 文字 | 必ず |
+| `modularity` | 数 | 必ず |
+
+1 件も無い時: 「層がありません。層の決まりを設定ファイルに書くと、ここに出ます。」、「この層に、当たる物はありません。」、「ドメインをまたぐ依存はありません。」、「内訳はありません。」、「全部、どこかの層に入っています。」
+
+断り:
+
+- `not-prepared`: 画面用のデータがまだありません。「画面用のデータを作る」を押してください。
+- `web cache requires manager mode`: サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。
+
+`proposals` の行は 1 から、`classDiagram` の行は 0 から数える。出したタスクの印は、作り直すまで付かない。
+
+## 行う
+
+### `project.view.prepare`
+
+画面で見る物を、今のコードから作り直す。段は `write`。使うパーツ: `view-status`
+
+今の口: `POST /api/projects/:id/prepare-web-cache`
+
+| 渡す物 | 型 | 必須 | 中身 |
+|---|---|---|---|
+| `id` | 文字、200 文字まで | 必須 | `{$props.project}` |
+
+答えの中身は使わない。行えたかどうかだけを見る。
+
+断り:
+
+- `web cache requires manager mode`: サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。
+- `unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>`: この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。
+
+順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。
+
+## 移る先
+
+`#classes`、`#program-domain`、`#project`、`#refactoring`

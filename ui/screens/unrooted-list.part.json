@@ -1,0 +1,22 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "unrooted-list",
+  "title": "どの入口からも届かない関数",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "v": { "op": "view.entrypoint.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "text", "value": "{$reads.v.unrooted|count} 個あります。使われていないか、つながりを読み取れていない関数です。" },
+    { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+    {
+      "type": "table",
+      "from": "$reads.v.unrooted",
+      "key": "anchor",
+      "columns": [{ "label": "名前", "value": "{name}" }, { "label": "ファイル", "value": "{path}" }],
+      "where": { "path": "name", "has": "{$state.find}" },
+      "limit": 500,
+      "empty": "ありません。"
+    }
+  ]
+}

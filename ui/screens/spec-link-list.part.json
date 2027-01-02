@@ -1,0 +1,46 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "spec-link-list",
+  "title": "仕様の節ごとの、つながるコード",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "", "evidence": "", "ratified": "" },
+  "reads": { "v": { "op": "view.spec-links.read", "input": { "id": "{$props.project}" } } },
+  "words": { "ev": { "explicit": "コードに書いてある", "structural": "作りが合う", "semantic": "意味が近い" } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "仕様の見出しで探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "evidence",
+          "label": "根拠",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "explicit", "label": "コードに書いてある" }, { "value": "structural", "label": "作りが合う" }, { "value": "semantic", "label": "意味が近い" }]
+        },
+        {
+          "type": "filter",
+          "state": "ratified",
+          "label": "人の確かめ",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "true", "label": "済み" }, { "value": "false", "label": "まだ" }]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.data",
+      "key": "from",
+      "title": "{fromName}",
+      "where": [{ "path": "clauseHeading", "has": "{$state.find}" }, { "path": "evidence", "is": "{$state.evidence}" }, { "path": "ratified", "is": "{$state.ratified}" }],
+      "group": { "by": "{to}", "title": "{clauseHeading}、{clauseFile} ({size})" },
+      "limit": 1000,
+      "empty": "つながりがないか、絞り込みに当たる物がありません。",
+      "badges": [{ "value": "{evidence|words:ev}" }, { "value": "確かめ済み", "tone": "good", "when": { "path": "ratified", "is": true } }],
+      "lines": ["確かさ {confidence|number} (1 に近いほど確か)"]
+    }
+  ]
+}

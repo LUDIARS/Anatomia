@@ -1,0 +1,291 @@
+{
+  "domain.draft.propose": {
+    "level": "write",
+    "about": "仕様から、ドメインの案を AI で作る",
+    "route": "POST /api/projects/:id/flow/draft",
+    "at": "native/src/web/routes/flow.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "project": "text",
+      "dir": "text",
+      "snapshotId": "text",
+      "proposalId": "text",
+      "drafts": [{ "name": "text", "description": "text", "pathPatterns": ["text"], "namePatterns": ["text"], "specRefs": ["text"], "mechanics": ["text"], "rationale": "text" }],
+      "overrideCandidates": ["text"],
+      "preview": { "added": ["text"], "updated": ["text"], "preserved": ["text"], "total": "integer" }
+    },
+    "errors": [
+      "flow requires manager mode",
+      "draft synthesis requires a real LLM. LUDIARS uses the claude CLI (claude -p, no API key) — ensure `claude` is on PATH or set ANATOMIA_LLM_BACKEND to a non-stub backend. Pass noLlm=true to use the deterministic skeleton seed instead.",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "何も書かない。AI を呼ぶので、行う操作にした。AI を使わない作り方 (`noLlm`)、名前での絞り込み (`only`)、Discord の添付 (`discordMessageUrl`) も受けるが、今の画面は送らない。"
+  },
+  "domain.change.apply-drafts": {
+    "level": "human",
+    "about": "ドメインの案を確定し、どこにも入らない関数を数える",
+    "route": "POST /api/projects/:id/flow/apply",
+    "at": "native/src/web/routes/flow.cpp",
+    "input": {
+      "id": "text:200",
+      "confirmApply": "flag",
+      "snapshotId": "text",
+      "drafts": [{ "name": "text", "description": "text", "pathPatterns": ["text"], "namePatterns": ["text"], "specRefs": ["text"], "mechanics": ["text"], "rationale": "text" }],
+      "overrideNames": ["text"]
+    },
+    "output": {
+      "project": "text",
+      "dir": "text",
+      "applied": { "added": ["text"], "updated": ["text"], "accepted": ["text"], "preserved": ["text"], "overridden": ["text"], "total": "integer" },
+      "writtenDomains": ["text"],
+      "next": "=orphan-review|registry-sync-required|orphan-reinspection-required",
+      "orphans?": {
+        "snapshotId": "text",
+        "functions": [
+          {
+            "anchor": "text",
+            "name": "text",
+            "signature": "text",
+            "signatureShape": "text",
+            "enclosingType": "text?",
+            "reason": "=unassigned-domain",
+            "file": "text",
+            "line": "integer",
+            "endLine": "integer"
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "text",
+            "moduleId": "text",
+            "kind": "text",
+            "label": "text",
+            "size": "integer",
+            "functionCount": "integer",
+            "cohesion": "number",
+            "functions": [
+              {
+                "anchor": "text",
+                "name": "text",
+                "signature": "text",
+                "signatureShape": "text",
+                "enclosingType": "text?",
+                "reason": "=unassigned-domain",
+                "file": "text",
+                "line": "integer",
+                "endLine": "integer"
+              }
+            ]
+          }
+        ],
+        "candidateGroups": [
+          {
+            "groupId": "text",
+            "moduleId": "text",
+            "kind": "text",
+            "label": "text",
+            "size": "integer",
+            "functionCount": "integer",
+            "cohesion": "number",
+            "functions": [
+              {
+                "anchor": "text",
+                "name": "text",
+                "signature": "text",
+                "signatureShape": "text",
+                "enclosingType": "text?",
+                "reason": "=unassigned-domain",
+                "file": "text",
+                "line": "integer",
+                "endLine": "integer"
+              }
+            ]
+          }
+        ],
+        "remainingFunctions": [
+          {
+            "anchor": "text",
+            "name": "text",
+            "signature": "text",
+            "signatureShape": "text",
+            "enclosingType": "text?",
+            "reason": "=unassigned-domain",
+            "file": "text",
+            "line": "integer",
+            "endLine": "integer"
+          }
+        ],
+        "minGroupFunctions": "number",
+        "granularity": "=dir|class"
+      },
+      "recovery?": "text",
+      "warning?": "text"
+    },
+    "errors": [
+      "stale_domain_proposal",
+      "explicit_domain_override_required",
+      "human_confirmation_required",
+      "body must be JSON",
+      "drafts must be an array",
+      "overrideNames must be an array",
+      "overrideNames must not contain duplicates",
+      "snapshotId is required",
+      "flow requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "プロジェクトの中のドメインの定義のファイルに書く。書けた後の続きが失敗した時は、断らずに 202 と `warning` (英語) を返す。案の中身の誤りは、場所の入った英語の文で断る。"
+  },
+  "domain.orphans.read": {
+    "level": "read",
+    "about": "確定したドメインの、どこにも入らない関数",
+    "route": "GET /api/projects/:id/flow/orphans",
+    "at": "native/src/web/routes/flow.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "project": "text",
+      "investigation": {
+        "snapshotId": "text",
+        "functions": [
+          {
+            "anchor": "text",
+            "name": "text",
+            "signature": "text",
+            "signatureShape": "text",
+            "enclosingType": "text?",
+            "reason": "=unassigned-domain",
+            "file": "text",
+            "line": "integer",
+            "endLine": "integer"
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "text",
+            "moduleId": "text",
+            "kind": "text",
+            "label": "text",
+            "size": "integer",
+            "functionCount": "integer",
+            "cohesion": "number",
+            "functions": [
+              {
+                "anchor": "text",
+                "name": "text",
+                "signature": "text",
+                "signatureShape": "text",
+                "enclosingType": "text?",
+                "reason": "=unassigned-domain",
+                "file": "text",
+                "line": "integer",
+                "endLine": "integer"
+              }
+            ]
+          }
+        ],
+        "candidateGroups": [
+          {
+            "groupId": "text",
+            "moduleId": "text",
+            "kind": "text",
+            "label": "text",
+            "size": "integer",
+            "functionCount": "integer",
+            "cohesion": "number",
+            "functions": [
+              {
+                "anchor": "text",
+                "name": "text",
+                "signature": "text",
+                "signatureShape": "text",
+                "enclosingType": "text?",
+                "reason": "=unassigned-domain",
+                "file": "text",
+                "line": "integer",
+                "endLine": "integer"
+              }
+            ]
+          }
+        ],
+        "remainingFunctions": [
+          {
+            "anchor": "text",
+            "name": "text",
+            "signature": "text",
+            "signatureShape": "text",
+            "enclosingType": "text?",
+            "reason": "=unassigned-domain",
+            "file": "text",
+            "line": "integer",
+            "endLine": "integer"
+          }
+        ],
+        "minGroupFunctions": "number",
+        "granularity": "=dir|class"
+      }
+    },
+    "errors": [
+      "gate_a_required: approve the spec-derived domain baseline before orphan investigation",
+      "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again",
+      "flow requires manager mode"
+    ],
+    "note": "コードが変わった後は、解析を待ってから答える。行は 1 から数える。"
+  },
+  "domain.orphan.propose": {
+    "level": "write",
+    "about": "大きな群ごとに、ドメインと仕様の下書きを AI で作る",
+    "route": "POST /api/projects/:id/flow/orphan-proposals",
+    "at": "native/src/web/routes/flow.cpp",
+    "input": { "id": "text:200", "snapshotId": "text" },
+    "output": {
+      "project": "text",
+      "snapshotId": "text",
+      "proposals": [
+        {
+          "proposalId": "text",
+          "snapshotId": "text",
+          "specSnapshotId": "text",
+          "groupId": "text",
+          "origin": "=orphan-group",
+          "domain": { "name": "text", "description": "text", "pathPatterns": ["text"], "namePatterns": ["text"], "specRefs": ["text"], "mechanics": ["text"], "rationale": "text" },
+          "spec": {
+            "title": "text",
+            "purpose": "text",
+            "responsibilities": ["text"],
+            "inScope": ["text"],
+            "outOfScope": ["text"],
+            "dependencies": ["text"],
+            "acceptanceCriteria": ["text"],
+            "assumptions": ["text"],
+            "openQuestions": ["text"]
+          },
+          "evidence": [
+            {
+              "anchor": "text",
+              "name": "text",
+              "signature": "text",
+              "signatureShape": "text",
+              "enclosingType": "text?",
+              "reason": "=unassigned-domain",
+              "file": "text",
+              "line": "integer",
+              "endLine": "integer"
+            }
+          ]
+        }
+      ]
+    },
+    "errors": [
+      "stale_orphan_investigation",
+      "gate_a_required: approve the spec-derived domain baseline before orphan investigation",
+      "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again",
+      "draft synthesis requires a real LLM. LUDIARS uses the claude CLI (claude -p, no API key) — ensure `claude` is on PATH or set ANATOMIA_LLM_BACKEND to a non-stub backend. Pass noLlm=true to use the deterministic skeleton seed instead.",
+      "orphan-domain LLM returned no JSON object",
+      "orphan-domain LLM response requires non-empty name and description",
+      "snapshotId is required",
+      "body must be JSON",
+      "flow requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "何も書かない。群を選ぶ `groupIds` も受ける。送らなければ全部で、今の画面も全部を送っている。"
+  }
+}

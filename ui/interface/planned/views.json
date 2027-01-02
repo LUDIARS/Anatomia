@@ -1,0 +1,17 @@
+{
+  "view.domain.parts": {
+    "level": "read",
+    "about": "ドメイン 1 つの、機能のまとまり、合わない関数、使っている物、属する画面",
+    "route": "GET /api/projects/:id/web/domain-view/:domain",
+    "input": { "id": "text:200", "domain": "text:200" },
+    "output": {
+      "modularity": "number",
+      "modules": [{ "moduleId": "text", "label": "text", "cohesion": "number?", "domainAnchors": "integer", "moduleAnchors": "integer" }],
+      "misfits": [{ "anchor": "text", "name": "text", "attractedTo": "text", "homeTies": "integer", "attractedTies": "integer" }],
+      "access": [{ "id": "text", "name": "text", "kind": "=singleton|service-locator|facade|network", "target": "text?", "file": "text", "how": ["text"] }],
+      "screens": [{ "id": "text", "name": "text", "kind": "text", "stack": "=web|unity|native", "route": "text?", "file": "text" }]
+    },
+    "errors": ["not-prepared", "web cache requires manager mode"],
+    "why": "今の答え (`/web/domain-view`) はまとまりを、ドメインの名前を名前にした組で返すので、宣言から引けない。合わない関数、使っている物 (`/web/access-patterns`)、画面 (`/screens`) は、今は画面がドメインの名前で選び分けている (`domain-view-logic.js`)。"
+  }
+}

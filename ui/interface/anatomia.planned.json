@@ -1,0 +1,95 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "anatomia",
+ "contract": "an-front/1",
+ "operations": {
+  "cache.stats.rows": {"level":"read","about":"使い回せた数を、種類とセッションごとに並べた物","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "domain.draft.apply-one": {
+   "level": "human",
+   "about": "ドメインの案を 1 つ、直した中身で確定する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "snapshotId": {"type":"string"},
+     "draft": {"type":"string","maxLength":200},
+     "name": {"type":"string","maxLength":200},
+     "description": {"type":"string","maxLength":4000},
+     "pathPatterns": {"type":"string","maxLength":4000},
+     "namePatterns": {"type":"string","maxLength":4000},
+     "specRefs": {"type":"string","maxLength":4000},
+     "mechanics": {"type":"string","maxLength":4000},
+     "rationale": {"type":"string","maxLength":4000},
+     "override": {"type":"boolean"}
+    },
+    "required": ["id","snapshotId","draft","name","description"]
+   }
+  },
+  "domain.orphan.approve": {
+   "level": "human",
+   "about": "群の下書きを 1 つ、補足を付けて確定する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "snapshotId": {"type":"string"},
+     "proposalId": {"type":"string"},
+     "name": {"type":"string","maxLength":200},
+     "description": {"type":"string","maxLength":4000},
+     "purpose": {"type":"string","maxLength":4000},
+     "humanSupplement": {"type":"string","maxLength":8000}
+    },
+    "required": ["id","snapshotId","proposalId","name","description","purpose","humanSupplement"]
+   }
+  },
+  "organization.domain.approve-one": {
+   "level": "human",
+   "about": "ドメインの案を 1 つ、直した中身で確定する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "proposalId": {"type":"string"},
+     "expectedHead": {"type":["string","null"]},
+     "purpose": {"type":"string","maxLength":4000},
+     "parentCandidateId": {"type":"string","maxLength":400},
+     "assignable": {"type":"boolean"},
+     "reviewRef": {"type":"string"}
+    },
+    "required": ["id","proposalId","expectedHead","purpose","reviewRef"]
+   }
+  },
+  "project.spec-dirs.write": {
+   "level": "write",
+   "about": "仕様の文書を読む場所を決める",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"dirs":{"type":"string","maxLength":4000}},"required":["id","dirs"]}
+  },
+  "project.states.read": {"level":"read","about":"登録したプロジェクトの全部の、大きさと見る用意の様子","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "test.suggestion.request": {
+   "level": "write",
+   "about": "直した事から、テストの案を作ってもらう",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "kind": {"type":"string","enum":["bug_fix","regression","new_feature","refactor","performance","stability","security","unknown"]},
+     "description": {"type":"string","maxLength":4000},
+     "desiredOutcome": {"type":"string","maxLength":4000},
+     "changedFiles": {"type":"string","maxLength":8000},
+     "focus": {"type":"string","maxLength":8000}
+    },
+    "required": ["id","kind","description"]
+   }
+  },
+  "view.domain.parts": {
+   "level": "read",
+   "about": "ドメイン 1 つの、機能のまとまり、合わない関数、使っている物、属する画面",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"domain":{"type":"string","maxLength":200}},"required":["id","domain"]}
+  }
+ }
+}

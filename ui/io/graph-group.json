@@ -1,0 +1,129 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "graph-group",
+ "title": "まとまりの中",
+ "address": "#graph-group",
+ "menu": false,
+ "own": false,
+ "state": {"project":"","key":""},
+ "needs": [{"part":"slice-view","why":"まとまりの中のつながりと、ブランチで変えた所の広がりを見ます。"}],
+ "parts": ["slice-graph","slice-graph-diff","slice-view","view-status"],
+ "reads": [
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.graph-slice.read",
+   "level": "read",
+   "about": "まとまり 1 つの中の、関数かクラスのつながり",
+   "route": "GET /api/projects/:id/web/graph-slice/:mode/:key",
+   "input": {
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "mode": {"type":"string","enum":["function","class"],"required":true,"from":["{$state.mode}","{$props.mode}"]},
+    "key": {"type":"string","maxLength":200,"required":true,"from":["{$props.key}"]}
+   },
+   "output": {
+    "data.boundary": {"type":"array","text":"並び","required":true},
+    "data.boundary[].id": {"type":"string","text":"文字","required":true},
+    "data.boundary[].label": {"type":"string","text":"文字","required":true},
+    "data.edges": {"type":"array","text":"並び","required":true},
+    "data.name": {"type":"string","text":"文字","required":true},
+    "data.nodes": {"type":"array","text":"並び","required":true},
+    "data.nodes[]._meta.coupling": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.crossDomainDepth": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.cyclomatic": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.domain": {"type":"string","text":"文字","required":true},
+    "data.nodes[]._meta.domainOverlap": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.fanIn": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.fanOut": {"type":"integer","text":"整数","required":true},
+    "data.nodes[]._meta.file": {"type":"string","text":"文字","required":true},
+    "data.nodes[]._meta.kind": {"type":"string","text":"文字","required":true},
+    "data.nodes[]._meta.lifecycle": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "data.nodes[]._meta.lifecyclePhase": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "data.nodes[]._meta.line": {"type":"integer","text":"整数","required":true},
+    "data.nodes[].id": {"type":"string","text":"文字","required":true},
+    "data.nodes[].label": {"type":"string","text":"文字","required":true},
+    "data.totalEdgeCount": {"type":"integer","text":"整数","required":true},
+    "data.totalNodeCount": {"type":"integer","text":"整数","required":true}
+   },
+   "empty": ["中に物がないか、絞り込みに当たる物がありません。","外とのつながりはありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "行の番号は 0 から数えた物が返る。",
+   "parts": ["slice-graph","slice-graph-diff","slice-view"]
+  },
+  {
+   "op": "view.graph.read",
+   "level": "read",
+   "about": "関数のまとまりと、その間のつながり",
+   "route": "GET /api/projects/:id/web/graph",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "data.groups[].functionCount": {"type":"integer","text":"整数","required":true},
+    "data.groups[].key": {"type":"string","text":"文字","required":true},
+    "data.groups[].name": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["このまとまりは開けません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "parts": ["slice-view"]
+  },
+  {
+   "op": "project.branch.list",
+   "level": "read",
+   "about": "比べる元に選べるブランチ",
+   "route": "GET /api/projects/:id/branches",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"candidates":{"type":"array","text":"文字の並び","required":true}},
+   "empty": [],
+   "errors": {},
+   "parts": ["slice-view"]
+  },
+  {
+   "op": "project.branch-diff.read",
+   "level": "read",
+   "about": "今のブランチで足した、変えた、消した関数",
+   "route": "GET /api/projects/:id/branch-diff",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"base":{"type":"string","maxLength":200,"required":false,"from":["{$props.base}"]}},
+   "output": {
+    "anchors.added": {"type":"array","text":"文字の並び","required":true},
+    "anchors.changed": {"type":"array","text":"文字の並び","required":true},
+    "available": {"type":"boolean","text":"真偽","required":true},
+    "base": {"type":"string","text":"文字","required":false},
+    "reason": {"type":"string","text":"文字","required":false},
+    "summary.functionsAdded": {"type":"integer","text":"整数","required":true},
+    "summary.functionsChanged": {"type":"integer","text":"整数","required":true},
+    "summary.functionsRemoved": {"type":"integer","text":"整数","required":true}
+   },
+   "empty": [],
+   "errors": {},
+   "note": "比べられない時は、断らずに `available` を偽にして、`reason` に英語の訳を入れる。読むたびに git を動かす。",
+   "parts": ["slice-graph-diff"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#branch-diff","#graph","#graph-group","#project"]
+}

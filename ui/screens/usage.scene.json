@@ -1,0 +1,17 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "usage",
+  "title": "使用量",
+  "about": "AI の使用量と、前の答えを使い回せた割合です。",
+  "needs": [{ "part": "cost-feed", "why": "どのサービスが、どれだけ AI を使ったかを見ます。" }, { "part": "cache-stats", "why": "同じ事を何度も AI に聞いていないかを見ます。" }],
+  "body": [
+    { "type": "section", "title": "AI の使用量と金額", "body": [{ "type": "part", "part": "cost-feed" }] },
+    { "type": "section", "title": "前の答えの使い回し", "body": [{ "type": "part", "part": "cache-stats" }] },
+    {
+      "type": "fold",
+      "title": "種類と作業ごとの内訳",
+      "body": [{ "type": "text", "value": "内訳を並びで返す口がまだ無いので、今は中身が出ません。", "tone": "soft" }, { "type": "part", "part": "cache-rows" }]
+    }
+  ]
+}

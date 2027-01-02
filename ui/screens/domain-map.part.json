@@ -1,0 +1,34 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "domain-map",
+  "title": "記録してあるドメイン",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "m": { "op": "domain.map.read", "input": { "id": "{$props.project}" } } },
+  "words": { "status": { "implemented": "コードがある", "missing": "コードがまだ無い" }, "tone": { "implemented": "good", "missing": "warn" } },
+  "body": [
+    { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+    {
+      "type": "list",
+      "from": "$reads.m.domains",
+      "key": "id",
+      "title": "{name}",
+      "where": { "path": "name", "has": "{$state.find}" },
+      "limit": 500,
+      "sort": [{ "by": "id" }],
+      "empty": "記録したドメインがないか、絞り込みに当たる物がありません。",
+      "badges": [
+        { "value": "{implementationStatus|words:status}", "tone": "{implementationStatus|words:tone}" },
+        { "value": "まとめるだけの物", "when": { "path": "assignable", "is": false } }
+      ],
+      "lines": [
+        "{purpose}",
+        "{id}",
+        { "value": "{parentId} の中", "when": { "path": "parentId", "empty": false } },
+        "仕様の節 {ownedClauseIds|count}、関数 {ownedCodeSymbolIds|count}、中のドメイン {childIds|count}"
+      ]
+    },
+    { "type": "text", "when": { "path": "$reads.m.knowledgeHead", "empty": false }, "value": "記録の版 {$reads.m.knowledgeHead}", "tone": "soft" }
+  ]
+}

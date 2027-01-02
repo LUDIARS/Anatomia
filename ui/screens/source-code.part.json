@@ -1,0 +1,66 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "source-code",
+  "title": "コードの中身",
+  "props": { "project": { "type": "text" }, "file": { "type": "text" }, "line": { "type": "text" } },
+  "emits": { "jump": ["file", "line"] },
+  "reads": { "s": { "op": "source.content.read", "input": { "id": "{$props.project}", "file": "{$props.file}", "line": "{$props.line|num}" } } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.s.file}",
+      "body": [
+        { "type": "text", "value": "行 {$reads.s.line} のまわりです。全部で {$reads.s.lineCount|number} 行あります。", "tone": "soft" },
+        { "type": "text", "when": { "path": "$reads.s.stale", "is": true }, "value": "解析した後に、このファイルが変わっています。行がずれているかもしれません。", "tone": "warn" },
+        { "type": "custom", "draw": "code-lines", "with": { "lines": "{$reads.s.lines}", "start": "{$reads.s.start}", "mark": "{$reads.s.line}" } }
+      ]
+    },
+    {
+      "type": "section",
+      "when": { "path": "$reads.s.enclosing", "empty": false },
+      "title": "この行を含む関数: {$reads.s.enclosing.name}",
+      "body": [
+        { "type": "text", "value": "行 {$reads.s.enclosing.startLine} から {$reads.s.enclosing.endLine} まで", "tone": "soft" },
+        { "type": "text", "when": { "path": "$reads.s.enclosing.enclosingType", "empty": false }, "value": "{$reads.s.enclosing.enclosingType} の中にあります。", "tone": "soft" },
+        {
+          "type": "grid",
+          "columns": 2,
+          "body": [
+            {
+              "type": "section",
+              "title": "呼び出し元",
+              "body": [
+                {
+                  "type": "list",
+                  "from": "$reads.s.enclosing.callers",
+                  "key": "anchor",
+                  "title": "{name}",
+                  "empty": "呼び出し元はありません。",
+                  "lines": ["{file}、行 {line}"],
+                  "body": [{ "type": "link", "label": "見る", "emit": { "event": "jump", "with": { "file": "{file}", "line": "{line}" } } }]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "呼び出し先",
+              "body": [
+                {
+                  "type": "list",
+                  "from": "$reads.s.enclosing.callees",
+                  "key": "anchor",
+                  "title": "{name}",
+                  "empty": "呼び出し先はありません。",
+                  "lines": ["{file}、行 {line}"],
+                  "body": [{ "type": "link", "label": "見る", "emit": { "event": "jump", "with": { "file": "{file}", "line": "{line}" } } }]
+                }
+              ]
+            }
+          ]
+        },
+        { "type": "text", "when": { "path": "$reads.s.enclosing.truncated", "is": true }, "value": "多いので、途中までを出しています。", "tone": "soft" }
+      ]
+    }
+  ]
+}

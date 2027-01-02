@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "project-settings",
+  "title": "プロジェクトの設定",
+  "own": true,
+  "needs": [{ "part": "spec-dirs", "why": "仕様とコードがつながるように、仕様の文書の場所を決めます。" }],
+  "state": { "project": "" },
+  "body": [
+    { "type": "row", "body": [{ "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } }] },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "section", "title": "仕様の文書", "body": [{ "type": "part", "part": "spec-dirs", "with": { "project": "{$state.project}" } }] },
+    {
+      "type": "section",
+      "title": "登録を外す",
+      "body": [{ "type": "part", "part": "project-remove", "with": { "project": "{$state.project}" }, "on": { "removed": { "go": "projects" } } }]
+    }
+  ]
+}

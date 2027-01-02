@@ -1,0 +1,22 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-list",
+  "title": "プロジェクトの一覧",
+  "emits": { "open": ["id"] },
+  "reads": { "all": { "op": "project.list.read" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.all.projects",
+      "key": "id",
+      "title": "{name}",
+      "empty": "まだプロジェクトがありません。下の欄から登録してください。",
+      "sort": [{ "by": "name" }],
+      "badges": [{ "value": "道具の既定", "tone": "accent", "when": { "path": "id", "is": "{$reads.all.selected}" } }],
+      "lines": ["{rootPath}", "{addedAt|datetime} に登録"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    },
+    { "type": "text", "when": { "path": "$reads.all.selected", "empty": false }, "value": "「道具の既定」は、コマンドや AI の道具が相手を省いた時に使うプロジェクトです。", "tone": "soft" }
+  ]
+}

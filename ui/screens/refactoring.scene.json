@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "refactoring",
+  "title": "直した方がよい所",
+  "own": true,
+  "needs": [{ "part": "refactoring-list", "why": "直す価値のある所を選び、タスクにします。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "プログラムのドメイン", "go": "program-domains", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "refactoring-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "source": { "go": "source", "with": { "project": "{$state.project}", "file": "{$event.file}", "line": "{$event.line}" } } }
+    }
+  ]
+}

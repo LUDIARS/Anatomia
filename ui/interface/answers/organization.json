@@ -1,0 +1,259 @@
+{
+  "domain.map.read": {
+    "level": "read",
+    "about": "ドメインの記録、その結び付き、まだ割り当てていないコード",
+    "route": "GET /api/projects/:id/domain-organization",
+    "at": "native/src/web/routes/domain_organization.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "knowledgeHead": "text?",
+      "domains": [
+        {
+          "id": "text",
+          "name": "text",
+          "purpose": "text",
+          "assignable": "flag",
+          "parentId": "text?",
+          "childIds": ["text"],
+          "ownedClauseIds": ["text"],
+          "ownedCodeSymbolIds": ["text"],
+          "implementationStatus": "=implemented|missing"
+        }
+      ],
+      "typedEdges": [{ "id": "text", "kind": "text", "from": "text", "to": "text", "evidence": { "?": true, "rationale?": "text", "confidence?": "number", "relation?": "text" } }],
+      "unassignedCodeSymbols": [{ "id": "text", "anchorId": "text?", "qualifiedName": "text", "sourcePath": "text", "sourceRange?": { "startLine": "integer", "endLine": "integer" } }],
+      "driftFindings": [{ "kind": "=spec-only|code-only", "entityId": "text", "disposition": "=none|gate-a|gate-b" }]
+    },
+    "errors": ["project management requires manager mode"],
+    "note": "件数の上限が無く、数千件を一度に返す事がある。行の番号は 0 から数えた物が返る。"
+  },
+  "domain.organization.propose-spec": {
+    "level": "write",
+    "about": "仕様の見出しから、ドメインの案を作る",
+    "route": "POST /api/projects/:id/domain-organization/proposals/spec",
+    "at": "native/src/web/routes/domain_organization.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "proposals": [
+        {
+          "proposalId": "text",
+          "candidateId": "text",
+          "name": "text",
+          "purpose": "text",
+          "responsibilities": ["text"],
+          "boundary": { "inScope": ["text"], "outOfScope": ["text"] },
+          "assignable": "flag",
+          "uxCritical?": "flag",
+          "sourceClauseIds": ["text"],
+          "sourceRevision": "text",
+          "analysisSnapshotId": "text",
+          "expectedHead": "text?",
+          "expectedDomainContentHash": "text?",
+          "parentCandidateId": "text?",
+          "assumptions": ["text"],
+          "unresolvedQuestions": ["text"],
+          "evidence": {
+            "deterministic": [{ "clauseId": "text", "reason": "text" }],
+            "llm": [{ "field": "text", "value": "text", "confidence": "number" }],
+            "human": [{ "field": "text", "value": "text", "reviewRef": "text" }]
+          }
+        }
+      ],
+      "sourceRevision": "text",
+      "analysisSnapshotId": "text",
+      "expectedHead": "text?"
+    },
+    "errors": ["project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "note": "何も書かない。決まった規則で作り、AI は使わない。"
+  },
+  "organization.domain.approve": {
+    "level": "human",
+    "about": "ドメインの案の全部を、作ったままで確定する",
+    "route": "POST /api/projects/:id/domain-organization/gate-a",
+    "at": "native/src/web/routes/domain_organization.cpp",
+    "input": {
+      "id": "text:200",
+      "confirmApply": "flag",
+      "proposals": [
+        {
+          "proposalId": "text",
+          "candidateId": "text",
+          "name": "text",
+          "purpose": "text",
+          "responsibilities": ["text"],
+          "boundary": { "inScope": ["text"], "outOfScope": ["text"] },
+          "assignable": "flag",
+          "uxCritical?": "flag",
+          "sourceClauseIds": ["text"],
+          "sourceRevision": "text",
+          "analysisSnapshotId": "text",
+          "expectedHead": "text?",
+          "expectedDomainContentHash": "text?",
+          "parentCandidateId": "text?",
+          "assumptions": ["text"],
+          "unresolvedQuestions": ["text"],
+          "evidence": {
+            "deterministic": [{ "clauseId": "text", "reason": "text" }],
+            "llm": [{ "field": "text", "value": "text", "confidence": "number" }],
+            "human": [{ "field": "text", "value": "text", "reviewRef": "text" }]
+          }
+        }
+      ],
+      "hierarchy": [{ "childId": "text", "parentId": "text" }],
+      "expectedHead": "text?",
+      "reviewRef": "text"
+    },
+    "output": {
+      "transaction": { "transactionId": "text", "previousHead": "text?", "transactionHash": "text" },
+      "canonicalCommitted": "flag",
+      "projectionsStale": "flag",
+      "writtenDomainFiles": ["text"]
+    },
+    "errors": [
+      "Gate A requires confirmApply=true",
+      "Gate A requires at least one proposal",
+      "project management requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "消せない記録に足し、ドメインの文書をプロジェクトに書く。版が合わない時の断りは、英語の文に版の番号が入るので、言い換え表に書けない。"
+  },
+  "domain.organization.propose-assignment": {
+    "level": "write",
+    "about": "関数 1 つを、選んだドメインに入れる案を作る",
+    "route": "POST /api/projects/:id/domain-organization/proposals/assignment",
+    "at": "native/src/web/routes/domain_organization.cpp",
+    "input": { "id": "text:200", "anchorId": "text:200", "domainId": "text:400" },
+    "output": {
+      "action": {
+        "proposalId": "text",
+        "action": "=assign-existing|move|unassign|abstain",
+        "symbol": {
+          "symbolId": "text",
+          "language": "text",
+          "qualifiedName": "text",
+          "sourcePath": "text",
+          "startLine": "integer",
+          "endLine": "integer",
+          "signature": "text",
+          "signatureShape": "text",
+          "sourceRevision": "text",
+          "contentFingerprint": "text"
+        },
+        "beforeOwner": "text?",
+        "afterOwner": "text?",
+        "relatedDomainIds": ["text"],
+        "confidence": "number",
+        "positiveEvidence": [
+          {
+            "kind": "=explicit-annotation|ratified-spec-link|signature|call-neighborhood|path-pattern|name-pattern|negative-boundary",
+            "detail": "text",
+            "confidence": "number",
+            "sourceAnchor?": "text"
+          }
+        ],
+        "negativeEvidence": [
+          {
+            "kind": "=explicit-annotation|ratified-spec-link|signature|call-neighborhood|path-pattern|name-pattern|negative-boundary",
+            "detail": "text",
+            "confidence": "number",
+            "sourceAnchor?": "text"
+          }
+        ],
+        "rationale": "text",
+        "analysisSnapshotId": "text",
+        "expectedHead": "text?"
+      },
+      "expectedHead": "text?",
+      "codeRevision": "text"
+    },
+    "errors": ["anchorId and domainId are required", "project management requires manager mode", "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"],
+    "note": "何も書かない。"
+  },
+  "domain.change.apply-assignment": {
+    "level": "human",
+    "about": "関数をドメインに入れる案を確定する",
+    "route": "POST /api/projects/:id/domain-organization/gate-b",
+    "at": "native/src/web/routes/domain_organization.cpp",
+    "input": {
+      "id": "text:200",
+      "confirmApply": "flag",
+      "actions": [
+        {
+          "proposalId": "text",
+          "action": "=assign-existing|move|unassign|abstain",
+          "symbol": {
+            "symbolId": "text",
+            "language": "text",
+            "qualifiedName": "text",
+            "sourcePath": "text",
+            "startLine": "integer",
+            "endLine": "integer",
+            "signature": "text",
+            "signatureShape": "text",
+            "sourceRevision": "text",
+            "contentFingerprint": "text"
+          },
+          "beforeOwner": "text?",
+          "afterOwner": "text?",
+          "relatedDomainIds": ["text"],
+          "confidence": "number",
+          "positiveEvidence": [
+            {
+              "kind": "=explicit-annotation|ratified-spec-link|signature|call-neighborhood|path-pattern|name-pattern|negative-boundary",
+              "detail": "text",
+              "confidence": "number",
+              "sourceAnchor?": "text"
+            }
+          ],
+          "negativeEvidence": [
+            {
+              "kind": "=explicit-annotation|ratified-spec-link|signature|call-neighborhood|path-pattern|name-pattern|negative-boundary",
+              "detail": "text",
+              "confidence": "number",
+              "sourceAnchor?": "text"
+            }
+          ],
+          "rationale": "text",
+          "analysisSnapshotId": "text",
+          "expectedHead": "text?"
+        }
+      ],
+      "expectedHead": "text?",
+      "codeRevision": "text",
+      "reviewRef": "text"
+    },
+    "output": {
+      "transaction": { "transactionId": "text", "previousHead": "text?", "transactionHash": "text" },
+      "residual": { "clauses": "integer", "codeSymbols": "integer" },
+      "canonicalCommitted": "flag",
+      "projectionsStale": "flag"
+    },
+    "errors": [
+      "Gate B requires confirmApply=true",
+      "Gate B requires at least one assignment action",
+      "project management requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "note": "消せない記録に足す。確定の後の解析に失敗すると、確定が済んでいても断りが返る。版が合わない時の断りは、英語の文に版の番号が入るので、言い換え表に書けない。"
+  },
+  "adjust.model.read": {
+    "level": "read",
+    "about": "前の形のドメインとモジュールの分け方",
+    "route": "GET /api/projects/:id/adjust/model",
+    "at": "native/src/web/routes/adjust.cpp",
+    "input": { "id": "text:200" },
+    "output": {
+      "taxonomy": {
+        "version?": "integer",
+        "project?": "text",
+        "iterations?": "integer",
+        "domains": [{ "name": "text", "description?": "text", "modules?": [{ "name": "text", "description?": "text", "paths?": ["text"], "names?": ["text"] }] }]
+      },
+      "scenes": [{ "id": "text", "label": "text" }],
+      "sceneStatus": { "knowledgeHead?": "text", "sourceRevision?": "text", "stale": "flag", "staleReasons": ["text"] },
+      "authoritativeWrites": "=knowledge-gates"
+    },
+    "errors": ["adjustment requires manager mode"],
+    "note": "読むだけの口。書く口 (`/adjust/domain` `module` `scene` `retune`) は廃止され、いつも 410 を返す。"
+  }
+}

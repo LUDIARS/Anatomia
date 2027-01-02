@@ -1,0 +1,31 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "drift-list",
+  "title": "仕様とコードの食い違い",
+  "props": { "project": { "type": "text" } },
+  "state": { "kind": "" },
+  "reads": { "m": { "op": "domain.map.read", "input": { "id": "{$props.project}" } } },
+  "words": { "kind": { "spec-only": "仕様だけにある", "code-only": "コードだけにある" }, "next": { "none": "する事はありません", "gate-a": "ドメインの案で確定します", "gate-b": "ドメインに入れて直します" } },
+  "body": [
+    {
+      "type": "filter",
+      "state": "kind",
+      "label": "種類",
+      "as": "buttons",
+      "all": "すべて",
+      "options": [{ "value": "spec-only", "label": "仕様だけにある" }, { "value": "code-only", "label": "コードだけにある" }]
+    },
+    {
+      "type": "list",
+      "from": "$reads.m.driftFindings",
+      "key": "entityId",
+      "title": "{entityId}",
+      "where": { "path": "kind", "is": "{$state.kind}" },
+      "limit": 500,
+      "empty": "食い違いはありません。",
+      "badges": [{ "value": "{kind|words:kind}", "tone": "warn" }],
+      "lines": ["{disposition|words:next}"]
+    }
+  ]
+}

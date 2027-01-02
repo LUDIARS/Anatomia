@@ -1,0 +1,38 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "business-domains",
+  "title": "ビジネスのドメイン",
+  "about": "仕様の側から見た分け方です。",
+  "needs": [{ "part": "business-domain-list", "why": "仕様にある事が、作ってあるかを見ます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "ドメインの整理", "go": "organization", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "business-domain-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "open": { "go": "business-domain", "with": { "project": "{$state.project}", "id": "{$event.id}" } } }
+    },
+    {
+      "type": "fold",
+      "title": "ビジネスにつながっていないプログラム",
+      "body": [
+        {
+          "type": "part",
+          "part": "unlinked-programs",
+          "with": { "project": "{$state.project}" },
+          "on": { "program": { "go": "program-domains", "with": { "project": "{$state.project}", "find": "{$event.find}" } } }
+        }
+      ]
+    }
+  ]
+}

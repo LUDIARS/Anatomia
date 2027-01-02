@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-name",
+  "title": "今見ているプロジェクトの名前",
+  "props": { "project": { "type": "text" } },
+  "reads": { "all": { "op": "project.list.read" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.all.projects",
+      "key": "id",
+      "title": "{name}",
+      "where": { "path": "id", "is": "{$props.project}" },
+      "empty": "このプロジェクトは登録されていません。一覧から選び直してください。",
+      "lines": ["{rootPath}"]
+    }
+  ]
+}

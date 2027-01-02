@@ -1,0 +1,84 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "entrypoint",
+ "title": "入口から届く所",
+ "address": "#entrypoint",
+ "menu": false,
+ "own": false,
+ "state": {"project":"","id":""},
+ "needs": [{"part":"entry-detail","why":"この入口から何が動き、どこで途切れるかを見ます。"}],
+ "parts": ["entry-detail","view-status"],
+ "reads": [
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.entrypoint.one",
+   "level": "read",
+   "about": "入口 1 つと、そこから届く関数",
+   "route": "GET /api/projects/:id/entrypoint-graph/:entryId",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"entryId":{"type":"string","maxLength":200,"required":true,"from":["{$props.id}"]}},
+   "output": {
+    "edges": {"type":"array","text":"並び","required":true},
+    "entry.activatesDomains.business": {"type":"array","text":"文字の並び","required":true},
+    "entry.activatesDomains.program": {"type":"array","text":"文字の並び","required":true},
+    "entry.classes": {"type":"array","text":"文字の並び","required":true},
+    "entry.detector": {"type":"array","text":"文字の並び","required":true},
+    "entry.frontierCount": {"type":"integer","text":"整数","required":true},
+    "entry.id": {"type":"string","text":"文字","required":true},
+    "entry.maxDistance": {"type":"integer","text":"整数","required":true},
+    "entry.phase": {"type":"string","text":"文字","required":false},
+    "entry.reached": {"type":"integer","text":"整数","required":true},
+    "entry.sceneIds": {"type":"array","text":"文字の並び","required":true},
+    "entry.symbol.line": {"type":"integer","text":"整数","required":true},
+    "entry.symbol.name": {"type":"string","text":"文字","required":true},
+    "entry.symbol.path": {"type":"string","text":"文字","required":true},
+    "nodes": {"type":"array","text":"並び","required":true},
+    "nodes[].anchor": {"type":"string","text":"文字","required":true},
+    "nodes[].frontier": {"type":"array","text":"並び","required":true},
+    "nodes[].frontier[].calleeName": {"type":"string","text":"文字","required":true},
+    "nodes[].frontier[].reason": {
+     "type": "string",
+     "enum": ["abstract-no-impl","external-type","unresolved-receiver","no-local-candidate"],
+     "text": "`abstract-no-impl` `external-type` `unresolved-receiver` `no-local-candidate`",
+     "required": true
+    },
+    "nodes[].name": {"type":"string","text":"文字","required":true},
+    "nodes[].owner": {"type":"string","text":"文字","required":false},
+    "nodes[].path": {"type":"string","text":"文字","required":true},
+    "nodes[].programDomain": {"type":"string","text":"文字","required":false}
+   },
+   "empty": ["届く関数がないか、絞り込みに当たる物がありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "今の画面は全部を読んでから 1 つを選び分けている。`distance` は入口の ID を名前にした組なので、宣言からは引けず、段の数は図の部品だけが使う。行の番号は 0 から数えた物が返る。",
+   "parts": ["entry-detail"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#business-domain","#entrypoints","#project","#scene"]
+}

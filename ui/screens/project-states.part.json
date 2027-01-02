@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "project-states",
+  "title": "プロジェクトごとの大きさと、見る用意の様子",
+  "reads": { "all": { "op": "project.states.read" } },
+  "words": { "view": { "ready": "できている", "stale": "コードが変わった", "missing": "まだ" } },
+  "body": [
+    {
+      "type": "table",
+      "from": "$reads.all.projects",
+      "key": "id",
+      "columns": [
+        { "label": "プロジェクト", "value": "{name}" },
+        { "label": "ファイル", "value": "{files|number|or:—}" },
+        { "label": "関数", "value": "{functions|number|or:—}" },
+        { "label": "つながりの点", "value": "{nodes|number|or:—}" },
+        { "label": "ドメイン", "value": "{domains|number|or:—}" },
+        { "label": "見る用意", "value": "{view|words:view}" },
+        { "label": "気になる事", "value": "{warning|or:—}" }
+      ],
+      "sort": [{ "by": "name" }],
+      "empty": "プロジェクトがありません。"
+    }
+  ]
+}

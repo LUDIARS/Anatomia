@@ -1,0 +1,82 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "scene-record",
+  "title": "記録したシーン 1 つの中身",
+  "props": { "project": { "type": "text" }, "id": { "type": "text" } },
+  "emits": { "open": ["id"] },
+  "state": { "to": "", "inner": "" },
+  "reads": { "s": { "op": "scene.graph.read", "input": { "id": "{$props.project}" } } },
+  "words": {
+    "origin": { "static-code": "コード", "engine-asset": "エンジンの素材", "route": "Web の道", "workflow": "仕事の流れ" },
+    "basis": { "native-id": "元からある ID", "explicit-id": "人が付けた ID", "route-id": "道の名前", "qualified-entry": "入口の名前", "source-fallback": "コードの場所 (変わりやすい)" }
+  },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.s.scenes",
+      "key": "id",
+      "title": "{annotation.label??label??id}",
+      "where": { "path": "id", "is": "{$props.id}" },
+      "empty": "このシーンは、記録にありません。",
+      "badges": [{ "value": "{origin|words:origin}" }, { "value": "{kind}" }, { "value": "コードから消えた", "tone": "bad", "when": { "path": "tombstone", "is": true } }],
+      "lines": ["{annotation.description}"],
+      "body": [
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "番号", "value": "{id}" },
+            { "label": "元の名前", "value": "{nativeIdentity}" },
+            { "label": "番号の決め方", "value": "{identityBasis|words:basis}" },
+            { "label": "場所", "value": "{sourceAnchor.path}、行 {sourceAnchor.startLine} から {sourceAnchor.endLine}" },
+            { "label": "見つけた仕組み", "value": "{sourceAnchor.detector}" },
+            { "label": "見つけた訳", "value": "{sourceAnchor.reason}" },
+            { "label": "別の呼び名", "value": "{aliases|join:、}", "when": { "path": "aliases", "empty": false } },
+            { "label": "入口の関数", "value": "{entryCodeSymbolIds|join:、}", "when": { "path": "entryCodeSymbolIds", "empty": false } },
+            { "label": "届く関数", "value": "{reachedCodeSymbolIds|count} 個" },
+            { "label": "動くドメイン", "value": "{activeDomainIds|join:、}", "when": { "path": "activeDomainIds", "empty": false } },
+            { "label": "関わる仕様の節", "value": "{relatedSpecClauseIds|join:、}", "when": { "path": "relatedSpecClauseIds", "empty": false } },
+            { "label": "人のメモ", "value": "{annotation.reviewNote}", "when": { "path": "annotation.reviewNote", "empty": false } }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "中にあるシーン",
+          "when": { "path": "containedSceneIds", "empty": false },
+          "body": [
+            {
+              "type": "filter",
+              "when": { "path": "containedSceneIds", "empty": false },
+              "state": "inner",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "containedSceneIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "open", "with": { "id": "{$state.inner}" } }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "ここから移る先",
+          "when": { "path": "transitionSceneIds", "empty": false },
+          "body": [
+            {
+              "type": "filter",
+              "when": { "path": "transitionSceneIds", "empty": false },
+              "state": "to",
+              "label": "押すと開きます",
+              "as": "buttons",
+              "optionsFrom": { "from": "transitionSceneIds", "value": "{value}", "label": "{value}" },
+              "emit": { "event": "open", "with": { "id": "{$state.to}" } }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "部品",
+          "body": [{ "type": "list", "from": "elements", "key": "id", "title": "{label??id}", "empty": "部品はありません。", "lines": ["{sourceAnchor.path}、行 {sourceAnchor.startLine}"] }]
+        }
+      ]
+    }
+  ]
+}

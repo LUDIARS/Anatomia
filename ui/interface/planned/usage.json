@@ -1,0 +1,11 @@
+{
+  "cache.stats.rows": {
+    "level": "read",
+    "about": "使い回せた数を、種類とセッションごとに並べた物",
+    "route": "GET /api/cache-stats/rows",
+    "input": {},
+    "output": { "namespaces": [{ "name": "text", "gets": "integer", "hits": "integer" }], "sessions": [{ "name": "text", "gets": "integer", "hits": "integer" }] },
+    "errors": [],
+    "why": "今の答え (`/api/cache-stats`) は、種類とセッションの名前を名前にした組で返す。宣言の表が回せるのは並びだけなので、並びで返す口が要る。"
+  }
+}

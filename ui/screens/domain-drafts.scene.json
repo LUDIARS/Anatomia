@@ -1,0 +1,27 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "domain-drafts",
+  "title": "仕様からドメインを作る",
+  "own": true,
+  "about": "1. 案を作る、2. 読んで確定する、3. どこにも入らない関数を確かめる、の順に進めます。",
+  "needs": [{ "part": "domain-draft", "why": "AI の案を人が読み、正しい分け方として確定します。" }],
+  "state": { "project": "", "applied": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "どこにも入らない関数", "go": "orphans", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "仕様の場所", "go": "project-settings", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "domain-draft", "with": { "project": "{$state.project}" }, "on": { "applied": { "set": { "applied": "yes" } } } },
+    {
+      "type": "section",
+      "when": { "path": "$state.applied", "is": "yes" },
+      "body": [{ "type": "link", "label": "どこにも入らない関数を確かめる", "go": "orphans", "with": { "project": "{$state.project}" } }]
+    }
+  ]
+}

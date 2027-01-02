@@ -1,0 +1,41 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "view-status",
+  "title": "今見ている中身が新しいか",
+  "props": { "project": { "type": "text" } },
+  "reads": { "ready": { "op": "view.manifest.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "section",
+      "when": { "path": "$reads.ready.prepared", "is": false },
+      "body": [{ "type": "text", "value": "画面で見るデータが、まだありません。作ると、下に中身が出ます。", "tone": "plain" }]
+    },
+    {
+      "type": "section",
+      "when": [{ "path": "$reads.ready.prepared", "is": true }, { "path": "$reads.ready.stale", "is": true }],
+      "body": [{ "type": "text", "value": "コードが変わっています。下は {$reads.ready.preparedAt|datetime} に作った中身です。", "tone": "warn" }]
+    },
+    {
+      "type": "text",
+      "when": [{ "path": "$reads.ready.prepared", "is": true }, { "path": "$reads.ready.stale", "not": true }],
+      "value": "{$reads.ready.preparedAt|datetime} に作った中身です。",
+      "tone": "soft"
+    },
+    {
+      "type": "section",
+      "when": { "any": [{ "path": "$reads.ready.prepared", "is": false }, { "path": "$reads.ready.stale", "is": true }] },
+      "body": [
+        {
+          "type": "action",
+          "label": "画面用のデータを作る",
+          "op": "project.view.prepare",
+          "input": { "id": "{$props.project}" },
+          "look": "main",
+          "done": "順番待ちに入れました。終わったら、ここに新しい中身が出ます。"
+        },
+        { "type": "text", "value": "シーンの記録が古いと失敗します。その時は「シーンの記録」で、先に同期してください。", "tone": "soft" }
+      ]
+    }
+  ]
+}

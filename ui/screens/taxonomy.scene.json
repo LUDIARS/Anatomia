@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "taxonomy",
+  "title": "前の形の分け方",
+  "needs": [{ "part": "taxonomy-view", "why": "前に決めた分け方を、今の分け方と比べます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "ドメインの整理", "go": "organization", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "taxonomy-view", "with": { "project": "{$state.project}" } }
+  ]
+}

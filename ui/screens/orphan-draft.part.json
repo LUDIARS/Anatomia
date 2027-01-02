@@ -1,0 +1,64 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "orphan-draft",
+  "title": "群から、ドメインと仕様の下書きを作る所",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "reads": { "o": { "op": "domain.orphans.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "action",
+      "label": "大きな群の全部に、下書きを作る",
+      "op": "domain.orphan.propose",
+      "input": { "id": "{$props.project}", "snapshotId": "{$reads.o.investigation.snapshotId}" },
+      "when": { "path": "$reads.o.investigation.candidateGroups", "empty": false },
+      "look": "main",
+      "done": "下書きができました。まだ書いていません。",
+      "show": [
+        {
+          "type": "list",
+          "from": "$result.proposals",
+          "key": "proposalId",
+          "title": "{domain.name}",
+          "empty": "下書きは出ませんでした。",
+          "lines": ["{domain.description}", "訳: {domain.rationale}", "根拠の関数 {evidence|count} 個"],
+          "body": [
+            {
+              "type": "detail",
+              "rows": [
+                { "label": "仕様の題", "value": "{spec.title}" },
+                { "label": "目的", "value": "{spec.purpose}" },
+                { "label": "受け持つ事", "value": "{spec.responsibilities|join:、|or:—}" },
+                { "label": "範囲に入る物", "value": "{spec.inScope|join:、|or:—}" },
+                { "label": "範囲に入らない物", "value": "{spec.outOfScope|join:、|or:—}" },
+                { "label": "頼る物", "value": "{spec.dependencies|join:、|or:—}" },
+                { "label": "できたと言える条件", "value": "{spec.acceptanceCriteria|join:、|or:—}" },
+                { "label": "仮に決めた事", "value": "{spec.assumptions|join:、|or:—}" },
+                { "label": "まだ決まらない事", "value": "{spec.openQuestions|join:、|or:—}" }
+              ]
+            },
+            { "type": "fold", "title": "根拠の関数", "body": [{ "type": "list", "from": "evidence", "key": "anchor", "title": "{name}", "lines": ["{file}、行 {line}"] }] },
+            {
+              "type": "form",
+              "title": "補って確定する",
+              "fields": [
+                { "name": "name", "label": "名前", "input": "text", "required": true, "value": "{domain.name}" },
+                { "name": "description", "label": "説明", "input": "textarea", "required": true, "value": "{domain.description}" },
+                { "name": "purpose", "label": "仕様の目的", "input": "textarea", "required": true, "value": "{spec.purpose}" },
+                { "name": "humanSupplement", "label": "人からの補足", "input": "textarea", "required": true, "hint": "AI がコードだけからは分からない、作った訳や決まりを書きます。" }
+              ],
+              "submit": {
+                "label": "仕様とドメインを確定する",
+                "op": "domain.orphan.approve",
+                "input": { "id": "{$props.project}", "snapshotId": "{$result.snapshotId}", "proposalId": "{proposalId}" },
+                "confirm": "仕様「{spec.title}」と、ドメイン「{$input.name}」を、プロジェクトに書きます。",
+                "done": "確定しました。"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

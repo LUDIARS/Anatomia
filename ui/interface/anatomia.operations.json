@@ -1,0 +1,307 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "anatomia",
+ "contract": "an-front/1",
+ "operations": {
+  "adjust.model.read": {"level":"read","about":"前の形のドメインとモジュールの分け方","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "cache.stats.read": {"level":"read","about":"前の答えを使い回せた割合","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "corpus.search": {
+   "level": "write",
+   "about": "ふだんの言葉で、コードと仕様を探す",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"query":{"type":"string"}},"required":["id","query"]}
+  },
+  "cost.feed.read": {"level":"read","about":"各サービスが送ってきた、AI の使用量と金額","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "domain.change.apply-assignment": {
+   "level": "human",
+   "about": "関数をドメインに入れる案を確定する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "confirmApply": {"type":"boolean"},
+     "actions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "proposalId": {"type":"string"},
+        "action": {"type":"string","enum":["assign-existing","move","unassign","abstain"]},
+        "symbol": {
+         "type": "object",
+         "properties": {
+          "symbolId": {"type":"string"},
+          "language": {"type":"string"},
+          "qualifiedName": {"type":"string"},
+          "sourcePath": {"type":"string"},
+          "startLine": {"type":"integer"},
+          "endLine": {"type":"integer"},
+          "signature": {"type":"string"},
+          "signatureShape": {"type":"string"},
+          "sourceRevision": {"type":"string"},
+          "contentFingerprint": {"type":"string"}
+         },
+         "required": ["symbolId","language","qualifiedName","sourcePath","startLine","endLine","signature","signatureShape","sourceRevision","contentFingerprint"]
+        },
+        "beforeOwner": {"type":["string","null"]},
+        "afterOwner": {"type":["string","null"]},
+        "relatedDomainIds": {"type":"array","items":{"type":"string"}},
+        "confidence": {"type":"number"},
+        "positiveEvidence": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {"type":"string","enum":["explicit-annotation","ratified-spec-link","signature","call-neighborhood","path-pattern","name-pattern","negative-boundary"]},
+           "detail": {"type":"string"},
+           "confidence": {"type":"number"},
+           "sourceAnchor": {"type":"string"}
+          },
+          "required": ["kind","detail","confidence"]
+         }
+        },
+        "negativeEvidence": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {"type":"string","enum":["explicit-annotation","ratified-spec-link","signature","call-neighborhood","path-pattern","name-pattern","negative-boundary"]},
+           "detail": {"type":"string"},
+           "confidence": {"type":"number"},
+           "sourceAnchor": {"type":"string"}
+          },
+          "required": ["kind","detail","confidence"]
+         }
+        },
+        "rationale": {"type":"string"},
+        "analysisSnapshotId": {"type":"string"},
+        "expectedHead": {"type":["string","null"]}
+       },
+       "required": ["proposalId","action","symbol","beforeOwner","afterOwner","relatedDomainIds","confidence","positiveEvidence","negativeEvidence","rationale","analysisSnapshotId","expectedHead"]
+      }
+     },
+     "expectedHead": {"type":["string","null"]},
+     "codeRevision": {"type":"string"},
+     "reviewRef": {"type":"string"}
+    },
+    "required": ["id","confirmApply","actions","expectedHead","codeRevision","reviewRef"]
+   }
+  },
+  "domain.change.apply-drafts": {
+   "level": "human",
+   "about": "ドメインの案を確定し、どこにも入らない関数を数える",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "confirmApply": {"type":"boolean"},
+     "snapshotId": {"type":"string"},
+     "drafts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {"type":"string"},
+        "description": {"type":"string"},
+        "pathPatterns": {"type":"array","items":{"type":"string"}},
+        "namePatterns": {"type":"array","items":{"type":"string"}},
+        "specRefs": {"type":"array","items":{"type":"string"}},
+        "mechanics": {"type":"array","items":{"type":"string"}},
+        "rationale": {"type":"string"}
+       },
+       "required": ["name","description","pathPatterns","namePatterns","specRefs","mechanics","rationale"]
+      }
+     },
+     "overrideNames": {"type":"array","items":{"type":"string"}}
+    },
+    "required": ["id","confirmApply","snapshotId","drafts","overrideNames"]
+   }
+  },
+  "domain.draft.propose": {"level":"write","about":"仕様から、ドメインの案を AI で作る","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "domain.map.read": {"level":"read","about":"ドメインの記録、その結び付き、まだ割り当てていないコード","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "domain.organization.propose-assignment": {
+   "level": "write",
+   "about": "関数 1 つを、選んだドメインに入れる案を作る",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"anchorId":{"type":"string","maxLength":200},"domainId":{"type":"string","maxLength":400}},
+    "required": ["id","anchorId","domainId"]
+   }
+  },
+  "domain.organization.propose-spec": {"level":"write","about":"仕様の見出しから、ドメインの案を作る","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "domain.orphan.propose": {
+   "level": "write",
+   "about": "大きな群ごとに、ドメインと仕様の下書きを AI で作る",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"snapshotId":{"type":"string"}},"required":["id","snapshotId"]}
+  },
+  "domain.orphans.read": {"level":"read","about":"確定したドメインの、どこにも入らない関数","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "organization.domain.approve": {
+   "level": "human",
+   "about": "ドメインの案の全部を、作ったままで確定する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string","maxLength":200},
+     "confirmApply": {"type":"boolean"},
+     "proposals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "proposalId": {"type":"string"},
+        "candidateId": {"type":"string"},
+        "name": {"type":"string"},
+        "purpose": {"type":"string"},
+        "responsibilities": {"type":"array","items":{"type":"string"}},
+        "boundary": {"type":"object","properties":{"inScope":{"type":"array","items":{"type":"string"}},"outOfScope":{"type":"array","items":{"type":"string"}}},"required":["inScope","outOfScope"]},
+        "assignable": {"type":"boolean"},
+        "uxCritical": {"type":"boolean"},
+        "sourceClauseIds": {"type":"array","items":{"type":"string"}},
+        "sourceRevision": {"type":"string"},
+        "analysisSnapshotId": {"type":"string"},
+        "expectedHead": {"type":["string","null"]},
+        "expectedDomainContentHash": {"type":["string","null"]},
+        "parentCandidateId": {"type":["string","null"]},
+        "assumptions": {"type":"array","items":{"type":"string"}},
+        "unresolvedQuestions": {"type":"array","items":{"type":"string"}},
+        "evidence": {
+         "type": "object",
+         "properties": {
+          "deterministic": {"type":"array","items":{"type":"object","properties":{"clauseId":{"type":"string"},"reason":{"type":"string"}},"required":["clauseId","reason"]}},
+          "llm": {"type":"array","items":{"type":"object","properties":{"field":{"type":"string"},"value":{"type":"string"},"confidence":{"type":"number"}},"required":["field","value","confidence"]}},
+          "human": {"type":"array","items":{"type":"object","properties":{"field":{"type":"string"},"value":{"type":"string"},"reviewRef":{"type":"string"}},"required":["field","value","reviewRef"]}}
+         },
+         "required": ["deterministic","llm","human"]
+        }
+       },
+       "required": [
+        "proposalId",
+        "candidateId",
+        "name",
+        "purpose",
+        "responsibilities",
+        "boundary",
+        "assignable",
+        "sourceClauseIds",
+        "sourceRevision",
+        "analysisSnapshotId",
+        "expectedHead",
+        "expectedDomainContentHash",
+        "parentCandidateId",
+        "assumptions",
+        "unresolvedQuestions",
+        "evidence"
+       ]
+      }
+     },
+     "hierarchy": {"type":"array","items":{"type":"object","properties":{"childId":{"type":"string"},"parentId":{"type":"string"}},"required":["childId","parentId"]}},
+     "expectedHead": {"type":["string","null"]},
+     "reviewRef": {"type":"string"}
+    },
+    "required": ["id","confirmApply","proposals","hierarchy","expectedHead","reviewRef"]
+   }
+  },
+  "project.analysis.jobs": {"level":"read","about":"解析の順番待ちと結果","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "project.analysis.run": {"level":"write","about":"プロジェクトの解析をやり直す","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.branch-diff.read": {
+   "level": "read",
+   "about": "今のブランチで足した、変えた、消した関数",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"base":{"type":"string","maxLength":200}},"required":["id"]}
+  },
+  "project.branch.list": {"level":"read","about":"比べる元に選べるブランチ","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.list.read": {"level":"read","about":"登録したプロジェクトの一覧","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "project.register": {
+   "level": "write",
+   "about": "プロジェクトを登録し、そのまま解析する",
+   "input": {"type":"object","additionalProperties":false,"properties":{"name":{"type":"string"},"rootPath":{"type":"string"}},"required":["name","rootPath"]}
+  },
+  "project.screens.read": {"level":"read","about":"コードから見つけた画面と、属するドメイン","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.spec-config.read": {"level":"read","about":"仕様の文書を読む場所","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.spec-config.write": {
+   "level": "write",
+   "about": "仕様の文書を読む場所を、自動で探す形に戻す",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"specDirs":{"type":["array","null"],"items":{"type":"string"}}},"required":["id","specDirs"]}
+  },
+  "project.summary.read": {"level":"read","about":"プロジェクトの大きさと、ドメインの見つかり方の知らせ","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.unregister": {"level":"human","about":"プロジェクトの登録を外す。元のファイルは消えない","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "project.view.jobs": {"level":"read","about":"見る用意の順番待ちと結果","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "project.view.prepare": {"level":"write","about":"画面で見る物を、今のコードから作り直す","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "refactoring.task.issue": {
+   "level": "human",
+   "about": "直す案を、タスクとして外のサービスに出す",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"proposalId":{"type":"string"},"confirm":{"type":"boolean"}},
+    "required": ["id","proposalId","confirm"]
+   }
+  },
+  "scene.graph.read": {"level":"read","about":"コードから導いて記録したシーン","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "scene.graph.sync": {
+   "level": "write",
+   "about": "今のコードからシーンを導き直し、記録する",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"confirmSync":{"type":"boolean"},"expectedHead":{"type":["string","null"]}},
+    "required": ["id","confirmSync","expectedHead"]
+   }
+  },
+  "source.candidates.read": {
+   "level": "read",
+   "about": "ドメインに属する関数と、その場所",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"domain":{"type":"string","maxLength":200}},"required":["id","domain"]}
+  },
+  "source.content.read": {
+   "level": "read",
+   "about": "コードの中身と、その行を含む関数の呼び出し元と先",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"file":{"type":"string","maxLength":1000},"line":{"type":"integer"}},
+    "required": ["id","file","line"]
+   }
+  },
+  "source.viewer.launch": {
+   "level": "write",
+   "about": "サーバの PC の Tela でコードを開く",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"file":{"type":"string","maxLength":1000},"line":{"type":"integer"},"acceptStale":{"type":"boolean"}},
+    "required": ["id","file","line"]
+   }
+  },
+  "source.viewer.status": {"level":"read","about":"Tela でコードを開けるか","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.access-patterns.read": {"level":"read","about":"1 つだけの物や通信など、あちこちから使われる物","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.business-domain.read": {"level":"read","about":"ビジネスのドメイン、根拠の仕様、つながるプログラム","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.domain.read": {"level":"read","about":"ドメインごとの、根拠の仕様と、機能のまとまり","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.domains.read": {"level":"read","about":"コードから見つけたドメインと、決まりに合うか","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.entrypoint.one": {
+   "level": "read",
+   "about": "入口 1 つと、そこから届く関数",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200},"entryId":{"type":"string","maxLength":200}},"required":["id","entryId"]}
+  },
+  "view.entrypoint.read": {"level":"read","about":"入口の一覧と、どこからも届かない関数","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.graph-slice.read": {
+   "level": "read",
+   "about": "まとまり 1 つの中の、関数かクラスのつながり",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string","maxLength":200},"mode":{"type":"string","enum":["function","class"]},"key":{"type":"string","maxLength":200}},
+    "required": ["id","mode","key"]
+   }
+  },
+  "view.graph.read": {"level":"read","about":"関数のまとまりと、その間のつながり","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.hotspots.read": {"level":"read","about":"つながりか分かれ道の多い関数","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.manifest.read": {"level":"read","about":"見る用意ができているか","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.program-domain.read": {"level":"read","about":"プログラムのドメインを層ごとに、依存と直す案と一緒に","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.scene.read": {"level":"read","about":"シーン (画面や実行の局面) の一覧","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}},
+  "view.spec-links.read": {"level":"read","about":"コードと仕様の節のつながり","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","maxLength":200}},"required":["id"]}}
+ }
+}

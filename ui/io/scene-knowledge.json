@@ -1,0 +1,78 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "scene-knowledge",
+ "title": "シーンの記録",
+ "about": "画面用のデータを作る前に、ここが新しくなっている必要があります。",
+ "address": "#scene-knowledge",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"scene-sync","why":"記録が古いと画面用のデータが作れないので、今のコードに合わせます。"},{"part":"scene-record-list","why":"シーンの元になったコードを確かめます。"}],
+ "parts": ["project-name","scene-record-list","scene-sync"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "scene.graph.read",
+   "level": "read",
+   "about": "コードから導いて記録したシーン",
+   "route": "GET /api/projects/:id/scenes",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "knowledgeHead": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "manifest.knowledgeHead": {"type":"string","text":"文字","required":false},
+    "scenes": {"type":"array","text":"並び","required":true},
+    "scenes[].activeDomainIds": {"type":"array","text":"文字の並び","required":true},
+    "scenes[].annotation.label": {"type":"string","text":"文字","required":false},
+    "scenes[].elements": {"type":"array","text":"並び","required":true},
+    "scenes[].id": {"type":"string","text":"文字","required":true},
+    "scenes[].kind": {"type":"string","text":"文字","required":true},
+    "scenes[].label": {"type":"string","text":"文字","required":true},
+    "scenes[].origin": {"type":"string","enum":["static-code","engine-asset","route","workflow"],"text":"`static-code` `engine-asset` `route` `workflow`","required":true},
+    "scenes[].sourceAnchor.path": {"type":"string","text":"文字","required":true},
+    "scenes[].tombstone": {"type":"boolean","text":"真偽","required":true},
+    "scenes[].transitionSceneIds": {"type":"array","text":"文字の並び","required":true},
+    "stale": {"type":"boolean","text":"真偽","required":true},
+    "staleReasons": {"type":"array","text":"文字の並び","required":true}
+   },
+   "empty": ["記録したシーンがないか、絞り込みに当たる物がありません。"],
+   "errors": {},
+   "note": "1 度も同期していない時は `manifest` が空で、`knowledgeHead` が付く。",
+   "parts": ["scene-record-list","scene-sync"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "scene.graph.sync",
+   "level": "write",
+   "about": "今のコードからシーンを導き直し、記録する",
+   "route": "POST /api/projects/:id/scenes/sync",
+   "input": {
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "confirmSync": {"type":"boolean","required":true,"from":["true"]},
+    "expectedHead": {"type":["string","null"],"required":true,"from":["{$reads.s.manifest.knowledgeHead??$reads.s.knowledgeHead}"]}
+   },
+   "confirm": true,
+   "output": {"canonicalChanged":{"type":"boolean","text":"真偽","required":true},"projectionError":{"type":["string","null"],"text":"文字 (空あり)","required":true}},
+   "errors": {
+    "scene sync requires expectedHead": "記録の版が分かりません。画面を読み直してください。",
+    "scene sync requires confirmSync=true": "確かめの返事が届いていません。もう一度押してください。",
+    "project management requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "消せない記録に足す。中身はコードから導くので、コードを直して同期し直せば戻る。版が合わない時の断りは、英語の文に版の番号が入るので、言い換え表に書けない。",
+   "parts": ["scene-sync"]
+  }
+ ],
+ "links": ["#project","#scene-list","#scene-record"]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "entrypoints",
+  "title": "入口",
+  "about": "プログラムが動き始める所です。",
+  "needs": [{ "part": "entry-list", "why": "どこから動き始めるかを見て、1 つ選びます。" }, { "part": "unrooted-list", "why": "使われていないかもしれない関数を見つけます。" }],
+  "state": { "project": "" },
+  "body": [
+    { "type": "row", "body": [{ "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } }] },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "view-status", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "entry-notes", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "entry-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "open": { "go": "entrypoint", "with": { "project": "{$state.project}", "id": "{$event.id}" } } }
+    },
+    { "type": "fold", "title": "どの入口からも届かない関数", "body": [{ "type": "part", "part": "unrooted-list", "with": { "project": "{$state.project}" } }] }
+  ]
+}

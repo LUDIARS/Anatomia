@@ -1,0 +1,40 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "business-domain-list",
+  "title": "ビジネスのドメインの一覧",
+  "props": { "project": { "type": "text" } },
+  "emits": { "open": ["id"] },
+  "state": { "find": "", "status": "" },
+  "reads": { "v": { "op": "view.business-domain.read", "input": { "id": "{$props.project}" } } },
+  "words": { "status": { "implemented": "作ってある", "spec-only": "仕様だけ", "missing": "まだ無い" }, "tone": { "implemented": "good", "spec-only": "warn", "missing": "bad" } },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "filter", "state": "find", "label": "名前で探す", "as": "text" },
+        {
+          "type": "filter",
+          "state": "status",
+          "label": "様子",
+          "as": "buttons",
+          "all": "すべて",
+          "options": [{ "value": "implemented", "label": "作ってある" }, { "value": "spec-only", "label": "仕様だけ" }, { "value": "missing", "label": "まだ無い" }]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.domains",
+      "key": "id",
+      "title": "{name}",
+      "where": [{ "path": "name", "has": "{$state.find}" }, { "path": "status", "is": "{$state.status}" }],
+      "limit": 500,
+      "sort": [{ "by": "id" }],
+      "empty": "確定したビジネスのドメインがないか、絞り込みに当たる物がありません。",
+      "badges": [{ "value": "{status|words:status}", "tone": "{status|words:tone}" }],
+      "lines": ["{purpose}", { "value": "{parentId} の中", "when": { "path": "parentId", "empty": false } }, "仕様 {specRefs|count}、つながるプログラム {programDomains|count}"],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    }
+  ]
+}

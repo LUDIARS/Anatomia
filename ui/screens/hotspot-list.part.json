@@ -1,0 +1,31 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "hotspot-list",
+  "title": "つながりや分かれ道の多い関数",
+  "props": { "project": { "type": "text" } },
+  "state": { "find": "" },
+  "reads": { "v": { "op": "view.hotspots.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    { "type": "filter", "state": "find", "label": "ファイルで絞る", "as": "text" },
+    {
+      "type": "table",
+      "from": "$reads.v.data",
+      "key": "anchor",
+      "columns": [
+        { "label": "関数", "value": "{name}" },
+        { "label": "場所", "value": "{file}、行 {line}" },
+        { "label": "つながり", "value": "{coupling|number}" },
+        { "label": "分かれ道", "value": "{cyclomatic|number}" },
+        { "label": "呼ばれる", "value": "{fanIn|number}" },
+        { "label": "呼ぶ", "value": "{fanOut|number}" },
+        { "label": "重なるドメイン", "value": "{domainOverlap|number}" },
+        { "label": "ほかのドメインに届く深さ", "value": "{crossDomainDepth|number}" }
+      ],
+      "where": { "path": "file", "has": "{$state.find}" },
+      "limit": 500,
+      "empty": "目立つ関数はありません。"
+    },
+    { "type": "text", "value": "つながりの多い順です。多いほど、直した時に広く影響します。行の番号は、0 から数えた物です。", "tone": "soft" }
+  ]
+}

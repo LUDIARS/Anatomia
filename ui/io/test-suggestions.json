@@ -1,0 +1,82 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "test-suggestions",
+ "title": "テストの案",
+ "about": "今の口は、入れ子の形でしか受けないので、まだ動きません。",
+ "address": "#test-suggestions",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"test-suggest","why":"直した事に対して、足すとよいテストを知ります。"}],
+ "parts": ["project-name","test-suggest"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "test.suggestion.request",
+   "level": "write",
+   "about": "直した事から、テストの案を作ってもらう",
+   "route": "POST /api/projects/:id/test-suggestions/request",
+   "planned": {
+    "route": "POST /api/projects/:id/test-suggestions/request",
+    "why": "今の口 (`POST /api/projects/:id/test-suggestions`) は、目的、直したファイル、重く見るドメインを、入れ子の組と並びで受ける。今の画面は、行と区切りで書いた文を自分で読み解いて組にしている (`index.html` の augurFocusedTesting)。欄ごとの文のままで受け、サーバが読み解く形が要る。"
+   },
+   "input": {
+    "kind": {"type":"string","enum":["bug_fix","regression","new_feature","refactor","performance","stability","security","unknown"],"required":true,"from":["入力欄「何をしたか」"]},
+    "description": {"type":"string","maxLength":4000,"required":true,"from":["入力欄「中身」"]},
+    "desiredOutcome": {"type":"string","maxLength":4000,"required":false,"from":["入力欄「こうなってほしい」"]},
+    "changedFiles": {"type":"string","maxLength":8000,"required":false,"from":["入力欄「変えたファイル」"]},
+    "focus": {"type":"string","maxLength":8000,"required":false,"from":["入力欄「重く見るドメイン」"]},
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}
+   },
+   "confirm": false,
+   "output": {
+    "notes": {"type":"array","text":"文字の並び","required":true},
+    "source": {"type":"string","text":"文字","required":true},
+    "strategy": {
+     "type": ["string","null"],
+     "enum": ["minimal","behavior_preserving","contract_first","test_first","investigate_first",null],
+     "text": "`minimal` `behavior_preserving` `contract_first` `test_first` `investigate_first` (空あり)",
+     "required": true
+    },
+    "suggestions[].confidence": {"type":"number","text":"数","required":true},
+    "suggestions[].draft.description": {"type":"string","text":"文字","required":true},
+    "suggestions[].draft.framework": {"type":"string","text":"文字","required":false},
+    "suggestions[].draft.outline": {"type":"array","text":"文字の並び","required":false},
+    "suggestions[].id": {"type":"string","text":"文字","required":true},
+    "suggestions[].kind": {
+     "type": "string",
+     "enum": ["unit","integration","contract","e2e","performance","regression","security","flaky"],
+     "text": "`unit` `integration` `contract` `e2e` `performance` `regression` `security` `flaky`",
+     "required": true
+    },
+    "suggestions[].priority": {"type":"string","enum":["critical","high","medium","low"],"text":"`critical` `high` `medium` `low`","required":true},
+    "suggestions[].rationale": {"type":"string","text":"文字","required":true},
+    "suggestions[].targetFiles": {"type":"array","text":"文字の並び","required":false},
+    "suggestions[].title": {"type":"string","text":"文字","required":true},
+    "summary": {"type":"string","text":"文字","required":true}
+   },
+   "errors": {
+    "Augur is not available": "テストの案を作るサービスが動いていません。",
+    "Augur plan request failed": "テストの案を作るサービスに、断られました。",
+    "Augur returned a response that is not JSON": "テストの案を作るサービスの答えを、読めませんでした。",
+    "objective.description is required": "中身を書いてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "parts": ["test-suggest"]
+  }
+ ],
+ "links": ["#project"]
+}

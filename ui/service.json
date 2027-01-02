@@ -1,0 +1,1 @@
+{ "service": "anatomia", "code": "An", "name": "Anatomia", "backend": "C++", "contract": "an-front/1" }

@@ -1,0 +1,38 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "access-list",
+  "title": "あちこちから使われる物と、使っているドメイン",
+  "props": { "project": { "type": "text" } },
+  "state": { "kind": "" },
+  "reads": { "v": { "op": "view.access-patterns.read", "input": { "id": "{$props.project}" } } },
+  "words": { "access": { "singleton": "1 つだけの物", "service-locator": "部品の呼び出し所", "facade": "まとめ役", "network": "通信" } },
+  "body": [
+    {
+      "type": "filter",
+      "state": "kind",
+      "label": "種類",
+      "as": "buttons",
+      "all": "すべて",
+      "options": [
+        { "value": "singleton", "label": "1 つだけの物" },
+        { "value": "service-locator", "label": "部品の呼び出し所" },
+        { "value": "facade", "label": "まとめ役" },
+        { "value": "network", "label": "通信" }
+      ]
+    },
+    {
+      "type": "list",
+      "from": "$reads.v.data",
+      "key": "name",
+      "title": "{name}",
+      "where": { "path": "kind", "is": "{$state.kind}" },
+      "group": { "by": "{file}", "title": "{group}" },
+      "empty": "見つかっていません。",
+      "limit": 500,
+      "badges": [{ "value": "{kind|words:access}" }],
+      "lines": ["{reason}", { "value": "相手 {target}", "when": { "path": "target", "empty": false } }],
+      "body": [{ "type": "list", "from": "accessors", "key": "domain", "title": "{domain}", "empty": "どのドメインも使っていません。", "lines": ["{access}"] }]
+    }
+  ]
+}

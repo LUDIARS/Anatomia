@@ -1,0 +1,14 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "test-suggestions",
+  "title": "テストの案",
+  "about": "今の口は、入れ子の形でしか受けないので、まだ動きません。",
+  "needs": [{ "part": "test-suggest", "why": "直した事に対して、足すとよいテストを知ります。" }],
+  "state": { "project": "" },
+  "body": [
+    { "type": "row", "body": [{ "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } }] },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "test-suggest", "with": { "project": "{$state.project}" } }
+  ]
+}

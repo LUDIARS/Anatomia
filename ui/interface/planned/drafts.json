@@ -1,0 +1,51 @@
+{
+  "domain.draft.apply-one": {
+    "level": "human",
+    "about": "ドメインの案を 1 つ、直した中身で確定する",
+    "route": "POST /api/projects/:id/flow/drafts/apply-one",
+    "input": {
+      "id": "text:200",
+      "snapshotId": "text",
+      "draft": "text:200",
+      "name": "text:200",
+      "description": "text:4000",
+      "pathPatterns?": "text:4000",
+      "namePatterns?": "text:4000",
+      "specRefs?": "text:4000",
+      "mechanics?": "text:4000",
+      "rationale?": "text:4000",
+      "override?": "flag"
+    },
+    "output": { "applied": { "added": ["text"], "updated": ["text"], "accepted": ["text"], "preserved": ["text"], "overridden": ["text"], "total": "integer" }, "warning": "text?" },
+    "errors": [
+      "stale_domain_proposal",
+      "explicit_domain_override_required",
+      "flow requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "why": "今の口 (`POST …/flow/apply`) は、案の全部を並びで 1 度に受ける。今の画面は JSON の文をそのまま直させている。1 つずつ、欄ごとに受け、並びの欄は 1 行に 1 つ書いた文で受ける形が要る。1 つ確定しても、ほかの案を古い扱いにしない事。"
+  },
+  "domain.orphan.approve": {
+    "level": "human",
+    "about": "群の下書きを 1 つ、補足を付けて確定する",
+    "route": "POST /api/projects/:id/flow/orphan-proposals/approve",
+    "input": {
+      "id": "text:200",
+      "snapshotId": "text",
+      "proposalId": "text",
+      "name": "text:200",
+      "description": "text:4000",
+      "purpose": "text:4000",
+      "humanSupplement": "text:8000"
+    },
+    "output": { "writtenSpecs": ["text"], "writtenDomains": ["text"], "remaining": "integer?", "warning": "text?" },
+    "errors": [
+      "stale_orphan_proposal",
+      "gate_a_required: approve the spec-derived domain baseline before orphan investigation",
+      "gate_a_stale: the approved ontology changed; review the baseline and approve Gate A again",
+      "flow requires manager mode",
+      "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>"
+    ],
+    "why": "今の口 (`POST …/flow/orphan-apply`) は、下書きの全部を、補足を書き込んだ並びで受ける。今の画面は JSON の文をそのまま直させている。下書きはサーバの側が持ち、番号と、直した欄と補足だけを受ける形が要る。"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "code-domain-specs",
+  "title": "ドメイン 1 つの説明と、根拠の仕様",
+  "props": { "project": { "type": "text" }, "domain": { "type": "text" } },
+  "reads": { "v": { "op": "view.domain.read", "input": { "id": "{$props.project}" } } },
+  "words": { "ev": { "explicit": "コードに書いてある", "structural": "作りが合う", "semantic": "意味が近い" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.data.views",
+      "key": "domain",
+      "title": "{domain}",
+      "where": { "path": "domain", "is": "{$props.domain}" },
+      "empty": "このドメインは、今の中身にありません。",
+      "badges": [
+        {
+          "value": [{ "when": { "path": "conforms", "is": true }, "value": "決まりに合う" }, "合わない所 {violationCount|number}"],
+          "tone": [{ "when": { "path": "conforms", "is": true }, "value": "good" }, "bad"]
+        }
+      ],
+      "lines": ["{description}", "属する関数 {implementorCount|number} 個"],
+      "body": [
+        {
+          "type": "section",
+          "title": "根拠の仕様",
+          "body": [
+            {
+              "type": "list",
+              "from": "specRefs",
+              "key": "clauseId",
+              "title": "{heading}",
+              "empty": "つながる仕様がありません。",
+              "badges": [{ "value": "{evidence|words:ev}" }],
+              "lines": ["{file}", "{excerpt}", "確かさ {confidence|number} (1 に近いほど確か)"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

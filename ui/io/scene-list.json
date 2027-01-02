@@ -1,0 +1,78 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "scene-list",
+ "title": "シーン",
+ "about": "画面や実行の局面の一覧です。",
+ "address": "#scene-list",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"scene-list","why":"調べたい画面や局面を見つけます。"}],
+ "parts": ["project-name","scene-list","view-status"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.scene.read",
+   "level": "read",
+   "about": "シーン (画面や実行の局面) の一覧",
+   "route": "GET /api/projects/:id/scene-view",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "scenes[].businessDomainIds": {"type":"array","text":"文字の並び","required":true},
+    "scenes[].elements": {"type":"array","text":"並び","required":true},
+    "scenes[].group": {"type":"any","text":"形の決まらない値","required":false},
+    "scenes[].id": {"type":"string","text":"文字","required":true},
+    "scenes[].kind": {"type":"string","text":"文字","required":true},
+    "scenes[].label": {"type":"string","text":"文字","required":true},
+    "scenes[].size": {"type":"any","text":"形の決まらない値","required":false},
+    "scenes[].stack": {"type":["string","null"],"enum":["web","unity","native",null],"text":"`web` `unity` `native` (空あり)","required":true},
+    "scenes[].transitionSceneIds": {"type":"array","text":"文字の並び","required":true}
+   },
+   "empty": ["シーンがありません。コードから見つからないか、絞り込みに当たる物がありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "今の画面は同じ中身を `/web/scene-view` から読む。`captureUrl` は、プロジェクトの中のファイルの道で、その画像を返す口は無い。",
+   "parts": ["scene-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#project","#scene","#scene-knowledge"]
+}

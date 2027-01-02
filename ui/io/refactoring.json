@@ -1,0 +1,115 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "refactoring",
+ "title": "直した方がよい所",
+ "address": "#refactoring",
+ "menu": false,
+ "own": true,
+ "state": {"project":""},
+ "needs": [{"part":"refactoring-list","why":"直す価値のある所を選び、タスクにします。"}],
+ "parts": ["project-name","refactoring-list","view-status"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.program-domain.read",
+   "level": "read",
+   "about": "プログラムのドメインを層ごとに、依存と直す案と一緒に",
+   "route": "GET /api/projects/:id/program-domain-view",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "proposals[].action": {"type":"string","enum":["move","split-module","break-cycle","dedupe","layer-fix"],"text":"`move` `split-module` `break-cycle` `dedupe` `layer-fix`","required":true},
+    "proposals[].evidence.detail": {"type":"string","text":"文字","required":true},
+    "proposals[].evidence.metric": {
+     "type": "string",
+     "enum": ["external-ties","cohesion","layer-edge-weight","cycle-members","duplicate-copies"],
+     "text": "`external-ties` `cohesion` `layer-edge-weight` `cycle-members` `duplicate-copies`",
+     "required": true
+    },
+    "proposals[].evidence.threshold": {"type":"number","text":"数","required":true},
+    "proposals[].evidence.value": {"type":"number","text":"数","required":true},
+    "proposals[].impactRadius.codeSymbols": {"type":"integer","text":"整数","required":true},
+    "proposals[].impactRadius.domains": {"type":"integer","text":"整数","required":true},
+    "proposals[].impactRadius.modules": {"type":"integer","text":"整数","required":true},
+    "proposals[].proposalId": {"type":"string","text":"文字","required":true},
+    "proposals[].rule": {"type":"string","enum":["misfit","low-cohesion","layer-violation","cycle","structural-dup"],"text":"`misfit` `low-cohesion` `layer-violation` `cycle` `structural-dup`","required":true},
+    "proposals[].targets[].file": {"type":"string","text":"文字","required":true},
+    "proposals[].targets[].line": {"type":"integer","text":"整数","required":true},
+    "proposals[].targets[].stableId": {"type":"string","text":"文字","required":true},
+    "proposals[].task": {"type":"object","text":"組","required":false},
+    "proposals[].task.id": {"type":"string","text":"文字","required":false},
+    "proposals[].task.status": {"type":"string","enum":["open","done"],"text":"`open` `done`","required":false}
+   },
+   "empty": ["直す案はありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`proposals` の行は 1 から、`classDiagram` の行は 0 から数える。出したタスクの印は、作り直すまで付かない。",
+   "parts": ["refactoring-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "refactoring.task.issue",
+   "level": "human",
+   "about": "直す案を、タスクとして外のサービスに出す",
+   "route": "POST /api/projects/:id/refactoring-tasks",
+   "input": {
+    "id": {"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},
+    "proposalId": {"type":"string","required":true,"from":["{proposalId}"]},
+    "confirm": {"type":"boolean","required":true,"from":["true"]}
+   },
+   "confirm": true,
+   "output": {"task.id":{"type":"string","text":"文字","required":true}},
+   "errors": {
+    "human_confirmation_required: confirm must be true": "確かめの返事が届いていません。もう一度押してください。",
+    "proposal is not active": "この案は、もうありません。画面用のデータを作り直してください。",
+    "refactoring task issuance failed": "タスクを出せませんでした。送る先の設定を確かめてください。",
+    "not-prepared": "画面用のデータがまだありません。「画面用のデータを作る」を押してください。",
+    "unknown project": "このプロジェクトは登録されていません。",
+    "body must be JSON": "送った中身の形が違います。画面を読み直してください。",
+    "proposalId must be a string": "送った中身の形が違います。画面を読み直してください。",
+    "refactoring tasks require manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "送る先は、サーバの設定 (`ANATOMIA_REFACTORING_TASK_SINK`) で決まる。設定が無い時も、送れなかった時も、同じ断りになる。",
+   "parts": ["refactoring-list"]
+  }
+ ],
+ "links": ["#program-domains","#project","#source"]
+}

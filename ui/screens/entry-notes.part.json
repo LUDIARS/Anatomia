@@ -1,0 +1,10 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "entry-notes",
+  "title": "入口を調べた時の知らせ",
+  "props": { "project": { "type": "text" } },
+  "reads": { "v": { "op": "view.entrypoint.read", "input": { "id": "{$props.project}" } } },
+  "words": { "kind": { "max-depth": "深すぎて、途中で止めました", "no-entry-detected": "入口が見つかりません", "config-invalid": "入口の設定に誤りがあります" } },
+  "body": [{ "type": "list", "from": "$reads.v.diagnostics", "key": "message", "title": "{kind|words:kind}", "empty": "知らせはありません。", "lines": ["{message}"] }]
+}

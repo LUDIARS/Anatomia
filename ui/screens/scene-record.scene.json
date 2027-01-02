@@ -1,0 +1,28 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "scene-record",
+  "title": "シーンの記録の中身",
+  "needs": [{ "part": "scene-record", "why": "シーンが、どのコードから見つかったかを確かめます。" }],
+  "state": { "project": "", "id": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "シーンの記録", "go": "scene-knowledge", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    {
+      "type": "part",
+      "part": "scene-record",
+      "with": { "project": "{$state.project}", "id": "{$state.id}" },
+      "on": { "open": { "go": "scene-record", "with": { "project": "{$state.project}", "id": "{$event.id}" } } }
+    },
+    {
+      "type": "section",
+      "title": "動かした時に見えた事",
+      "body": [{ "type": "part", "part": "scene-observations", "with": { "project": "{$state.project}", "id": "{$state.id}" } }]
+    }
+  ]
+}

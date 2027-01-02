@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "branch-diff",
+  "title": "ブランチの変更",
+  "needs": [{ "part": "branch-diff", "why": "今のブランチで、どの関数を変えたかを確かめます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "つながりの図", "go": "graph", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "branch-diff", "with": { "project": "{$state.project}" } }
+  ]
+}

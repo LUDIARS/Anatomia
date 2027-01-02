@@ -1,0 +1,19 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "misfit-list",
+  "title": "今の置き場所より、別の所に近い関数",
+  "props": { "project": { "type": "text" } },
+  "reads": { "v": { "op": "view.domain.read", "input": { "id": "{$props.project}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.v.data.misfits",
+      "key": "anchor",
+      "title": "{name}",
+      "empty": "ありません。",
+      "limit": 500,
+      "lines": ["今は {homeModule} (つながり {homeTies|number})", "{attractedTo} の方が近い (つながり {attractedTies|number})"]
+    }
+  ]
+}

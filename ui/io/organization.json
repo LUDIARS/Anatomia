@@ -1,0 +1,62 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "organization",
+ "title": "ドメインの整理",
+ "about": "確定した記録と、仕様とコードの食い違いを見ます。",
+ "address": "#organization",
+ "menu": false,
+ "own": false,
+ "state": {"project":""},
+ "needs": [{"part":"domain-map","why":"今、何がドメインとして決まっているかを見ます。"},{"part":"drift-list","why":"仕様とコードの、片方にしか無い物を見つけます。"}],
+ "parts": ["domain-edges","domain-map","drift-list","project-name"],
+ "reads": [
+  {
+   "op": "project.list.read",
+   "level": "read",
+   "about": "登録したプロジェクトの一覧",
+   "route": "GET /api/projects",
+   "input": {},
+   "output": {"projects[].id":{"type":"string","text":"文字","required":true},"projects[].name":{"type":"string","text":"文字","required":true},"projects[].rootPath":{"type":"string","text":"文字","required":true}},
+   "empty": ["このプロジェクトは登録されていません。一覧から選び直してください。"],
+   "errors": {},
+   "note": "`selected` は、コマンドや AI の道具が相手を省いた時に使うプロジェクト。画面から選び直す口は無い。",
+   "parts": ["project-name"]
+  },
+  {
+   "op": "domain.map.read",
+   "level": "read",
+   "about": "ドメインの記録、その結び付き、まだ割り当てていないコード",
+   "route": "GET /api/projects/:id/domain-organization",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "domains[].assignable": {"type":"boolean","text":"真偽","required":true},
+    "domains[].childIds": {"type":"array","text":"文字の並び","required":true},
+    "domains[].id": {"type":"string","text":"文字","required":true},
+    "domains[].implementationStatus": {"type":"string","enum":["implemented","missing"],"text":"`implemented` `missing`","required":true},
+    "domains[].name": {"type":"string","text":"文字","required":true},
+    "domains[].ownedClauseIds": {"type":"array","text":"文字の並び","required":true},
+    "domains[].ownedCodeSymbolIds": {"type":"array","text":"文字の並び","required":true},
+    "domains[].parentId": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "domains[].purpose": {"type":"string","text":"文字","required":true},
+    "driftFindings[].disposition": {"type":"string","enum":["none","gate-a","gate-b"],"text":"`none` `gate-a` `gate-b`","required":true},
+    "driftFindings[].entityId": {"type":"string","text":"文字","required":true},
+    "driftFindings[].kind": {"type":"string","enum":["spec-only","code-only"],"text":"`spec-only` `code-only`","required":true},
+    "knowledgeHead": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "typedEdges[].evidence.confidence": {"type":"number","text":"数","required":false},
+    "typedEdges[].evidence.rationale": {"type":"string","text":"文字","required":false},
+    "typedEdges[].from": {"type":"string","text":"文字","required":true},
+    "typedEdges[].group": {"type":"any","text":"形の決まらない値","required":false},
+    "typedEdges[].id": {"type":"string","text":"文字","required":true},
+    "typedEdges[].kind": {"type":"string","text":"文字","required":true},
+    "typedEdges[].size": {"type":"any","text":"形の決まらない値","required":false},
+    "typedEdges[].to": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["記録したドメインがないか、絞り込みに当たる物がありません。","食い違いはありません。","結び付きがないか、絞り込みに当たる物がありません。"],
+   "errors": {"project management requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "件数の上限が無く、数千件を一度に返す事がある。行の番号は 0 から数えた物が返る。",
+   "parts": ["domain-edges","domain-map","drift-list"]
+  }
+ ],
+ "acts": [],
+ "links": ["#domain-proposals","#project","#unassigned"]
+}

@@ -1,0 +1,31 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "slice-graph-diff",
+  "title": "ブランチで変わった所に印を付けた図",
+  "props": { "project": { "type": "text" }, "key": { "type": "text" }, "mode": { "type": "text" }, "base": { "type": "text" }, "show": { "type": "text" } },
+  "reads": {
+    "slice": { "op": "view.graph-slice.read", "input": { "id": "{$props.project}", "mode": "{$props.mode}", "key": "{$props.key}" } },
+    "diff": { "op": "project.branch-diff.read", "input": { "id": "{$props.project}", "base": "{$props.base}" } }
+  },
+  "body": [
+    { "type": "text", "when": { "path": "$reads.diff.available", "is": false }, "value": "比べられませんでした。{$reads.diff.reason}", "tone": "warn" },
+    {
+      "type": "text",
+      "when": { "path": "$reads.diff.available", "is": true },
+      "value": "{$reads.diff.base} と比べて、足した関数 {$reads.diff.summary.functionsAdded|number}、変えた関数 {$reads.diff.summary.functionsChanged|number}、消した関数 {$reads.diff.summary.functionsRemoved|number}"
+    },
+    {
+      "type": "custom",
+      "draw": "slice-graph",
+      "with": {
+        "nodes": "{$reads.slice.data.nodes}",
+        "edges": "{$reads.slice.data.edges}",
+        "boundary": "{$reads.slice.data.boundary}",
+        "added": "{$reads.diff.anchors.added}",
+        "changed": "{$reads.diff.anchors.changed}",
+        "show": "{$props.show}"
+      }
+    }
+  ]
+}

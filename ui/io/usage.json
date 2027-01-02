@@ -1,0 +1,93 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "usage",
+ "title": "使用量",
+ "about": "AI の使用量と、前の答えを使い回せた割合です。",
+ "address": "#usage",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"cost-feed","why":"どのサービスが、どれだけ AI を使ったかを見ます。"},{"part":"cache-stats","why":"同じ事を何度も AI に聞いていないかを見ます。"}],
+ "parts": ["cache-rows","cache-stats","cost-feed"],
+ "reads": [
+  {
+   "op": "cost.feed.read",
+   "level": "read",
+   "about": "各サービスが送ってきた、AI の使用量と金額",
+   "route": "GET /api/cost-feed",
+   "input": {},
+   "output": {
+    "byModel[].cacheCreationTokens": {"type":"number","text":"数","required":true},
+    "byModel[].cacheReadTokens": {"type":"number","text":"数","required":true},
+    "byModel[].calls": {"type":"number","text":"数","required":true},
+    "byModel[].costUsd": {"type":"number","text":"数","required":true},
+    "byModel[].inputTokens": {"type":"number","text":"数","required":true},
+    "byModel[].key": {"type":"string","text":"文字","required":true},
+    "byModel[].outputTokens": {"type":"number","text":"数","required":true},
+    "byModel[].sessions": {"type":"integer","text":"整数","required":true},
+    "byService[].cacheCreationTokens": {"type":"number","text":"数","required":true},
+    "byService[].cacheReadTokens": {"type":"number","text":"数","required":true},
+    "byService[].calls": {"type":"number","text":"数","required":true},
+    "byService[].costUsd": {"type":"number","text":"数","required":true},
+    "byService[].inputTokens": {"type":"number","text":"数","required":true},
+    "byService[].key": {"type":"string","text":"文字","required":true},
+    "byService[].outputTokens": {"type":"number","text":"数","required":true},
+    "byService[].sessions": {"type":"integer","text":"整数","required":true},
+    "total.calls": {"type":"number","text":"数","required":true},
+    "total.costUsd": {"type":"number","text":"数","required":true},
+    "total.sessions": {"type":"integer","text":"整数","required":true},
+    "updatedAt": {"type":["integer","null"],"text":"時刻 (ミリ秒) (空あり)","required":true}
+   },
+   "empty": ["まだありません。"],
+   "errors": {},
+   "parts": ["cost-feed"]
+  },
+  {
+   "op": "cache.stats.read",
+   "level": "read",
+   "about": "前の答えを使い回せた割合",
+   "route": "GET /api/cache-stats",
+   "input": {},
+   "output": {
+    "enabled": {"type":"boolean","text":"真偽","required":true},
+    "logPath": {"type":"string","text":"文字","required":false},
+    "report": {"type":"object","text":"組","required":false},
+    "report.estimatedCallsSaved": {"type":"number","text":"数","required":false},
+    "report.estimatedTokensSaved": {"type":"number","text":"数","required":false},
+    "report.global.gets": {"type":"integer","text":"整数","required":false},
+    "report.global.hits": {"type":"integer","text":"整数","required":false},
+    "report.global.misses": {"type":"integer","text":"整数","required":false},
+    "report.llmCalls": {"type":"number","text":"数","required":false},
+    "report.tokens.cacheCreationTokens": {"type":"number","text":"数","required":false},
+    "report.tokens.cacheReadTokens": {"type":"number","text":"数","required":false},
+    "report.tokens.inputTokens": {"type":"number","text":"数","required":false},
+    "report.tokens.outputTokens": {"type":"number","text":"数","required":false}
+   },
+   "empty": [],
+   "errors": {},
+   "note": "記録するファイルをサーバに設定した時だけ数える。金額 (`cost`) も返るが、今の画面は出していない。",
+   "parts": ["cache-stats"]
+  },
+  {
+   "op": "cache.stats.rows",
+   "level": "read",
+   "about": "使い回せた数を、種類とセッションごとに並べた物",
+   "route": "GET /api/cache-stats/rows",
+   "planned": {"route":"GET /api/cache-stats/rows","why":"今の答え (`/api/cache-stats`) は、種類とセッションの名前を名前にした組で返す。宣言の表が回せるのは並びだけなので、並びで返す口が要る。"},
+   "input": {},
+   "output": {
+    "namespaces[].gets": {"type":"integer","text":"整数","required":true},
+    "namespaces[].hits": {"type":"integer","text":"整数","required":true},
+    "namespaces[].name": {"type":"string","text":"文字","required":true},
+    "sessions[].gets": {"type":"integer","text":"整数","required":true},
+    "sessions[].hits": {"type":"integer","text":"整数","required":true},
+    "sessions[].name": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["まだ記録がありません。"],
+   "errors": {},
+   "parts": ["cache-rows"]
+  }
+ ],
+ "acts": [],
+ "links": []
+}

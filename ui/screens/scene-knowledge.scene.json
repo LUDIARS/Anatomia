@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "scene-knowledge",
+  "title": "シーンの記録",
+  "about": "画面用のデータを作る前に、ここが新しくなっている必要があります。",
+  "needs": [{ "part": "scene-sync", "why": "記録が古いと画面用のデータが作れないので、今のコードに合わせます。" }, { "part": "scene-record-list", "why": "シーンの元になったコードを確かめます。" }],
+  "state": { "project": "" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "シーンの一覧", "go": "scene-list", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "project-name", "with": { "project": "{$state.project}" } },
+    { "type": "part", "part": "scene-sync", "with": { "project": "{$state.project}" } },
+    {
+      "type": "part",
+      "part": "scene-record-list",
+      "with": { "project": "{$state.project}" },
+      "on": { "open": { "go": "scene-record", "with": { "project": "{$state.project}", "id": "{$event.id}" } } }
+    }
+  ]
+}

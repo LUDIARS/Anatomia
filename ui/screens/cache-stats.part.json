@@ -1,0 +1,37 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "cache-stats",
+  "title": "前の答えを使い回せた割合",
+  "reads": { "s": { "op": "cache.stats.read" } },
+  "body": [
+    { "type": "text", "when": { "path": "$reads.s.enabled", "is": false }, "value": "記録していません。サーバの設定で、記録するファイルを決めると数え始めます。", "tone": "soft" },
+    {
+      "type": "section",
+      "when": { "path": "$reads.s.report", "empty": false },
+      "body": [
+        {
+          "type": "grid",
+          "columns": 3,
+          "body": [
+            { "type": "stat", "label": "使い回せた回数", "value": "{$reads.s.report.global.hits|number} / {$reads.s.report.global.gets|number} 回" },
+            { "type": "stat", "label": "使い回せなかった", "value": "{$reads.s.report.global.misses|number} 回" },
+            { "type": "stat", "label": "AI を呼んだ", "value": "{$reads.s.report.llmCalls|number} 回" },
+            { "type": "stat", "label": "減らせた AI の呼び出し (見積もり)", "value": "{$reads.s.report.estimatedCallsSaved|number} 回" },
+            { "type": "stat", "label": "減らせたトークン (見積もり)", "value": "{$reads.s.report.estimatedTokensSaved|number}" }
+          ]
+        },
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "入れたトークン", "value": "{$reads.s.report.tokens.inputTokens|number}" },
+            { "label": "出たトークン", "value": "{$reads.s.report.tokens.outputTokens|number}" },
+            { "label": "控えから読んだトークン", "value": "{$reads.s.report.tokens.cacheReadTokens|number}" },
+            { "label": "控えに入れたトークン", "value": "{$reads.s.report.tokens.cacheCreationTokens|number}" },
+            { "label": "記録の場所", "value": "{$reads.s.logPath}", "when": { "path": "$reads.s.logPath", "empty": false } }
+          ]
+        }
+      ]
+    }
+  ]
+}

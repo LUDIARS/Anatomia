@@ -1,0 +1,17 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "projects",
+  "title": "プロジェクト",
+  "about": "解析の相手にしている、コードのフォルダです。",
+  "needs": [{ "part": "project-list", "why": "どのプロジェクトを見るかを選びます。" }, { "part": "project-add", "why": "新しいプロジェクトを、解析の相手に加えます。" }],
+  "body": [
+    { "type": "part", "part": "project-list", "on": { "open": { "go": "project", "with": { "project": "{$event.id}" } } } },
+    { "type": "fold", "title": "プロジェクトを登録する", "body": [{ "type": "part", "part": "project-add" }] },
+    {
+      "type": "fold",
+      "title": "大きさと、見る用意の様子",
+      "body": [{ "type": "text", "value": "まとめて読む口がまだ無いので、今は中身が出ません。1 つずつなら、プロジェクトを開くと見られます。", "tone": "soft" }, { "type": "part", "part": "project-states" }]
+    }
+  ]
+}

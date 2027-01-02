@@ -1,0 +1,24 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "source",
+  "title": "コード",
+  "needs": [{ "part": "source-code", "why": "見つけた関数の、実際のコードと呼び出しを読みます。" }],
+  "state": { "project": "", "file": "", "line": "1" },
+  "body": [
+    {
+      "type": "row",
+      "body": [
+        { "type": "link", "label": "プロジェクトへ戻る", "go": "project", "with": { "project": "{$state.project}" } },
+        { "type": "link", "label": "コードのドメイン", "go": "code-domains", "with": { "project": "{$state.project}" } }
+      ]
+    },
+    { "type": "part", "part": "source-open", "with": { "project": "{$state.project}", "file": "{$state.file}", "line": "{$state.line}" } },
+    {
+      "type": "part",
+      "part": "source-code",
+      "with": { "project": "{$state.project}", "file": "{$state.file}", "line": "{$state.line}" },
+      "on": { "jump": { "go": "source", "with": { "project": "{$state.project}", "file": "{$event.file}", "line": "{$event.line}" } } }
+    }
+  ]
+}

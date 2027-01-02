@@ -1,0 +1,125 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "domain-draft",
+  "title": "仕様から、ドメインの案を作って確定する所",
+  "own": true,
+  "props": { "project": { "type": "text" } },
+  "emits": { "applied": [] },
+  "words": {
+    "next": { "orphan-review": "次は、どこにも入らない関数を確かめます。", "registry-sync-required": "書けましたが、ドメインの登録がまだ済んでいません。", "orphan-reinspection-required": "書けましたが、どこにも入らない関数を調べ直す必要があります。" }
+  },
+  "body": [
+    { "type": "text", "value": "仕様の文書を AI が読み、ドメインの案を作ります。作るだけでは、何も書きません。", "tone": "soft" },
+    {
+      "type": "action",
+      "label": "案を作る",
+      "op": "domain.draft.propose",
+      "input": { "id": "{$props.project}" },
+      "look": "main",
+      "done": "案ができました。まだ書いていません。",
+      "show": [
+        { "type": "text", "value": "足す物 {$result.preview.added|count}、変える物 {$result.preview.updated|count}、今のまま残る物 {$result.preview.preserved|count}" },
+        {
+          "type": "text",
+          "when": { "path": "$result.overrideCandidates", "empty": false },
+          "value": "人が確定したドメインと、名前が重なっています: {$result.overrideCandidates|join:、}",
+          "tone": "warn"
+        },
+        {
+          "type": "list",
+          "from": "$result.drafts",
+          "key": "name",
+          "title": "{name}",
+          "limit": 500,
+          "empty": "案は出ませんでした。仕様の場所を確かめてください。",
+          "lines": ["{description}", "訳: {rationale}"],
+          "body": [
+            {
+              "type": "detail",
+              "rows": [
+                { "label": "ファイルの場所の形", "value": "{pathPatterns|join:、}", "when": { "path": "pathPatterns", "empty": false } },
+                { "label": "名前の形", "value": "{namePatterns|join:、}", "when": { "path": "namePatterns", "empty": false } },
+                { "label": "根拠の仕様", "value": "{specRefs|join:、}", "when": { "path": "specRefs", "empty": false } },
+                { "label": "中の仕組み", "value": "{mechanics|join:、}", "when": { "path": "mechanics", "empty": false } }
+              ]
+            },
+            {
+              "type": "fold",
+              "title": "直して確定する",
+              "body": [
+                {
+                  "type": "form",
+                  "title": "直して、この 1 つを確定する",
+                  "fields": [
+                    { "name": "name", "label": "名前", "input": "text", "required": true, "value": "{name}" },
+                    { "name": "description", "label": "説明", "input": "textarea", "required": true, "value": "{description}" },
+                    { "name": "pathPatterns", "label": "ファイルの場所の形", "input": "textarea", "hint": "1 行に 1 つ。書かなければ、上の案のままにします。" },
+                    { "name": "namePatterns", "label": "名前の形", "input": "textarea", "hint": "1 行に 1 つ。書かなければ、上の案のままにします。" },
+                    { "name": "specRefs", "label": "根拠の仕様", "input": "textarea", "hint": "1 行に 1 つ。書かなければ、上の案のままにします。" },
+                    { "name": "mechanics", "label": "中の仕組み", "input": "textarea", "hint": "1 行に 1 つ。書かなければ、上の案のままにします。" },
+                    { "name": "rationale", "label": "この分け方にした訳", "input": "textarea", "value": "{rationale}" },
+                    { "name": "override", "label": "人が確定した同じ名前の物があっても、書き換える", "input": "checkbox", "blank": false }
+                  ],
+                  "submit": {
+                    "label": "この 1 つを確定する",
+                    "op": "domain.draft.apply-one",
+                    "input": { "id": "{$props.project}", "snapshotId": "{$result.snapshotId}", "draft": "{name}" },
+                    "confirm": "ドメイン「{$input.name}」を確定し、プロジェクトの定義のファイルに書きます。",
+                    "done": "確定しました。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "action",
+          "label": "案の全部を、このまま確定する",
+          "op": "domain.change.apply-drafts",
+          "input": { "id": "{$props.project}", "confirmApply": true, "snapshotId": "{$result.snapshotId}", "drafts": "{$result.drafts}", "overrideNames": [] },
+          "look": "main",
+          "done": "確定しました。",
+          "show": [
+            { "type": "text", "value": "{$result.next|words:next}" },
+            {
+              "type": "text",
+              "value": "足した物 {$result.applied.added|count}、変えた物 {$result.applied.updated|count}、そのまま残した物 {$result.applied.preserved|count}",
+              "tone": "soft"
+            },
+            { "type": "text", "when": { "path": "$result.warning", "empty": false }, "value": "{$result.warning}", "tone": "warn" }
+          ],
+          "emit": { "event": "applied" },
+          "when": { "path": "$result.overrideCandidates", "empty": true },
+          "confirm": "{$result.drafts|count} 個の案を確定し、プロジェクトの {$result.dir} に書きます。"
+        },
+        {
+          "type": "action",
+          "label": "重なる物も書き換えて、全部を確定する",
+          "op": "domain.change.apply-drafts",
+          "input": {
+            "id": "{$props.project}",
+            "confirmApply": true,
+            "snapshotId": "{$result.snapshotId}",
+            "drafts": "{$result.drafts}",
+            "overrideNames": "{$result.overrideCandidates}"
+          },
+          "look": "danger",
+          "done": "確定しました。",
+          "show": [
+            { "type": "text", "value": "{$result.next|words:next}" },
+            {
+              "type": "text",
+              "value": "足した物 {$result.applied.added|count}、変えた物 {$result.applied.updated|count}、そのまま残した物 {$result.applied.preserved|count}",
+              "tone": "soft"
+            },
+            { "type": "text", "when": { "path": "$result.warning", "empty": false }, "value": "{$result.warning}", "tone": "warn" }
+          ],
+          "emit": { "event": "applied" },
+          "when": { "path": "$result.overrideCandidates", "empty": false },
+          "confirm": "{$result.drafts|count} 個の案を確定し、プロジェクトの {$result.dir} に書きます。人が確定した次の物は、案の中身に書き換わります。\n{$result.overrideCandidates|join:、}"
+        }
+      ]
+    }
+  ]
+}

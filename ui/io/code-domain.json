@@ -1,0 +1,125 @@
+{
+ "format": "anatomia-ui-io/1",
+ "scene": "code-domain",
+ "title": "コードのドメインの中身",
+ "address": "#code-domain",
+ "menu": false,
+ "own": false,
+ "state": {"project":"","domain":""},
+ "needs": [{"part":"code-domain-specs","why":"何をするドメインかを、仕様から確かめます。"},{"part":"source-candidates","why":"属する関数のコードを開きます。"}],
+ "parts": ["code-domain-graph","code-domain-parts","code-domain-specs","source-candidates","view-status"],
+ "reads": [
+  {
+   "op": "view.manifest.read",
+   "level": "read",
+   "about": "見る用意ができているか",
+   "route": "GET /api/projects/:id/web/manifest",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {"prepared":{"type":"boolean","text":"真偽","required":true},"preparedAt":{"type":"string","text":"ISO 8601 の時刻","required":false},"stale":{"type":"boolean","text":"真偽","required":false}},
+   "empty": [],
+   "errors": {"web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "`stale` は、作った後にコードが変わった印。",
+   "parts": ["view-status"]
+  },
+  {
+   "op": "view.domain.read",
+   "level": "read",
+   "about": "ドメインごとの、根拠の仕様と、機能のまとまり",
+   "route": "GET /api/projects/:id/web/domain-view",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "output": {
+    "data.graphByDomain": {"type":"object","text":"組","required":true},
+    "data.views[].conforms": {"type":"boolean","text":"真偽","required":true},
+    "data.views[].description": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "data.views[].domain": {"type":"string","text":"文字","required":true},
+    "data.views[].implementorCount": {"type":"integer","text":"整数","required":true},
+    "data.views[].specRefs[].clauseId": {"type":"string","text":"文字","required":true},
+    "data.views[].specRefs[].confidence": {"type":"number","text":"数","required":true},
+    "data.views[].specRefs[].evidence": {"type":"string","enum":["explicit","structural","semantic"],"text":"`explicit` `structural` `semantic`","required":true},
+    "data.views[].specRefs[].excerpt": {"type":"string","text":"文字","required":true},
+    "data.views[].specRefs[].file": {"type":"string","text":"文字","required":true},
+    "data.views[].specRefs[].heading": {"type":"string","text":"文字","required":true},
+    "data.views[].violationCount": {"type":"integer","text":"整数","required":true}
+   },
+   "empty": ["このドメインは、今の中身にありません。","つながる仕様がありません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "note": "まとまりと図は、ドメインの名前を名前にした組で返る。",
+   "parts": ["code-domain-graph","code-domain-specs"]
+  },
+  {
+   "op": "source.candidates.read",
+   "level": "read",
+   "about": "ドメインに属する関数と、その場所",
+   "route": "GET /api/projects/:id/source-view/candidates",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"domain":{"type":"string","maxLength":200,"required":true,"from":["{$props.domain}"]}},
+   "output": {
+    "candidates[].anchor": {"type":"string","text":"文字","required":true},
+    "candidates[].enclosingType": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "candidates[].file": {"type":"string","text":"文字","required":true},
+    "candidates[].line": {"type":"integer","text":"整数","required":true},
+    "candidates[].name": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["関数がないか、絞り込みに当たる物がありません。"],
+   "errors": {"unknown-project":"このプロジェクトは登録されていません。","invalid-request":"送った中身の形が違います。画面を読み直してください。","unknown-domain":"このドメインは見つかりません。"},
+   "note": "断りは `error` ではなく `reason` に語を、`message` に日本語の訳を入れて返る。行は 1 から数える。",
+   "parts": ["source-candidates"]
+  },
+  {
+   "op": "view.domain.parts",
+   "level": "read",
+   "about": "ドメイン 1 つの、機能のまとまり、合わない関数、使っている物、属する画面",
+   "route": "GET /api/projects/:id/web/domain-view/:domain",
+   "planned": {
+    "route": "GET /api/projects/:id/web/domain-view/:domain",
+    "why": "今の答え (`/web/domain-view`) はまとまりを、ドメインの名前を名前にした組で返すので、宣言から引けない。合わない関数、使っている物 (`/web/access-patterns`)、画面 (`/screens`) は、今は画面がドメインの名前で選び分けている (`domain-view-logic.js`)。"
+   },
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]},"domain":{"type":"string","maxLength":200,"required":true,"from":["{$props.domain}"]}},
+   "output": {
+    "access[].file": {"type":"string","text":"文字","required":true},
+    "access[].how": {"type":"array","text":"文字の並び","required":true},
+    "access[].id": {"type":"string","text":"文字","required":true},
+    "access[].kind": {"type":"string","enum":["singleton","service-locator","facade","network"],"text":"`singleton` `service-locator` `facade` `network`","required":true},
+    "access[].name": {"type":"string","text":"文字","required":true},
+    "access[].target": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "misfits[].anchor": {"type":"string","text":"文字","required":true},
+    "misfits[].attractedTies": {"type":"integer","text":"整数","required":true},
+    "misfits[].attractedTo": {"type":"string","text":"文字","required":true},
+    "misfits[].homeTies": {"type":"integer","text":"整数","required":true},
+    "misfits[].name": {"type":"string","text":"文字","required":true},
+    "modularity": {"type":"number","text":"数","required":true},
+    "modules[].cohesion": {"type":["number","null"],"text":"数 (空あり)","required":true},
+    "modules[].domainAnchors": {"type":"integer","text":"整数","required":true},
+    "modules[].label": {"type":"string","text":"文字","required":true},
+    "modules[].moduleAnchors": {"type":"integer","text":"整数","required":true},
+    "modules[].moduleId": {"type":"string","text":"文字","required":true},
+    "screens[].file": {"type":"string","text":"文字","required":true},
+    "screens[].id": {"type":"string","text":"文字","required":true},
+    "screens[].kind": {"type":"string","text":"文字","required":true},
+    "screens[].name": {"type":"string","text":"文字","required":true},
+    "screens[].route": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "screens[].stack": {"type":"string","enum":["web","unity","native"],"text":"`web` `unity` `native`","required":true}
+   },
+   "empty": ["まとまりはありません。","ありません。","使っていません。","このドメインの画面は見つかっていません。"],
+   "errors": {"not-prepared":"画面用のデータがまだありません。「画面用のデータを作る」を押してください。","web cache requires manager mode":"サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。"},
+   "parts": ["code-domain-parts"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "project.view.prepare",
+   "level": "write",
+   "about": "画面で見る物を、今のコードから作り直す",
+   "route": "POST /api/projects/:id/prepare-web-cache",
+   "input": {"id":{"type":"string","maxLength":200,"required":true,"from":["{$props.project}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "web cache requires manager mode": "サーバが、複数のプロジェクトを扱う形で動いていません。起動のし方を確かめてください。",
+    "unauthorized: mutation routes require Authorization: Bearer <ANATOMIA_WEB_TOKEN>": "この画面からの書き込みは許されていません。サーバの鍵の設定を確かめてください。"
+   },
+   "note": "順番待ちに入れて 202 を返す。シーンの記録が無いか古いと、仕事は途中で失敗する (`native/src/web_cache/prepare.cpp`)。先に `scene.graph.sync` が要る。",
+   "parts": ["view-status"]
+  }
+ ],
+ "links": ["#code-domains","#project","#source"]
+}
